@@ -3,7 +3,7 @@
 このファイルはエージェント向けの入口です。実装判断は `docs/coding-rules.md`、仕様は `docs/project-spec.md`、セットアップと運用は `README.md` を参照してください。
 
 ## プロジェクト要約
-- このリポジトリは `Markdown Importer&Uploader` という WordPress プラグインの実装と文書を管理します。
+- このリポジトリは `Markdown Upload Importer` という WordPress プラグインの実装と文書を管理します。
 - 仕様判断は `docs/project-spec.md` を正本とし、実装判断は `docs/coding-rules.md` を参照します。
 - 対象ユーザー/対象範囲とセットアップは `README.md` を正本とします。
 

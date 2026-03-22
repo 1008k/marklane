@@ -1,9 +1,9 @@
 # プロジェクト仕様書
 
-この文書は `Markdown Importer&Uploader` の正本仕様です。日々の実装判断は `docs/coding-rules.md`、セットアップと運用は `README.md` を参照してください。
+この文書は `Markdown Upload Importer` の正本仕様です。日々の実装判断は `docs/coding-rules.md`、セットアップと運用は `README.md` を参照してください。
 
 ## 1. プロジェクト概要
-- プロジェクト名: `Markdown Importer&Uploader`
+- プロジェクト名: `Markdown Upload Importer`
 - 想定カテゴリ: `WordPress plugin`
 - 目的: Markdown 記事を WordPress へ安全に取り込み、frontmatter をもとに既存投稿を新規作成または更新できるようにする
 - 主な対象ユーザー: Happas blog の運用者、WordPress の編集担当者
@@ -209,7 +209,7 @@ taxonomies:
 - 新規投稿作成後に後続処理で失敗した場合は、可能な範囲で作成直後の投稿削除を試み、削除に失敗した場合もその事実をログへ残す
 
 ## 13. 管理画面仕様
-- メニューは `ツール > Markdown Importer` とする
+- メニューは `ツール > Markdown Upload Importer` とする
 - 画面項目は `.md` ファイル選択、投稿ステータス選択、既存 slug 更新の有無、Dry Run 実行チェック、実行ボタン、実行ログ表示領域とする
 - 投稿ステータス選択には `frontmatter の値を使う`, `draft`, `publish` を用意する
 - Dry Run は実保存を行わず、作成予定または更新予定、タイトル、slug、投稿タイプ、カテゴリ、タクソノミー、タグ、保存予定メタ、エラー、警告を表示する

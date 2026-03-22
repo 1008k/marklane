@@ -21,10 +21,10 @@ final class HMI_Admin_Page
     public function register_page(): void
     {
         add_management_page(
-            'Markdown Importer',
-            'Markdown Importer',
+            'Markdown Upload Importer',
+            'Markdown Upload Importer',
             'edit_others_posts',
-            'hmi-markdown-importer',
+            'hmi-markdown-upload-importer',
             array($this, 'render_page')
         );
     }
@@ -32,7 +32,7 @@ final class HMI_Admin_Page
     public function render_page(): void
     {
         if (!$this->current_user_can_import()) {
-            wp_die(esc_html__('You do not have permission to access this page.', 'markdown-importer-uploader'));
+            wp_die(esc_html__('You do not have permission to access this page.', 'markdown-upload-importer'));
         }
 
         wp_enqueue_media();
@@ -75,7 +75,7 @@ final class HMI_Admin_Page
         $dropzone_message = $this->build_selector_message($selected_attachment_name, $cached_filename);
         ?>
         <div class="wrap">
-            <h1>Markdown Importer</h1>
+            <h1>Markdown Upload Importer</h1>
             <p>Markdown と YAML frontmatter を既存の WordPress 投稿へ取り込みます。</p>
 
             <?php if (!empty($missing_dependencies)) : ?>
@@ -373,17 +373,17 @@ final class HMI_Admin_Page
     private function build_summary_message(array $result): string
     {
         if (!empty($result['dry_run'])) {
-            return esc_html__('Dry Run の結果を表示しています。', 'markdown-importer-uploader');
+            return esc_html__('Dry Run の結果を表示しています。', 'markdown-upload-importer');
         }
 
         if (($result['action'] ?? '') === 'update') {
-            $message = esc_html__('投稿を更新しました。', 'markdown-importer-uploader');
+            $message = esc_html__('投稿を更新しました。', 'markdown-upload-importer');
         } elseif (($result['action'] ?? '') === 'create') {
-            $message = esc_html__('新規投稿を作成しました。', 'markdown-importer-uploader');
+            $message = esc_html__('新規投稿を作成しました。', 'markdown-upload-importer');
         } elseif (($result['action'] ?? '') === 'no_change') {
-            $message = esc_html__('変更がないため保存をスキップしました。', 'markdown-importer-uploader');
+            $message = esc_html__('変更がないため保存をスキップしました。', 'markdown-upload-importer');
         } else {
-            $message = esc_html__('処理中にエラーが発生しました。', 'markdown-importer-uploader');
+            $message = esc_html__('処理中にエラーが発生しました。', 'markdown-upload-importer');
         }
 
         if (empty($result['post_id'])) {
@@ -399,7 +399,7 @@ final class HMI_Admin_Page
             '%s <a href="%s">%s</a>',
             $message,
             esc_url($edit_link),
-            esc_html__('投稿を開く', 'markdown-importer-uploader')
+            esc_html__('投稿を開く', 'markdown-upload-importer')
         );
     }
 

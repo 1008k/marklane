@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: Markdown Importer&Uploader
+ * Plugin Name: Markdown Upload Importer
  * Description: Import Markdown files into WordPress posts using YAML frontmatter.
  * Version: 0.1.0
  * Requires at least: 6.5
@@ -8,7 +8,7 @@
  * Author: Happas
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain: markdown-importer-uploader
+ * Text Domain: markdown-upload-importer
  */
 
 if (!defined('ABSPATH')) {

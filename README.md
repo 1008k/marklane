@@ -1,4 +1,4 @@
-# Markdown Importer&Uploader
+# Markdown Upload Importer
 
 Markdown ファイルを WordPress に取り込み、YAML frontmatter をもとに投稿を新規作成または更新するための `docs-first` なプラグインプロジェクトです。
 現時点では実装より先に、対象範囲、運用ルール、受け入れ条件を固めることを優先します。
@@ -36,8 +36,8 @@ Markdown ファイルを WordPress に取り込み、YAML frontmatter をもと�
 ## Setup
 1. WordPress のプラグインディレクトリにこのリポジトリを配置する
 2. ルートで `composer install` を実行する
-3. WordPress 管理画面で `Markdown Importer&Uploader` を有効化する
-4. `ツール > Markdown Importer` から `.md` ファイルを取り込む
+3. WordPress 管理画面で `Markdown Upload Importer` を有効化する
+4. `ツール > Markdown Upload Importer` から `.md` ファイルを取り込む
 
 ## Development Commands
 - 依存インストール: `composer install`
