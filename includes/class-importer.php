@@ -59,6 +59,7 @@ final class HMI_Importer
         $allow_update = !empty($options['allow_update']);
         $status_mode = isset($options['status_mode']) ? (string) $options['status_mode'] : 'frontmatter';
         $attachment_id = 0;
+        $created_attachment = false;
         $new_post_id = 0;
         $existing_post = null;
         $preview = array();
@@ -121,7 +122,13 @@ final class HMI_Importer
                 );
             }
 
-            $attachment_id = $this->store_attachment($uploaded_file);
+            if ($this->is_existing_attachment_payload($uploaded_file)) {
+                $attachment_id = (int) $uploaded_file['attachment_id'];
+            } else {
+                $attachment_id = $this->store_attachment($uploaded_file);
+                $created_attachment = true;
+            }
+
             $new_post_id = $this->save_post($mapping, $resolved_terms, $attachment_id, $source_hash, $existing_post);
 
             $logger->success($existing_post instanceof WP_Post ? '既存投稿を更新しました。' : '新規投稿を作成しました。');
@@ -140,7 +147,7 @@ final class HMI_Importer
                 wp_delete_post($new_post_id, true);
             }
 
-            if ($attachment_id > 0) {
+            if ($created_attachment && $attachment_id > 0) {
                 wp_delete_attachment($attachment_id, true);
             }
 
@@ -202,6 +209,14 @@ final class HMI_Importer
     /**
      * @param array<string, mixed> $uploaded_file
      */
+    private function is_existing_attachment_payload(array $uploaded_file): bool
+    {
+        return !empty($uploaded_file['is_existing_attachment']) && !empty($uploaded_file['attachment_id']);
+    }
+
+    /**
+     * @param array<string, mixed> $uploaded_file
+     */
     private function store_attachment(array $uploaded_file): int
     {
         require_once ABSPATH . 'wp-admin/includes/file.php';
@@ -211,7 +226,8 @@ final class HMI_Importer
             $uploaded_file,
             array(
                 'test_form' => false,
-                'mimes' => array('md' => 'text/markdown'),
+                'test_type' => false,
+                'mimes' => array('md' => 'text/plain|text/markdown|text/x-markdown'),
             )
         );
 

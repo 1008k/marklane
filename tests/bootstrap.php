@@ -52,6 +52,28 @@ if (!function_exists('sanitize_title')) {
     }
 }
 
+if (!function_exists('wp_strip_all_tags')) {
+    function wp_strip_all_tags(string $text): string
+    {
+        return trim(strip_tags($text));
+    }
+}
+
+if (!function_exists('sanitize_key')) {
+    function sanitize_key(string $key): string
+    {
+        $key = strtolower($key);
+        return preg_replace('/[^a-z0-9_\-]/', '', $key) ?? '';
+    }
+}
+
+if (!function_exists('sanitize_textarea_field')) {
+    function sanitize_textarea_field(string $text): string
+    {
+        return trim($text);
+    }
+}
+
 if (!function_exists('is_object_in_taxonomy')) {
     function is_object_in_taxonomy(string $post_type, string $taxonomy): bool
     {
@@ -118,3 +140,4 @@ if (!function_exists('is_wp_error')) {
 require_once dirname(__DIR__) . '/includes/class-frontmatter-parser.php';
 require_once dirname(__DIR__) . '/includes/class-logger.php';
 require_once dirname(__DIR__) . '/includes/class-post-mapper.php';
+require_once dirname(__DIR__) . '/includes/class-validator.php';

@@ -20,3 +20,4 @@
 
 ### Changed
 - `category` と `post_tag` の不足タームをインポート時に新規作成できるよう仕様と実装を更新
+- `category` / `subCategory` と `taxonomies.category` を同時指定した場合に、エラーではなくマージして処理するよう更新

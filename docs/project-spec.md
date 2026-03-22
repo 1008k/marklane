@@ -128,8 +128,8 @@ taxonomies:
 ## 9. カテゴリとタクソノミーの運用ルール
 - `category` と `subCategory` は Happas 固有ルール用の shorthand として扱う
 - `category: "wordpress"` かつ `subCategory: "plugin"` の場合は、投稿に子カテゴリ `plugin` のみ付与し、親カテゴリ `wordpress` は直接付与しない
-- `taxonomies.category` は、`category` / `subCategory` が未指定の場合にのみ許可する
-- `category` / `subCategory` と `taxonomies.category` が同時指定された場合は、曖昧さ回避のためエラーとする
+- `taxonomies.category` は、`category` / `subCategory` と同時指定できる
+- `category` / `subCategory` と `taxonomies.category` が同時指定された場合は、`subCategory` によるカテゴリ割り当てへ `taxonomies.category` の値を追加マージする
 - ターム解決は、まず slug 一致を試し、見つからない場合のみ名前の完全一致を試す
 - `category` と `post_tag` は、指定タームが存在しない場合に限り slug と name に同じ値を使って新規作成できる
 - `category` と `post_tag` 以外のカスタムタクソノミーは、指定タームが存在しない場合はエラーとし、保存処理を中止する
@@ -230,7 +230,6 @@ taxonomies:
 - ホワイトリスト外の `postType`
 - `slug + post_type` で複数投稿が見つかる
 - 指定されたタクソノミーまたはタームが存在しない
-- `category` / `subCategory` と `taxonomies.category` が同時指定されている
 - 投稿保存失敗
 
 ### 14.2 警告条件

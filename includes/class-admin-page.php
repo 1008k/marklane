@@ -31,15 +31,24 @@ final class HMI_Admin_Page
             wp_die(esc_html__('You do not have permission to access this page.', 'hmi'));
         }
 
+        wp_enqueue_media();
+
         $result = null;
         $status_mode = 'frontmatter';
         $cached_upload = $this->get_cached_upload();
+        $selected_attachment = $this->get_requested_attachment();
 
         if ($this->is_form_submission()) {
             check_admin_referer('hmi_import_markdown', 'hmi_nonce');
 
             $status_mode = $this->read_status_mode();
-            $uploaded_file = $this->resolve_uploaded_file($cached_upload);
+            $uploaded_file = $this->resolve_uploaded_file($cached_upload, $selected_attachment);
+            if ($this->has_uploaded_file($uploaded_file)) {
+                $this->cache_uploaded_file($uploaded_file);
+                $cached_upload = $this->get_cached_upload();
+                $selected_attachment = array();
+            }
+
             $result = $this->importer->process(
                 $uploaded_file,
                 array(
@@ -49,11 +58,6 @@ final class HMI_Admin_Page
                 )
             );
 
-            if ($this->has_uploaded_file($uploaded_file)) {
-                $this->cache_uploaded_file($uploaded_file);
-                $cached_upload = $this->get_cached_upload();
-            }
-
             if (is_array($result) && !empty($result['success']) && empty($result['dry_run'])) {
                 $this->clear_cached_upload();
                 $cached_upload = array();
@@ -61,10 +65,10 @@ final class HMI_Admin_Page
         }
 
         $missing_dependencies = $this->importer->get_missing_dependencies();
+        $selected_attachment_id = isset($selected_attachment['id']) ? (int) $selected_attachment['id'] : 0;
+        $selected_attachment_name = isset($selected_attachment['name']) ? (string) $selected_attachment['name'] : '';
         $cached_filename = isset($cached_upload['name']) ? (string) $cached_upload['name'] : '';
-        $dropzone_message = $cached_filename !== ''
-            ? sprintf('前回読み込み: %s', $cached_filename)
-            : 'またはボタンから選択';
+        $dropzone_message = $this->build_selector_message($selected_attachment_name, $cached_filename);
         ?>
         <div class="wrap">
             <h1>Markdown Importer</h1>
@@ -74,10 +78,6 @@ final class HMI_Admin_Page
                 <div class="notice notice-error">
                     <p><?php echo esc_html(sprintf('依存パッケージが不足しています: %s。プラグインディレクトリで `composer install` を実行してください。', implode(', ', $missing_dependencies))); ?></p>
                 </div>
-            <?php endif; ?>
-
-            <?php if (is_array($result)) : ?>
-                <?php $this->render_result($result); ?>
             <?php endif; ?>
 
             <form method="post" enctype="multipart/form-data">
@@ -90,21 +90,23 @@ final class HMI_Admin_Page
                                 <div id="hmi-dropzone" style="border:2px dashed #8c8f94; border-radius:8px; padding:24px; text-align:center; background:#fff; max-width:640px;">
                                     <p style="margin:0 0 8px; font-weight:600;">ここに `.md` ファイルをドラッグドロップ</p>
                                     <p id="hmi-dropzone-filename" data-default-message="<?php echo esc_attr($dropzone_message); ?>" style="margin:0 0 12px; color:#50575e;"><?php echo esc_html($dropzone_message); ?></p>
-                                    <button type="button" class="button" id="hmi-select-file">ファイルを選択</button>
+                                    <button type="button" class="button" id="hmi-select-file">メディアライブラリを開く</button>
+                                    <input type="hidden" id="hmi_attachment_id" name="hmi_attachment_id" value="<?php echo esc_attr((string) $selected_attachment_id); ?>">
                                     <input
                                         type="file"
                                         id="hmi_markdown_file"
                                         name="hmi_markdown_file"
                                         accept=".md,text/markdown,text/plain"
-                                        <?php echo $cached_filename === '' ? 'required' : ''; ?>
                                         style="position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;"
                                     >
                                 </div>
                                 <p class="description" style="max-width:640px;">
-                                    <?php if ($cached_filename !== '') : ?>
+                                    <?php if ($selected_attachment_name !== '') : ?>
+                                        メディアライブラリから選択した Markdown を使用します。別のファイルに切り替える場合は、再度ボタンを押すかドラッグドロップしてください。
+                                    <?php elseif ($cached_filename !== '') : ?>
                                         Dry Run の後もこのファイルを再利用できます。別のファイルに切り替える場合は、ドラッグドロップか「ファイルを選択」を使ってください。
                                     <?php else : ?>
-                                        `.md` ファイルを 1 つ選択してください。
+                                        メディアライブラリから既存 Markdown を選ぶか、`.md` ファイルをドラッグドロップしてください。
                                     <?php endif; ?>
                                 </p>
                             </td>
@@ -141,6 +143,14 @@ final class HMI_Admin_Page
                 </table>
                 <?php submit_button('実行', 'primary', 'hmi_submit_import'); ?>
             </form>
+
+            <?php if (is_array($result)) : ?>
+                <hr style="margin:24px 0;">
+                <section aria-labelledby="hmi-results-heading">
+                    <h2 id="hmi-results-heading">実行結果</h2>
+                    <?php $this->render_result($result); ?>
+                </section>
+            <?php endif; ?>
         </div>
         <script>
         (() => {
@@ -148,18 +158,66 @@ final class HMI_Admin_Page
             const dropzone = document.getElementById('hmi-dropzone');
             const button = document.getElementById('hmi-select-file');
             const filename = document.getElementById('hmi-dropzone-filename');
+            const attachmentId = document.getElementById('hmi_attachment_id');
+            let mediaFrame = null;
 
-            if (!input || !dropzone || !button || !filename) {
+            if (!input || !dropzone || !button || !filename || !attachmentId) {
                 return;
             }
 
             const updateFilename = () => {
                 const file = input.files && input.files[0];
-                filename.textContent = file ? `選択中: ${file.name}` : (filename.dataset.defaultMessage || 'またはボタンから選択');
+                filename.textContent = file ? `選択中: ${file.name}` : (filename.dataset.defaultMessage || 'メディアライブラリを開くか、ドラッグドロップしてください');
             };
 
-            button.addEventListener('click', () => input.click());
-            input.addEventListener('change', updateFilename);
+            const updateAttachmentSelection = (id, name) => {
+                attachmentId.value = id ? String(id) : '';
+                filename.dataset.defaultMessage = name ? `メディアライブラリ選択中: ${name}` : 'メディアライブラリを開くか、ドラッグドロップしてください';
+                updateFilename();
+            };
+
+            button.addEventListener('click', () => {
+                if (!window.wp || !window.wp.media) {
+                    input.click();
+                    return;
+                }
+
+                if (!mediaFrame) {
+                    mediaFrame = window.wp.media({
+                        title: 'Markdown を選択',
+                        button: {
+                            text: 'この Markdown を使う',
+                        },
+                        multiple: false,
+                        library: {
+                            type: ['text/plain', 'text/markdown', 'text/x-markdown'],
+                        },
+                    });
+
+                    mediaFrame.on('select', () => {
+                        const attachment = mediaFrame.state().get('selection').first().toJSON();
+                        const selectedName = attachment.filename || attachment.title || '';
+
+                        if (!selectedName || !/\.md$/i.test(selectedName)) {
+                            window.alert('`.md` ファイルを選択してください。');
+                            return;
+                        }
+
+                        input.value = '';
+                        updateAttachmentSelection(attachment.id, selectedName);
+                    });
+                }
+
+                mediaFrame.open();
+            });
+
+            input.addEventListener('change', () => {
+                if (input.files && input.files.length > 0) {
+                    updateAttachmentSelection('', '');
+                }
+
+                updateFilename();
+            });
 
             ['dragenter', 'dragover'].forEach((eventName) => {
                 dropzone.addEventListener(eventName, (event) => {
@@ -183,6 +241,7 @@ final class HMI_Admin_Page
                     return;
                 }
 
+                updateAttachmentSelection('', '');
                 input.files = files;
                 updateFilename();
             });
@@ -198,31 +257,11 @@ final class HMI_Admin_Page
      */
     private function render_result(array $result): void
     {
-        $notice_class = !empty($result['success']) ? 'notice-success' : 'notice-error';
-        if (($result['action'] ?? '') === 'no_change') {
-            $notice_class = 'notice-warning';
-        }
-
         $preview = isset($result['preview']) && is_array($result['preview']) ? $result['preview'] : array();
+        $summary_type = $this->resolve_summary_notice_type($result);
+        $summary_message = $this->build_summary_message($result);
+        $this->render_admin_notice($summary_message, $summary_type);
         ?>
-        <div class="notice <?php echo esc_attr($notice_class); ?>">
-            <p>
-                <?php
-                if (!empty($result['dry_run'])) {
-                    echo esc_html__('Dry Run の結果を表示しています。', 'hmi');
-                } elseif (($result['action'] ?? '') === 'update') {
-                    echo esc_html__('投稿を更新しました。', 'hmi');
-                } elseif (($result['action'] ?? '') === 'create') {
-                    echo esc_html__('投稿を作成しました。', 'hmi');
-                } elseif (($result['action'] ?? '') === 'no_change') {
-                    echo esc_html__('変更がないため保存をスキップしました。', 'hmi');
-                } else {
-                    echo esc_html__('処理中にエラーが発生しました。', 'hmi');
-                }
-                ?>
-            </p>
-        </div>
-
         <?php if (!empty($preview)) : ?>
             <h2>プレビュー</h2>
             <table class="widefat striped">
@@ -263,17 +302,22 @@ final class HMI_Admin_Page
             </table>
         <?php endif; ?>
 
-        <?php if (!empty($result['post_id'])) : ?>
-            <p><a href="<?php echo esc_url(get_edit_post_link((int) $result['post_id'], '')); ?>">投稿を編集</a></p>
-        <?php endif; ?>
-
         <?php if (!empty($result['logs']) && is_array($result['logs'])) : ?>
             <h2>実行ログ</h2>
-            <ul>
-                <?php foreach ($result['logs'] as $entry) : ?>
-                    <li><strong><?php echo esc_html(strtoupper((string) ($entry['level'] ?? 'info'))); ?>:</strong> <?php echo esc_html((string) ($entry['message'] ?? '')); ?></li>
-                <?php endforeach; ?>
-            </ul>
+            <?php foreach ($result['logs'] as $entry) : ?>
+                <?php
+                $level = isset($entry['level']) ? (string) $entry['level'] : 'info';
+                $message = isset($entry['message']) ? (string) $entry['message'] : '';
+                $this->render_admin_notice(
+                    sprintf('<strong>%s:</strong> %s', esc_html(strtoupper($level)), esc_html($message)),
+                    $this->map_log_level_to_notice_type($level),
+                    array(
+                        'additional_classes' => array('inline', 'notice-alt'),
+                        'paragraph_wrap' => true,
+                    )
+                );
+                ?>
+            <?php endforeach; ?>
         <?php endif; ?>
         <?php
     }
@@ -300,10 +344,110 @@ final class HMI_Admin_Page
     }
 
     /**
+     * @param array<string, mixed> $result
+     */
+    private function resolve_summary_notice_type(array $result): string
+    {
+        if (!empty($result['dry_run'])) {
+            return 'info';
+        }
+
+        if (($result['action'] ?? '') === 'no_change') {
+            return 'warning';
+        }
+
+        return !empty($result['success']) ? 'success' : 'error';
+    }
+
+    /**
+     * @param array<string, mixed> $result
+     */
+    private function build_summary_message(array $result): string
+    {
+        if (!empty($result['dry_run'])) {
+            return esc_html__('Dry Run の結果を表示しています。', 'hmi');
+        }
+
+        if (($result['action'] ?? '') === 'update') {
+            $message = esc_html__('投稿を更新しました。', 'hmi');
+        } elseif (($result['action'] ?? '') === 'create') {
+            $message = esc_html__('新規投稿を作成しました。', 'hmi');
+        } elseif (($result['action'] ?? '') === 'no_change') {
+            $message = esc_html__('変更がないため保存をスキップしました。', 'hmi');
+        } else {
+            $message = esc_html__('処理中にエラーが発生しました。', 'hmi');
+        }
+
+        if (empty($result['post_id'])) {
+            return $message;
+        }
+
+        $edit_link = get_edit_post_link((int) $result['post_id'], '');
+        if (!is_string($edit_link) || $edit_link === '') {
+            return $message;
+        }
+
+        return sprintf(
+            '%s <a href="%s">%s</a>',
+            $message,
+            esc_url($edit_link),
+            esc_html__('投稿を開く', 'hmi')
+        );
+    }
+
+    private function map_log_level_to_notice_type(string $level): string
+    {
+        if ($level === 'error') {
+            return 'error';
+        }
+
+        if ($level === 'warning') {
+            return 'warning';
+        }
+
+        if ($level === 'success') {
+            return 'success';
+        }
+
+        return 'info';
+    }
+
+    /**
+     * @param array{additional_classes?: array<int, string>, dismissible?: bool, id?: string, paragraph_wrap?: bool} $args
+     */
+    private function render_admin_notice(string $message, string $type, array $args = array()): void
+    {
+        $notice_args = array_merge(
+            array(
+                'type' => $type,
+                'dismissible' => false,
+                'paragraph_wrap' => true,
+                'additional_classes' => array('inline'),
+            ),
+            $args
+        );
+
+        $classes = array_merge(
+            array('notice', 'notice-' . $type),
+            isset($notice_args['additional_classes']) && is_array($notice_args['additional_classes']) ? $notice_args['additional_classes'] : array()
+        );
+
+        if (!empty($notice_args['dismissible'])) {
+            $classes[] = 'is-dismissible';
+        }
+
+        printf(
+            '<div class="%s">%s</div>',
+            esc_attr(implode(' ', array_unique($classes))),
+            !empty($notice_args['paragraph_wrap']) ? '<p>' . wp_kses_post($message) . '</p>' : wp_kses_post($message)
+        );
+    }
+
+    /**
      * @param array<string, mixed> $cached_upload
      * @return array<string, mixed>
      */
-    private function resolve_uploaded_file(array $cached_upload): array
+    private function resolve_uploaded_file(array $cached_upload, array $selected_attachment): array
     {
         $uploaded_file = isset($_FILES['hmi_markdown_file']) && is_array($_FILES['hmi_markdown_file'])
             ? $_FILES['hmi_markdown_file']
@@ -311,6 +455,18 @@ final class HMI_Admin_Page
 
         if ($this->has_uploaded_file($uploaded_file)) {
             return $uploaded_file;
+        }
+
+        if (!empty($selected_attachment['path']) && is_string($selected_attachment['path']) && file_exists($selected_attachment['path'])) {
+            return array(
+                'name' => isset($selected_attachment['name']) ? (string) $selected_attachment['name'] : basename($selected_attachment['path']),
+                'type' => 'text/markdown',
+                'tmp_name' => $selected_attachment['path'],
+                'error' => UPLOAD_ERR_OK,
+                'size' => (int) filesize($selected_attachment['path']),
+                'attachment_id' => isset($selected_attachment['id']) ? (int) $selected_attachment['id'] : 0,
+                'is_existing_attachment' => true,
+            );
         }
 
         if (empty($cached_upload['path']) || !is_string($cached_upload['path']) || !file_exists($cached_upload['path'])) {
@@ -381,6 +537,10 @@ final class HMI_Admin_Page
         $filename = isset($uploaded_file['name']) ? sanitize_file_name((string) $uploaded_file['name']) : 'markdown-import.md';
         $cached_path = wp_normalize_path($cache_dir . '/' . wp_unique_filename($cache_dir, $filename));
 
+        if (!file_exists((string) $uploaded_file['tmp_name']) || !is_readable((string) $uploaded_file['tmp_name'])) {
+            return;
+        }
+
         if (!copy((string) $uploaded_file['tmp_name'], $cached_path)) {
             return;
         }
@@ -409,5 +569,50 @@ final class HMI_Admin_Page
         }
 
         delete_user_meta(get_current_user_id(), 'hmi_cached_upload');
+    }
+
+    /**
+     * @return array{id?: int, name?: string, path?: string}
+     */
+    private function get_requested_attachment(): array
+    {
+        $attachment_id = isset($_POST['hmi_attachment_id']) ? absint(wp_unslash((string) $_POST['hmi_attachment_id'])) : 0;
+        if ($attachment_id <= 0) {
+            return array();
+        }
+
+        $attachment = get_post($attachment_id);
+        if (!$attachment instanceof WP_Post || $attachment->post_type !== 'attachment') {
+            return array();
+        }
+
+        $path = get_attached_file($attachment_id);
+        if (!is_string($path) || $path === '' || !file_exists($path)) {
+            return array();
+        }
+
+        $name = basename($path);
+        if (strtolower((string) pathinfo($name, PATHINFO_EXTENSION)) !== 'md') {
+            return array();
+        }
+
+        return array(
+            'id' => $attachment_id,
+            'name' => $name,
+            'path' => $path,
+        );
+    }
+
+    private function build_selector_message(string $selected_attachment_name, string $cached_filename): string
+    {
+        if ($selected_attachment_name !== '') {
+            return sprintf('メディアライブラリ選択中: %s', $selected_attachment_name);
+        }
+
+        if ($cached_filename !== '') {
+            return sprintf('前回読み込み: %s', $cached_filename);
+        }
+
+        return 'メディアライブラリを開くか、ドラッグドロップしてください';
     }
 }

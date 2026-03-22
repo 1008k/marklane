@@ -47,28 +47,54 @@ function hmi_get_whitelist(): array
     return apply_filters('hmi_whitelist', $whitelist);
 }
 
-function hmi_add_markdown_mime_types(array $mimes): array
+function hmi_register_markdown_mime_types(array $mimes): array
 {
-    $mimes['md'] = 'text/markdown';
+    $mimes['md'] = 'text/plain';
 
     return $mimes;
 }
 
-function hmi_fix_markdown_filetype(array $data, string $file, string $filename, array $mimes): array
+function hmi_add_markdown_mime_types(array $mimes): array
+{
+    $mimes['md'] = 'text/plain';
+
+    return $mimes;
+}
+
+function hmi_allow_markdown_in_multisite_upload_filetypes($filetypes): string
+{
+    $items = preg_split('/\s+/', is_string($filetypes) ? trim($filetypes) : '', -1, PREG_SPLIT_NO_EMPTY);
+    $items = is_array($items) ? $items : array();
+
+    if (!in_array('md', $items, true)) {
+        $items[] = 'md';
+    }
+
+    return implode(' ', $items);
+}
+
+/**
+ * @param array<string, mixed> $data
+ * @param array<string, string>|null $mimes
+ * @return array<string, mixed>
+ */
+function hmi_fix_markdown_filetype(array $data, string $file, string $filename, ?array $mimes = null): array
 {
     if (strtolower((string) pathinfo($filename, PATHINFO_EXTENSION)) !== 'md') {
         return $data;
     }
 
     $data['ext'] = 'md';
-    $data['type'] = isset($data['type']) && $data['type'] !== '' ? $data['type'] : 'text/markdown';
+    $data['type'] = isset($data['type']) && $data['type'] !== '' ? $data['type'] : 'text/plain';
 
     return $data;
 }
 
 function hmi_bootstrap(): void
 {
+    add_filter('mime_types', 'hmi_register_markdown_mime_types');
     add_filter('upload_mimes', 'hmi_add_markdown_mime_types');
+    add_filter('site_option_upload_filetypes', 'hmi_allow_markdown_in_multisite_upload_filetypes');
     add_filter('wp_check_filetype_and_ext', 'hmi_fix_markdown_filetype', 10, 4);
 
     if (!is_admin()) {

@@ -56,7 +56,7 @@ final class HMI_Validator
         }
 
         if (isset($normalized['taxonomies']['category'])) {
-            throw new RuntimeException('`category` / `subCategory` と `taxonomies.category` は同時指定できません。');
+            $logger->warning('`category` / `subCategory` と `taxonomies.category` はマージして処理します。');
         }
 
         return $normalized;
