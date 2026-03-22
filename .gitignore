@@ -1,6 +1,9 @@
 node_modules/
 dist/
 coverage/
+vendor/
+.phpunit.result.cache
+.test-php.ini
 .env
 .env.*
 *.pem

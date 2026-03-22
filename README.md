@@ -1,48 +1,62 @@
-# Project Starter Template
+# Markdown Importer&Uploader
 
-このテンプレートは、開発プロジェクトを AI コーディングエージェントと立ち上げるための `docs-first` な土台です。
-最初から完成済みのアプリ実装を含むものではなく、要件・仕様・運用ルールを先に固めることを目的とします。
-要件整理から AI エージェントと進めたい人向けのテンプレートです。
+Markdown ファイルを WordPress に取り込み、YAML frontmatter をもとに投稿を新規作成または更新するための `docs-first` なプラグインプロジェクトです。
+現時点では実装より先に、対象範囲、運用ルール、受け入れ条件を固めることを優先します。
 
 ## Overview
-- 新規の開発プロジェクトを、要件整理から素早く始めたい
-- 仕様や非目的を先に明文化して、実装時の迷いを減らしたい
-- AI エージェントに初回セットアップを任せたいが、判断基準は人間が握りたい
-- Web アプリ、CLI、ライブラリ、社内ツールなどに流用したい
+- 主用途は、AI やコーディングエージェントが生成した記事用 Markdown を WordPress へ安全に流し込むこと
+- 対象は Happas blog の運用効率化だが、仕様は WordPress の既存投稿タイプや既存タクソノミーにも拡張できる形で整理する
+- 本プロジェクトはインポーター専用であり、投稿タイプ定義やメディア自動取得のような周辺機能は MVP に含めない
 
-## What This Repository Provides
-- 初回要件整理のためのブリーフ
-- README、仕様、実装ルール、エージェント向け指示のひな形
-- 実装前に前提・対象範囲・非目的を固めるための導線
+## Current Status
+- 仕様の正本は `docs/project-spec.md`
+- 実装判断の基準は `docs/coding-rules.md`
+- 初回の前提と未確定事項は `docs/initial-brief.md`
+- 詳細ドラフトは `仕様書ドラフト.md` に残し、必要事項は順次正本へ取り込む
 
-## Getting Started
-1. このリポジトリを新規プロジェクト用にコピーする
-2. `docs/initial-brief.md` を粗く埋める
-3. `SETUP_PROMPT.md` をそのまま AI エージェントに渡す
-4. エージェントに `README.md`、`docs/project-spec.md`、`AGENTS.md`、`docs/coding-rules.md` を具体化させる
-5. 文書が固まってから、必要な実装や技術スタックの初期化に進む
+## Planned Stack
+- 想定カテゴリ: WordPress プラグイン
+- 初期前提: `PHP 8.0+`, `WordPress 6.5+`, `Composer`
+- 想定依存: `league/commonmark`, `symfony/yaml`
+- MVP は単一サイト運用を前提とし、マルチサイト対応は対象外
+
+## Scope
+- 単一の UTF-8 Markdown ファイルをアップロードして取り込む
+- frontmatter の `title`, `slug`, `excerpt`, `status`, `meta`, `taxonomies` などを既存 WordPress データへマッピングする
+- `slug + post_type` を基準に新規作成または更新する
+- `category` と `post_tag` は未存在ならインポート時に新規作成する
+- Dry Run と実行ログで保存前の確認と失敗理由を可視化する
+
+## Out of Scope
+- カスタム投稿タイプ、カスタムフィールド、タクソノミーの作成
+- Markdown エディタ機能
+- 画像の自動ダウンロードやアイキャッチ自動生成
+- 複数ファイル一括取り込み、ZIP 取り込み、REST API 取り込み
+
+## Setup
+1. WordPress のプラグインディレクトリにこのリポジトリを配置する
+2. ルートで `composer install` を実行する
+3. WordPress 管理画面で `Markdown Importer&Uploader` を有効化する
+4. `ツール > Markdown Importer` から `.md` ファイルを取り込む
+
+## Development Commands
+- 依存インストール: `composer install`
+- 構文チェック: `Get-ChildItem -Recurse -Filter *.php | ForEach-Object { php -l $_.FullName }`
+- テスト: `vendor\\bin\\phpunit --configuration phpunit.xml.dist`
+- ビルド: 現時点では不要。PHP のみで構成し、配布時は `composer install --no-dev` を使う
 
 ## Repository Layout
-- `README.md` : このテンプレートの使い方
-- `docs/initial-brief.md` : 初回要件整理のための簡易ブリーフ
-- `docs/project-spec.md` : 仕様と受け入れ条件のひな形
-- `docs/coding-rules.md` : 人間向けの実装判断ルール
-- `AGENTS.md` : AI エージェント向けの補助文書
-- `SETUP_PROMPT.md` : 初回セットアップを依頼するプロンプト例
-- `CONTRIBUTING.md` : 変更提案時の補助文書（任意）
-- `CHANGELOG.md` : 重要な変更履歴（任意）
+- `README.md` : プロジェクト概要と現時点の前提
+- `docs/initial-brief.md` : 初回要件整理メモ
+- `docs/project-spec.md` : 仕様と受け入れ条件の正本
+- `docs/coding-rules.md` : 実装判断ルール
+- `AGENTS.md` : AI エージェント向け入口
+- `plugin.php` : プラグインのエントリーポイント
+- `includes/` : 管理画面、インポート、検証、変換のクラス群
+- `tests/` : 現在の単体テスト
+- `仕様書ドラフト.md` : 取り込み前の原案
 
-## Default Approach
-- 想定対象はソフトウェア開発プロジェクト全般
-- まずプロジェクト種別を明確にする
-- 技術スタック未確定の段階では、文書整備を優先する
-- 実装開始時の既定案は、要件に最も近い最小構成を選ぶ
-- Web アプリとして始める場合の例のひとつは `Bun + Vite + TypeScript`
-
-## Maintenance Notes
-- 仕様と実装がぶつかったら、先に `docs/project-spec.md` と `docs/coding-rules.md` のどちらを更新すべきか整理する
-- 技術固有メモは必要になってから追加し、最初から文書を増やしすぎない
-- 実装コマンドは、採用スタックが決まってから `README.md` と `AGENTS.md` に確定させる
-
-## Contributing
-改善方針は [CONTRIBUTING.md](./CONTRIBUTING.md) を参照してください。
+## Notes
+- 既定値や運用ルールは Happas blog 前提で書いているが、プロジェクト固有の値はハードコードせず、MVP はコード上のホワイトリスト設定で制御する
+- 外部通信は WordPress 標準のアップロード処理と管理画面操作に限定し、Markdown 内の外部 URL は取得しない
+- 依存パッケージはコミットせず、`vendor/` はローカルまたは配布ビルドで生成する

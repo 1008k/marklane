@@ -3,16 +3,16 @@
 このファイルはエージェント向けの入口です。実装判断は `docs/coding-rules.md`、仕様は `docs/project-spec.md`、セットアップと運用は `README.md` を参照してください。
 
 ## プロジェクト要約
-- このリポジトリは、開発プロジェクトの初回要件整理と文書整備をスムーズに進めるための `docs-first` テンプレートです。
-- 実装や技術選定は、`docs/initial-brief.md` とユーザーとの対話をもとに具体化します。
-- 対象ユーザー/対象範囲は `README.md` を正本とします。
+- このリポジトリは `Markdown Importer&Uploader` という WordPress プラグインの実装と文書を管理します。
+- 仕様判断は `docs/project-spec.md` を正本とし、実装判断は `docs/coding-rules.md` を参照します。
+- 対象ユーザー/対象範囲とセットアップは `README.md` を正本とします。
 
 ## 既定案
-- 想定対象はソフトウェア開発プロジェクト全般
-- まずプロジェクト種別を整理する
-- 実装スタック未確定なら、まず文書を整える
-- Web アプリとして始める場合の例のひとつは `Bun + Vite + TypeScript`
-- 実行コマンドは、実装雛形が作られてから `README.md` に確定させる
+- 想定対象は WordPress 管理画面から使うインポータープラグイン
+- 実装スタックは `PHP 8.0+`, `WordPress 6.5+`, `Composer`
+- パーサー依存は `league/commonmark` と `symfony/yaml`
+- ホワイトリスト値はコード上の設定配列を既定とし、必要ならフィルターフックで上書きする
+- 実行コマンドは `README.md` の Development Commands を参照する
 
 ## エージェント向け最小ルール
 - まず懸念や代替案を伝え、問題なければ実装する。
@@ -28,4 +28,4 @@
 ## 維持対象（プロジェクト固有）
 - 主要ファイル: `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/initial-brief.md`, `docs/project-spec.md`, `docs/coding-rules.md`
 - 重要な命名規則: `file_case は kebab-case`, `識別子の命名規則は採用言語に合わせて明記する`
-- 互換性要件: プロジェクト種別と採用スタック決定後に具体化する
+- 互換性要件: `WordPress 6.5+`, `PHP 8.0+`, 単一サイト前提
