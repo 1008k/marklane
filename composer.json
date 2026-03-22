@@ -2,7 +2,7 @@
     "name": "happas/markdown-upload-importer",
     "description": "WordPress plugin to import Markdown files into posts using YAML frontmatter.",
     "type": "project",
-    "license": "proprietary",
+    "license": "GPL-2.0-or-later",
     "require": {
         "php": "^8.0",
         "league/commonmark": "^2.7",

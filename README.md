@@ -53,6 +53,11 @@ Markdown ファイルを WordPress に取り込み、YAML frontmatter をもと�
 3. `dist/markdown-upload-importer/plugin.php` の `Plugin Name` と `Text Domain` を確認する
 4. 必要なら `dist/markdown-upload-importer.zip` を作る
 
+## Release Automation
+- GitHub Release を `v1.0.0` のようなタグ名で公開すると、Actions が `markdown-upload-importer-v1.0.0.zip` を自動生成して Release に添付する
+- zip の中身は `markdown-upload-importer/` フォルダ直下にプラグイン配布物が入る
+- 配布物は `composer install --no-dev` を実行した内容で作られる
+
 PowerShell 例:
 ```powershell
 Remove-Item .\dist\markdown-upload-importer -Recurse -Force -ErrorAction SilentlyContinue
