@@ -6,7 +6,7 @@
 ## [Unreleased]
 ### Changed
 - テンプレートの位置づけを docs-first な開発プロジェクト向けに整理
-- `README.template.md` を削除し、導線を `README.md` と `docs/initial-brief.md` と `SETUP_PROMPT.md` に集約
+- `README.template.md` を削除し、導線を `README.md` と `docs/initial-brief.md` に集約
 - `Web` 固定の説明を外し、複数のプロジェクト種別に対応できる文面へ調整
 - `Markdown Upload Importer` 向けに `README.md`、`docs/initial-brief.md`、`docs/project-spec.md`、`docs/coding-rules.md` を具体化
 

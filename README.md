@@ -76,7 +76,6 @@ Compress-Archive -Path .\dist\markdown-upload-importer -DestinationPath .\dist\m
 - `plugin.php` : プラグインのエントリーポイント
 - `includes/` : 管理画面、インポート、検証、変換のクラス群
 - `tests/` : 現在の単体テスト
-- `仕様書ドラフト.md` : 取り込み前の原案
 
 ## Notes
 - 既定値や運用ルールは Happas blog 前提で書いているが、プロジェクト固有の値はハードコードせず、MVP はコード上のホワイトリスト設定で制御する
