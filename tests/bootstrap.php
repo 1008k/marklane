@@ -2,6 +2,10 @@
 
 require_once dirname(__DIR__) . '/vendor/autoload.php';
 
+if (!defined('ABSPATH')) {
+    define('ABSPATH', dirname(__DIR__) . '/');
+}
+
 if (!class_exists('WP_Error')) {
     class WP_Error
     {
@@ -71,6 +75,13 @@ if (!function_exists('sanitize_textarea_field')) {
     function sanitize_textarea_field(string $text): string
     {
         return trim($text);
+    }
+}
+
+if (!function_exists('sanitize_text_field')) {
+    function sanitize_text_field(string $text): string
+    {
+        return trim(strip_tags($text));
     }
 }
 

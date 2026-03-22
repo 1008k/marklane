@@ -1,5 +1,9 @@
 <?php
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 final class HMI_Validator
 {
     private const REQUIRED_FIELDS = array('title', 'slug', 'category', 'subCategory', 'excerpt');
@@ -14,7 +18,7 @@ final class HMI_Validator
     {
         foreach (self::REQUIRED_FIELDS as $field) {
             if (!isset($frontmatter[$field]) || !is_string($frontmatter[$field]) || trim($frontmatter[$field]) === '') {
-                throw new RuntimeException(sprintf('frontmatter の必須項目 `%s` が不足しています。', $field));
+                throw new RuntimeException(sprintf('frontmatter の必須項目 `%s` が不足しています。', sanitize_key($field)));
             }
         }
 
@@ -36,7 +40,7 @@ final class HMI_Validator
         }
 
         if (!in_array($normalized['postType'], $whitelist['post_types'], true)) {
-            throw new RuntimeException(sprintf('`postType` `%s` はホワイトリスト外です。', $normalized['postType']));
+            throw new RuntimeException(sprintf('`postType` `%s` はホワイトリスト外です。', sanitize_key($normalized['postType'])));
         }
 
         $status = array_key_exists('status', $frontmatter) ? sanitize_key((string) $frontmatter['status']) : 'draft';
@@ -121,7 +125,7 @@ final class HMI_Validator
             }
 
             if (!is_scalar($value)) {
-                throw new RuntimeException(sprintf('`meta.%s` は scalar 値のみ保存できます。', $normalized_key));
+                throw new RuntimeException(sprintf('`meta.%s` は scalar 値のみ保存できます。', sanitize_key($normalized_key)));
             }
 
             $meta[$normalized_key] = is_string($value) ? trim($value) : $value;
@@ -158,18 +162,18 @@ final class HMI_Validator
             }
 
             if (!is_array($terms)) {
-                throw new RuntimeException(sprintf('`taxonomies.%s` は配列のみ指定できます。', $taxonomy_key));
+                throw new RuntimeException(sprintf('`taxonomies.%s` は配列のみ指定できます。', sanitize_key($taxonomy_key)));
             }
 
             $normalized_terms = array();
             foreach ($terms as $term) {
                 if (!is_string($term)) {
-                    throw new RuntimeException(sprintf('`taxonomies.%s` の各要素は文字列である必要があります。', $taxonomy_key));
+                    throw new RuntimeException(sprintf('`taxonomies.%s` の各要素は文字列である必要があります。', sanitize_key($taxonomy_key)));
                 }
 
                 $term_reference = $this->normalize_term_reference($term);
                 if ($term_reference === '') {
-                    throw new RuntimeException(sprintf('`taxonomies.%s` に空の値が含まれています。', $taxonomy_key));
+                    throw new RuntimeException(sprintf('`taxonomies.%s` に空の値が含まれています。', sanitize_key($taxonomy_key)));
                 }
 
                 $normalized_terms[] = $term_reference;

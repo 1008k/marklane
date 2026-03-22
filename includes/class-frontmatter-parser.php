@@ -1,5 +1,9 @@
 <?php
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 use Symfony\Component\Yaml\Yaml;
 
 final class HMI_Frontmatter_Parser
@@ -45,6 +49,7 @@ final class HMI_Frontmatter_Parser
         try {
             $frontmatter = Yaml::parse($matches[1]);
         } catch (Throwable $throwable) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Previous exception is attached for debugging and is not rendered directly.
             throw new RuntimeException('YAML の構文が不正です。', 0, $throwable);
         }
 

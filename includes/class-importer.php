@@ -1,5 +1,9 @@
 <?php
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 final class HMI_Importer
 {
     private HMI_Frontmatter_Parser $parser;
@@ -72,7 +76,9 @@ final class HMI_Importer
             $frontmatter = $this->validator->validate($parsed['frontmatter'], $this->whitelist, $logger);
 
             if (!post_type_exists($frontmatter['postType'])) {
-                throw new RuntimeException(sprintf('投稿タイプ `%s` が存在しません。', $frontmatter['postType']));
+                throw new RuntimeException(
+                    sprintf('投稿タイプ `%s` が存在しません。', sanitize_key((string) $frontmatter['postType']))
+                );
             }
 
             $conversion = $this->converter->convert($parsed['markdown']);
@@ -176,7 +182,7 @@ final class HMI_Importer
 
         $error_code = isset($uploaded_file['error']) ? (int) $uploaded_file['error'] : UPLOAD_ERR_OK;
         if ($error_code !== UPLOAD_ERR_OK) {
-            throw new RuntimeException(sprintf('ファイルアップロードに失敗しました。エラーコード: %d', $error_code));
+            throw new RuntimeException(sprintf('ファイルアップロードに失敗しました。エラーコード: %d', absint($error_code)));
         }
 
         if (strtolower((string) pathinfo((string) $uploaded_file['name'], PATHINFO_EXTENSION)) !== 'md') {
@@ -233,7 +239,9 @@ final class HMI_Importer
 
         if (!is_array($upload) || isset($upload['error'])) {
             $message = is_array($upload) && isset($upload['error']) ? (string) $upload['error'] : 'Markdown ファイルの保存に失敗しました。';
-            throw new RuntimeException($message);
+            $safe_message = sanitize_text_field($message);
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is handled server-side and not rendered directly.
+            throw new RuntimeException($safe_message);
         }
 
         $attachment_id = wp_insert_attachment(
@@ -271,7 +279,9 @@ final class HMI_Importer
         foreach ($resolved_terms as $taxonomy => $term_ids) {
             $result = wp_set_object_terms($post_id, $term_ids, $taxonomy, false);
             if (is_wp_error($result)) {
-                throw new RuntimeException(sprintf('タクソノミー `%s` の保存に失敗しました。', $taxonomy));
+                $safe_taxonomy = sanitize_key($taxonomy);
+                // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is handled server-side and not rendered directly.
+                throw new RuntimeException(sprintf('タクソノミー `%s` の保存に失敗しました。', $safe_taxonomy));
             }
         }
 

@@ -1,5 +1,9 @@
 <?php
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 final class HMI_Post_Mapper
 {
     /**
@@ -72,11 +76,17 @@ final class HMI_Post_Mapper
 
         foreach ($taxonomy_slugs as $taxonomy => $slugs) {
             if (!taxonomy_exists($taxonomy)) {
-                throw new RuntimeException(sprintf('タクソノミー `%s` が存在しません。', $taxonomy));
+                throw new RuntimeException(sprintf('タクソノミー `%s` が存在しません。', sanitize_key($taxonomy)));
             }
 
             if (!is_object_in_taxonomy($post_type, $taxonomy)) {
-                throw new RuntimeException(sprintf('投稿タイプ `%s` はタクソノミー `%s` をサポートしていません。', $post_type, $taxonomy));
+                throw new RuntimeException(
+                    sprintf(
+                        '投稿タイプ `%s` はタクソノミー `%s` をサポートしていません。',
+                        sanitize_key($post_type),
+                        sanitize_key($taxonomy)
+                    )
+                );
             }
 
             $term_ids = array();
@@ -91,12 +101,24 @@ final class HMI_Post_Mapper
 
                         $term = $this->create_term($reference, $taxonomy, $logger);
                     } else {
-                        throw new RuntimeException(sprintf('ターム `%s` はタクソノミー `%s` に存在しません。', $reference, $taxonomy));
+                        $safe_reference = sanitize_text_field($reference);
+                        $safe_taxonomy = sanitize_key($taxonomy);
+                        // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is handled server-side and not rendered directly.
+                        throw new RuntimeException(
+                            sprintf(
+                                'ターム `%s` はタクソノミー `%s` に存在しません。',
+                                $safe_reference,
+                                $safe_taxonomy
+                            )
+                        );
+                        // phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped
                     }
                 }
 
                 if (!$term || is_wp_error($term)) {
-                    throw new RuntimeException(sprintf('ターム `%s` の解決に失敗しました。', $reference));
+                    $safe_reference = sanitize_text_field($reference);
+                    // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is handled server-side and not rendered directly.
+                    throw new RuntimeException(sprintf('ターム `%s` の解決に失敗しました。', $safe_reference));
                 }
 
                 $term_ids[] = (int) $term->term_id;
@@ -147,19 +169,33 @@ final class HMI_Post_Mapper
         $name = trim($reference);
         $slug = sanitize_title($name);
         if ($name === '' || $slug === '') {
-            throw new RuntimeException(sprintf('ターム `%s` の値が不正です。', $reference));
+            $safe_reference = sanitize_text_field($reference);
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is handled server-side and not rendered directly.
+            throw new RuntimeException(sprintf('ターム `%s` の値が不正です。', $safe_reference));
         }
 
         $result = wp_insert_term($name, $taxonomy, array('slug' => $slug));
         if (is_wp_error($result)) {
             $message = method_exists($result, 'get_error_message') ? $result->get_error_message() : '不明なエラー';
-            throw new RuntimeException(sprintf('ターム `%s` の作成に失敗しました。%s', $reference, $message));
+            $safe_reference = sanitize_text_field($reference);
+            $safe_message = sanitize_text_field($message);
+            // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is handled server-side and not rendered directly.
+            throw new RuntimeException(
+                sprintf(
+                    'ターム `%s` の作成に失敗しました。%s',
+                    $safe_reference,
+                    $safe_message
+                )
+            );
+            // phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped
         }
 
         $term_id = isset($result['term_id']) ? (int) $result['term_id'] : 0;
         $term = get_term($term_id, $taxonomy);
         if (!$term || is_wp_error($term)) {
-            throw new RuntimeException(sprintf('作成したターム `%s` を取得できません。', $reference));
+            $safe_reference = sanitize_text_field($reference);
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is handled server-side and not rendered directly.
+            throw new RuntimeException(sprintf('作成したターム `%s` を取得できません。', $safe_reference));
         }
 
         $logger->warning(sprintf('ターム `%s` をタクソノミー `%s` に新規作成しました。', $name, $taxonomy));

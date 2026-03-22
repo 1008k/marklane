@@ -1,5 +1,9 @@
 <?php
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 final class HMI_Admin_Page
 {
     private HMI_Importer $importer;
@@ -28,7 +32,7 @@ final class HMI_Admin_Page
     public function render_page(): void
     {
         if (!$this->current_user_can_import()) {
-            wp_die(esc_html__('You do not have permission to access this page.', 'hmi'));
+            wp_die(esc_html__('You do not have permission to access this page.', 'markdown-importer-uploader'));
         }
 
         wp_enqueue_media();
@@ -329,11 +333,15 @@ final class HMI_Admin_Page
 
     private function is_form_submission(): bool
     {
-        return isset($_POST['hmi_submit_import']) && $_SERVER['REQUEST_METHOD'] === 'POST';
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Request method inspection does not mutate data.
+        return isset($_POST['hmi_submit_import'])
+            && isset($_SERVER['REQUEST_METHOD'])
+            && sanitize_text_field(wp_unslash((string) $_SERVER['REQUEST_METHOD'])) === 'POST';
     }
 
     private function read_status_mode(): string
     {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in render_page() before this helper is called.
         $status_mode = isset($_POST['hmi_status_mode']) ? sanitize_key(wp_unslash((string) $_POST['hmi_status_mode'])) : 'frontmatter';
 
         if (!in_array($status_mode, array('frontmatter', 'draft', 'publish'), true)) {
@@ -365,17 +373,17 @@ final class HMI_Admin_Page
     private function build_summary_message(array $result): string
     {
         if (!empty($result['dry_run'])) {
-            return esc_html__('Dry Run の結果を表示しています。', 'hmi');
+            return esc_html__('Dry Run の結果を表示しています。', 'markdown-importer-uploader');
         }
 
         if (($result['action'] ?? '') === 'update') {
-            $message = esc_html__('投稿を更新しました。', 'hmi');
+            $message = esc_html__('投稿を更新しました。', 'markdown-importer-uploader');
         } elseif (($result['action'] ?? '') === 'create') {
-            $message = esc_html__('新規投稿を作成しました。', 'hmi');
+            $message = esc_html__('新規投稿を作成しました。', 'markdown-importer-uploader');
         } elseif (($result['action'] ?? '') === 'no_change') {
-            $message = esc_html__('変更がないため保存をスキップしました。', 'hmi');
+            $message = esc_html__('変更がないため保存をスキップしました。', 'markdown-importer-uploader');
         } else {
-            $message = esc_html__('処理中にエラーが発生しました。', 'hmi');
+            $message = esc_html__('処理中にエラーが発生しました。', 'markdown-importer-uploader');
         }
 
         if (empty($result['post_id'])) {
@@ -391,7 +399,7 @@ final class HMI_Admin_Page
             '%s <a href="%s">%s</a>',
             $message,
             esc_url($edit_link),
-            esc_html__('投稿を開く', 'hmi')
+            esc_html__('投稿を開く', 'markdown-importer-uploader')
         );
     }
 
@@ -449,9 +457,11 @@ final class HMI_Admin_Page
      */
     private function resolve_uploaded_file(array $cached_upload, array $selected_attachment): array
     {
+        // phpcs:disable WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce is verified in render_page(); uploaded file array is validated in assert_uploaded_file().
         $uploaded_file = isset($_FILES['hmi_markdown_file']) && is_array($_FILES['hmi_markdown_file'])
             ? $_FILES['hmi_markdown_file']
             : array();
+        // phpcs:enable WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
         if ($this->has_uploaded_file($uploaded_file)) {
             return $uploaded_file;
@@ -576,6 +586,7 @@ final class HMI_Admin_Page
      */
     private function get_requested_attachment(): array
     {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in render_page() before this helper is called.
         $attachment_id = isset($_POST['hmi_attachment_id']) ? absint(wp_unslash((string) $_POST['hmi_attachment_id'])) : 0;
         if ($attachment_id <= 0) {
             return array();

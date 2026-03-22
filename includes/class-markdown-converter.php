@@ -1,5 +1,9 @@
 <?php
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 use League\CommonMark\GithubFlavoredMarkdownConverter;
 
 final class HMI_Markdown_Converter
