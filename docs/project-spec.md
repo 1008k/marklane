@@ -60,9 +60,9 @@
 
 ## 7. 投稿との関連付け
 - 投稿と元 `.md` ファイルは以下の投稿メタで関連付ける
-- `_happas_md_attachment_id`
-- `_happas_md_source_hash`
-- `_happas_md_imported_at`
+- `_mui_markdown_attachment_id`
+- `_mui_markdown_source_hash`
+- `_mui_markdown_imported_at`
 - `source_hash` は、UTF-8 として読めたファイル全文を `LF` に正規化したうえで計算した `SHA-256` とする
 - 同一投稿に対して `source_hash` が前回値と一致する場合は、保存処理をスキップして「変更なし」としてログを出す
 
@@ -101,7 +101,7 @@
 - `status`: `draft` または `publish` のみ許可。未指定時は `draft`
 - `date`: 将来拡張用として受理は可能だが、MVP では保存せず警告を出す
 - `meta`: 既存カスタムフィールドへ保存する連想配列。MVP では scalar 値のみ許可する
-- `taxonomies`: 既存タクソノミーへ割り当てる連想配列。各値は slug の配列のみ許可する
+- `taxonomies`: 既存タクソノミーへ割り当てる連想配列。各値は文字列配列のみ許可し、実行時は slug 一致を優先し、見つからない場合のみ名前の完全一致を試す
 
 ### 8.5 Frontmatter 例
 ```yaml
@@ -168,20 +168,22 @@ taxonomies:
 ## 12. インポート処理仕様
 
 ### 12.1 全体フロー
-1. `.md` ファイルをアップロードする
-2. attachment として保存する
-3. frontmatter を抽出する
-4. YAML をパースする
-5. 本文 Markdown を抽出する
-6. Markdown を HTML に変換する
-7. HTML をサニタイズする
-8. 保存対象の投稿タイプ、メタキー、タクソノミー、タームを事前検証する
-9. `category` と `post_tag` の不足タームがあれば、本実行時のみ新規作成する
-10. `slug + post_type` による既存投稿判定を行う
-11. 新規作成または更新を実行する
-12. カテゴリ、タグ、タクソノミー、メタを保存する
-13. attachment ID、source hash、imported at を投稿メタへ保存する
-14. ログを表示する
+1. `.md` ファイルをアップロード、またはメディアライブラリから既存 Markdown attachment を選択する
+2. frontmatter を抽出する
+3. YAML をパースする
+4. 本文 Markdown を抽出する
+5. Markdown を HTML に変換する
+6. HTML をサニタイズする
+7. 保存対象の投稿タイプ、メタキー、タクソノミー、タームを事前検証する
+8. `category` と `post_tag` の不足タームがあれば、本実行時のみ新規作成する
+9. `slug + post_type` による既存投稿判定を行う
+10. `source_hash` を比較し、変更なしなら保存をスキップする
+11. Dry Run の場合はここで終了し、保存予定内容とログだけを返す
+12. 本実行で新規アップロードファイルの場合のみ attachment として保存する
+13. 新規作成または更新を実行する
+14. カテゴリ、タグ、タクソノミー、メタを保存する
+15. attachment ID、source hash、imported at を投稿メタへ保存する
+16. ログを表示する
 
 ### 12.2 更新判定
 - 更新判定キーは `slug + post_type` とする
@@ -210,9 +212,11 @@ taxonomies:
 
 ## 13. 管理画面仕様
 - メニューは `ツール > Markdown Upload Importer` とする
-- 画面項目は `.md` ファイル選択、投稿ステータス選択、既存 slug 更新の有無、Dry Run 実行チェック、実行ボタン、実行ログ表示領域とする
+- 画面項目は、ドラッグドロップ領域、メディアライブラリ起動ボタン、既存 Markdown attachment 選択、投稿ステータス選択、既存 slug 更新の有無、Dry Run 実行チェック、実行ボタン、実行結果表示領域とする
 - 投稿ステータス選択には `frontmatter の値を使う`, `draft`, `publish` を用意する
 - Dry Run は実保存を行わず、作成予定または更新予定、タイトル、slug、投稿タイプ、カテゴリ、タクソノミー、タグ、保存予定メタ、エラー、警告を表示する
+- Dry Run の直後は、直前に読み込んだ Markdown を同じ画面内で再利用できるようにする
+- 実行結果は WordPress 標準 notice スタイルを使いつつ、プラグイン画面内の結果領域に表示する
 - 既存 slug 更新を無効にした状態で既存投稿が見つかった場合は、上書きせずエラーを返す
 
 ## 14. エラー・警告仕様
@@ -267,13 +271,13 @@ happas-markdown-importer/
 ```
 
 ### 16.2 クラス責務
-- `HMI_Admin_Page`: 管理画面表示、フォーム処理、実行結果表示
-- `HMI_Importer`: インポート全体の制御、新規作成または更新判定、保存処理の呼び出し
-- `HMI_Frontmatter_Parser`: frontmatter 抽出、YAML パース
-- `HMI_Markdown_Converter`: Markdown から HTML への変換
-- `HMI_Post_Mapper`: frontmatter と WordPress 投稿データのマッピング、カテゴリ、タグ、タクソノミー、メタの反映
-- `HMI_Validator`: 必須項目チェック、ホワイトリスト判定、整合性検証
-- `HMI_Logger`: エラー、警告、成功メッセージの管理
+- `MUI_Admin_Page`: 管理画面表示、フォーム処理、実行結果表示
+- `MUI_Importer`: インポート全体の制御、新規作成または更新判定、保存処理の呼び出し
+- `MUI_Frontmatter_Parser`: frontmatter 抽出、YAML パース
+- `MUI_Markdown_Converter`: Markdown から HTML への変換
+- `MUI_Post_Mapper`: frontmatter と WordPress 投稿データのマッピング、カテゴリ、タグ、タクソノミー、メタの反映
+- `MUI_Validator`: 必須項目チェック、ホワイトリスト判定、整合性検証
+- `MUI_Logger`: エラー、警告、成功メッセージの管理
 
 ## 17. 非機能要件
 - 保守しやすい責務分離になっていること
@@ -283,10 +287,10 @@ happas-markdown-importer/
 - 外部通信や権限追加の有無を説明できること
 
 ## 18. テスト方針
-- `HMI_Frontmatter_Parser` では frontmatter 抽出、UTF-8 検証、YAML エラーを単体テストする
-- `HMI_Validator` では必須項目、ホワイトリスト、taxonomy 競合ルール、status 制約を単体テストする
-- `HMI_Post_Mapper` では frontmatter から WordPress 保存データへの変換を単体テストする
-- `HMI_Importer` では `slug + post_type` による新規作成、更新、重複検出、Dry Run を統合テストする
+- `MUI_Frontmatter_Parser` では frontmatter 抽出、UTF-8 検証、YAML エラーを単体テストする
+- `MUI_Validator` では必須項目、ホワイトリスト、taxonomy 競合ルール、status 制約を単体テストする
+- `MUI_Post_Mapper` では frontmatter から WordPress 保存データへの変換を単体テストする
+- `MUI_Importer` では `slug + post_type` による新規作成、更新、重複検出、Dry Run を統合テストする
 - 管理画面は nonce、権限チェック、保存結果表示を手動確認または WordPress 統合テストで検証する
 
 ## 19. MVP 範囲

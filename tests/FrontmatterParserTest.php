@@ -6,7 +6,7 @@ final class FrontmatterParserTest extends TestCase
 {
     public function test_it_parses_frontmatter_and_markdown(): void
     {
-        $parser = new HMI_Frontmatter_Parser();
+        $parser = new MUI_Frontmatter_Parser();
         $result = $parser->parse_string(
             <<<MD
             ---
@@ -27,7 +27,7 @@ final class FrontmatterParserTest extends TestCase
 
     public function test_it_rejects_missing_frontmatter(): void
     {
-        $parser = new HMI_Frontmatter_Parser();
+        $parser = new MUI_Frontmatter_Parser();
 
         $this->expectException(RuntimeException::class);
         $parser->parse_string("# Missing\n");

@@ -6,8 +6,8 @@ final class ValidatorTest extends TestCase
 {
     public function test_it_merges_category_and_taxonomies_category_without_error(): void
     {
-        $validator = new HMI_Validator();
-        $logger = new HMI_Logger();
+        $validator = new MUI_Validator();
+        $logger = new MUI_Logger();
 
         $frontmatter = $validator->validate(
             array(

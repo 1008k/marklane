@@ -4,12 +4,12 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-final class HMI_Importer
+final class MUI_Importer
 {
-    private HMI_Frontmatter_Parser $parser;
-    private HMI_Markdown_Converter $converter;
-    private HMI_Validator $validator;
-    private HMI_Post_Mapper $mapper;
+    private MUI_Frontmatter_Parser $parser;
+    private MUI_Markdown_Converter $converter;
+    private MUI_Validator $validator;
+    private MUI_Post_Mapper $mapper;
 
     /**
      * @var array{post_types: array<int, string>, meta_keys: array<int, string>, taxonomies: array<int, string>}
@@ -20,10 +20,10 @@ final class HMI_Importer
      * @param array{post_types: array<int, string>, meta_keys: array<int, string>, taxonomies: array<int, string>} $whitelist
      */
     public function __construct(
-        HMI_Frontmatter_Parser $parser,
-        HMI_Markdown_Converter $converter,
-        HMI_Validator $validator,
-        HMI_Post_Mapper $mapper,
+        MUI_Frontmatter_Parser $parser,
+        MUI_Markdown_Converter $converter,
+        MUI_Validator $validator,
+        MUI_Post_Mapper $mapper,
         array $whitelist
     ) {
         $this->parser = $parser;
@@ -58,7 +58,7 @@ final class HMI_Importer
      */
     public function process(array $uploaded_file, array $options): array
     {
-        $logger = new HMI_Logger();
+        $logger = new MUI_Logger();
         $dry_run = !empty($options['dry_run']);
         $allow_update = !empty($options['allow_update']);
         $status_mode = isset($options['status_mode']) ? (string) $options['status_mode'] : 'frontmatter';
@@ -98,7 +98,7 @@ final class HMI_Importer
             $preview = $this->build_preview($mapping, $resolved_terms, $existing_post);
 
             if ($existing_post instanceof WP_Post) {
-                $previous_hash = (string) get_post_meta($existing_post->ID, '_happas_md_source_hash', true);
+                $previous_hash = (string) get_post_meta($existing_post->ID, '_mui_markdown_source_hash', true);
                 if ($previous_hash !== '' && hash_equals($previous_hash, $source_hash)) {
                     $logger->warning('`source_hash` が前回と同一のため、保存をスキップしました。');
 
@@ -289,9 +289,10 @@ final class HMI_Importer
             update_post_meta($post_id, $key, $value);
         }
 
-        update_post_meta($post_id, '_happas_md_attachment_id', $attachment_id);
-        update_post_meta($post_id, '_happas_md_source_hash', $source_hash);
-        update_post_meta($post_id, '_happas_md_imported_at', current_time('mysql', true));
+        $imported_at = current_time('mysql', true);
+        update_post_meta($post_id, '_mui_markdown_attachment_id', $attachment_id);
+        update_post_meta($post_id, '_mui_markdown_source_hash', $source_hash);
+        update_post_meta($post_id, '_mui_markdown_imported_at', $imported_at);
 
         return (int) $post_id;
     }
@@ -314,4 +315,5 @@ final class HMI_Importer
             'meta' => $mapping['meta'],
         );
     }
+
 }

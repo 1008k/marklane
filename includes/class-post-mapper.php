@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-final class HMI_Post_Mapper
+final class MUI_Post_Mapper
 {
     /**
      * @param array<string, mixed> $frontmatter
@@ -70,7 +70,7 @@ final class HMI_Post_Mapper
      * @param array<string, array<int, string>> $taxonomy_slugs
      * @return array<string, array<int, int>>
      */
-    public function resolve_terms(array $taxonomy_slugs, string $post_type, bool $allow_create, HMI_Logger $logger): array
+    public function resolve_terms(array $taxonomy_slugs, string $post_type, bool $allow_create, MUI_Logger $logger): array
     {
         $resolved = array();
 
@@ -164,7 +164,7 @@ final class HMI_Post_Mapper
     /**
      * @return WP_Term
      */
-    private function create_term(string $reference, string $taxonomy, HMI_Logger $logger)
+    private function create_term(string $reference, string $taxonomy, MUI_Logger $logger)
     {
         $name = trim($reference);
         $slug = sanitize_title($name);

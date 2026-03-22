@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-final class HMI_Logger
+final class MUI_Logger
 {
     /**
      * @var array<int, array{level: string, message: string}>

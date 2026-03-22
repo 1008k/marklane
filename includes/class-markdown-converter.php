@@ -6,7 +6,7 @@ if (!defined('ABSPATH')) {
 
 use League\CommonMark\GithubFlavoredMarkdownConverter;
 
-final class HMI_Markdown_Converter
+final class MUI_Markdown_Converter
 {
     /**
      * @return array{html: string, warnings: array<int, string>}

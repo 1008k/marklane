@@ -6,7 +6,7 @@ if (!defined('ABSPATH')) {
 
 use Symfony\Component\Yaml\Yaml;
 
-final class HMI_Frontmatter_Parser
+final class MUI_Frontmatter_Parser
 {
     /**
      * @return array{frontmatter: array<string, mixed>, markdown: string, normalized_source: string}

@@ -4,11 +4,11 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-final class HMI_Admin_Page
+final class MUI_Admin_Page
 {
-    private HMI_Importer $importer;
+    private MUI_Importer $importer;
 
-    public function __construct(HMI_Importer $importer)
+    public function __construct(MUI_Importer $importer)
     {
         $this->importer = $importer;
     }
@@ -24,7 +24,7 @@ final class HMI_Admin_Page
             'Markdown Upload Importer',
             'Markdown Upload Importer',
             'edit_others_posts',
-            'hmi-markdown-upload-importer',
+            'mui-markdown-upload-importer',
             array($this, 'render_page')
         );
     }
@@ -43,7 +43,7 @@ final class HMI_Admin_Page
         $selected_attachment = $this->get_requested_attachment();
 
         if ($this->is_form_submission()) {
-            check_admin_referer('hmi_import_markdown', 'hmi_nonce');
+            check_admin_referer('mui_import_markdown', 'mui_nonce');
 
             $status_mode = $this->read_status_mode();
             $uploaded_file = $this->resolve_uploaded_file($cached_upload, $selected_attachment);
@@ -56,8 +56,8 @@ final class HMI_Admin_Page
             $result = $this->importer->process(
                 $uploaded_file,
                 array(
-                    'dry_run' => !empty($_POST['hmi_dry_run']),
-                    'allow_update' => !empty($_POST['hmi_allow_update']),
+                    'dry_run' => !empty($_POST['mui_dry_run']),
+                    'allow_update' => !empty($_POST['mui_allow_update']),
                     'status_mode' => $status_mode,
                 )
             );
@@ -85,21 +85,21 @@ final class HMI_Admin_Page
             <?php endif; ?>
 
             <form method="post" enctype="multipart/form-data">
-                <?php wp_nonce_field('hmi_import_markdown', 'hmi_nonce'); ?>
+                <?php wp_nonce_field('mui_import_markdown', 'mui_nonce'); ?>
                 <table class="form-table" role="presentation">
                     <tbody>
                         <tr>
-                            <th scope="row"><label for="hmi_markdown_file">Markdown ファイル</label></th>
+                            <th scope="row"><label for="mui_markdown_file">Markdown ファイル</label></th>
                             <td>
-                                <div id="hmi-dropzone" style="border:2px dashed #8c8f94; border-radius:8px; padding:24px; text-align:center; background:#fff; max-width:640px;">
+                                <div id="mui-dropzone" style="border:2px dashed #8c8f94; border-radius:8px; padding:24px; text-align:center; background:#fff; max-width:640px;">
                                     <p style="margin:0 0 8px; font-weight:600;">ここに `.md` ファイルをドラッグドロップ</p>
-                                    <p id="hmi-dropzone-filename" data-default-message="<?php echo esc_attr($dropzone_message); ?>" style="margin:0 0 12px; color:#50575e;"><?php echo esc_html($dropzone_message); ?></p>
-                                    <button type="button" class="button" id="hmi-select-file">メディアライブラリを開く</button>
-                                    <input type="hidden" id="hmi_attachment_id" name="hmi_attachment_id" value="<?php echo esc_attr((string) $selected_attachment_id); ?>">
+                                    <p id="mui-dropzone-filename" data-default-message="<?php echo esc_attr($dropzone_message); ?>" style="margin:0 0 12px; color:#50575e;"><?php echo esc_html($dropzone_message); ?></p>
+                                    <button type="button" class="button" id="mui-select-file">メディアライブラリを開く</button>
+                                    <input type="hidden" id="mui_attachment_id" name="mui_attachment_id" value="<?php echo esc_attr((string) $selected_attachment_id); ?>">
                                     <input
                                         type="file"
-                                        id="hmi_markdown_file"
-                                        name="hmi_markdown_file"
+                                        id="mui_markdown_file"
+                                        name="mui_markdown_file"
                                         accept=".md,text/markdown,text/plain"
                                         style="position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;"
                                     >
@@ -116,9 +116,9 @@ final class HMI_Admin_Page
                             </td>
                         </tr>
                         <tr>
-                            <th scope="row"><label for="hmi_status_mode">投稿ステータス</label></th>
+                            <th scope="row"><label for="mui_status_mode">投稿ステータス</label></th>
                             <td>
-                                <select id="hmi_status_mode" name="hmi_status_mode">
+                                <select id="mui_status_mode" name="mui_status_mode">
                                     <option value="frontmatter" <?php selected($status_mode, 'frontmatter'); ?>>frontmatter の値を使う</option>
                                     <option value="draft" <?php selected($status_mode, 'draft'); ?>>draft</option>
                                     <option value="publish" <?php selected($status_mode, 'publish'); ?>>publish</option>
@@ -129,7 +129,7 @@ final class HMI_Admin_Page
                             <th scope="row">既存投稿の更新</th>
                             <td>
                                 <label>
-                                    <input type="checkbox" name="hmi_allow_update" value="1" <?php checked(!empty($_POST['hmi_allow_update'])); ?>>
+                                    <input type="checkbox" name="mui_allow_update" value="1" <?php checked(!empty($_POST['mui_allow_update'])); ?>>
                                     既存 slug が見つかった場合に更新する
                                 </label>
                             </td>
@@ -138,31 +138,31 @@ final class HMI_Admin_Page
                             <th scope="row">Dry Run</th>
                             <td>
                                 <label>
-                                    <input type="checkbox" name="hmi_dry_run" value="1" <?php checked(!empty($_POST['hmi_dry_run'])); ?>>
+                                    <input type="checkbox" name="mui_dry_run" value="1" <?php checked(!empty($_POST['mui_dry_run'])); ?>>
                                     実際には保存せず、予定内容だけ確認する
                                 </label>
                             </td>
                         </tr>
                     </tbody>
                 </table>
-                <?php submit_button('実行', 'primary', 'hmi_submit_import'); ?>
+                <?php submit_button('実行', 'primary', 'mui_submit_import'); ?>
             </form>
 
             <?php if (is_array($result)) : ?>
                 <hr style="margin:24px 0;">
-                <section aria-labelledby="hmi-results-heading">
-                    <h2 id="hmi-results-heading">実行結果</h2>
+                <section aria-labelledby="mui-results-heading">
+                    <h2 id="mui-results-heading">実行結果</h2>
                     <?php $this->render_result($result); ?>
                 </section>
             <?php endif; ?>
         </div>
         <script>
         (() => {
-            const input = document.getElementById('hmi_markdown_file');
-            const dropzone = document.getElementById('hmi-dropzone');
-            const button = document.getElementById('hmi-select-file');
-            const filename = document.getElementById('hmi-dropzone-filename');
-            const attachmentId = document.getElementById('hmi_attachment_id');
+            const input = document.getElementById('mui_markdown_file');
+            const dropzone = document.getElementById('mui-dropzone');
+            const button = document.getElementById('mui-select-file');
+            const filename = document.getElementById('mui-dropzone-filename');
+            const attachmentId = document.getElementById('mui_attachment_id');
             let mediaFrame = null;
 
             if (!input || !dropzone || !button || !filename || !attachmentId) {
@@ -334,7 +334,7 @@ final class HMI_Admin_Page
     private function is_form_submission(): bool
     {
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Request method inspection does not mutate data.
-        return isset($_POST['hmi_submit_import'])
+        return isset($_POST['mui_submit_import'])
             && isset($_SERVER['REQUEST_METHOD'])
             && sanitize_text_field(wp_unslash((string) $_SERVER['REQUEST_METHOD'])) === 'POST';
     }
@@ -342,7 +342,7 @@ final class HMI_Admin_Page
     private function read_status_mode(): string
     {
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in render_page() before this helper is called.
-        $status_mode = isset($_POST['hmi_status_mode']) ? sanitize_key(wp_unslash((string) $_POST['hmi_status_mode'])) : 'frontmatter';
+        $status_mode = isset($_POST['mui_status_mode']) ? sanitize_key(wp_unslash((string) $_POST['mui_status_mode'])) : 'frontmatter';
 
         if (!in_array($status_mode, array('frontmatter', 'draft', 'publish'), true)) {
             return 'frontmatter';
@@ -458,8 +458,8 @@ final class HMI_Admin_Page
     private function resolve_uploaded_file(array $cached_upload, array $selected_attachment): array
     {
         // phpcs:disable WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce is verified in render_page(); uploaded file array is validated in assert_uploaded_file().
-        $uploaded_file = isset($_FILES['hmi_markdown_file']) && is_array($_FILES['hmi_markdown_file'])
-            ? $_FILES['hmi_markdown_file']
+        $uploaded_file = isset($_FILES['mui_markdown_file']) && is_array($_FILES['mui_markdown_file'])
+            ? $_FILES['mui_markdown_file']
             : array();
         // phpcs:enable WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
@@ -511,7 +511,7 @@ final class HMI_Admin_Page
      */
     private function get_cached_upload(): array
     {
-        $cached_upload = get_user_meta(get_current_user_id(), 'hmi_cached_upload', true);
+        $cached_upload = get_user_meta(get_current_user_id(), 'mui_cached_upload', true);
 
         if (!is_array($cached_upload)) {
             return array();
@@ -539,7 +539,7 @@ final class HMI_Admin_Page
             return;
         }
 
-        $cache_dir = trailingslashit($upload_dir['basedir']) . 'hmi-pending';
+        $cache_dir = trailingslashit($upload_dir['basedir']) . 'mui-pending';
         if (!wp_mkdir_p($cache_dir)) {
             return;
         }
@@ -562,7 +562,7 @@ final class HMI_Admin_Page
 
         update_user_meta(
             get_current_user_id(),
-            'hmi_cached_upload',
+            'mui_cached_upload',
             array(
                 'name' => isset($uploaded_file['name']) ? (string) $uploaded_file['name'] : basename($cached_path),
                 'path' => $cached_path,
@@ -573,12 +573,12 @@ final class HMI_Admin_Page
 
     private function clear_cached_upload(): void
     {
-        $cached_upload = get_user_meta(get_current_user_id(), 'hmi_cached_upload', true);
+        $cached_upload = get_user_meta(get_current_user_id(), 'mui_cached_upload', true);
         if (is_array($cached_upload) && !empty($cached_upload['path']) && is_string($cached_upload['path']) && file_exists($cached_upload['path'])) {
             wp_delete_file($cached_upload['path']);
         }
 
-        delete_user_meta(get_current_user_id(), 'hmi_cached_upload');
+        delete_user_meta(get_current_user_id(), 'mui_cached_upload');
     }
 
     /**
@@ -587,7 +587,7 @@ final class HMI_Admin_Page
     private function get_requested_attachment(): array
     {
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in render_page() before this helper is called.
-        $attachment_id = isset($_POST['hmi_attachment_id']) ? absint(wp_unslash((string) $_POST['hmi_attachment_id'])) : 0;
+        $attachment_id = isset($_POST['mui_attachment_id']) ? absint(wp_unslash((string) $_POST['mui_attachment_id'])) : 0;
         if ($attachment_id <= 0) {
             return array();
         }

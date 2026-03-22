@@ -1,18 +1,19 @@
 # Markdown Upload Importer
 
-Markdown ファイルを WordPress に取り込み、YAML frontmatter をもとに投稿を新規作成または更新するための `docs-first` なプラグインプロジェクトです。
-現時点では実装より先に、対象範囲、運用ルール、受け入れ条件を固めることを優先します。
+Markdown ファイルを WordPress に取り込み、YAML frontmatter をもとに投稿を新規作成または更新するための WordPress プラグインです。
+単一ファイルのインポート、Dry Run、既存投稿更新、カテゴリ・タグ連携を管理画面から扱えます。
 
 ## Overview
 - 主用途は、AI やコーディングエージェントが生成した記事用 Markdown を WordPress へ安全に流し込むこと
 - 対象は Happas blog の運用効率化だが、仕様は WordPress の既存投稿タイプや既存タクソノミーにも拡張できる形で整理する
 - 本プロジェクトはインポーター専用であり、投稿タイプ定義やメディア自動取得のような周辺機能は MVP に含めない
+- 管理画面では、ドラッグドロップ、メディアライブラリ選択、Dry Run 後の同一ファイル再利用をサポートする
 
 ## Current Status
+- MVP 実装済み
 - 仕様の正本は `docs/project-spec.md`
 - 実装判断の基準は `docs/coding-rules.md`
-- 初回の前提と未確定事項は `docs/initial-brief.md`
-- 詳細ドラフトは `仕様書ドラフト.md` に残し、必要事項は順次正本へ取り込む
+- 初回の背景メモは `docs/initial-brief.md`
 
 ## Planned Stack
 - 想定カテゴリ: WordPress プラグイン
@@ -22,6 +23,7 @@ Markdown ファイルを WordPress に取り込み、YAML frontmatter をもと�
 
 ## Scope
 - 単一の UTF-8 Markdown ファイルをアップロードして取り込む
+- メディアライブラリ上の既存 Markdown attachment からも取り込める
 - frontmatter の `title`, `slug`, `excerpt`, `status`, `meta`, `taxonomies` などを既存 WordPress データへマッピングする
 - `slug + post_type` を基準に新規作成または更新する
 - `category` と `post_tag` は未存在ならインポート時に新規作成する
@@ -37,13 +39,28 @@ Markdown ファイルを WordPress に取り込み、YAML frontmatter をもと�
 1. WordPress のプラグインディレクトリにこのリポジトリを配置する
 2. ルートで `composer install` を実行する
 3. WordPress 管理画面で `Markdown Upload Importer` を有効化する
-4. `ツール > Markdown Upload Importer` から `.md` ファイルを取り込む
+4. `ツール > Markdown Upload Importer` から `.md` ファイルをドラッグドロップするか、メディアライブラリから Markdown を選んで取り込む
 
 ## Development Commands
 - 依存インストール: `composer install`
 - 構文チェック: `Get-ChildItem -Recurse -Filter *.php | ForEach-Object { php -l $_.FullName }`
 - テスト: `vendor\\bin\\phpunit --configuration phpunit.xml.dist`
-- ビルド: 現時点では不要。PHP のみで構成し、配布時は `composer install --no-dev` を使う
+- 配布準備: `composer install --no-dev`
+
+## Distribution
+1. 配布用ディレクトリ `dist/markdown-upload-importer` を作り直す
+2. `plugin.php`, `composer.json`, `composer.lock`, `readme.txt`, `includes/`, `vendor/` をコピーする
+3. `dist/markdown-upload-importer/plugin.php` の `Plugin Name` と `Text Domain` を確認する
+4. 必要なら `dist/markdown-upload-importer.zip` を作る
+
+PowerShell 例:
+```powershell
+Remove-Item .\dist\markdown-upload-importer -Recurse -Force -ErrorAction SilentlyContinue
+New-Item .\dist\markdown-upload-importer -ItemType Directory | Out-Null
+Copy-Item .\plugin.php,.\composer.json,.\composer.lock,.\readme.txt .\dist\markdown-upload-importer\
+Copy-Item .\includes .\vendor .\dist\markdown-upload-importer\ -Recurse
+Compress-Archive -Path .\dist\markdown-upload-importer -DestinationPath .\dist\markdown-upload-importer.zip -Force
+```
 
 ## Repository Layout
 - `README.md` : プロジェクト概要と現時点の前提

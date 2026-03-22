@@ -95,14 +95,14 @@ if (!function_exists('is_object_in_taxonomy')) {
 if (!function_exists('get_term_by')) {
     function get_term_by(string $field, string $value, string $taxonomy)
     {
-        global $hmi_test_terms;
+        global $mui_test_terms;
 
-        if ($field === 'slug' && isset($hmi_test_terms[$taxonomy][$value])) {
-            return $hmi_test_terms[$taxonomy][$value];
+        if ($field === 'slug' && isset($mui_test_terms[$taxonomy][$value])) {
+            return $mui_test_terms[$taxonomy][$value];
         }
 
         if ($field === 'name') {
-            foreach ($hmi_test_terms[$taxonomy] ?? array() as $term) {
+            foreach ($mui_test_terms[$taxonomy] ?? array() as $term) {
                 if ($term->name === $value) {
                     return $term;
                 }
@@ -116,22 +116,22 @@ if (!function_exists('get_term_by')) {
 if (!function_exists('wp_insert_term')) {
     function wp_insert_term(string $term, string $taxonomy, array $args = array())
     {
-        global $hmi_test_terms, $hmi_test_next_term_id;
+        global $mui_test_terms, $mui_test_next_term_id;
 
         $slug = isset($args['slug']) ? (string) $args['slug'] : $term;
-        $hmi_test_next_term_id++;
-        $hmi_test_terms[$taxonomy][$slug] = new WP_Term($hmi_test_next_term_id, $slug, $taxonomy, $term);
+        $mui_test_next_term_id++;
+        $mui_test_terms[$taxonomy][$slug] = new WP_Term($mui_test_next_term_id, $slug, $taxonomy, $term);
 
-        return array('term_id' => $hmi_test_next_term_id);
+        return array('term_id' => $mui_test_next_term_id);
     }
 }
 
 if (!function_exists('get_term')) {
     function get_term(int $term_id, string $taxonomy)
     {
-        global $hmi_test_terms;
+        global $mui_test_terms;
 
-        foreach ($hmi_test_terms[$taxonomy] ?? array() as $term) {
+        foreach ($mui_test_terms[$taxonomy] ?? array() as $term) {
             if ($term->term_id === $term_id) {
                 return $term;
             }

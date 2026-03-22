@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-final class HMI_Validator
+final class MUI_Validator
 {
     private const REQUIRED_FIELDS = array('title', 'slug', 'category', 'subCategory', 'excerpt');
     private const ALLOWED_STATUSES = array('draft', 'publish');
@@ -14,7 +14,7 @@ final class HMI_Validator
      * @param array{post_types: array<int, string>, meta_keys: array<int, string>, taxonomies: array<int, string>} $whitelist
      * @return array<string, mixed>
      */
-    public function validate(array $frontmatter, array $whitelist, HMI_Logger $logger): array
+    public function validate(array $frontmatter, array $whitelist, MUI_Logger $logger): array
     {
         foreach (self::REQUIRED_FIELDS as $field) {
             if (!isset($frontmatter[$field]) || !is_string($frontmatter[$field]) || trim($frontmatter[$field]) === '') {
@@ -102,7 +102,7 @@ final class HMI_Validator
      * @param array{post_types: array<int, string>, meta_keys: array<int, string>, taxonomies: array<int, string>} $whitelist
      * @return array<string, scalar>
      */
-    private function validate_meta(array $frontmatter, array $whitelist, HMI_Logger $logger): array
+    private function validate_meta(array $frontmatter, array $whitelist, MUI_Logger $logger): array
     {
         if (!array_key_exists('meta', $frontmatter)) {
             return array();
@@ -139,7 +139,7 @@ final class HMI_Validator
      * @param array{post_types: array<int, string>, meta_keys: array<int, string>, taxonomies: array<int, string>} $whitelist
      * @return array<string, array<int, string>>
      */
-    private function validate_taxonomies(array $frontmatter, array $whitelist, HMI_Logger $logger): array
+    private function validate_taxonomies(array $frontmatter, array $whitelist, MUI_Logger $logger): array
     {
         if (!array_key_exists('taxonomies', $frontmatter)) {
             return array();
