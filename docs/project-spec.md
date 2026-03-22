@@ -6,7 +6,7 @@
 - プロジェクト名: `Markdown Upload Importer`
 - 想定カテゴリ: `WordPress plugin`
 - 目的: Markdown 記事を WordPress へ安全に取り込み、frontmatter をもとに既存投稿を新規作成または更新できるようにする
-- 主な対象ユーザー: Happas blog の運用者、WordPress の編集担当者
+- 主な対象ユーザー: サイト運用者、WordPress の編集担当者
 - 対象範囲: WordPress 管理画面からの単一 `.md` ファイル取り込みと、その結果確認
 
 ## 2. 成功条件
@@ -93,7 +93,7 @@
 ### 8.4 項目の意味と制約
 - `title`: 投稿タイトル。文字列必須
 - `slug`: 投稿スラッグ。更新判定にも使用する。WordPress 保存前に sanitize し、空になった場合はエラー
-- `category`: Happas 運用ルール判定に使う親カテゴリ相当の論理値。既存カテゴリの slug または名前を指定できる
+- `category`: 運用ルール判定に使う親カテゴリ相当の論理値。既存カテゴリの slug または名前を指定できる
 - `subCategory`: 実際に付与する子カテゴリ相当の論理値。既存カテゴリの slug または名前を指定できる
 - `excerpt`: 投稿抜粋。文字列必須
 - `postType`: 保存先投稿タイプ。未指定時は `post`
@@ -126,7 +126,7 @@ taxonomies:
 ```
 
 ## 9. カテゴリとタクソノミーの運用ルール
-- `category` と `subCategory` は Happas 固有ルール用の shorthand として扱う
+- `category` と `subCategory` はプロジェクト固有ルール用の shorthand として扱う
 - `category: "wordpress"` かつ `subCategory: "plugin"` の場合は、投稿に子カテゴリ `plugin` のみ付与し、親カテゴリ `wordpress` は直接付与しない
 - `taxonomies.category` は、`category` / `subCategory` と同時指定できる
 - `category` / `subCategory` と `taxonomies.category` が同時指定された場合は、`subCategory` によるカテゴリ割り当てへ `taxonomies.category` の値を追加マージする
@@ -256,7 +256,7 @@ taxonomies:
 
 ### 16.1 ディレクトリ構成
 ```text
-happas-markdown-importer/
+markdown-upload-importer/
 |- plugin.php
 |- composer.json
 |- includes/
@@ -299,7 +299,7 @@ happas-markdown-importer/
 - Markdown から HTML への変換
 - 投稿の新規作成または更新
 - `excerpt`, `slug`, `status` の反映
-- Happas の `category / subCategory` ルール対応
+- `category / subCategory` ルール対応
 - `tags` の反映
 - 既存 `postType` への対応
 - 既存 `meta / taxonomy` への対応

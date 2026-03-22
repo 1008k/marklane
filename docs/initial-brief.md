@@ -6,15 +6,15 @@
 - プロジェクト名: `Markdown Upload Importer`
 - プロジェクト種別: `WordPress plugin / Internal tool`
 - 一言でいうと: Markdown 記事を WordPress 投稿へ取り込む管理画面インポーター
-- 解決したい課題: AI が生成した Markdown 記事を、既存の WordPress 運用ルールを崩さずに再利用したい
+- 解決したい課題: Markdown 記事を、既存の WordPress 運用ルールを崩さずに再利用したい
 - 成功条件:
   - 単一 `.md` ファイルをアップロードして投稿を新規作成または更新できる
   - frontmatter の主要項目が既存投稿タイプ、既存タクソノミー、既存メタへ安全に反映される
   - Dry Run とログで、保存前後の結果と失敗理由を確認できる
 
 ## 2. 誰のためか
-- 主な利用者: Happas blog の運用者、WordPress 管理画面を使う編集担当者
-- 利用シーン: AI やコーディングエージェントが生成した記事原稿を WordPress に投入するとき
+- 主な利用者: サイトの運用者、WordPress 管理画面を使う編集担当者
+- 利用シーン: 記事原稿を WordPress に投入するとき
 - 公開範囲: `限定公開`
 
 ## 3. 今回やること / やらないこと
