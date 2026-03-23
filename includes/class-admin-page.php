@@ -264,6 +264,8 @@ final class MUI_Admin_Page
         $preview = isset($result['preview']) && is_array($result['preview']) ? $result['preview'] : array();
         $summary_type = $this->resolve_summary_notice_type($result);
         $summary_message = $this->build_summary_message($result);
+        $existing_post_id = isset($preview['existing_post_id']) ? (int) $preview['existing_post_id'] : 0;
+        $existing_post_edit_link = isset($preview['existing_post_edit_link']) ? (string) $preview['existing_post_edit_link'] : '';
         $this->render_admin_notice($summary_message, $summary_type);
         ?>
         <?php if (!empty($preview)) : ?>
@@ -272,7 +274,7 @@ final class MUI_Admin_Page
                 <tbody>
                     <tr>
                         <th>作成予定 / 更新予定</th>
-                        <td><?php echo esc_html((string) ($preview['mode'] ?? '')); ?></td>
+                        <td><?php echo esc_html((string) ($preview['mode_label'] ?? $preview['mode'] ?? '')); ?></td>
                     </tr>
                     <tr>
                         <th>タイトル</th>
@@ -290,6 +292,24 @@ final class MUI_Admin_Page
                         <th>投稿ステータス</th>
                         <td><?php echo esc_html((string) ($preview['post_status'] ?? '')); ?></td>
                     </tr>
+                    <?php if ($existing_post_id > 0) : ?>
+                        <tr>
+                            <th>更新対象の既存投稿</th>
+                            <td>
+                                <?php echo esc_html(sprintf('#%d %s', $existing_post_id, (string) ($preview['existing_post_title'] ?? ''))); ?>
+                                <?php if (!empty($preview['existing_post_status'])) : ?>
+                                    <span>(<?php echo esc_html((string) $preview['existing_post_status']); ?>)</span>
+                                <?php endif; ?>
+                                <?php if ($existing_post_edit_link !== '') : ?>
+                                    <a href="<?php echo esc_url($existing_post_edit_link); ?>"><?php echo esc_html__('投稿を開く', 'markdown-upload-importer'); ?></a>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>更新オプション</th>
+                            <td><?php echo !empty($preview['update_enabled']) ? esc_html__('有効', 'markdown-upload-importer') : esc_html__('無効', 'markdown-upload-importer'); ?></td>
+                        </tr>
+                    <?php endif; ?>
                     <tr>
                         <th>カテゴリ / タクソノミー</th>
                         <td><pre><?php echo esc_html(wp_json_encode($preview['taxonomy_slugs'] ?? array(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre></td>
@@ -357,6 +377,10 @@ final class MUI_Admin_Page
     private function resolve_summary_notice_type(array $result): string
     {
         if (!empty($result['dry_run'])) {
+            if (($result['action'] ?? '') === 'update_blocked') {
+                return 'warning';
+            }
+
             return 'info';
         }
 
@@ -373,6 +397,10 @@ final class MUI_Admin_Page
     private function build_summary_message(array $result): string
     {
         if (!empty($result['dry_run'])) {
+            if (($result['action'] ?? '') === 'update_blocked') {
+                return esc_html__('Dry Run の結果、同一 slug の既存投稿が見つかりました。更新を実行するには更新オプションを有効にしてください。', 'markdown-upload-importer');
+            }
+
             return esc_html__('Dry Run の結果を表示しています。', 'markdown-upload-importer');
         }
 

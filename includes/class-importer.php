@@ -91,11 +91,25 @@ final class MUI_Importer
             $resolved_terms = $this->mapper->resolve_terms($mapping['taxonomy_slugs'], $mapping['post']['post_type'], !$dry_run, $logger);
             $existing_post = $this->find_existing_post($mapping['post']['post_name'], $mapping['post']['post_type']);
 
+            $preview = $this->build_preview($mapping, $resolved_terms, $existing_post, $allow_update);
+
             if ($existing_post instanceof WP_Post && !$allow_update) {
+                if ($dry_run) {
+                    $logger->warning('同一 slug の既存投稿が見つかりました。更新を実行するには「既存 slug が見つかった場合に更新する」を有効にしてください。');
+
+                    return array(
+                        'success' => true,
+                        'action' => 'update_blocked',
+                        'dry_run' => true,
+                        'post_id' => (int) $existing_post->ID,
+                        'attachment_id' => 0,
+                        'preview' => $preview,
+                        'logs' => $logger->all(),
+                    );
+                }
+
                 throw new RuntimeException('同一 slug の既存投稿が見つかりました。上書きする場合は更新オプションを有効にしてください。');
             }
-
-            $preview = $this->build_preview($mapping, $resolved_terms, $existing_post);
 
             if ($existing_post instanceof WP_Post) {
                 $previous_hash = (string) get_post_meta($existing_post->ID, '_mui_markdown_source_hash', true);
@@ -302,14 +316,20 @@ final class MUI_Importer
      * @param array<string, array<int, int>> $resolved_terms
      * @return array<string, mixed>
      */
-    private function build_preview(array $mapping, array $resolved_terms, ?WP_Post $existing_post): array
+    private function build_preview(array $mapping, array $resolved_terms, ?WP_Post $existing_post, bool $allow_update): array
     {
         return array(
             'mode' => $existing_post instanceof WP_Post ? 'update' : 'create',
+            'mode_label' => $existing_post instanceof WP_Post ? '既存投稿を更新' : '新規投稿を作成',
             'title' => $mapping['post']['post_title'],
             'slug' => $mapping['post']['post_name'],
             'post_type' => $mapping['post']['post_type'],
             'post_status' => $mapping['post']['post_status'],
+            'update_enabled' => $allow_update,
+            'existing_post_id' => $existing_post instanceof WP_Post ? (int) $existing_post->ID : 0,
+            'existing_post_title' => $existing_post instanceof WP_Post ? (string) $existing_post->post_title : '',
+            'existing_post_status' => $existing_post instanceof WP_Post ? (string) $existing_post->post_status : '',
+            'existing_post_edit_link' => $existing_post instanceof WP_Post ? (string) get_edit_post_link($existing_post->ID, '') : '',
             'taxonomy_slugs' => $mapping['taxonomy_slugs'],
             'resolved_terms' => $resolved_terms,
             'meta' => $mapping['meta'],
