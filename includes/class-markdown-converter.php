@@ -14,7 +14,7 @@ final class MUI_Markdown_Converter
     public function convert(string $markdown): array
     {
         if (!class_exists(GithubFlavoredMarkdownConverter::class)) {
-            throw new RuntimeException('Markdown コンバーターが見つかりません。`composer install` を実行してください。');
+            throw new RuntimeException(__('Markdown converter not found. Run `composer install`.', 'markdown-upload-importer'));
         }
 
         $converter = new GithubFlavoredMarkdownConverter(
@@ -49,7 +49,7 @@ final class MUI_Markdown_Converter
                 continue;
             }
 
-            $warnings[] = '相対パス画像またはローカル参照を検出しました。MVP では自動変換しません。';
+            $warnings[] = __('Detected relative image paths or local references. The MVP does not convert them automatically.', 'markdown-upload-importer');
             break;
         }
 

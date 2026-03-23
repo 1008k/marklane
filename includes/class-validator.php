@@ -18,7 +18,10 @@ final class MUI_Validator
     {
         foreach (self::REQUIRED_FIELDS as $field) {
             if (!isset($frontmatter[$field]) || !is_string($frontmatter[$field]) || trim($frontmatter[$field]) === '') {
-                throw new RuntimeException(sprintf('frontmatter の必須項目 `%s` が不足しています。', sanitize_key($field)));
+                throw new RuntimeException(sprintf(
+                    __('Required frontmatter field `%s` is missing.', 'markdown-upload-importer'),
+                    sanitize_key($field)
+                ));
             }
         }
 
@@ -32,20 +35,23 @@ final class MUI_Validator
         );
 
         if ($normalized['slug'] === '') {
-            throw new RuntimeException('`slug` の値が不正です。');
+            throw new RuntimeException(__('The `slug` value is invalid.', 'markdown-upload-importer'));
         }
 
         if ($normalized['category'] === '' || $normalized['subCategory'] === '') {
-            throw new RuntimeException('`category` と `subCategory` は空でない文字列である必要があります。');
+            throw new RuntimeException(__('`category` and `subCategory` must be non-empty strings.', 'markdown-upload-importer'));
         }
 
         if (!in_array($normalized['postType'], $whitelist['post_types'], true)) {
-            throw new RuntimeException(sprintf('`postType` `%s` はホワイトリスト外です。', sanitize_key($normalized['postType'])));
+            throw new RuntimeException(sprintf(
+                __('`postType` `%s` is not allowed.', 'markdown-upload-importer'),
+                sanitize_key($normalized['postType'])
+            ));
         }
 
         $status = array_key_exists('status', $frontmatter) ? sanitize_key((string) $frontmatter['status']) : 'draft';
         if (!in_array($status, self::ALLOWED_STATUSES, true)) {
-            throw new RuntimeException('`status` は `draft` または `publish` のみ指定できます。');
+            throw new RuntimeException(__('`status` must be either `draft` or `publish`.', 'markdown-upload-importer'));
         }
 
         $normalized['status'] = $status;
@@ -55,12 +61,12 @@ final class MUI_Validator
         $normalized['taxonomies'] = $this->validate_taxonomies($frontmatter, $whitelist, $logger);
 
         if (array_key_exists('date', $frontmatter)) {
-            $logger->warning('`date` は受理しましたが、MVP では保存しません。');
+            $logger->warning(__('`date` was accepted but is not stored in the MVP.', 'markdown-upload-importer'));
             $normalized['date'] = is_scalar($frontmatter['date']) ? (string) $frontmatter['date'] : '';
         }
 
         if (isset($normalized['taxonomies']['category'])) {
-            $logger->warning('`category` / `subCategory` と `taxonomies.category` はマージして処理します。');
+            $logger->warning(__('`category` / `subCategory` and `taxonomies.category` are merged during import.', 'markdown-upload-importer'));
         }
 
         return $normalized;
@@ -77,18 +83,18 @@ final class MUI_Validator
         }
 
         if (!is_array($frontmatter['tags'])) {
-            throw new RuntimeException('`tags` は配列のみ指定できます。');
+            throw new RuntimeException(__('`tags` must be an array.', 'markdown-upload-importer'));
         }
 
         $tags = array();
         foreach ($frontmatter['tags'] as $tag) {
             if (!is_string($tag)) {
-                throw new RuntimeException('`tags` の各要素は文字列である必要があります。');
+                throw new RuntimeException(__('Each item in `tags` must be a string.', 'markdown-upload-importer'));
             }
 
             $normalized = $this->normalize_term_reference($tag);
             if ($normalized === '') {
-                throw new RuntimeException('`tags` に空の値が含まれています。');
+                throw new RuntimeException(__('`tags` contains an empty value.', 'markdown-upload-importer'));
             }
 
             $tags[] = $normalized;
@@ -109,23 +115,29 @@ final class MUI_Validator
         }
 
         if (!is_array($frontmatter['meta'])) {
-            throw new RuntimeException('`meta` は連想配列である必要があります。');
+            throw new RuntimeException(__('`meta` must be an associative array.', 'markdown-upload-importer'));
         }
 
         $meta = array();
         foreach ($frontmatter['meta'] as $key => $value) {
             $normalized_key = sanitize_key((string) $key);
             if ($normalized_key === '') {
-                throw new RuntimeException('`meta` に不正なキーが含まれています。');
+                throw new RuntimeException(__('`meta` contains an invalid key.', 'markdown-upload-importer'));
             }
 
             if (!in_array($normalized_key, $whitelist['meta_keys'], true)) {
-                $logger->warning(sprintf('未許可のメタキー `%s` をスキップしました。', $normalized_key));
+                $logger->warning(sprintf(
+                    __('Skipping unauthorized meta key `%s`.', 'markdown-upload-importer'),
+                    $normalized_key
+                ));
                 continue;
             }
 
             if (!is_scalar($value)) {
-                throw new RuntimeException(sprintf('`meta.%s` は scalar 値のみ保存できます。', sanitize_key($normalized_key)));
+                throw new RuntimeException(sprintf(
+                    __('`meta.%s` can only store scalar values.', 'markdown-upload-importer'),
+                    sanitize_key($normalized_key)
+                ));
             }
 
             $meta[$normalized_key] = is_string($value) ? trim($value) : $value;
@@ -146,34 +158,46 @@ final class MUI_Validator
         }
 
         if (!is_array($frontmatter['taxonomies'])) {
-            throw new RuntimeException('`taxonomies` は連想配列である必要があります。');
+            throw new RuntimeException(__('`taxonomies` must be an associative array.', 'markdown-upload-importer'));
         }
 
         $taxonomies = array();
         foreach ($frontmatter['taxonomies'] as $taxonomy => $terms) {
             $taxonomy_key = sanitize_key((string) $taxonomy);
             if ($taxonomy_key === '') {
-                throw new RuntimeException('`taxonomies` に不正なキーが含まれています。');
+                throw new RuntimeException(__('`taxonomies` contains an invalid key.', 'markdown-upload-importer'));
             }
 
             if (!in_array($taxonomy_key, $whitelist['taxonomies'], true)) {
-                $logger->warning(sprintf('未許可のタクソノミー `%s` をスキップしました。', $taxonomy_key));
+                $logger->warning(sprintf(
+                    __('Skipping unauthorized taxonomy `%s`.', 'markdown-upload-importer'),
+                    $taxonomy_key
+                ));
                 continue;
             }
 
             if (!is_array($terms)) {
-                throw new RuntimeException(sprintf('`taxonomies.%s` は配列のみ指定できます。', sanitize_key($taxonomy_key)));
+                throw new RuntimeException(sprintf(
+                    __('`taxonomies.%s` must be an array.', 'markdown-upload-importer'),
+                    sanitize_key($taxonomy_key)
+                ));
             }
 
             $normalized_terms = array();
             foreach ($terms as $term) {
                 if (!is_string($term)) {
-                    throw new RuntimeException(sprintf('`taxonomies.%s` の各要素は文字列である必要があります。', sanitize_key($taxonomy_key)));
+                    throw new RuntimeException(sprintf(
+                        __('Each item in `taxonomies.%s` must be a string.', 'markdown-upload-importer'),
+                        sanitize_key($taxonomy_key)
+                    ));
                 }
 
                 $term_reference = $this->normalize_term_reference($term);
                 if ($term_reference === '') {
-                    throw new RuntimeException(sprintf('`taxonomies.%s` に空の値が含まれています。', sanitize_key($taxonomy_key)));
+                    throw new RuntimeException(sprintf(
+                        __('`taxonomies.%s` contains an empty value.', 'markdown-upload-importer'),
+                        sanitize_key($taxonomy_key)
+                    ));
                 }
 
                 $normalized_terms[] = $term_reference;

@@ -77,7 +77,10 @@ final class MUI_Importer
 
             if (!post_type_exists($frontmatter['postType'])) {
                 throw new RuntimeException(
-                    sprintf('投稿タイプ `%s` が存在しません。', sanitize_key((string) $frontmatter['postType']))
+                    sprintf(
+                        __('Post type `%s` does not exist.', 'markdown-upload-importer'),
+                        sanitize_key((string) $frontmatter['postType'])
+                    )
                 );
             }
 
@@ -95,7 +98,7 @@ final class MUI_Importer
 
             if ($existing_post instanceof WP_Post && !$allow_update) {
                 if ($dry_run) {
-                    $logger->warning('同一 slug の既存投稿が見つかりました。更新を実行するには「既存 slug が見つかった場合に更新する」を有効にしてください。');
+                    $logger->warning(__('An existing post with the same slug was found. Enable the update option to run the update.', 'markdown-upload-importer'));
 
                     return array(
                         'success' => true,
@@ -108,13 +111,13 @@ final class MUI_Importer
                     );
                 }
 
-                throw new RuntimeException('同一 slug の既存投稿が見つかりました。上書きする場合は更新オプションを有効にしてください。');
+                throw new RuntimeException(__('An existing post with the same slug was found. Enable the update option to overwrite it.', 'markdown-upload-importer'));
             }
 
             if ($existing_post instanceof WP_Post) {
                 $previous_hash = (string) get_post_meta($existing_post->ID, '_mui_markdown_source_hash', true);
                 if ($previous_hash !== '' && hash_equals($previous_hash, $source_hash)) {
-                    $logger->warning('`source_hash` が前回と同一のため、保存をスキップしました。');
+                    $logger->warning(__('`source_hash` matches the previous import. Saving was skipped.', 'markdown-upload-importer'));
 
                     return array(
                         'success' => true,
@@ -129,7 +132,7 @@ final class MUI_Importer
             }
 
             if ($dry_run) {
-                $logger->info('Dry Run のため、実際の保存は行っていません。');
+                $logger->info(__('Dry run only. No content was saved.', 'markdown-upload-importer'));
 
                 return array(
                     'success' => true,
@@ -151,7 +154,9 @@ final class MUI_Importer
 
             $new_post_id = $this->save_post($mapping, $resolved_terms, $attachment_id, $source_hash, $existing_post);
 
-            $logger->success($existing_post instanceof WP_Post ? '既存投稿を更新しました。' : '新規投稿を作成しました。');
+            $logger->success($existing_post instanceof WP_Post
+                ? __('Existing post updated.', 'markdown-upload-importer')
+                : __('New post created.', 'markdown-upload-importer'));
 
             return array(
                 'success' => true,
@@ -191,16 +196,19 @@ final class MUI_Importer
     private function assert_uploaded_file(array $uploaded_file): void
     {
         if (empty($uploaded_file) || !isset($uploaded_file['name'], $uploaded_file['tmp_name'])) {
-            throw new RuntimeException('Markdown ファイルを選択してください。');
+            throw new RuntimeException(__('Select a Markdown file.', 'markdown-upload-importer'));
         }
 
         $error_code = isset($uploaded_file['error']) ? (int) $uploaded_file['error'] : UPLOAD_ERR_OK;
         if ($error_code !== UPLOAD_ERR_OK) {
-            throw new RuntimeException(sprintf('ファイルアップロードに失敗しました。エラーコード: %d', absint($error_code)));
+            throw new RuntimeException(sprintf(
+                __('File upload failed. Error code: %d', 'markdown-upload-importer'),
+                absint($error_code)
+            ));
         }
 
         if (strtolower((string) pathinfo((string) $uploaded_file['name'], PATHINFO_EXTENSION)) !== 'md') {
-            throw new RuntimeException('.md ファイルのみアップロードできます。');
+            throw new RuntimeException(__('Only `.md` files can be uploaded.', 'markdown-upload-importer'));
         }
     }
 
@@ -216,7 +224,7 @@ final class MUI_Importer
         );
 
         if (count($posts) > 1) {
-            throw new RuntimeException('同一 `slug + post_type` の投稿が複数存在するため、更新対象を特定できません。');
+            throw new RuntimeException(__('Multiple posts share the same `slug + post_type`, so the update target cannot be determined.', 'markdown-upload-importer'));
         }
 
         if (count($posts) === 1 && $posts[0] instanceof WP_Post) {
@@ -252,7 +260,9 @@ final class MUI_Importer
         );
 
         if (!is_array($upload) || isset($upload['error'])) {
-            $message = is_array($upload) && isset($upload['error']) ? (string) $upload['error'] : 'Markdown ファイルの保存に失敗しました。';
+            $message = is_array($upload) && isset($upload['error'])
+                ? (string) $upload['error']
+                : __('Failed to save the Markdown file.', 'markdown-upload-importer');
             $safe_message = sanitize_text_field($message);
             // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is handled server-side and not rendered directly.
             throw new RuntimeException($safe_message);
@@ -268,7 +278,7 @@ final class MUI_Importer
         );
 
         if (is_wp_error($attachment_id) || !$attachment_id) {
-            throw new RuntimeException('attachment の作成に失敗しました。');
+            throw new RuntimeException(__('Failed to create the attachment.', 'markdown-upload-importer'));
         }
 
         return (int) $attachment_id;
@@ -287,7 +297,7 @@ final class MUI_Importer
 
         $post_id = wp_insert_post($post_data, true, false);
         if (is_wp_error($post_id)) {
-            throw new RuntimeException('投稿の保存に失敗しました。');
+            throw new RuntimeException(__('Failed to save the post.', 'markdown-upload-importer'));
         }
 
         foreach ($resolved_terms as $taxonomy => $term_ids) {
@@ -295,7 +305,10 @@ final class MUI_Importer
             if (is_wp_error($result)) {
                 $safe_taxonomy = sanitize_key($taxonomy);
                 // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is handled server-side and not rendered directly.
-                throw new RuntimeException(sprintf('タクソノミー `%s` の保存に失敗しました。', $safe_taxonomy));
+                throw new RuntimeException(sprintf(
+                    __('Failed to save taxonomy `%s`.', 'markdown-upload-importer'),
+                    $safe_taxonomy
+                ));
             }
         }
 
@@ -320,7 +333,9 @@ final class MUI_Importer
     {
         return array(
             'mode' => $existing_post instanceof WP_Post ? 'update' : 'create',
-            'mode_label' => $existing_post instanceof WP_Post ? '既存投稿を更新' : '新規投稿を作成',
+            'mode_label' => $existing_post instanceof WP_Post
+                ? __('Update existing post', 'markdown-upload-importer')
+                : __('Create new post', 'markdown-upload-importer'),
             'title' => $mapping['post']['post_title'],
             'slug' => $mapping['post']['post_name'],
             'post_type' => $mapping['post']['post_type'],

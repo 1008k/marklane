@@ -4,6 +4,14 @@
 形式は Keep a Changelog、バージョニングは Semantic Versioning を前提にします。
 
 ## [Unreleased]
+### Added
+- `languages/markdown-upload-importer-ja.po` と `languages/markdown-upload-importer-ja.mo` を追加し、日本語環境での翻訳表示に対応
+
+### Changed
+- プラグイン実行時の文言を英語ソースへ統一し、textdomain ロードと配布物への翻訳ファイル同梱を追加
+- Dry Run / プレビューで、新規作成か既存投稿更新か、更新対象の投稿情報が分かるよう改善
+
+## [0.1.1] - 2026-03-23
 ### Changed
 - テンプレートの位置づけを docs-first な開発プロジェクト向けに整理
 - `README.template.md` を削除し、導線を `README.md` と `docs/initial-brief.md` に集約

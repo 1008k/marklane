@@ -76,13 +76,16 @@ final class MUI_Post_Mapper
 
         foreach ($taxonomy_slugs as $taxonomy => $slugs) {
             if (!taxonomy_exists($taxonomy)) {
-                throw new RuntimeException(sprintf('タクソノミー `%s` が存在しません。', sanitize_key($taxonomy)));
+                throw new RuntimeException(sprintf(
+                    __('Taxonomy `%s` does not exist.', 'markdown-upload-importer'),
+                    sanitize_key($taxonomy)
+                ));
             }
 
             if (!is_object_in_taxonomy($post_type, $taxonomy)) {
                 throw new RuntimeException(
                     sprintf(
-                        '投稿タイプ `%s` はタクソノミー `%s` をサポートしていません。',
+                        __('Post type `%1$s` does not support taxonomy `%2$s`.', 'markdown-upload-importer'),
                         sanitize_key($post_type),
                         sanitize_key($taxonomy)
                     )
@@ -95,7 +98,11 @@ final class MUI_Post_Mapper
                 if (!$term || is_wp_error($term)) {
                     if ($this->can_create_terms($taxonomy)) {
                         if (!$allow_create) {
-                            $logger->warning(sprintf('ターム `%s` をタクソノミー `%s` に新規作成予定です。', $reference, $taxonomy));
+                            $logger->warning(sprintf(
+                                __('Term `%1$s` will be created in taxonomy `%2$s`.', 'markdown-upload-importer'),
+                                $reference,
+                                $taxonomy
+                            ));
                             continue;
                         }
 
@@ -106,7 +113,7 @@ final class MUI_Post_Mapper
                         // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is handled server-side and not rendered directly.
                         throw new RuntimeException(
                             sprintf(
-                                'ターム `%s` はタクソノミー `%s` に存在しません。',
+                                __('Term `%1$s` does not exist in taxonomy `%2$s`.', 'markdown-upload-importer'),
                                 $safe_reference,
                                 $safe_taxonomy
                             )
@@ -118,7 +125,10 @@ final class MUI_Post_Mapper
                 if (!$term || is_wp_error($term)) {
                     $safe_reference = sanitize_text_field($reference);
                     // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is handled server-side and not rendered directly.
-                    throw new RuntimeException(sprintf('ターム `%s` の解決に失敗しました。', $safe_reference));
+                    throw new RuntimeException(sprintf(
+                        __('Failed to resolve term `%s`.', 'markdown-upload-importer'),
+                        $safe_reference
+                    ));
                 }
 
                 $term_ids[] = (int) $term->term_id;
@@ -171,18 +181,21 @@ final class MUI_Post_Mapper
         if ($name === '' || $slug === '') {
             $safe_reference = sanitize_text_field($reference);
             // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is handled server-side and not rendered directly.
-            throw new RuntimeException(sprintf('ターム `%s` の値が不正です。', $safe_reference));
+            throw new RuntimeException(sprintf(
+                __('Invalid term value `%s`.', 'markdown-upload-importer'),
+                $safe_reference
+            ));
         }
 
         $result = wp_insert_term($name, $taxonomy, array('slug' => $slug));
         if (is_wp_error($result)) {
-            $message = method_exists($result, 'get_error_message') ? $result->get_error_message() : '不明なエラー';
+            $message = method_exists($result, 'get_error_message') ? $result->get_error_message() : __('Unknown error', 'markdown-upload-importer');
             $safe_reference = sanitize_text_field($reference);
             $safe_message = sanitize_text_field($message);
             // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is handled server-side and not rendered directly.
             throw new RuntimeException(
                 sprintf(
-                    'ターム `%s` の作成に失敗しました。%s',
+                    __('Failed to create term `%1$s`. %2$s', 'markdown-upload-importer'),
                     $safe_reference,
                     $safe_message
                 )
@@ -195,10 +208,17 @@ final class MUI_Post_Mapper
         if (!$term || is_wp_error($term)) {
             $safe_reference = sanitize_text_field($reference);
             // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is handled server-side and not rendered directly.
-            throw new RuntimeException(sprintf('作成したターム `%s` を取得できません。', $safe_reference));
+            throw new RuntimeException(sprintf(
+                __('Could not load the created term `%s`.', 'markdown-upload-importer'),
+                $safe_reference
+            ));
         }
 
-        $logger->warning(sprintf('ターム `%s` をタクソノミー `%s` に新規作成しました。', $name, $taxonomy));
+        $logger->warning(sprintf(
+            __('Created term `%1$s` in taxonomy `%2$s`.', 'markdown-upload-importer'),
+            $name,
+            $taxonomy
+        ));
 
         return $term;
     }

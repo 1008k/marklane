@@ -73,14 +73,22 @@ final class MUI_Admin_Page
         $selected_attachment_name = isset($selected_attachment['name']) ? (string) $selected_attachment['name'] : '';
         $cached_filename = isset($cached_upload['name']) ? (string) $cached_upload['name'] : '';
         $dropzone_message = $this->build_selector_message($selected_attachment_name, $cached_filename);
+        $script_i18n = array(
+            'selectPrompt' => __('Open Media Library or drag and drop a file here', 'markdown-upload-importer'),
+            'selectedFormat' => __('Selected: %s', 'markdown-upload-importer'),
+            'selectedMediaFormat' => __('Selected from Media Library: %s', 'markdown-upload-importer'),
+            'mediaTitle' => __('Select Markdown', 'markdown-upload-importer'),
+            'mediaButton' => __('Use this Markdown', 'markdown-upload-importer'),
+            'invalidFileAlert' => __('Please select a `.md` file.', 'markdown-upload-importer'),
+        );
         ?>
         <div class="wrap">
             <h1>Markdown Upload Importer</h1>
-            <p>Markdown と YAML frontmatter を既存の WordPress 投稿へ取り込みます。</p>
+            <p><?php echo esc_html__('Import Markdown and YAML frontmatter into existing WordPress posts.', 'markdown-upload-importer'); ?></p>
 
             <?php if (!empty($missing_dependencies)) : ?>
                 <div class="notice notice-error">
-                    <p><?php echo esc_html(sprintf('依存パッケージが不足しています: %s。プラグインディレクトリで `composer install` を実行してください。', implode(', ', $missing_dependencies))); ?></p>
+                    <p><?php echo esc_html(sprintf(__('Missing dependencies: %s. Run `composer install` in the plugin directory.', 'markdown-upload-importer'), implode(', ', $missing_dependencies))); ?></p>
                 </div>
             <?php endif; ?>
 
@@ -89,12 +97,12 @@ final class MUI_Admin_Page
                 <table class="form-table" role="presentation">
                     <tbody>
                         <tr>
-                            <th scope="row"><label for="mui_markdown_file">Markdown ファイル</label></th>
+                            <th scope="row"><label for="mui_markdown_file"><?php echo esc_html__('Markdown file', 'markdown-upload-importer'); ?></label></th>
                             <td>
                                 <div id="mui-dropzone" style="border:2px dashed #8c8f94; border-radius:8px; padding:24px; text-align:center; background:#fff; max-width:640px;">
-                                    <p style="margin:0 0 8px; font-weight:600;">ここに `.md` ファイルをドラッグドロップ</p>
+                                    <p style="margin:0 0 8px; font-weight:600;"><?php echo esc_html__('Drag and drop a `.md` file here', 'markdown-upload-importer'); ?></p>
                                     <p id="mui-dropzone-filename" data-default-message="<?php echo esc_attr($dropzone_message); ?>" style="margin:0 0 12px; color:#50575e;"><?php echo esc_html($dropzone_message); ?></p>
-                                    <button type="button" class="button" id="mui-select-file">メディアライブラリを開く</button>
+                                    <button type="button" class="button" id="mui-select-file"><?php echo esc_html__('Open Media Library', 'markdown-upload-importer'); ?></button>
                                     <input type="hidden" id="mui_attachment_id" name="mui_attachment_id" value="<?php echo esc_attr((string) $selected_attachment_id); ?>">
                                     <input
                                         type="file"
@@ -106,58 +114,59 @@ final class MUI_Admin_Page
                                 </div>
                                 <p class="description" style="max-width:640px;">
                                     <?php if ($selected_attachment_name !== '') : ?>
-                                        メディアライブラリから選択した Markdown を使用します。別のファイルに切り替える場合は、再度ボタンを押すかドラッグドロップしてください。
+                                        <?php echo esc_html__('Using the Markdown file selected from the Media Library. To switch files, click the button again or drag and drop a new file.', 'markdown-upload-importer'); ?>
                                     <?php elseif ($cached_filename !== '') : ?>
-                                        Dry Run の後もこのファイルを再利用できます。別のファイルに切り替える場合は、ドラッグドロップか「ファイルを選択」を使ってください。
+                                        <?php echo esc_html__('You can reuse this file after a dry run. To switch files, drag and drop a new file or choose another file.', 'markdown-upload-importer'); ?>
                                     <?php else : ?>
-                                        メディアライブラリから既存 Markdown を選ぶか、`.md` ファイルをドラッグドロップしてください。
+                                        <?php echo esc_html__('Select an existing Markdown file from the Media Library or drag and drop a `.md` file.', 'markdown-upload-importer'); ?>
                                     <?php endif; ?>
                                 </p>
                             </td>
                         </tr>
                         <tr>
-                            <th scope="row"><label for="mui_status_mode">投稿ステータス</label></th>
+                            <th scope="row"><label for="mui_status_mode"><?php echo esc_html__('Post status', 'markdown-upload-importer'); ?></label></th>
                             <td>
                                 <select id="mui_status_mode" name="mui_status_mode">
-                                    <option value="frontmatter" <?php selected($status_mode, 'frontmatter'); ?>>frontmatter の値を使う</option>
+                                    <option value="frontmatter" <?php selected($status_mode, 'frontmatter'); ?>><?php echo esc_html__('Use value from frontmatter', 'markdown-upload-importer'); ?></option>
                                     <option value="draft" <?php selected($status_mode, 'draft'); ?>>draft</option>
                                     <option value="publish" <?php selected($status_mode, 'publish'); ?>>publish</option>
                                 </select>
                             </td>
                         </tr>
                         <tr>
-                            <th scope="row">既存投稿の更新</th>
+                            <th scope="row"><?php echo esc_html__('Update existing post', 'markdown-upload-importer'); ?></th>
                             <td>
                                 <label>
                                     <input type="checkbox" name="mui_allow_update" value="1" <?php checked(!empty($_POST['mui_allow_update'])); ?>>
-                                    既存 slug が見つかった場合に更新する
+                                    <?php echo esc_html__('Update when an existing slug is found', 'markdown-upload-importer'); ?>
                                 </label>
                             </td>
                         </tr>
                         <tr>
-                            <th scope="row">Dry Run</th>
+                            <th scope="row"><?php echo esc_html__('Dry run', 'markdown-upload-importer'); ?></th>
                             <td>
                                 <label>
                                     <input type="checkbox" name="mui_dry_run" value="1" <?php checked(!empty($_POST['mui_dry_run'])); ?>>
-                                    実際には保存せず、予定内容だけ確認する
+                                    <?php echo esc_html__('Preview changes without saving', 'markdown-upload-importer'); ?>
                                 </label>
                             </td>
                         </tr>
                     </tbody>
                 </table>
-                <?php submit_button('実行', 'primary', 'mui_submit_import'); ?>
+                <?php submit_button(__('Run Import', 'markdown-upload-importer'), 'primary', 'mui_submit_import'); ?>
             </form>
 
             <?php if (is_array($result)) : ?>
                 <hr style="margin:24px 0;">
                 <section aria-labelledby="mui-results-heading">
-                    <h2 id="mui-results-heading">実行結果</h2>
+                    <h2 id="mui-results-heading"><?php echo esc_html__('Results', 'markdown-upload-importer'); ?></h2>
                     <?php $this->render_result($result); ?>
                 </section>
             <?php endif; ?>
         </div>
         <script>
         (() => {
+            const i18n = <?php echo wp_json_encode($script_i18n, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
             const input = document.getElementById('mui_markdown_file');
             const dropzone = document.getElementById('mui-dropzone');
             const button = document.getElementById('mui-select-file');
@@ -169,14 +178,16 @@ final class MUI_Admin_Page
                 return;
             }
 
+            const formatLabel = (template, value) => template.replace('%s', value);
+
             const updateFilename = () => {
                 const file = input.files && input.files[0];
-                filename.textContent = file ? `選択中: ${file.name}` : (filename.dataset.defaultMessage || 'メディアライブラリを開くか、ドラッグドロップしてください');
+                filename.textContent = file ? formatLabel(i18n.selectedFormat, file.name) : (filename.dataset.defaultMessage || i18n.selectPrompt);
             };
 
             const updateAttachmentSelection = (id, name) => {
                 attachmentId.value = id ? String(id) : '';
-                filename.dataset.defaultMessage = name ? `メディアライブラリ選択中: ${name}` : 'メディアライブラリを開くか、ドラッグドロップしてください';
+                filename.dataset.defaultMessage = name ? formatLabel(i18n.selectedMediaFormat, name) : i18n.selectPrompt;
                 updateFilename();
             };
 
@@ -188,9 +199,9 @@ final class MUI_Admin_Page
 
                 if (!mediaFrame) {
                     mediaFrame = window.wp.media({
-                        title: 'Markdown を選択',
+                        title: i18n.mediaTitle,
                         button: {
-                            text: 'この Markdown を使う',
+                            text: i18n.mediaButton,
                         },
                         multiple: false,
                         library: {
@@ -203,7 +214,7 @@ final class MUI_Admin_Page
                         const selectedName = attachment.filename || attachment.title || '';
 
                         if (!selectedName || !/\.md$/i.test(selectedName)) {
-                            window.alert('`.md` ファイルを選択してください。');
+                            window.alert(i18n.invalidFileAlert);
                             return;
                         }
 
@@ -269,15 +280,15 @@ final class MUI_Admin_Page
         $this->render_admin_notice($summary_message, $summary_type);
         ?>
         <?php if (!empty($preview)) : ?>
-            <h2>プレビュー</h2>
+            <h2><?php echo esc_html__('Preview', 'markdown-upload-importer'); ?></h2>
             <table class="widefat striped">
                 <tbody>
                     <tr>
-                        <th>作成予定 / 更新予定</th>
+                        <th><?php echo esc_html__('Planned action', 'markdown-upload-importer'); ?></th>
                         <td><?php echo esc_html((string) ($preview['mode_label'] ?? $preview['mode'] ?? '')); ?></td>
                     </tr>
                     <tr>
-                        <th>タイトル</th>
+                        <th><?php echo esc_html__('Title', 'markdown-upload-importer'); ?></th>
                         <td><?php echo esc_html((string) ($preview['title'] ?? '')); ?></td>
                     </tr>
                     <tr>
@@ -285,41 +296,41 @@ final class MUI_Admin_Page
                         <td><?php echo esc_html((string) ($preview['slug'] ?? '')); ?></td>
                     </tr>
                     <tr>
-                        <th>投稿タイプ</th>
+                        <th><?php echo esc_html__('Post type', 'markdown-upload-importer'); ?></th>
                         <td><?php echo esc_html((string) ($preview['post_type'] ?? '')); ?></td>
                     </tr>
                     <tr>
-                        <th>投稿ステータス</th>
+                        <th><?php echo esc_html__('Post status', 'markdown-upload-importer'); ?></th>
                         <td><?php echo esc_html((string) ($preview['post_status'] ?? '')); ?></td>
                     </tr>
                     <?php if ($existing_post_id > 0) : ?>
                         <tr>
-                            <th>更新対象の既存投稿</th>
+                            <th><?php echo esc_html__('Matched existing post', 'markdown-upload-importer'); ?></th>
                             <td>
                                 <?php echo esc_html(sprintf('#%d %s', $existing_post_id, (string) ($preview['existing_post_title'] ?? ''))); ?>
                                 <?php if (!empty($preview['existing_post_status'])) : ?>
                                     <span>(<?php echo esc_html((string) $preview['existing_post_status']); ?>)</span>
                                 <?php endif; ?>
                                 <?php if ($existing_post_edit_link !== '') : ?>
-                                    <a href="<?php echo esc_url($existing_post_edit_link); ?>"><?php echo esc_html__('投稿を開く', 'markdown-upload-importer'); ?></a>
+                                    <a href="<?php echo esc_url($existing_post_edit_link); ?>"><?php echo esc_html__('Open post', 'markdown-upload-importer'); ?></a>
                                 <?php endif; ?>
                             </td>
                         </tr>
                         <tr>
-                            <th>更新オプション</th>
-                            <td><?php echo !empty($preview['update_enabled']) ? esc_html__('有効', 'markdown-upload-importer') : esc_html__('無効', 'markdown-upload-importer'); ?></td>
+                            <th><?php echo esc_html__('Update option', 'markdown-upload-importer'); ?></th>
+                            <td><?php echo !empty($preview['update_enabled']) ? esc_html__('Enabled', 'markdown-upload-importer') : esc_html__('Disabled', 'markdown-upload-importer'); ?></td>
                         </tr>
                     <?php endif; ?>
                     <tr>
-                        <th>カテゴリ / タクソノミー</th>
+                        <th><?php echo esc_html__('Categories / Taxonomies', 'markdown-upload-importer'); ?></th>
                         <td><pre><?php echo esc_html(wp_json_encode($preview['taxonomy_slugs'] ?? array(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre></td>
                     </tr>
                     <tr>
-                        <th>解決済みターム ID</th>
+                        <th><?php echo esc_html__('Resolved term IDs', 'markdown-upload-importer'); ?></th>
                         <td><pre><?php echo esc_html(wp_json_encode($preview['resolved_terms'] ?? array(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre></td>
                     </tr>
                     <tr>
-                        <th>保存予定のメタ</th>
+                        <th><?php echo esc_html__('Meta to save', 'markdown-upload-importer'); ?></th>
                         <td><pre><?php echo esc_html(wp_json_encode($preview['meta'] ?? array(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre></td>
                     </tr>
                 </tbody>
@@ -327,7 +338,7 @@ final class MUI_Admin_Page
         <?php endif; ?>
 
         <?php if (!empty($result['logs']) && is_array($result['logs'])) : ?>
-            <h2>実行ログ</h2>
+            <h2><?php echo esc_html__('Execution log', 'markdown-upload-importer'); ?></h2>
             <?php foreach ($result['logs'] as $entry) : ?>
                 <?php
                 $level = isset($entry['level']) ? (string) $entry['level'] : 'info';
@@ -398,20 +409,20 @@ final class MUI_Admin_Page
     {
         if (!empty($result['dry_run'])) {
             if (($result['action'] ?? '') === 'update_blocked') {
-                return esc_html__('Dry Run の結果、同一 slug の既存投稿が見つかりました。更新を実行するには更新オプションを有効にしてください。', 'markdown-upload-importer');
+                return esc_html__('Dry run found an existing post with the same slug. Enable the update option to apply changes.', 'markdown-upload-importer');
             }
 
-            return esc_html__('Dry Run の結果を表示しています。', 'markdown-upload-importer');
+            return esc_html__('Showing dry run results.', 'markdown-upload-importer');
         }
 
         if (($result['action'] ?? '') === 'update') {
-            $message = esc_html__('投稿を更新しました。', 'markdown-upload-importer');
+            $message = esc_html__('Post updated.', 'markdown-upload-importer');
         } elseif (($result['action'] ?? '') === 'create') {
-            $message = esc_html__('新規投稿を作成しました。', 'markdown-upload-importer');
+            $message = esc_html__('New post created.', 'markdown-upload-importer');
         } elseif (($result['action'] ?? '') === 'no_change') {
-            $message = esc_html__('変更がないため保存をスキップしました。', 'markdown-upload-importer');
+            $message = esc_html__('Skipped saving because there were no changes.', 'markdown-upload-importer');
         } else {
-            $message = esc_html__('処理中にエラーが発生しました。', 'markdown-upload-importer');
+            $message = esc_html__('An error occurred while processing.', 'markdown-upload-importer');
         }
 
         if (empty($result['post_id'])) {
@@ -427,7 +438,7 @@ final class MUI_Admin_Page
             '%s <a href="%s">%s</a>',
             $message,
             esc_url($edit_link),
-            esc_html__('投稿を開く', 'markdown-upload-importer')
+            esc_html__('Open post', 'markdown-upload-importer')
         );
     }
 
@@ -645,13 +656,13 @@ final class MUI_Admin_Page
     private function build_selector_message(string $selected_attachment_name, string $cached_filename): string
     {
         if ($selected_attachment_name !== '') {
-            return sprintf('メディアライブラリ選択中: %s', $selected_attachment_name);
+            return sprintf(__('Selected from Media Library: %s', 'markdown-upload-importer'), $selected_attachment_name);
         }
 
         if ($cached_filename !== '') {
-            return sprintf('前回読み込み: %s', $cached_filename);
+            return sprintf(__('Previously loaded: %s', 'markdown-upload-importer'), $cached_filename);
         }
 
-        return 'メディアライブラリを開くか、ドラッグドロップしてください';
+        return __('Open Media Library or drag and drop a file here', 'markdown-upload-importer');
     }
 }

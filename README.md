@@ -52,7 +52,7 @@ Markdown ファイルを WordPress に取り込み、YAML frontmatter をもと�
 
 ## Distribution
 1. 配布用ディレクトリ `dist/markdown-upload-importer` を作り直す
-2. `markdown-upload-importer.php`, `composer.json`, `composer.lock`, `readme.txt`, `includes/`, `vendor/` をコピーする
+2. `markdown-upload-importer.php`, `composer.json`, `composer.lock`, `readme.txt`, `includes/`, `languages/`, `vendor/` をコピーする
 3. `dist/markdown-upload-importer/markdown-upload-importer.php` の `Plugin Name` と `Text Domain` を確認する
 4. 必要なら `dist/markdown-upload-importer.zip` を作る
 
@@ -69,7 +69,7 @@ PowerShell 例:
 Remove-Item .\dist\markdown-upload-importer -Recurse -Force -ErrorAction SilentlyContinue
 New-Item .\dist\markdown-upload-importer -ItemType Directory | Out-Null
 Copy-Item .\markdown-upload-importer.php,.\composer.json,.\composer.lock,.\readme.txt .\dist\markdown-upload-importer\
-Copy-Item .\includes .\vendor .\dist\markdown-upload-importer\ -Recurse
+Copy-Item .\includes .\languages .\vendor .\dist\markdown-upload-importer\ -Recurse
 Compress-Archive -Path .\dist\markdown-upload-importer -DestinationPath .\dist\markdown-upload-importer.zip -Force
 ```
 
@@ -81,6 +81,7 @@ Compress-Archive -Path .\dist\markdown-upload-importer -DestinationPath .\dist\m
 - `AGENTS.md` : AI エージェント向け入口
 - `markdown-upload-importer.php` : プラグインのエントリーポイント
 - `includes/` : 管理画面、インポート、検証、変換のクラス群
+- `languages/` : プラグインの翻訳ファイル
 - `tests/` : 現在の単体テスト
 
 ## Notes

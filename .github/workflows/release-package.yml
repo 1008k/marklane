@@ -39,7 +39,7 @@ jobs:
           mkdir -p "$PACKAGE_DIR"
 
           cp markdown-upload-importer.php composer.json composer.lock readme.txt "$PACKAGE_DIR"/
-          cp -R includes vendor "$PACKAGE_DIR"/
+          cp -R includes languages vendor "$PACKAGE_DIR"/
 
           cd "$BUILD_ROOT"
           zip -r "$ZIP_NAME" "$SLUG" > /dev/null

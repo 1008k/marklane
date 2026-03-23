@@ -1,0 +1,307 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Markdown Upload Importer 0.1.0\n"
+"POT-Creation-Date: 2026-03-23 18:00+0900\n"
+"PO-Revision-Date: 2026-03-23 18:00+0900\n"
+"Last-Translator: OpenAI Codex\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Domain: markdown-upload-importer\n"
+
+msgid "An error occurred while processing."
+msgstr "処理中にエラーが発生しました。"
+
+msgid "An existing post with the same slug was found. Enable the update option to overwrite it."
+msgstr "同一 slug の既存投稿が見つかりました。上書きする場合は更新オプションを有効にしてください。"
+
+msgid "An existing post with the same slug was found. Enable the update option to run the update."
+msgstr "同一 slug の既存投稿が見つかりました。更新を実行するには更新オプションを有効にしてください。"
+
+msgid "Categories / Taxonomies"
+msgstr "カテゴリ / タクソノミー"
+
+msgid "Could not load the created term `%s`."
+msgstr "作成したターム `%s` を取得できません。"
+
+msgid "Could not read the uploaded file."
+msgstr "アップロードされたファイルを読み込めません。"
+
+msgid "Create new post"
+msgstr "新規投稿を作成"
+
+msgid "Created term `%1$s` in taxonomy `%2$s`."
+msgstr "ターム `%1$s` をタクソノミー `%2$s` に新規作成しました。"
+
+msgid "Detected relative image paths or local references. The MVP does not convert them automatically."
+msgstr "相対パス画像またはローカル参照を検出しました。MVP では自動変換しません。"
+
+msgid "Disabled"
+msgstr "無効"
+
+msgid "Drag and drop a `.md` file here"
+msgstr "ここに `.md` ファイルをドラッグドロップ"
+
+msgid "Dry run"
+msgstr "Dry Run"
+
+msgid "Dry run found an existing post with the same slug. Enable the update option to apply changes."
+msgstr "Dry Run の結果、同一 slug の既存投稿が見つかりました。更新を実行するには更新オプションを有効にしてください。"
+
+msgid "Dry run only. No content was saved."
+msgstr "Dry Run のため、実際の保存は行っていません。"
+
+msgid "Each item in `tags` must be a string."
+msgstr "`tags` の各要素は文字列である必要があります。"
+
+msgid "Each item in `taxonomies.%s` must be a string."
+msgstr "`taxonomies.%s` の各要素は文字列である必要があります。"
+
+msgid "Enabled"
+msgstr "有効"
+
+msgid "Execution log"
+msgstr "実行ログ"
+
+msgid "Existing post updated."
+msgstr "既存投稿を更新しました。"
+
+msgid "Failed to create term `%1$s`. %2$s"
+msgstr "ターム `%1$s` の作成に失敗しました。%2$s"
+
+msgid "Failed to create the attachment."
+msgstr "attachment の作成に失敗しました。"
+
+msgid "Failed to read the uploaded file."
+msgstr "アップロードされたファイルの読み込みに失敗しました。"
+
+msgid "Failed to resolve term `%s`."
+msgstr "ターム `%s` の解決に失敗しました。"
+
+msgid "Failed to save taxonomy `%s`."
+msgstr "タクソノミー `%s` の保存に失敗しました。"
+
+msgid "Failed to save the Markdown file."
+msgstr "Markdown ファイルの保存に失敗しました。"
+
+msgid "Failed to save the post."
+msgstr "投稿の保存に失敗しました。"
+
+msgid "File upload failed. Error code: %d"
+msgstr "ファイルアップロードに失敗しました。エラーコード: %d"
+
+msgid "Frontmatter must parse to an associative array."
+msgstr "frontmatter は連想配列として解釈できる必要があります。"
+
+msgid "Frontmatter not found. YAML frontmatter is required at the top of the file."
+msgstr "frontmatter が見つかりません。ファイル先頭に YAML frontmatter が必要です。"
+
+msgid "Import Markdown and YAML frontmatter into existing WordPress posts."
+msgstr "Markdown と YAML frontmatter を既存の WordPress 投稿へ取り込みます。"
+
+msgid "Invalid YAML syntax."
+msgstr "YAML の構文が不正です。"
+
+msgid "Invalid term value `%s`."
+msgstr "ターム `%s` の値が不正です。"
+
+msgid "Markdown content is empty."
+msgstr "Markdown 本文が空です。"
+
+msgid "Markdown converter not found. Run `composer install`."
+msgstr "Markdown コンバーターが見つかりません。`composer install` を実行してください。"
+
+msgid "Markdown file"
+msgstr "Markdown ファイル"
+
+msgid "Markdown files must be UTF-8 encoded."
+msgstr "Markdown ファイルは UTF-8 である必要があります。"
+
+msgid "Matched existing post"
+msgstr "更新対象の既存投稿"
+
+msgid "Meta to save"
+msgstr "保存予定のメタ"
+
+msgid "Missing dependencies: %s. Run `composer install` in the plugin directory."
+msgstr "依存パッケージが不足しています: %s。プラグインディレクトリで `composer install` を実行してください。"
+
+msgid "Multiple posts share the same `slug + post_type`, so the update target cannot be determined."
+msgstr "同一 `slug + post_type` の投稿が複数存在するため、更新対象を特定できません。"
+
+msgid "New post created."
+msgstr "新規投稿を作成しました。"
+
+msgid "Only `.md` files can be uploaded."
+msgstr ".md ファイルのみアップロードできます。"
+
+msgid "Open Media Library"
+msgstr "メディアライブラリを開く"
+
+msgid "Open Media Library or drag and drop a file here"
+msgstr "メディアライブラリを開くか、ドラッグドロップしてください"
+
+msgid "Open post"
+msgstr "投稿を開く"
+
+msgid "Planned action"
+msgstr "作成予定 / 更新予定"
+
+msgid "Please select a `.md` file."
+msgstr "`.md` ファイルを選択してください。"
+
+msgid "Post status"
+msgstr "投稿ステータス"
+
+msgid "Post type"
+msgstr "投稿タイプ"
+
+msgid "Post type `%1$s` does not support taxonomy `%2$s`."
+msgstr "投稿タイプ `%1$s` はタクソノミー `%2$s` をサポートしていません。"
+
+msgid "Post type `%s` does not exist."
+msgstr "投稿タイプ `%s` が存在しません。"
+
+msgid "Post updated."
+msgstr "投稿を更新しました。"
+
+msgid "Preview"
+msgstr "プレビュー"
+
+msgid "Preview changes without saving"
+msgstr "実際には保存せず、予定内容だけ確認する"
+
+msgid "Previously loaded: %s"
+msgstr "前回読み込み: %s"
+
+msgid "Required frontmatter field `%s` is missing."
+msgstr "frontmatter の必須項目 `%s` が不足しています。"
+
+msgid "Resolved term IDs"
+msgstr "解決済みターム ID"
+
+msgid "Results"
+msgstr "実行結果"
+
+msgid "Run Import"
+msgstr "実行"
+
+msgid "Select Markdown"
+msgstr "Markdown を選択"
+
+msgid "Select a Markdown file."
+msgstr "Markdown ファイルを選択してください。"
+
+msgid "Select an existing Markdown file from the Media Library or drag and drop a `.md` file."
+msgstr "メディアライブラリから既存 Markdown を選ぶか、`.md` ファイルをドラッグドロップしてください。"
+
+msgid "Selected from Media Library: %s"
+msgstr "メディアライブラリ選択中: %s"
+
+msgid "Selected: %s"
+msgstr "選択中: %s"
+
+msgid "Showing dry run results."
+msgstr "Dry Run の結果を表示しています。"
+
+msgid "Skipped saving because there were no changes."
+msgstr "変更がないため保存をスキップしました。"
+
+msgid "Skipping unauthorized meta key `%s`."
+msgstr "未許可のメタキー `%s` をスキップしました。"
+
+msgid "Skipping unauthorized taxonomy `%s`."
+msgstr "未許可のタクソノミー `%s` をスキップしました。"
+
+msgid "Taxonomy `%s` does not exist."
+msgstr "タクソノミー `%s` が存在しません。"
+
+msgid "Term `%1$s` does not exist in taxonomy `%2$s`."
+msgstr "ターム `%1$s` はタクソノミー `%2$s` に存在しません。"
+
+msgid "Term `%1$s` will be created in taxonomy `%2$s`."
+msgstr "ターム `%1$s` をタクソノミー `%2$s` に新規作成予定です。"
+
+msgid "The `slug` value is invalid."
+msgstr "`slug` の値が不正です。"
+
+msgid "Title"
+msgstr "タイトル"
+
+msgid "Unknown error"
+msgstr "不明なエラー"
+
+msgid "Update existing post"
+msgstr "既存投稿を更新"
+
+msgid "Update option"
+msgstr "更新オプション"
+
+msgid "Update when an existing slug is found"
+msgstr "既存 slug が見つかった場合に更新する"
+
+msgid "Use this Markdown"
+msgstr "この Markdown を使う"
+
+msgid "Use value from frontmatter"
+msgstr "frontmatter の値を使う"
+
+msgid "Using the Markdown file selected from the Media Library. To switch files, click the button again or drag and drop a new file."
+msgstr "メディアライブラリから選択した Markdown を使用します。別のファイルに切り替える場合は、再度ボタンを押すかドラッグドロップしてください。"
+
+msgid "YAML parser not found. Run `composer install`."
+msgstr "YAML パーサーが見つかりません。`composer install` を実行してください。"
+
+msgid "You can reuse this file after a dry run. To switch files, drag and drop a new file or choose another file."
+msgstr "Dry Run の後もこのファイルを再利用できます。別のファイルに切り替える場合は、ドラッグドロップか「ファイルを選択」を使ってください。"
+
+msgid "You do not have permission to access this page."
+msgstr "このページにアクセスする権限がありません。"
+
+msgid "`category` / `subCategory` and `taxonomies.category` are merged during import."
+msgstr "`category` / `subCategory` と `taxonomies.category` はマージして処理します。"
+
+msgid "`category` and `subCategory` must be non-empty strings."
+msgstr "`category` と `subCategory` は空でない文字列である必要があります。"
+
+msgid "`date` was accepted but is not stored in the MVP."
+msgstr "`date` は受理しましたが、MVP では保存しません。"
+
+msgid "`meta.%s` can only store scalar values."
+msgstr "`meta.%s` は scalar 値のみ保存できます。"
+
+msgid "`meta` contains an invalid key."
+msgstr "`meta` に不正なキーが含まれています。"
+
+msgid "`meta` must be an associative array."
+msgstr "`meta` は連想配列である必要があります。"
+
+msgid "`postType` `%s` is not allowed."
+msgstr "`postType` `%s` はホワイトリスト外です。"
+
+msgid "`source_hash` matches the previous import. Saving was skipped."
+msgstr "`source_hash` が前回と同一のため、保存をスキップしました。"
+
+msgid "`status` must be either `draft` or `publish`."
+msgstr "`status` は `draft` または `publish` のみ指定できます。"
+
+msgid "`tags` contains an empty value."
+msgstr "`tags` に空の値が含まれています。"
+
+msgid "`tags` must be an array."
+msgstr "`tags` は配列のみ指定できます。"
+
+msgid "`taxonomies.%s` contains an empty value."
+msgstr "`taxonomies.%s` に空の値が含まれています。"
+
+msgid "`taxonomies.%s` must be an array."
+msgstr "`taxonomies.%s` は配列のみ指定できます。"
+
+msgid "`taxonomies` contains an invalid key."
+msgstr "`taxonomies` に不正なキーが含まれています。"
+
+msgid "`taxonomies` must be an associative array."
+msgstr "`taxonomies` は連想配列である必要があります。"

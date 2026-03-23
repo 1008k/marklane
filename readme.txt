@@ -4,7 +4,7 @@ Tags: markdown, import, importer, yaml, frontmatter
 Requires at least: 6.5
 Tested up to: 6.9
 Requires PHP: 8.0
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,10 @@ Markdown Upload Importer lets editors import a single Markdown file into WordPre
 3. Open `Tools > Markdown Upload Importer`.
 
 == Changelog ==
+
+= 0.1.1 =
+* English source strings with Japanese translation files for localized admin UI and messages.
+* Preview now clearly shows whether the import will create a new post or update an existing one.
 
 = 0.1.0 =
 * Initial release.
