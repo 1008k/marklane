@@ -38,7 +38,7 @@ jobs:
           rm -rf "$BUILD_ROOT"
           mkdir -p "$PACKAGE_DIR"
 
-          cp plugin.php composer.json composer.lock readme.txt "$PACKAGE_DIR"/
+          cp markdown-upload-importer.php composer.json composer.lock readme.txt "$PACKAGE_DIR"/
           cp -R includes vendor "$PACKAGE_DIR"/
 
           cd "$BUILD_ROOT"

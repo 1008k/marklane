@@ -14,7 +14,7 @@
 - `docs/initial-brief.md` を追加
 - `.gitignore` を追加
 - `CONTRIBUTING.md` を追加
-- WordPress プラグインのエントリーポイント `plugin.php` を追加
+- WordPress プラグインのエントリーポイント `markdown-upload-importer.php` を追加
 - Markdown 解析、変換、検証、保存を担う `includes/` 配下のクラス群を追加
 - `composer.json`、`phpunit.xml.dist`、`tests/` を追加
 

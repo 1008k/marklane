@@ -257,7 +257,7 @@ taxonomies:
 ### 16.1 ディレクトリ構成
 ```text
 markdown-upload-importer/
-|- plugin.php
+|- markdown-upload-importer.php
 |- composer.json
 |- includes/
 |  |- class-admin-page.php

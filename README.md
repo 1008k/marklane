@@ -41,6 +41,9 @@ Markdown ファイルを WordPress に取り込み、YAML frontmatter をもと�
 3. WordPress 管理画面で `Markdown Upload Importer` を有効化する
 4. `ツール > Markdown Upload Importer` から `.md` ファイルをドラッグドロップするか、メディアライブラリから Markdown を選んで取り込む
 
+ローカル開発時のクローン先フォルダ名は任意です。
+ただし WordPress に配置する配布フォルダ名と zip 内のルートフォルダ名は `markdown-upload-importer` を維持してください。
+
 ## Development Commands
 - 依存インストール: `composer install`
 - 構文チェック: `Get-ChildItem -Recurse -Filter *.php | ForEach-Object { php -l $_.FullName }`
@@ -49,9 +52,12 @@ Markdown ファイルを WordPress に取り込み、YAML frontmatter をもと�
 
 ## Distribution
 1. 配布用ディレクトリ `dist/markdown-upload-importer` を作り直す
-2. `plugin.php`, `composer.json`, `composer.lock`, `readme.txt`, `includes/`, `vendor/` をコピーする
-3. `dist/markdown-upload-importer/plugin.php` の `Plugin Name` と `Text Domain` を確認する
+2. `markdown-upload-importer.php`, `composer.json`, `composer.lock`, `readme.txt`, `includes/`, `vendor/` をコピーする
+3. `dist/markdown-upload-importer/markdown-upload-importer.php` の `Plugin Name` と `Text Domain` を確認する
 4. 必要なら `dist/markdown-upload-importer.zip` を作る
+
+リポジトリのローカルフォルダ名を変更していても問題ありません。
+配布時はこのセクションの `markdown-upload-importer` を基準にパッケージングしてください。
 
 ## Release Automation
 - GitHub Release を `v1.0.0` のようなタグ名で公開すると、Actions が `markdown-upload-importer-v1.0.0.zip` を自動生成して Release に添付する
@@ -62,7 +68,7 @@ PowerShell 例:
 ```powershell
 Remove-Item .\dist\markdown-upload-importer -Recurse -Force -ErrorAction SilentlyContinue
 New-Item .\dist\markdown-upload-importer -ItemType Directory | Out-Null
-Copy-Item .\plugin.php,.\composer.json,.\composer.lock,.\readme.txt .\dist\markdown-upload-importer\
+Copy-Item .\markdown-upload-importer.php,.\composer.json,.\composer.lock,.\readme.txt .\dist\markdown-upload-importer\
 Copy-Item .\includes .\vendor .\dist\markdown-upload-importer\ -Recurse
 Compress-Archive -Path .\dist\markdown-upload-importer -DestinationPath .\dist\markdown-upload-importer.zip -Force
 ```
@@ -73,7 +79,7 @@ Compress-Archive -Path .\dist\markdown-upload-importer -DestinationPath .\dist\m
 - `docs/project-spec.md` : 仕様と受け入れ条件の正本
 - `docs/coding-rules.md` : 実装判断ルール
 - `AGENTS.md` : AI エージェント向け入口
-- `plugin.php` : プラグインのエントリーポイント
+- `markdown-upload-importer.php` : プラグインのエントリーポイント
 - `includes/` : 管理画面、インポート、検証、変換のクラス群
 - `tests/` : 現在の単体テスト
 

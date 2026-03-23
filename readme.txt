@@ -1,5 +1,5 @@
 === Markdown Upload Importer ===
-Contributors: happas
+Contributors: cck23
 Tags: markdown, import, importer, yaml, frontmatter
 Requires at least: 6.5
 Tested up to: 6.9
@@ -17,9 +17,8 @@ Markdown Upload Importer lets editors import a single Markdown file into WordPre
 == Installation ==
 
 1. Upload the plugin files to the `/wp-content/plugins/markdown-upload-importer` directory, or install the plugin through the WordPress plugins screen.
-2. Run `composer install` inside the plugin directory.
-3. Activate the plugin through the WordPress plugins screen.
-4. Open `Tools > Markdown Upload Importer`.
+2. Activate the plugin through the WordPress plugins screen.
+3. Open `Tools > Markdown Upload Importer`.
 
 == Changelog ==
 
