@@ -3,7 +3,7 @@
  * Plugin Name: Markdown Upload Importer
  * Description: Import Markdown files into WordPress posts using YAML frontmatter.
  * Version: 0.1.2
- * Requires at least: 6.5
+ * Requires at least: 5.6
  * Requires PHP: 8.0
  * Author: Happas
  * License: GPL-2.0-or-later

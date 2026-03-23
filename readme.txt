@@ -1,7 +1,7 @@
 === Markdown Upload Importer ===
 Contributors: cck23
 Tags: markdown, import, importer, yaml, frontmatter
-Requires at least: 6.5
+Requires at least: 5.6
 Tested up to: 6.9
 Requires PHP: 8.0
 Stable tag: 0.1.2

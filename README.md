@@ -17,7 +17,7 @@ Markdown ファイルを WordPress に取り込み、YAML frontmatter をもと�
 
 ## Planned Stack
 - 想定カテゴリ: WordPress プラグイン
-- 初期前提: `PHP 8.0+`, `WordPress 6.5+`, `Composer`
+- 初期前提: `PHP 8.0+`, `WordPress 5.6+`, `Composer`
 - 想定依存: `league/commonmark`, `symfony/yaml`
 - MVP は単一サイト運用を前提とし、マルチサイト対応は対象外
 

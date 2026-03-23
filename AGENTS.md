@@ -9,7 +9,7 @@
 
 ## 既定案
 - 想定対象は WordPress 管理画面から使うインポータープラグイン
-- 実装スタックは `PHP 8.0+`, `WordPress 6.5+`, `Composer`
+- 実装スタックは `PHP 8.0+`, `WordPress 5.6+`, `Composer`
 - パーサー依存は `league/commonmark` と `symfony/yaml`
 - ホワイトリスト値はコード上の設定配列を既定とし、必要ならフィルターフックで上書きする
 - 実行コマンドは `README.md` の Development Commands を参照する
@@ -28,4 +28,4 @@
 ## 維持対象（プロジェクト固有）
 - 主要ファイル: `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/initial-brief.md`, `docs/project-spec.md`, `docs/coding-rules.md`
 - 重要な命名規則: `file_case は kebab-case`, `識別子の命名規則は採用言語に合わせて明記する`
-- 互換性要件: `WordPress 6.5+`, `PHP 8.0+`, 単一サイト前提
+- 互換性要件: `WordPress 5.6+`, `PHP 8.0+`, 単一サイト前提
