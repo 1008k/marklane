@@ -12,8 +12,9 @@ final class FrontmatterParserTest extends TestCase
             ---
             title: Hello
             slug: hello
-            category: wordpress
-            subCategory: plugin
+            category:
+              - wordpress
+              - plugin
             excerpt: Summary
             ---
             # Heading

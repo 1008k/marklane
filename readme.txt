@@ -4,7 +4,7 @@ Tags: markdown, import, importer, yaml, frontmatter
 Requires at least: 6.5
 Tested up to: 6.9
 Requires PHP: 8.0
-Stable tag: 0.1.1
+Stable tag: 0.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,11 @@ Markdown Upload Importer lets editors import a single Markdown file into WordPre
 3. Open `Tools > Markdown Upload Importer`.
 
 == Changelog ==
+
+= 0.1.2 =
+* Simplified frontmatter: `title` and `slug` are required; `excerpt`, `category`, and `date` are optional.
+* Unified category and tag assignment to `category` and `tags`, with `date` now saved to the post timestamp.
+* Added Polylang-aware language and translation preview plus frontmatter documentation updates.
 
 = 0.1.1 =
 * English source strings with Japanese translation files for localized admin UI and messages.

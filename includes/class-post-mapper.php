@@ -13,15 +13,21 @@ final class MUI_Post_Mapper
     public function map(array $frontmatter, string $status_mode): array
     {
         $post_status = $this->resolve_status($frontmatter, $status_mode);
+        $post = array(
+            'post_title' => $frontmatter['title'],
+            'post_name' => $frontmatter['slug'],
+            'post_excerpt' => $frontmatter['excerpt'] ?? '',
+            'post_status' => $post_status,
+            'post_type' => $frontmatter['postType'],
+        );
+
+        if (!empty($frontmatter['date']) && is_array($frontmatter['date'])) {
+            $post['post_date'] = $frontmatter['date']['post_date'];
+            $post['post_date_gmt'] = $frontmatter['date']['post_date_gmt'];
+        }
 
         return array(
-            'post' => array(
-                'post_title' => $frontmatter['title'],
-                'post_name' => $frontmatter['slug'],
-                'post_excerpt' => $frontmatter['excerpt'],
-                'post_status' => $post_status,
-                'post_type' => $frontmatter['postType'],
-            ),
+            'post' => $post,
             'taxonomy_slugs' => $this->build_taxonomy_slugs($frontmatter),
             'meta' => $frontmatter['meta'],
         );
@@ -47,8 +53,8 @@ final class MUI_Post_Mapper
     {
         $taxonomy_slugs = array();
 
-        if (isset($frontmatter['subCategory']) && $frontmatter['subCategory'] !== '') {
-            $taxonomy_slugs['category'] = array((string) $frontmatter['subCategory']);
+        if (!empty($frontmatter['category']) && is_array($frontmatter['category'])) {
+            $taxonomy_slugs['category'] = array_values(array_unique($frontmatter['category']));
         }
 
         if (!empty($frontmatter['taxonomies']) && is_array($frontmatter['taxonomies'])) {

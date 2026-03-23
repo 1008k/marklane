@@ -277,6 +277,10 @@ final class MUI_Admin_Page
         $summary_message = $this->build_summary_message($result);
         $existing_post_id = isset($preview['existing_post_id']) ? (int) $preview['existing_post_id'] : 0;
         $existing_post_edit_link = isset($preview['existing_post_edit_link']) ? (string) $preview['existing_post_edit_link'] : '';
+        $language = isset($preview['lang']) ? (string) $preview['lang'] : '';
+        $translation_targets = isset($preview['translation_targets']) && is_array($preview['translation_targets'])
+            ? $preview['translation_targets']
+            : array();
         $this->render_admin_notice($summary_message, $summary_type);
         ?>
         <?php if (!empty($preview)) : ?>
@@ -303,6 +307,12 @@ final class MUI_Admin_Page
                         <th><?php echo esc_html__('Post status', 'markdown-upload-importer'); ?></th>
                         <td><?php echo esc_html((string) ($preview['post_status'] ?? '')); ?></td>
                     </tr>
+                    <?php if ($language !== '') : ?>
+                        <tr>
+                            <th><?php echo esc_html__('Language', 'markdown-upload-importer'); ?></th>
+                            <td><?php echo esc_html($language); ?></td>
+                        </tr>
+                    <?php endif; ?>
                     <?php if ($existing_post_id > 0) : ?>
                         <tr>
                             <th><?php echo esc_html__('Matched existing post', 'markdown-upload-importer'); ?></th>
@@ -319,6 +329,12 @@ final class MUI_Admin_Page
                         <tr>
                             <th><?php echo esc_html__('Update option', 'markdown-upload-importer'); ?></th>
                             <td><?php echo !empty($preview['update_enabled']) ? esc_html__('Enabled', 'markdown-upload-importer') : esc_html__('Disabled', 'markdown-upload-importer'); ?></td>
+                        </tr>
+                    <?php endif; ?>
+                    <?php if (!empty($translation_targets)) : ?>
+                        <tr>
+                            <th><?php echo esc_html__('Translation targets', 'markdown-upload-importer'); ?></th>
+                            <td><pre><?php echo esc_html($this->format_translation_targets($translation_targets)); ?></pre></td>
                         </tr>
                     <?php endif; ?>
                     <tr>
@@ -664,5 +680,39 @@ final class MUI_Admin_Page
         }
 
         return __('Open Media Library or drag and drop a file here', 'markdown-upload-importer');
+    }
+
+    /**
+     * @param array<string, array{slug?: string, post_id?: int, status?: string}> $translation_targets
+     */
+    private function format_translation_targets(array $translation_targets): string
+    {
+        $lines = array();
+
+        foreach ($translation_targets as $language => $target) {
+            $slug = isset($target['slug']) ? (string) $target['slug'] : '';
+            $post_id = isset($target['post_id']) ? (int) $target['post_id'] : 0;
+            $status = isset($target['status']) ? (string) $target['status'] : '';
+
+            if ($status === 'matched_current' && $post_id > 0) {
+                $status_label = sprintf(
+                    __('Current language matches existing post #%d', 'markdown-upload-importer'),
+                    $post_id
+                );
+            } elseif ($status === 'current_pending') {
+                $status_label = __('Current language will be linked after save', 'markdown-upload-importer');
+            } elseif ($status === 'matched' && $post_id > 0) {
+                $status_label = sprintf(
+                    __('Existing translation found: post #%d', 'markdown-upload-importer'),
+                    $post_id
+                );
+            } else {
+                $status_label = __('No matching translation was found yet', 'markdown-upload-importer');
+            }
+
+            $lines[] = sprintf('%1$s: %2$s (%3$s)', sanitize_key((string) $language), $slug, $status_label);
+        }
+
+        return implode("\n", $lines);
     }
 }

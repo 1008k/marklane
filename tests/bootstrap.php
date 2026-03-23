@@ -12,6 +12,26 @@ if (!class_exists('WP_Error')) {
     }
 }
 
+if (!class_exists('WP_Post')) {
+    class WP_Post
+    {
+        public int $ID;
+        public string $post_name;
+        public string $post_type;
+        public string $post_title;
+        public string $post_status;
+
+        public function __construct(int $id, string $post_name, string $post_type, string $post_title = '', string $post_status = 'draft')
+        {
+            $this->ID = $id;
+            $this->post_name = $post_name;
+            $this->post_type = $post_type;
+            $this->post_title = $post_title;
+            $this->post_status = $post_status;
+        }
+    }
+}
+
 if (!class_exists('WP_Term')) {
     class WP_Term
     {
@@ -34,6 +54,20 @@ if (!function_exists('taxonomy_exists')) {
     function taxonomy_exists(string $taxonomy): bool
     {
         return in_array($taxonomy, array('category', 'post_tag', 'plugin_type'), true);
+    }
+}
+
+if (!function_exists('__')) {
+    function __(string $text, string $domain = ''): string
+    {
+        return $text;
+    }
+}
+
+if (!function_exists('esc_html__')) {
+    function esc_html__(string $text, string $domain = ''): string
+    {
+        return $text;
     }
 }
 
@@ -82,6 +116,27 @@ if (!function_exists('sanitize_text_field')) {
     function sanitize_text_field(string $text): string
     {
         return trim(strip_tags($text));
+    }
+}
+
+if (!function_exists('wp_kses_post')) {
+    function wp_kses_post(string $text): string
+    {
+        return $text;
+    }
+}
+
+if (!function_exists('absint')) {
+    function absint($maybeint): int
+    {
+        return abs((int) $maybeint);
+    }
+}
+
+if (!function_exists('post_type_exists')) {
+    function post_type_exists(string $post_type): bool
+    {
+        return in_array($post_type, array('post'), true);
     }
 }
 
@@ -148,7 +203,176 @@ if (!function_exists('is_wp_error')) {
     }
 }
 
+if (!function_exists('get_posts')) {
+    function get_posts(array $args = array()): array
+    {
+        $posts = $GLOBALS['mui_test_posts'] ?? array();
+
+        return array_values(
+            array_filter(
+                $posts,
+                static function ($post) use ($args): bool {
+                    if (!$post instanceof WP_Post) {
+                        return false;
+                    }
+
+                    if (isset($args['name']) && $post->post_name !== $args['name']) {
+                        return false;
+                    }
+
+                    if (isset($args['post_type']) && $post->post_type !== $args['post_type']) {
+                        return false;
+                    }
+
+                    return true;
+                }
+            )
+        );
+    }
+}
+
+if (!function_exists('get_post_meta')) {
+    function get_post_meta(int $post_id, string $key, bool $single = false)
+    {
+        $meta = $GLOBALS['mui_test_post_meta'][$post_id][$key] ?? null;
+
+        return $single ? $meta : array($meta);
+    }
+}
+
+if (!function_exists('update_post_meta')) {
+    function update_post_meta(int $post_id, string $key, $value): bool
+    {
+        $GLOBALS['mui_test_post_meta'][$post_id][$key] = $value;
+        return true;
+    }
+}
+
+if (!function_exists('wp_insert_post')) {
+    function wp_insert_post(array $postarr, bool $wp_error = false, bool $fire_after_hooks = true)
+    {
+        if (!empty($postarr['ID'])) {
+            $post_id = (int) $postarr['ID'];
+            $GLOBALS['mui_test_posts'][$post_id] = new WP_Post(
+                $post_id,
+                (string) $postarr['post_name'],
+                (string) $postarr['post_type'],
+                (string) ($postarr['post_title'] ?? ''),
+                (string) ($postarr['post_status'] ?? 'draft')
+            );
+
+            return $post_id;
+        }
+
+        $GLOBALS['mui_test_next_post_id'] = ($GLOBALS['mui_test_next_post_id'] ?? 200) + 1;
+        $post_id = $GLOBALS['mui_test_next_post_id'];
+        $GLOBALS['mui_test_posts'][$post_id] = new WP_Post(
+            $post_id,
+            (string) $postarr['post_name'],
+            (string) $postarr['post_type'],
+            (string) ($postarr['post_title'] ?? ''),
+            (string) ($postarr['post_status'] ?? 'draft')
+        );
+
+        return $post_id;
+    }
+}
+
+if (!function_exists('wp_set_object_terms')) {
+    function wp_set_object_terms(int $object_id, array $terms, string $taxonomy, bool $append = false): array
+    {
+        $GLOBALS['mui_test_object_terms'][$object_id][$taxonomy] = $terms;
+        return $terms;
+    }
+}
+
+if (!function_exists('current_time')) {
+    function current_time(string $type, bool $gmt = false): string
+    {
+        return '2026-03-24 00:00:00';
+    }
+}
+
+if (!function_exists('wp_timezone')) {
+    function wp_timezone(): DateTimeZone
+    {
+        return new DateTimeZone('Asia/Tokyo');
+    }
+}
+
+if (!function_exists('get_edit_post_link')) {
+    function get_edit_post_link(int $post_id, string $context = ''): string
+    {
+        return 'https://example.com/wp-admin/post.php?post=' . $post_id;
+    }
+}
+
+if (!function_exists('wp_delete_post')) {
+    function wp_delete_post(int $post_id, bool $force_delete = false): bool
+    {
+        unset($GLOBALS['mui_test_posts'][$post_id], $GLOBALS['mui_test_post_meta'][$post_id]);
+        return true;
+    }
+}
+
+if (!function_exists('wp_delete_attachment')) {
+    function wp_delete_attachment(int $post_id, bool $force_delete = false): bool
+    {
+        return true;
+    }
+}
+
+if (!function_exists('pll_is_translated_post_type')) {
+    function pll_is_translated_post_type(string $post_type): bool
+    {
+        return in_array($post_type, $GLOBALS['mui_test_polylang_post_types'] ?? array('post'), true);
+    }
+}
+
+if (!function_exists('pll_languages_list')) {
+    function pll_languages_list(array $args = array()): array
+    {
+        return $GLOBALS['mui_test_polylang_languages'] ?? array('ja', 'en');
+    }
+}
+
+if (!function_exists('pll_get_post_language')) {
+    function pll_get_post_language(int $post_id, string $field = 'slug'): string
+    {
+        return $GLOBALS['mui_test_post_languages'][$post_id] ?? '';
+    }
+}
+
+if (!function_exists('pll_set_post_language')) {
+    function pll_set_post_language(int $post_id, string $language): void
+    {
+        $GLOBALS['mui_test_post_languages'][$post_id] = $language;
+    }
+}
+
+if (!function_exists('pll_get_post_translations')) {
+    function pll_get_post_translations(int $post_id): array
+    {
+        foreach ($GLOBALS['mui_test_polylang_translations'] ?? array() as $translations) {
+            if (in_array($post_id, $translations, true)) {
+                return $translations;
+            }
+        }
+
+        return array();
+    }
+}
+
+if (!function_exists('pll_save_post_translations')) {
+    function pll_save_post_translations(array $translations): void
+    {
+        $GLOBALS['mui_test_polylang_translations'][] = $translations;
+    }
+}
+
 require_once dirname(__DIR__) . '/includes/class-frontmatter-parser.php';
+require_once dirname(__DIR__) . '/includes/class-importer.php';
 require_once dirname(__DIR__) . '/includes/class-logger.php';
+require_once dirname(__DIR__) . '/includes/class-markdown-converter.php';
 require_once dirname(__DIR__) . '/includes/class-post-mapper.php';
 require_once dirname(__DIR__) . '/includes/class-validator.php';

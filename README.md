@@ -25,9 +25,10 @@ Markdown ファイルを WordPress に取り込み、YAML frontmatter をもと�
 - 単一の UTF-8 Markdown ファイルをアップロードして取り込む
 - メディアライブラリ上の既存 Markdown attachment からも取り込める
 - frontmatter の `title`, `slug`, `excerpt`, `status`, `meta`, `taxonomies` などを既存 WordPress データへマッピングする
-- `slug + post_type` を基準に新規作成または更新する
+- 通常は `slug + post_type`、Polylang 連携時は `slug + post_type + lang` を基準に新規作成または更新する
 - `category` と `post_tag` は未存在ならインポート時に新規作成する
 - Dry Run と実行ログで保存前の確認と失敗理由を可視化する
+- Polylang が有効な環境では、frontmatter の `lang` と `translations` から翻訳投稿を自動で紐づけられる
 
 ## Out of Scope
 - カスタム投稿タイプ、カスタムフィールド、タクソノミーの作成
@@ -43,6 +44,60 @@ Markdown ファイルを WordPress に取り込み、YAML frontmatter をもと�
 
 ローカル開発時のクローン先フォルダ名は任意です。
 ただし WordPress に配置する配布フォルダ名と zip 内のルートフォルダ名は `markdown-upload-importer` を維持してください。
+
+Polylang を使う場合は、frontmatter に `lang` と `translations` を追加できます。独自のカスタムフィールドは不要です。
+
+## Frontmatter Fields
+- `title`
+  必須。投稿タイトルとして使います。
+- `slug`
+  必須。投稿 slug と更新判定に使います。
+- `excerpt`
+  任意。投稿抜粋として保存します。未指定なら空文字です。
+- `category`
+  任意。WordPress の `category` taxonomy に割り当てます。文字列1件でも配列でも書けますが、正規形は配列です。
+- `postType`
+  任意。保存先投稿タイプです。未指定なら `post` です。
+- `tags`
+  任意。WordPress の `post_tag` taxonomy に割り当てます。文字列配列です。
+- `status`
+  任意。投稿ステータスです。`draft` または `publish` を使います。未指定なら `draft` です。
+- `date`
+  任意。投稿日時です。あれば `post_date` / `post_date_gmt` として保存します。
+- `lang`
+  任意。Polylang 連携時の現在言語です。この Markdown 自体の言語を表します。
+- `translations`
+  任意。Polylang 連携時の `language => slug` 対応表です。各値には、その言語版の既存 WordPress 投稿 slug を書きます。
+- `meta`
+  任意。保存を許可した既存カスタムフィールドへ書き込む連想配列です。
+- `taxonomies`
+  任意。`category` と `post_tag` を除く既存カスタムタクソノミーへ割り当てる連想配列です。
+
+`translations` に現在の `lang` を含める場合は、この Markdown の `slug` と同じ値にしてください。
+
+```yaml
+---
+title: "Featured Image from URL｜外部画像をサムネイルにできる"
+slug: "featured-image-from-url"
+postType: "post"
+lang: "ja"
+translations:
+  en: "featured-image-from-url"
+  fr: "image-mise-en-avant"
+category:
+  - "wordpress"
+  - "plugin"
+tags:
+  - "featured-image"
+  - "wordpress"
+  - "plugin"
+excerpt: "外部画像をアイキャッチとして使いたいときに便利なプラグインです。"
+status: "draft"
+---
+```
+
+この例では、現在のファイルは日本語記事で、英語版の `slug` は `featured-image-from-url`、フランス語版の `slug` は `image-mise-en-avant` という意味です。
+`category` は WordPress の `category` taxonomy、`tags` は WordPress の `post_tag` taxonomy にそのまま割り当てます。
 
 ## Development Commands
 - 依存インストール: `composer install`

@@ -66,6 +66,9 @@ msgstr "有効"
 msgid "Execution log"
 msgstr "実行ログ"
 
+msgid "Existing translation found: post #%d"
+msgstr "既存の翻訳投稿が見つかりました: 投稿 #%d"
+
 msgid "Existing post updated."
 msgstr "既存投稿を更新しました。"
 
@@ -107,6 +110,12 @@ msgstr "YAML の構文が不正です。"
 
 msgid "Invalid term value `%s`."
 msgstr "ターム `%s` の値が不正です。"
+
+msgid "Language"
+msgstr "言語"
+
+msgid "Linked translations for languages: %s"
+msgstr "次の言語を翻訳として紐づけました: %s"
 
 msgid "Markdown content is empty."
 msgstr "Markdown 本文が空です。"
@@ -167,6 +176,15 @@ msgstr "投稿タイプ `%s` が存在しません。"
 
 msgid "Post updated."
 msgstr "投稿を更新しました。"
+
+msgid "Polylang does not manage post type `%s`."
+msgstr "Polylang は投稿タイプ `%s` を管理していません。"
+
+msgid "Polylang is required when `lang` or `translations` is provided."
+msgstr "`lang` または `translations` を使う場合は Polylang が必要です。"
+
+msgid "Polylang language `%s` does not exist."
+msgstr "Polylang の言語 `%s` は存在しません。"
 
 msgid "Preview"
 msgstr "プレビュー"
@@ -231,6 +249,21 @@ msgstr "`slug` の値が不正です。"
 msgid "Title"
 msgstr "タイトル"
 
+msgid "Current language matches existing post #%d"
+msgstr "現在の言語は既存投稿 #%d と一致します"
+
+msgid "Current language will be linked after save"
+msgstr "現在の言語は保存後に翻訳として紐づけられます"
+
+msgid "No matching translation was found yet"
+msgstr "一致する翻訳投稿はまだ見つかっていません"
+
+msgid "Translation target for language `%1$s` with slug `%2$s` was not found."
+msgstr "言語 `%1$s` の翻訳対象 slug `%2$s` はまだ見つかっていません。"
+
+msgid "Translation targets"
+msgstr "翻訳対象"
+
 msgid "Unknown error"
 msgstr "不明なエラー"
 
@@ -261,14 +294,29 @@ msgstr "Dry Run の後もこのファイルを再利用できます。別のフ�
 msgid "You do not have permission to access this page."
 msgstr "このページにアクセスする権限がありません。"
 
-msgid "`category` / `subCategory` and `taxonomies.category` are merged during import."
-msgstr "`category` / `subCategory` と `taxonomies.category` はマージして処理します。"
+msgid "Each item in `category` must be a string."
+msgstr "`category` の各要素は文字列である必要があります。"
 
-msgid "`category` and `subCategory` must be non-empty strings."
-msgstr "`category` と `subCategory` は空でない文字列である必要があります。"
+msgid "`category` contains an empty value."
+msgstr "`category` に空の値が含まれています。"
 
-msgid "`date` was accepted but is not stored in the MVP."
-msgstr "`date` は受理しましたが、MVP では保存しません。"
+msgid "`category` must be an array of strings."
+msgstr "`category` は文字列配列である必要があります。"
+
+msgid "`category` must contain at least one value."
+msgstr "`category` には少なくとも1つの値が必要です。"
+
+msgid "`date` is invalid."
+msgstr "`date` の値が不正です。"
+
+msgid "`date` must be a string."
+msgstr "`date` は文字列である必要があります。"
+
+msgid "`lang` is invalid."
+msgstr "`lang` の値が不正です。"
+
+msgid "`lang` must be a string."
+msgstr "`lang` は文字列である必要があります。"
 
 msgid "`meta.%s` can only store scalar values."
 msgstr "`meta.%s` は scalar 値のみ保存できます。"
@@ -288,11 +336,38 @@ msgstr "`source_hash` が前回と同一のため、保存をスキップしま�
 msgid "`status` must be either `draft` or `publish`."
 msgstr "`status` は `draft` または `publish` のみ指定できます。"
 
+msgid "`subCategory` is no longer supported. Use `category` instead."
+msgstr "`subCategory` はサポート対象外です。代わりに `category` を使ってください。"
+
+msgid "Use `category` instead of `taxonomies.category`."
+msgstr "`taxonomies.category` ではなく `category` を使ってください。"
+
+msgid "Use `tags` instead of `taxonomies.post_tag`."
+msgstr "`taxonomies.post_tag` ではなく `tags` を使ってください。"
+
 msgid "`tags` contains an empty value."
 msgstr "`tags` に空の値が含まれています。"
 
 msgid "`tags` must be an array."
 msgstr "`tags` は配列のみ指定できます。"
+
+msgid "`translations` contains an invalid language key."
+msgstr "`translations` に不正な言語キーが含まれています。"
+
+msgid "`translations` for the current `lang` must match `slug`."
+msgstr "現在の `lang` に対応する `translations` の値は `slug` と一致している必要があります。"
+
+msgid "`translations` must be an associative array."
+msgstr "`translations` は連想配列である必要があります。"
+
+msgid "`translations` requires `lang` to be set."
+msgstr "`translations` を使うには `lang` が必要です。"
+
+msgid "`translations.%s` has an invalid slug."
+msgstr "`translations.%s` の slug が不正です。"
+
+msgid "`translations.%s` must be a string."
+msgstr "`translations.%s` は文字列である必要があります。"
 
 msgid "`taxonomies.%s` contains an empty value."
 msgstr "`taxonomies.%s` に空の値が含まれています。"

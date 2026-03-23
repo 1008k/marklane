@@ -11,10 +11,11 @@
 
 ## 2. 成功条件
 - 単一 `.md` ファイルから投稿を作成できる
-- `slug + post_type` が一致する既存投稿を更新できる
+- 通常は `slug + post_type`、Polylang 連携時は `slug + post_type + lang` が一致する既存投稿を更新できる
 - frontmatter の主要項目が既存の投稿タイプ、タクソノミー、メタへ反映される
 - Dry Run で保存予定内容とエラー内容を確認できる
 - 失敗時に何が原因だったかを管理画面で判別できる
+- Polylang が有効な場合に、frontmatter の言語情報から翻訳投稿を自動で紐づけできる
 
 ## 3. 非目的
 - カスタム投稿タイプの登録
@@ -78,30 +79,40 @@
 ### 8.2 必須項目
 - `title`
 - `slug`
-- `category`
-- `subCategory`
-- `excerpt`
+
+これらは常に必須であり、多言語連携を使わない場合でも省略できない。
 
 ### 8.3 任意項目
+- `excerpt`
+- `category`
 - `postType`
 - `tags`
 - `status`
 - `date`
+- `lang`
+- `translations`
 - `meta`
 - `taxonomies`
+
+`lang` と `translations` は多言語連携時のみ使う任意項目であり、通常の単言語インポートでは不要とする。
 
 ### 8.4 項目の意味と制約
 - `title`: 投稿タイトル。文字列必須
 - `slug`: 投稿スラッグ。更新判定にも使用する。WordPress 保存前に sanitize し、空になった場合はエラー
-- `category`: 運用ルール判定に使う親カテゴリ相当の論理値。既存カテゴリの slug または名前を指定できる
-- `subCategory`: 実際に付与する子カテゴリ相当の論理値。既存カテゴリの slug または名前を指定できる
-- `excerpt`: 投稿抜粋。文字列必須
+- `category`: 投稿へ付与するカテゴリの配列。各値は既存カテゴリの slug または名前を指定できる。未指定ならカテゴリは変更しない
+- `excerpt`: 投稿抜粋。未指定なら空文字として保存する
 - `postType`: 保存先投稿タイプ。未指定時は `post`
 - `tags`: 投稿タグ。文字列配列のみ許可し、各値は tag slug または名前を指定できる
 - `status`: `draft` または `publish` のみ許可。未指定時は `draft`
-- `date`: 将来拡張用として受理は可能だが、MVP では保存せず警告を出す
+- `date`: 任意の投稿日。妥当な日時として解釈できる場合は `post_date` / `post_date_gmt` として保存する
+- `lang`: Polylang の言語 slug。指定時は Polylang が有効で、対象投稿タイプを管理している必要がある
+- `translations`: `language => slug` の連想配列。Polylang の翻訳候補を frontmatter だけで表現する。現在の `lang` を含める場合は `slug` と一致している必要がある
 - `meta`: 既存カスタムフィールドへ保存する連想配列。MVP では scalar 値のみ許可する
-- `taxonomies`: 既存タクソノミーへ割り当てる連想配列。各値は文字列配列のみ許可し、実行時は slug 一致を優先し、見つからない場合のみ名前の完全一致を試す
+- `taxonomies`: `category` と `post_tag` を除く既存タクソノミーへ割り当てる連想配列。各値は文字列配列のみ許可し、実行時は slug 一致を優先し、見つからない場合のみ名前の完全一致を試す
+
+`translations` の値は、各言語版の既存 WordPress 投稿を探すための `slug` として扱う。
+たとえば `lang: ja` かつ `translations.en: "featured-image-from-url"` の場合、この Markdown 自体は日本語記事であり、英語版投稿の `slug` が `featured-image-from-url` であることを意味する。
+`translations` に現在の `lang` を含める場合は、その値は同じ frontmatter 内の `slug` と一致していなければならない。
 
 ### 8.5 Frontmatter 例
 ```yaml
@@ -109,27 +120,28 @@
 title: "Featured Image from URL｜外部画像をサムネイルにできる"
 slug: "featured-image-from-url"
 postType: "post"
-category: "wordpress"
-subCategory: "plugin"
+category:
+  - "wordpress"
+  - "plugin"
 tags:
+  - "featured-image"
   - "wordpress"
   - "plugin"
 excerpt: "外部画像をアイキャッチとして使いたいときに便利なプラグインです。"
 status: "draft"
+lang: "ja"
+translations:
+  en: "featured-image-from-url"
+  fr: "image-mise-en-avant"
 meta:
   plugin_url: "https://wordpress.org/plugins/featured-image-from-url/"
   pricing_note: "無料版あり・一部機能は有料"
-taxonomies:
-  post_tag:
-    - "featured-image"
 ---
 ```
 
 ## 9. カテゴリとタクソノミーの運用ルール
-- `category` と `subCategory` はプロジェクト固有ルール用の shorthand として扱う
-- `category: "wordpress"` かつ `subCategory: "plugin"` の場合は、投稿に子カテゴリ `plugin` のみ付与し、親カテゴリ `wordpress` は直接付与しない
-- `taxonomies.category` は、`category` / `subCategory` と同時指定できる
-- `category` / `subCategory` と `taxonomies.category` が同時指定された場合は、`subCategory` によるカテゴリ割り当てへ `taxonomies.category` の値を追加マージする
+- カテゴリ指定は `category` に一本化する
+- タグ指定は `tags` に一本化する
 - ターム解決は、まず slug 一致を試し、見つからない場合のみ名前の完全一致を試す
 - `category` と `post_tag` は、指定タームが存在しない場合に限り slug と name に同じ値を使って新規作成できる
 - `category` と `post_tag` 以外のカスタムタクソノミーは、指定タームが存在しない場合はエラーとし、保存処理を中止する
@@ -152,7 +164,7 @@ taxonomies:
 - `meta` の値が scalar でない場合はエラー
 - `taxonomies` の未許可キーは保存せず、警告ログへ記録する
 - `taxonomies` の値が配列でない場合はエラー
-- `category` と `post_tag` のタームが存在しない場合は、Dry Run では作成予定として表示し、本実行では新規作成してから割り当てる
+- `category` または `post_tag` のタームが存在しない場合は、Dry Run では作成予定として表示し、本実行では新規作成してから割り当てる
 - その他の `taxonomies` のタームが存在しない場合はエラー
 
 ## 11. Markdown パーサー仕様
@@ -176,20 +188,22 @@ taxonomies:
 6. HTML をサニタイズする
 7. 保存対象の投稿タイプ、メタキー、タクソノミー、タームを事前検証する
 8. `category` と `post_tag` の不足タームがあれば、本実行時のみ新規作成する
-9. `slug + post_type` による既存投稿判定を行う
+9. 通常は `slug + post_type`、Polylang 連携時は `slug + post_type + lang` による既存投稿判定を行う
 10. `source_hash` を比較し、変更なしなら保存をスキップする
 11. Dry Run の場合はここで終了し、保存予定内容とログだけを返す
 12. 本実行で新規アップロードファイルの場合のみ attachment として保存する
 13. 新規作成または更新を実行する
 14. カテゴリ、タグ、タクソノミー、メタを保存する
-15. attachment ID、source hash、imported at を投稿メタへ保存する
-16. ログを表示する
+15. `lang` があれば Polylang に投稿言語を設定し、`translations` で見つかった投稿を翻訳セットへ紐づける
+16. attachment ID、source hash、imported at を投稿メタへ保存する
+17. ログを表示する
 
 ### 12.2 更新判定
-- 更新判定キーは `slug + post_type` とする
+- 更新判定キーは、通常は `slug + post_type`、Polylang 連携時は `slug + post_type + lang` とする
 - 同一キーの既存投稿が 1 件なら更新する
 - 一致する投稿が 0 件なら新規作成する
 - 一致する投稿が複数件ある場合は、対象を特定できないためエラーとする
+- `translations` に含まれる他言語投稿が未作成でもエラーにはせず、警告ログのみ残す
 
 ### 12.3 ステータスの優先順位
 - 管理画面で「frontmatter の値を使う」を選んだ場合は frontmatter の `status` を使う
@@ -215,6 +229,7 @@ taxonomies:
 - 画面項目は、ドラッグドロップ領域、メディアライブラリ起動ボタン、既存 Markdown attachment 選択、投稿ステータス選択、既存 slug 更新の有無、Dry Run 実行チェック、実行ボタン、実行結果表示領域とする
 - 投稿ステータス選択には `frontmatter の値を使う`, `draft`, `publish` を用意する
 - Dry Run は実保存を行わず、作成予定または更新予定、タイトル、slug、投稿タイプ、カテゴリ、タクソノミー、タグ、保存予定メタ、エラー、警告を表示する
+- `lang` がある場合は、Dry Run で対象言語と翻訳候補ごとの既存投稿有無を表示する
 - Dry Run の直後は、直前に読み込んだ Markdown を同じ画面内で再利用できるようにする
 - 実行結果は WordPress 標準 notice スタイルを使いつつ、プラグイン画面内の結果領域に表示する
 - 既存 slug 更新を無効にした状態で既存投稿が見つかった場合は、上書きせずエラーを返す
@@ -227,22 +242,27 @@ taxonomies:
 - frontmatter が存在しない
 - YAML 構文が不正
 - 必須項目が不足
+- `category` が配列または文字列でない
 - `tags` が配列でない
 - `status` が不正
+- `date` が妥当な日時でない
 - Markdown 本文が空
 - 指定された `postType` が存在しない
 - ホワイトリスト外の `postType`
 - `slug + post_type` で複数投稿が見つかる
+- `translations` があるのに `lang` がない
+- `lang` または `translations` があるのに Polylang が使えない
+- 指定された Polylang の言語が存在しない
 - 指定されたタクソノミーまたはタームが存在しない
 - 投稿保存失敗
 
 ### 14.2 警告条件
 - 許可されていないメタキー
 - 許可されていないタクソノミー
-- `date` が指定されたが未使用
 - 相対パス画像またはローカル参照を検出した
 - `source_hash` が前回と同一で、保存をスキップした
 - `category` または `post_tag` のタームを新規作成した
+- `translations` に指定された他言語投稿がまだ存在しない
 
 ## 15. セキュリティ仕様
 - 管理画面の実行は nonce 検証を必須とする
@@ -290,7 +310,7 @@ markdown-upload-importer/
 - `MUI_Frontmatter_Parser` では frontmatter 抽出、UTF-8 検証、YAML エラーを単体テストする
 - `MUI_Validator` では必須項目、ホワイトリスト、taxonomy 競合ルール、status 制約を単体テストする
 - `MUI_Post_Mapper` では frontmatter から WordPress 保存データへの変換を単体テストする
-- `MUI_Importer` では `slug + post_type` による新規作成、更新、重複検出、Dry Run を統合テストする
+- `MUI_Importer` では `slug + post_type` および `slug + post_type + lang` による新規作成、更新、重複検出、Dry Run、Polylang 連携を統合テストする
 - 管理画面は nonce、権限チェック、保存結果表示を手動確認または WordPress 統合テストで検証する
 
 ## 19. MVP 範囲
@@ -299,7 +319,7 @@ markdown-upload-importer/
 - Markdown から HTML への変換
 - 投稿の新規作成または更新
 - `excerpt`, `slug`, `status` の反映
-- `category / subCategory` ルール対応
+- `category` 配列ルール対応
 - `tags` の反映
 - 既存 `postType` への対応
 - 既存 `meta / taxonomy` への対応
@@ -320,9 +340,10 @@ markdown-upload-importer/
 ## 21. 受け入れ条件
 - `.md` ファイルをアップロードして投稿作成できる
 - 同一 `slug + post_type` の既存投稿を更新できる
+- Polylang 利用時に `lang` / `translations` から翻訳投稿を紐づけできる
 - Markdown が HTML として正常表示される
 - frontmatter の `title`, `slug`, `excerpt`, `status`, `tags` が反映される
-- `category: wordpress` と `subCategory: plugin` のとき `plugin` カテゴリのみ付与される
+- `category` に指定した値が WordPress の `category` taxonomy へ反映される
 - 既存 `postType`, `meta`, `taxonomy` に値を保存できる
 - 元 `.md` の attachment ID と source hash が投稿に紐付く
 - Dry Run で内容確認できる

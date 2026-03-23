@@ -73,4 +73,34 @@ final class PostMapperTest extends TestCase
             $logger
         );
     }
+
+    public function test_it_maps_optional_excerpt_and_date_fields(): void
+    {
+        $mapper = new MUI_Post_Mapper();
+
+        $mapping = $mapper->map(
+            array(
+                'title' => 'Sample Post',
+                'slug' => 'sample-post',
+                'excerpt' => '',
+                'postType' => 'post',
+                'status' => 'draft',
+                'category' => array(),
+                'tags' => array(),
+                'tags_defined' => false,
+                'meta' => array(),
+                'taxonomies' => array(),
+                'date' => array(
+                    'post_date' => '2026-03-24 12:30:00',
+                    'post_date_gmt' => '2026-03-24 03:30:00',
+                ),
+            ),
+            'frontmatter'
+        );
+
+        self::assertSame('', $mapping['post']['post_excerpt']);
+        self::assertSame('2026-03-24 12:30:00', $mapping['post']['post_date']);
+        self::assertSame('2026-03-24 03:30:00', $mapping['post']['post_date_gmt']);
+        self::assertArrayNotHasKey('category', $mapping['taxonomy_slugs']);
+    }
 }

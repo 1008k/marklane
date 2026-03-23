@@ -4,18 +4,19 @@ use PHPUnit\Framework\TestCase;
 
 final class ValidatorTest extends TestCase
 {
-    public function test_it_merges_category_and_taxonomies_category_without_error(): void
+    public function test_it_rejects_taxonomies_category(): void
     {
         $validator = new MUI_Validator();
         $logger = new MUI_Logger();
 
-        $frontmatter = $validator->validate(
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Use `category` instead of `taxonomies.category`.');
+
+        $validator->validate(
             array(
                 'title' => 'Sample Post',
                 'slug' => 'sample-post',
-                'category' => 'wordpress',
-                'subCategory' => 'plugin',
-                'excerpt' => 'excerpt',
+                'category' => array('wordpress', 'plugin'),
                 'postType' => 'post',
                 'status' => 'draft',
                 'taxonomies' => array(
@@ -29,16 +30,165 @@ final class ValidatorTest extends TestCase
             ),
             $logger
         );
+    }
 
-        self::assertSame(array('tips'), $frontmatter['taxonomies']['category']);
-        self::assertTrue(
-            count(
-                array_filter(
-                    $logger->all(),
-                    static fn (array $entry): bool => $entry['level'] === 'warning'
-                        && str_contains((string) $entry['message'], 'マージして処理します')
-                )
-            ) === 1
+    public function test_it_rejects_taxonomies_post_tag(): void
+    {
+        $validator = new MUI_Validator();
+        $logger = new MUI_Logger();
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Use `tags` instead of `taxonomies.post_tag`.');
+
+        $validator->validate(
+            array(
+                'title' => 'Sample Post',
+                'slug' => 'sample-post',
+                'postType' => 'post',
+                'taxonomies' => array(
+                    'post_tag' => array('tips'),
+                ),
+            ),
+            array(
+                'post_types' => array('post'),
+                'meta_keys' => array(),
+                'taxonomies' => array('category', 'post_tag'),
+            ),
+            $logger
         );
+    }
+
+    public function test_it_rejects_subcategory(): void
+    {
+        $validator = new MUI_Validator();
+        $logger = new MUI_Logger();
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('`subCategory` is no longer supported. Use `category` instead.');
+
+        $validator->validate(
+            array(
+                'title' => 'Sample Post',
+                'slug' => 'sample-post',
+                'category' => array('wordpress'),
+                'subCategory' => 'plugin',
+                'postType' => 'post',
+            ),
+            array(
+                'post_types' => array('post'),
+                'meta_keys' => array(),
+                'taxonomies' => array('category', 'post_tag'),
+            ),
+            $logger
+        );
+    }
+
+    public function test_it_accepts_lang_and_translations(): void
+    {
+        $validator = new MUI_Validator();
+        $logger = new MUI_Logger();
+
+        $frontmatter = $validator->validate(
+            array(
+                'title' => 'Sample Post',
+                'slug' => 'sample-post',
+                'category' => array('wordpress', 'plugin'),
+                'postType' => 'post',
+                'lang' => 'ja',
+                'translations' => array(
+                    'ja' => 'sample-post',
+                    'en' => 'sample-post-en',
+                ),
+            ),
+            array(
+                'post_types' => array('post'),
+                'meta_keys' => array(),
+                'taxonomies' => array('category', 'post_tag'),
+            ),
+            $logger
+        );
+
+        self::assertSame('ja', $frontmatter['lang']);
+        self::assertSame(
+            array(
+                'ja' => 'sample-post',
+                'en' => 'sample-post-en',
+            ),
+            $frontmatter['translations']
+        );
+    }
+
+    public function test_it_requires_lang_when_translations_are_present(): void
+    {
+        $validator = new MUI_Validator();
+        $logger = new MUI_Logger();
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('`translations` requires `lang` to be set.');
+
+        $validator->validate(
+            array(
+                'title' => 'Sample Post',
+                'slug' => 'sample-post',
+                'category' => array('wordpress', 'plugin'),
+                'postType' => 'post',
+                'translations' => array(
+                    'en' => 'sample-post-en',
+                ),
+            ),
+            array(
+                'post_types' => array('post'),
+                'meta_keys' => array(),
+                'taxonomies' => array('category', 'post_tag'),
+            ),
+            $logger
+        );
+    }
+
+    public function test_it_allows_missing_excerpt_and_category(): void
+    {
+        $validator = new MUI_Validator();
+        $logger = new MUI_Logger();
+
+        $frontmatter = $validator->validate(
+            array(
+                'title' => 'Sample Post',
+                'slug' => 'sample-post',
+                'postType' => 'post',
+            ),
+            array(
+                'post_types' => array('post'),
+                'meta_keys' => array(),
+                'taxonomies' => array('category', 'post_tag'),
+            ),
+            $logger
+        );
+
+        self::assertSame('', $frontmatter['excerpt']);
+        self::assertSame(array(), $frontmatter['category']);
+    }
+
+    public function test_it_normalizes_date_for_post_storage(): void
+    {
+        $validator = new MUI_Validator();
+        $logger = new MUI_Logger();
+
+        $frontmatter = $validator->validate(
+            array(
+                'title' => 'Sample Post',
+                'slug' => 'sample-post',
+                'postType' => 'post',
+                'date' => '2026-03-24 12:30:00 +09:00',
+            ),
+            array(
+                'post_types' => array('post'),
+                'meta_keys' => array(),
+                'taxonomies' => array('category', 'post_tag'),
+            ),
+            $logger
+        );
+
+        self::assertSame('2026-03-24 12:30:00', $frontmatter['date']['post_date']);
+        self::assertSame('2026-03-24 03:30:00', $frontmatter['date']['post_date_gmt']);
     }
 }

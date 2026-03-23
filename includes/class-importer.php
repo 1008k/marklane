@@ -84,6 +84,12 @@ final class MUI_Importer
                 );
             }
 
+            $this->assert_polylang_configuration(
+                (string) $frontmatter['postType'],
+                (string) $frontmatter['lang'],
+                $frontmatter['translations']
+            );
+
             $conversion = $this->converter->convert($parsed['markdown']);
             foreach ($conversion['warnings'] as $warning) {
                 $logger->warning($warning);
@@ -92,9 +98,28 @@ final class MUI_Importer
             $mapping = $this->mapper->map($frontmatter, $status_mode);
             $mapping['post']['post_content'] = $conversion['html'];
             $resolved_terms = $this->mapper->resolve_terms($mapping['taxonomy_slugs'], $mapping['post']['post_type'], !$dry_run, $logger);
-            $existing_post = $this->find_existing_post($mapping['post']['post_name'], $mapping['post']['post_type']);
+            $existing_post = $this->find_existing_post(
+                $mapping['post']['post_name'],
+                $mapping['post']['post_type'],
+                (string) $frontmatter['lang']
+            );
+            $translation_targets = $this->resolve_translation_targets(
+                $mapping['post']['post_name'],
+                $mapping['post']['post_type'],
+                (string) $frontmatter['lang'],
+                $frontmatter['translations'],
+                $existing_post
+            );
 
-            $preview = $this->build_preview($mapping, $resolved_terms, $existing_post, $allow_update);
+            $preview = $this->build_preview(
+                $mapping,
+                $resolved_terms,
+                $existing_post,
+                $allow_update,
+                (string) $frontmatter['lang'],
+                $frontmatter['translations'],
+                $translation_targets
+            );
 
             if ($existing_post instanceof WP_Post && !$allow_update) {
                 if ($dry_run) {
@@ -153,6 +178,7 @@ final class MUI_Importer
             }
 
             $new_post_id = $this->save_post($mapping, $resolved_terms, $attachment_id, $source_hash, $existing_post);
+            $this->sync_polylang_translations($new_post_id, $mapping['post']['post_type'], $frontmatter, $logger);
 
             $logger->success($existing_post instanceof WP_Post
                 ? __('Existing post updated.', 'markdown-upload-importer')
@@ -212,23 +238,47 @@ final class MUI_Importer
         }
     }
 
-    private function find_existing_post(string $slug, string $post_type): ?WP_Post
+    private function find_existing_post(string $slug, string $post_type, string $language = ''): ?WP_Post
     {
         $posts = get_posts(
             array(
                 'name' => $slug,
                 'post_type' => $post_type,
                 'post_status' => 'any',
-                'posts_per_page' => 2,
+                'posts_per_page' => -1,
             )
         );
 
-        if (count($posts) > 1) {
+        if ($language === '' || !$this->should_use_polylang_for_post_type($post_type)) {
+            if (count($posts) > 1) {
+                throw new RuntimeException(__('Multiple posts share the same `slug + post_type`, so the update target cannot be determined.', 'markdown-upload-importer'));
+            }
+
+            if (count($posts) === 1 && $posts[0] instanceof WP_Post) {
+                return $posts[0];
+            }
+
+            return null;
+        }
+
+        $matching_posts = array();
+        foreach ($posts as $post) {
+            if (!$post instanceof WP_Post) {
+                continue;
+            }
+
+            $post_language = pll_get_post_language($post->ID, 'slug');
+            if ($post_language === $language) {
+                $matching_posts[] = $post;
+            }
+        }
+
+        if (count($matching_posts) > 1) {
             throw new RuntimeException(__('Multiple posts share the same `slug + post_type`, so the update target cannot be determined.', 'markdown-upload-importer'));
         }
 
-        if (count($posts) === 1 && $posts[0] instanceof WP_Post) {
-            return $posts[0];
+        if (count($matching_posts) === 1 && $matching_posts[0] instanceof WP_Post) {
+            return $matching_posts[0];
         }
 
         return null;
@@ -329,13 +379,22 @@ final class MUI_Importer
      * @param array<string, array<int, int>> $resolved_terms
      * @return array<string, mixed>
      */
-    private function build_preview(array $mapping, array $resolved_terms, ?WP_Post $existing_post, bool $allow_update): array
+    private function build_preview(
+        array $mapping,
+        array $resolved_terms,
+        ?WP_Post $existing_post,
+        bool $allow_update,
+        string $language,
+        array $translations,
+        array $translation_targets
+    ): array
     {
         return array(
             'mode' => $existing_post instanceof WP_Post ? 'update' : 'create',
             'mode_label' => $existing_post instanceof WP_Post
                 ? __('Update existing post', 'markdown-upload-importer')
                 : __('Create new post', 'markdown-upload-importer'),
+            'lang' => $language,
             'title' => $mapping['post']['post_title'],
             'slug' => $mapping['post']['post_name'],
             'post_type' => $mapping['post']['post_type'],
@@ -345,10 +404,172 @@ final class MUI_Importer
             'existing_post_title' => $existing_post instanceof WP_Post ? (string) $existing_post->post_title : '',
             'existing_post_status' => $existing_post instanceof WP_Post ? (string) $existing_post->post_status : '',
             'existing_post_edit_link' => $existing_post instanceof WP_Post ? (string) get_edit_post_link($existing_post->ID, '') : '',
+            'translations' => $translations,
+            'translation_targets' => $translation_targets,
             'taxonomy_slugs' => $mapping['taxonomy_slugs'],
             'resolved_terms' => $resolved_terms,
             'meta' => $mapping['meta'],
         );
+    }
+
+    /**
+     * @param array<string, string> $translations
+     */
+    private function assert_polylang_configuration(string $post_type, string $language, array $translations): void
+    {
+        if ($language === '' && empty($translations)) {
+            return;
+        }
+
+        if (
+            !function_exists('pll_set_post_language')
+            || !function_exists('pll_get_post_language')
+            || !function_exists('pll_save_post_translations')
+        ) {
+            throw new RuntimeException(__('Polylang is required when `lang` or `translations` is provided.', 'markdown-upload-importer'));
+        }
+
+        if (function_exists('pll_is_translated_post_type') && !pll_is_translated_post_type($post_type)) {
+            throw new RuntimeException(sprintf(
+                __('Polylang does not manage post type `%s`.', 'markdown-upload-importer'),
+                sanitize_key($post_type)
+            ));
+        }
+
+        if (!function_exists('pll_languages_list')) {
+            return;
+        }
+
+        $languages = pll_languages_list(array('fields' => 'slug'));
+        if (!is_array($languages) || empty($languages)) {
+            return;
+        }
+
+        if ($language !== '' && !in_array($language, $languages, true)) {
+            throw new RuntimeException(sprintf(
+                __('Polylang language `%s` does not exist.', 'markdown-upload-importer'),
+                sanitize_key($language)
+            ));
+        }
+
+        foreach (array_keys($translations) as $translation_language) {
+            if (!in_array($translation_language, $languages, true)) {
+                throw new RuntimeException(sprintf(
+                    __('Polylang language `%s` does not exist.', 'markdown-upload-importer'),
+                    sanitize_key($translation_language)
+                ));
+            }
+        }
+    }
+
+    private function should_use_polylang_for_post_type(string $post_type): bool
+    {
+        return function_exists('pll_get_post_language')
+            && (!function_exists('pll_is_translated_post_type') || pll_is_translated_post_type($post_type));
+    }
+
+    /**
+     * @param array<string, string> $translations
+     * @return array<string, array{slug: string, post_id: int, status: string}>
+     */
+    private function resolve_translation_targets(
+        string $current_slug,
+        string $post_type,
+        string $language,
+        array $translations,
+        ?WP_Post $existing_post
+    ): array {
+        if ($language === '') {
+            return array();
+        }
+
+        $targets = array(
+            $language => array(
+                'slug' => $current_slug,
+                'post_id' => $existing_post instanceof WP_Post ? (int) $existing_post->ID : 0,
+                'status' => $existing_post instanceof WP_Post ? 'matched_current' : 'current_pending',
+            ),
+        );
+
+        foreach ($translations as $translation_language => $translation_slug) {
+            if ($translation_language === $language) {
+                continue;
+            }
+
+            $translation_post = $this->find_existing_post($translation_slug, $post_type, $translation_language);
+            $targets[$translation_language] = array(
+                'slug' => $translation_slug,
+                'post_id' => $translation_post instanceof WP_Post ? (int) $translation_post->ID : 0,
+                'status' => $translation_post instanceof WP_Post ? 'matched' : 'missing',
+            );
+        }
+
+        return $targets;
+    }
+
+    /**
+     * @param array<string, mixed> $frontmatter
+     */
+    private function sync_polylang_translations(int $post_id, string $post_type, array $frontmatter, MUI_Logger $logger): void
+    {
+        $language = isset($frontmatter['lang']) ? (string) $frontmatter['lang'] : '';
+        if ($language === '' || !$this->should_use_polylang_for_post_type($post_type)) {
+            return;
+        }
+
+        pll_set_post_language($post_id, $language);
+
+        $translation_map = array($language => $post_id);
+        $translations = isset($frontmatter['translations']) && is_array($frontmatter['translations'])
+            ? $frontmatter['translations']
+            : array();
+
+        foreach ($translations as $translation_language => $translation_slug) {
+            if ($translation_language === $language) {
+                continue;
+            }
+
+            $translation_post = $this->find_existing_post((string) $translation_slug, $post_type, (string) $translation_language);
+            if (!$translation_post instanceof WP_Post) {
+                $logger->warning(sprintf(
+                    __('Translation target for language `%1$s` with slug `%2$s` was not found.', 'markdown-upload-importer'),
+                    sanitize_key((string) $translation_language),
+                    sanitize_title((string) $translation_slug)
+                ));
+                continue;
+            }
+
+            $translation_map[(string) $translation_language] = (int) $translation_post->ID;
+        }
+
+        if (function_exists('pll_get_post_translations')) {
+            foreach (array_values($translation_map) as $translation_post_id) {
+                $existing_translations = pll_get_post_translations($translation_post_id);
+                if (!is_array($existing_translations)) {
+                    continue;
+                }
+
+                foreach ($existing_translations as $existing_language => $existing_post_id) {
+                    $existing_language = sanitize_key((string) $existing_language);
+                    $existing_post_id = (int) $existing_post_id;
+                    if ($existing_language === '' || $existing_post_id <= 0 || isset($translation_map[$existing_language])) {
+                        continue;
+                    }
+
+                    $translation_map[$existing_language] = $existing_post_id;
+                }
+            }
+        }
+
+        if (count($translation_map) <= 1) {
+            return;
+        }
+
+        pll_save_post_translations($translation_map);
+        $logger->info(sprintf(
+            __('Linked translations for languages: %s', 'markdown-upload-importer'),
+            implode(', ', array_keys($translation_map))
+        ));
     }
 
 }
