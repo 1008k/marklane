@@ -111,31 +111,31 @@
 - `taxonomies`: `category` と `post_tag` を除く既存タクソノミーへ割り当てる連想配列。各値は文字列配列のみ許可し、実行時は slug 一致を優先し、見つからない場合のみ名前の完全一致を試す
 
 `translations` の値は、各言語版の既存 WordPress 投稿を探すための `slug` として扱う。
-たとえば `lang: ja` かつ `translations.en: "featured-image-from-url"` の場合、この Markdown 自体は日本語記事であり、英語版投稿の `slug` が `featured-image-from-url` であることを意味する。
+たとえば `lang: ja` かつ `translations.en: "moonlit-garden-notes"` の場合、この Markdown 自体は日本語記事であり、英語版投稿の `slug` が `moonlit-garden-notes` であることを意味する。
 `translations` に現在の `lang` を含める場合は、その値は同じ frontmatter 内の `slug` と一致していなければならない。
 
 ### 8.5 Frontmatter 例
 ```yaml
 ---
-title: "Featured Image from URL｜外部画像をサムネイルにできる"
-slug: "featured-image-from-url"
+title: "Moonlit Garden Notes｜夜の庭の観察記録"
+slug: "moonlit-garden-notes"
 postType: "post"
 category:
-  - "wordpress"
-  - "plugin"
+  - "journal"
+  - "garden"
 tags:
-  - "featured-image"
-  - "wordpress"
-  - "plugin"
-excerpt: "外部画像をアイキャッチとして使いたいときに便利なプラグインです。"
+  - "seasonal-notes"
+  - "greenhouse"
+  - "weekend"
+excerpt: "週末に温室と庭を見回した内容をまとめた架空の記事です。"
 status: "draft"
 lang: "ja"
 translations:
-  en: "featured-image-from-url"
-  fr: "image-mise-en-avant"
+  en: "moonlit-garden-notes"
+  fr: "notes-du-jardin-nocturne"
 meta:
-  plugin_url: "https://wordpress.org/plugins/featured-image-from-url/"
-  pricing_note: "無料版あり・一部機能は有料"
+  source_ref: "garden-observatory-notebook"
+  featured_area: "north-greenhouse"
 ---
 ```
 

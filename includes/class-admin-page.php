@@ -38,7 +38,10 @@ final class MUI_Admin_Page
         wp_enqueue_media();
 
         $result = null;
-        $status_mode = 'frontmatter';
+        $preferences = $this->get_form_preferences();
+        $status_mode = $preferences['status_mode'];
+        $allow_update = $preferences['allow_update'];
+        $dry_run = $preferences['dry_run'];
         $cached_upload = $this->get_cached_upload();
         $selected_attachment = $this->get_requested_attachment();
 
@@ -46,6 +49,15 @@ final class MUI_Admin_Page
             check_admin_referer('mui_import_markdown', 'mui_nonce');
 
             $status_mode = $this->read_status_mode();
+            $allow_update = !empty($_POST['mui_allow_update']);
+            $dry_run = !empty($_POST['mui_dry_run']);
+            $this->save_form_preferences(
+                array(
+                    'status_mode' => $status_mode,
+                    'allow_update' => $allow_update,
+                    'dry_run' => $dry_run,
+                )
+            );
             $uploaded_file = $this->resolve_uploaded_file($cached_upload, $selected_attachment);
             if ($this->has_uploaded_file($uploaded_file)) {
                 $this->cache_uploaded_file($uploaded_file);
@@ -56,8 +68,8 @@ final class MUI_Admin_Page
             $result = $this->importer->process(
                 $uploaded_file,
                 array(
-                    'dry_run' => !empty($_POST['mui_dry_run']),
-                    'allow_update' => !empty($_POST['mui_allow_update']),
+                    'dry_run' => $dry_run,
+                    'allow_update' => $allow_update,
                     'status_mode' => $status_mode,
                 )
             );
@@ -137,7 +149,7 @@ final class MUI_Admin_Page
                             <th scope="row"><?php echo esc_html__('Update existing post', 'markdown-upload-importer'); ?></th>
                             <td>
                                 <label>
-                                    <input type="checkbox" name="mui_allow_update" value="1" <?php checked(!empty($_POST['mui_allow_update'])); ?>>
+                                    <input type="checkbox" name="mui_allow_update" value="1" <?php checked($allow_update); ?>>
                                     <?php echo esc_html__('Update when an existing slug is found', 'markdown-upload-importer'); ?>
                                 </label>
                             </td>
@@ -146,7 +158,7 @@ final class MUI_Admin_Page
                             <th scope="row"><?php echo esc_html__('Dry run', 'markdown-upload-importer'); ?></th>
                             <td>
                                 <label>
-                                    <input type="checkbox" name="mui_dry_run" value="1" <?php checked(!empty($_POST['mui_dry_run'])); ?>>
+                                    <input type="checkbox" name="mui_dry_run" value="1" <?php checked($dry_run); ?>>
                                     <?php echo esc_html__('Preview changes without saving', 'markdown-upload-importer'); ?>
                                 </label>
                             </td>
@@ -391,11 +403,55 @@ final class MUI_Admin_Page
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in render_page() before this helper is called.
         $status_mode = isset($_POST['mui_status_mode']) ? sanitize_key(wp_unslash((string) $_POST['mui_status_mode'])) : 'frontmatter';
 
+        return $this->sanitize_status_mode($status_mode);
+    }
+
+    private function sanitize_status_mode(string $status_mode): string
+    {
         if (!in_array($status_mode, array('frontmatter', 'draft', 'publish'), true)) {
             return 'frontmatter';
         }
 
         return $status_mode;
+    }
+
+    /**
+     * @return array{status_mode: string, allow_update: bool, dry_run: bool}
+     */
+    private function get_form_preferences(): array
+    {
+        $defaults = array(
+            'status_mode' => 'frontmatter',
+            'allow_update' => false,
+            'dry_run' => false,
+        );
+
+        $preferences = get_user_meta(get_current_user_id(), 'mui_form_preferences', true);
+        if (!is_array($preferences)) {
+            return $defaults;
+        }
+
+        return array(
+            'status_mode' => $this->sanitize_status_mode(isset($preferences['status_mode']) ? (string) $preferences['status_mode'] : $defaults['status_mode']),
+            'allow_update' => !empty($preferences['allow_update']),
+            'dry_run' => !empty($preferences['dry_run']),
+        );
+    }
+
+    /**
+     * @param array{status_mode: string, allow_update: bool, dry_run: bool} $preferences
+     */
+    private function save_form_preferences(array $preferences): void
+    {
+        update_user_meta(
+            get_current_user_id(),
+            'mui_form_preferences',
+            array(
+                'status_mode' => $this->sanitize_status_mode($preferences['status_mode']),
+                'allow_update' => !empty($preferences['allow_update']),
+                'dry_run' => !empty($preferences['dry_run']),
+            )
+        );
     }
 
     /**

@@ -77,26 +77,26 @@ Polylang を使う場合は、frontmatter に `lang` と `translations` を追�
 
 ```yaml
 ---
-title: "Featured Image from URL｜外部画像をサムネイルにできる"
-slug: "featured-image-from-url"
+title: "Moonlit Garden Notes｜夜の庭の観察記録"
+slug: "moonlit-garden-notes"
 postType: "post"
 lang: "ja"
 translations:
-  en: "featured-image-from-url"
-  fr: "image-mise-en-avant"
+  en: "moonlit-garden-notes"
+  fr: "notes-du-jardin-nocturne"
 category:
-  - "wordpress"
-  - "plugin"
+  - "journal"
+  - "garden"
 tags:
-  - "featured-image"
-  - "wordpress"
-  - "plugin"
-excerpt: "外部画像をアイキャッチとして使いたいときに便利なプラグインです。"
+  - "seasonal-notes"
+  - "greenhouse"
+  - "weekend"
+excerpt: "週末に温室と庭を見回した内容をまとめた架空の記事です。"
 status: "draft"
 ---
 ```
 
-この例では、現在のファイルは日本語記事で、英語版の `slug` は `featured-image-from-url`、フランス語版の `slug` は `image-mise-en-avant` という意味です。
+この例では、現在のファイルは日本語記事で、英語版の `slug` は `moonlit-garden-notes`、フランス語版の `slug` は `notes-du-jardin-nocturne` という意味です。
 `category` は WordPress の `category` taxonomy、`tags` は WordPress の `post_tag` taxonomy にそのまま割り当てます。
 
 ## Development Commands
