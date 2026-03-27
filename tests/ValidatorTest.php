@@ -191,4 +191,28 @@ final class ValidatorTest extends TestCase
         self::assertSame('2026-03-24 12:30:00', $frontmatter['date']['post_date']);
         self::assertSame('2026-03-24 03:30:00', $frontmatter['date']['post_date_gmt']);
     }
+
+    public function test_it_accepts_iso8601_date_without_timezone(): void
+    {
+        $validator = new MUI_Validator();
+        $logger = new MUI_Logger();
+
+        $frontmatter = $validator->validate(
+            array(
+                'title' => 'Sample Post',
+                'slug' => 'sample-post',
+                'postType' => 'post',
+                'date' => '2026-03-27T18:45:00',
+            ),
+            array(
+                'post_types' => array('post'),
+                'meta_keys' => array(),
+                'taxonomies' => array('category', 'post_tag'),
+            ),
+            $logger
+        );
+
+        self::assertSame('2026-03-27 18:45:00', $frontmatter['date']['post_date']);
+        self::assertSame('2026-03-27 09:45:00', $frontmatter['date']['post_date_gmt']);
+    }
 }

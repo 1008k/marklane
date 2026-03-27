@@ -46,8 +46,10 @@ final class MUI_Frontmatter_Parser
             throw new RuntimeException(__('YAML parser not found. Run `composer install`.', 'markdown-upload-importer'));
         }
 
+        $normalized_frontmatter = $this->normalize_plain_date_scalar($matches[1]);
+
         try {
-            $frontmatter = Yaml::parse($matches[1]);
+            $frontmatter = Yaml::parse($normalized_frontmatter);
         } catch (Throwable $throwable) {
             // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Previous exception is attached for debugging and is not rendered directly.
             throw new RuntimeException(__('Invalid YAML syntax.', 'markdown-upload-importer'), 0, $throwable);
@@ -85,5 +87,38 @@ final class MUI_Frontmatter_Parser
         }
 
         return $contents;
+    }
+
+    private function normalize_plain_date_scalar(string $frontmatter): string
+    {
+        return (string) preg_replace_callback(
+            '/^date:\s*(.+)$/m',
+            static function (array $matches): string {
+                $value_with_comment = rtrim($matches[1]);
+                if ($value_with_comment === '') {
+                    return $matches[0];
+                }
+
+                $value = $value_with_comment;
+                $comment = '';
+
+                if (preg_match('/^(.*?)(\s+#.*)$/', $value_with_comment, $parts) === 1) {
+                    $value = rtrim($parts[1]);
+                    $comment = $parts[2];
+                }
+
+                $trimmed = trim($value);
+                if ($trimmed === '' || in_array($trimmed[0], array('"', '\''), true)) {
+                    return $matches[0];
+                }
+
+                return sprintf(
+                    "date: '%s'%s",
+                    str_replace("'", "''", $trimmed),
+                    $comment
+                );
+            },
+            $frontmatter
+        );
     }
 }

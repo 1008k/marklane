@@ -104,7 +104,7 @@
 - `postType`: 保存先投稿タイプ。未指定時は `post`
 - `tags`: 投稿タグ。文字列配列のみ許可し、各値は tag slug または名前を指定できる
 - `status`: `draft` または `publish` のみ許可。未指定時は `draft`
-- `date`: 任意の投稿日。妥当な日時として解釈できる場合は `post_date` / `post_date_gmt` として保存する
+- `date`: 任意の投稿日。妥当な日時として解釈できる場合は `post_date` / `post_date_gmt` として保存する。`2026-03-27T18:45:00` や `2026-03-27T18:45:00+09:00` のような ISO 8601 形式を受け付ける
 - `lang`: Polylang の言語 slug。指定時は Polylang が有効で、対象投稿タイプを管理している必要がある
 - `translations`: `language => slug` の連想配列。Polylang の翻訳候補を frontmatter だけで表現する。現在の `lang` を含める場合は `slug` と一致している必要がある
 - `meta`: 既存カスタムフィールドへ保存する連想配列。MVP では scalar 値のみ許可する

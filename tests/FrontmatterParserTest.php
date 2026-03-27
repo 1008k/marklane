@@ -33,4 +33,21 @@ final class FrontmatterParserTest extends TestCase
         $this->expectException(RuntimeException::class);
         $parser->parse_string("# Missing\n");
     }
+
+    public function test_it_preserves_plain_iso8601_date_as_string(): void
+    {
+        $parser = new MUI_Frontmatter_Parser();
+        $result = $parser->parse_string(
+            <<<MD
+            ---
+            title: Hello
+            slug: hello
+            date: 2026-03-27T18:45:00
+            ---
+            Body
+            MD
+        );
+
+        self::assertSame('2026-03-27T18:45:00', $result['frontmatter']['date']);
+    }
 }

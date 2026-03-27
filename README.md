@@ -63,7 +63,7 @@ Polylang を使う場合は、frontmatter に `lang` と `translations` を追�
 - `status`
   任意。投稿ステータスです。`draft` または `publish` を使います。未指定なら `draft` です。
 - `date`
-  任意。投稿日時です。あれば `post_date` / `post_date_gmt` として保存します。
+  任意。投稿日時です。あれば `post_date` / `post_date_gmt` として保存します。`2026-03-27T18:45:00` や `2026-03-27T18:45:00+09:00` のような ISO 8601 形式を使えます。
 - `lang`
   任意。Polylang 連携時の現在言語です。この Markdown 自体の言語を表します。
 - `translations`
