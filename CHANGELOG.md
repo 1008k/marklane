@@ -4,6 +4,14 @@
 形式は Keep a Changelog、バージョニングは Semantic Versioning を前提にします。
 
 ## [Unreleased]
+
+## [0.1.5] - 2026-03-30
+### Fixed
+- 既存投稿に紐づく Markdown attachment を更新時に優先再利用し、アップロードした `.md` のファイル名が変わっていても attachment が重複しないよう修正
+
+### Tests
+- 更新時にファイル名違いの `.md` を再アップロードしても同じ attachment を再利用するテストを追加
+
 ### Added
 - `languages/markdown-upload-importer-ja.po` と `languages/markdown-upload-importer-ja.mo` を追加し、日本語環境での翻訳表示に対応
 

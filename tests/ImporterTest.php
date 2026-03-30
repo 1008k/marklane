@@ -5,6 +5,7 @@ use PHPUnit\Framework\TestCase;
 final class ImporterTest extends TestCase
 {
     private string $markdownPath = '';
+    private string $existingAttachmentPath = '';
 
     protected function setUp(): void
     {
@@ -20,6 +21,7 @@ final class ImporterTest extends TestCase
             21 => new WP_Post(21, 'sample-post', 'post', 'Japanese Post', 'draft'),
             22 => new WP_Post(22, 'sample-post', 'post', 'English Post', 'publish'),
             31 => new WP_Post(31, 'sample-post-en', 'post', 'English Translation', 'publish'),
+            501 => new WP_Post(501, 'sample-post', 'attachment', 'sample-post', 'inherit'),
         );
         $GLOBALS['mui_test_post_languages'] = array(
             21 => 'ja',
@@ -32,6 +34,7 @@ final class ImporterTest extends TestCase
         $GLOBALS['mui_test_post_meta'] = array();
         $GLOBALS['mui_test_next_post_id'] = 200;
         $GLOBALS['mui_test_object_terms'] = array();
+        $GLOBALS['mui_test_attachment_paths'] = array();
 
         $this->markdownPath = tempnam(sys_get_temp_dir(), 'mui');
         file_put_contents(
@@ -53,12 +56,21 @@ final class ImporterTest extends TestCase
             Body
             MD
         );
+
+        $this->existingAttachmentPath = sys_get_temp_dir() . '/sample-post.md';
+        file_put_contents($this->existingAttachmentPath, 'old markdown');
+        $GLOBALS['mui_test_attachment_paths'][501] = $this->existingAttachmentPath;
+        $GLOBALS['mui_test_post_meta'][21]['_mui_markdown_attachment_id'] = 501;
     }
 
     protected function tearDown(): void
     {
         if ($this->markdownPath !== '' && file_exists($this->markdownPath)) {
             unlink($this->markdownPath);
+        }
+
+        if ($this->existingAttachmentPath !== '' && file_exists($this->existingAttachmentPath)) {
+            unlink($this->existingAttachmentPath);
         }
     }
 
@@ -97,5 +109,133 @@ final class ImporterTest extends TestCase
         self::assertSame('matched_current', $result['preview']['translation_targets']['ja']['status']);
         self::assertSame(31, $result['preview']['translation_targets']['en']['post_id']);
         self::assertSame('matched', $result['preview']['translation_targets']['en']['status']);
+    }
+
+    public function test_update_reuses_existing_markdown_attachment_when_filename_matches(): void
+    {
+        $importer = new MUI_Importer(
+            new MUI_Frontmatter_Parser(),
+            new MUI_Markdown_Converter(),
+            new MUI_Validator(),
+            new MUI_Post_Mapper(),
+            array(
+                'post_types' => array('post'),
+                'meta_keys' => array(),
+                'taxonomies' => array('category', 'post_tag'),
+            )
+        );
+
+        $result = $importer->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => false,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame('update', $result['action']);
+        self::assertSame(501, $result['attachment_id']);
+        self::assertStringContainsString('Sample Post', (string) file_get_contents($this->existingAttachmentPath));
+    }
+
+    public function test_update_reuses_existing_markdown_attachment_even_when_uploaded_filename_differs(): void
+    {
+        $renamedPath = tempnam(sys_get_temp_dir(), 'mui');
+        file_put_contents($renamedPath, (string) file_get_contents($this->markdownPath));
+
+        $importer = new MUI_Importer(
+            new MUI_Frontmatter_Parser(),
+            new MUI_Markdown_Converter(),
+            new MUI_Validator(),
+            new MUI_Post_Mapper(),
+            array(
+                'post_types' => array('post'),
+                'meta_keys' => array(),
+                'taxonomies' => array('category', 'post_tag'),
+            )
+        );
+
+        $result = $importer->process(
+            array(
+                'name' => 'sample-post-renamed.md',
+                'tmp_name' => $renamedPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => false,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame('update', $result['action']);
+        self::assertSame(501, $result['attachment_id']);
+        self::assertStringContainsString('Sample Post', (string) file_get_contents($this->existingAttachmentPath));
+
+        unlink($renamedPath);
+    }
+
+    public function test_create_reuses_matching_attachment_from_media_library(): void
+    {
+        $createPath = tempnam(sys_get_temp_dir(), 'mui');
+        file_put_contents(
+            $createPath,
+            <<<MD
+            ---
+            title: New Garden Log
+            slug: new-garden-log
+            category:
+              - plugin
+            excerpt: Example excerpt
+            postType: post
+            ---
+            # Fresh Entry
+            Body
+            MD
+        );
+
+        $existingLibraryPath = sys_get_temp_dir() . '/new-garden-log.md';
+        file_put_contents($existingLibraryPath, file_get_contents($createPath));
+        $GLOBALS['mui_test_posts'][601] = new WP_Post(601, 'new-garden-log', 'attachment', 'new-garden-log', 'inherit');
+        $GLOBALS['mui_test_attachment_paths'][601] = $existingLibraryPath;
+
+        $importer = new MUI_Importer(
+            new MUI_Frontmatter_Parser(),
+            new MUI_Markdown_Converter(),
+            new MUI_Validator(),
+            new MUI_Post_Mapper(),
+            array(
+                'post_types' => array('post'),
+                'meta_keys' => array(),
+                'taxonomies' => array('category', 'post_tag'),
+            )
+        );
+
+        $result = $importer->process(
+            array(
+                'name' => 'new-garden-log.md',
+                'tmp_name' => $createPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => false,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame('create', $result['action']);
+        self::assertSame(601, $result['attachment_id']);
+
+        unlink($createPath);
+        unlink($existingLibraryPath);
     }
 }

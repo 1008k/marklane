@@ -322,6 +322,13 @@ if (!function_exists('wp_delete_attachment')) {
     }
 }
 
+if (!function_exists('get_attached_file')) {
+    function get_attached_file(int $attachment_id)
+    {
+        return $GLOBALS['mui_test_attachment_paths'][$attachment_id] ?? '';
+    }
+}
+
 if (!function_exists('pll_is_translated_post_type')) {
     function pll_is_translated_post_type(string $post_type): bool
     {

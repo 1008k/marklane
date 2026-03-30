@@ -64,6 +64,8 @@ final class MUI_Importer
         $status_mode = isset($options['status_mode']) ? (string) $options['status_mode'] : 'frontmatter';
         $attachment_id = 0;
         $created_attachment = false;
+        $replaced_attachment_id = 0;
+        $replaced_attachment_backup_path = '';
         $new_post_id = 0;
         $existing_post = null;
         $preview = array();
@@ -173,8 +175,22 @@ final class MUI_Importer
             if ($this->is_existing_attachment_payload($uploaded_file)) {
                 $attachment_id = (int) $uploaded_file['attachment_id'];
             } else {
-                $attachment_id = $this->store_attachment($uploaded_file);
-                $created_attachment = true;
+                $reused_attachment = $this->maybe_replace_existing_attachment($uploaded_file, $existing_post);
+                if (!empty($reused_attachment['attachment_id'])) {
+                    $attachment_id = (int) $reused_attachment['attachment_id'];
+                    $replaced_attachment_id = $attachment_id;
+                    $replaced_attachment_backup_path = isset($reused_attachment['backup_path']) ? (string) $reused_attachment['backup_path'] : '';
+                    $logger->info(__('Existing Markdown attachment was updated in place.', 'markdown-upload-importer'));
+                } else {
+                    $matching_attachment_id = $this->find_matching_attachment($uploaded_file);
+                    if ($matching_attachment_id > 0) {
+                        $attachment_id = $matching_attachment_id;
+                        $logger->info(__('Matching Markdown attachment was reused from the Media Library.', 'markdown-upload-importer'));
+                    } else {
+                        $attachment_id = $this->store_attachment($uploaded_file);
+                        $created_attachment = true;
+                    }
+                }
             }
 
             $new_post_id = $this->save_post($mapping, $resolved_terms, $attachment_id, $source_hash, $existing_post);
@@ -183,6 +199,8 @@ final class MUI_Importer
             $logger->success($existing_post instanceof WP_Post
                 ? __('Existing post updated.', 'markdown-upload-importer')
                 : __('New post created.', 'markdown-upload-importer'));
+
+            $this->cleanup_attachment_backup($replaced_attachment_backup_path);
 
             return array(
                 'success' => true,
@@ -200,6 +218,10 @@ final class MUI_Importer
 
             if ($created_attachment && $attachment_id > 0) {
                 wp_delete_attachment($attachment_id, true);
+            }
+
+            if ($replaced_attachment_id > 0) {
+                $this->restore_attachment_backup($replaced_attachment_id, $replaced_attachment_backup_path);
             }
 
             $logger->error($throwable->getMessage());
@@ -294,6 +316,104 @@ final class MUI_Importer
 
     /**
      * @param array<string, mixed> $uploaded_file
+     * @param array<string, scalar>
+     * @return array{attachment_id?: int, backup_path?: string}
+     */
+    private function maybe_replace_existing_attachment(array $uploaded_file, ?WP_Post $existing_post): array
+    {
+        if (!$existing_post instanceof WP_Post) {
+            return array();
+        }
+
+        $attachment_id = (int) get_post_meta($existing_post->ID, '_mui_markdown_attachment_id', true);
+        if ($attachment_id <= 0) {
+            return array();
+        }
+
+        $existing_path = get_attached_file($attachment_id);
+        $uploaded_tmp_name = isset($uploaded_file['tmp_name']) ? (string) $uploaded_file['tmp_name'] : '';
+        if ($uploaded_tmp_name === '' || !file_exists($uploaded_tmp_name) || !is_string($existing_path) || $existing_path === '') {
+            return array();
+        }
+
+        $existing_dir = dirname($existing_path);
+        if (!is_dir($existing_dir) || !is_writable($existing_dir)) {
+            return array();
+        }
+
+        if (file_exists($existing_path) && !is_writable($existing_path)) {
+            return array();
+        }
+
+        $backup_path = '';
+        if (file_exists($existing_path)) {
+            $backup_path = $existing_path . '.mui-backup-' . uniqid('', true);
+            if (!copy($existing_path, $backup_path)) {
+                return array();
+            }
+        }
+
+        if (!copy($uploaded_tmp_name, $existing_path)) {
+            $this->restore_attachment_backup($attachment_id, $backup_path);
+            return array();
+        }
+
+        return array(
+            'attachment_id' => $attachment_id,
+            'backup_path' => $backup_path,
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $uploaded_file
+     */
+    private function find_matching_attachment(array $uploaded_file): int
+    {
+        $uploaded_tmp_name = isset($uploaded_file['tmp_name']) ? (string) $uploaded_file['tmp_name'] : '';
+        $uploaded_name = isset($uploaded_file['name']) ? basename((string) $uploaded_file['name']) : '';
+
+        if ($uploaded_tmp_name === '' || $uploaded_name === '' || !file_exists($uploaded_tmp_name)) {
+            return 0;
+        }
+
+        $uploaded_hash = hash_file('sha256', $uploaded_tmp_name);
+        if (!is_string($uploaded_hash) || $uploaded_hash === '') {
+            return 0;
+        }
+
+        $attachments = get_posts(
+            array(
+                'post_type' => 'attachment',
+                'post_status' => 'inherit',
+                'posts_per_page' => -1,
+            )
+        );
+
+        foreach ($attachments as $attachment) {
+            if (!$attachment instanceof WP_Post) {
+                continue;
+            }
+
+            $attachment_path = get_attached_file($attachment->ID);
+            if (!is_string($attachment_path) || $attachment_path === '' || !file_exists($attachment_path)) {
+                continue;
+            }
+
+            if (basename($attachment_path) !== $uploaded_name) {
+                continue;
+            }
+
+            $attachment_hash = hash_file('sha256', $attachment_path);
+            if (is_string($attachment_hash) && hash_equals($attachment_hash, $uploaded_hash)) {
+                return (int) $attachment->ID;
+            }
+        }
+
+        return 0;
+    }
+
+    /**
+     * @param array<string, mixed> $uploaded_file
      */
     private function store_attachment(array $uploaded_file): int
     {
@@ -332,6 +452,27 @@ final class MUI_Importer
         }
 
         return (int) $attachment_id;
+    }
+
+    private function cleanup_attachment_backup(string $backup_path): void
+    {
+        if ($backup_path !== '' && file_exists($backup_path)) {
+            unlink($backup_path);
+        }
+    }
+
+    private function restore_attachment_backup(int $attachment_id, string $backup_path): void
+    {
+        if ($backup_path === '' || !file_exists($backup_path)) {
+            return;
+        }
+
+        $existing_path = get_attached_file($attachment_id);
+        if (is_string($existing_path) && $existing_path !== '') {
+            copy($backup_path, $existing_path);
+        }
+
+        unlink($backup_path);
     }
 
     /**
