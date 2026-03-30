@@ -399,10 +399,6 @@ final class MUI_Importer
                 continue;
             }
 
-            if (basename($attachment_path) !== $uploaded_name) {
-                continue;
-            }
-
             $attachment_hash = hash_file('sha256', $attachment_path);
             if (is_string($attachment_hash) && hash_equals($attachment_hash, $uploaded_hash)) {
                 return (int) $attachment->ID;

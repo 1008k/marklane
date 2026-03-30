@@ -238,4 +238,61 @@ final class ImporterTest extends TestCase
         unlink($createPath);
         unlink($existingLibraryPath);
     }
+
+    public function test_create_reuses_matching_attachment_even_when_library_filename_was_renamed(): void
+    {
+        $createPath = tempnam(sys_get_temp_dir(), 'mui');
+        file_put_contents(
+            $createPath,
+            <<<MD
+            ---
+            title: New Garden Log
+            slug: new-garden-log
+            category:
+              - plugin
+            excerpt: Example excerpt
+            postType: post
+            ---
+            # Fresh Entry
+            Body
+            MD
+        );
+
+        $existingLibraryPath = sys_get_temp_dir() . '/new-garden-log-1.md';
+        file_put_contents($existingLibraryPath, (string) file_get_contents($createPath));
+        $GLOBALS['mui_test_posts'][602] = new WP_Post(602, 'new-garden-log-1', 'attachment', 'new-garden-log-1', 'inherit');
+        $GLOBALS['mui_test_attachment_paths'][602] = $existingLibraryPath;
+
+        $importer = new MUI_Importer(
+            new MUI_Frontmatter_Parser(),
+            new MUI_Markdown_Converter(),
+            new MUI_Validator(),
+            new MUI_Post_Mapper(),
+            array(
+                'post_types' => array('post'),
+                'meta_keys' => array(),
+                'taxonomies' => array('category', 'post_tag'),
+            )
+        );
+
+        $result = $importer->process(
+            array(
+                'name' => 'new-garden-log.md',
+                'tmp_name' => $createPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => false,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame('create', $result['action']);
+        self::assertSame(602, $result['attachment_id']);
+
+        unlink($createPath);
+        unlink($existingLibraryPath);
+    }
 }
