@@ -47,6 +47,30 @@ Markdown ファイルを WordPress に取り込み、YAML frontmatter をもと�
 
 Polylang を使う場合は、frontmatter に `lang` と `translations` を追加できます。独自のカスタムフィールドは不要です。
 
+## Local WordPress with wp-env
+- `wp-env` を使うと、Docker 上にこのプラグインをマウントしたローカル WordPress を起動できます
+- このリポジトリでは `.wp-env.json` で `WordPress 5.6.14` と `PHP 8.0` を固定しています
+- JavaScript パッケージ管理は `Bun` を既定とします。ただし `@wordpress/env` は Node エコシステムのツールなので、環境によっては `npm` / `npx` へ切り替える方が安定する場合があります
+
+### Prerequisites
+- `Docker Desktop` が起動していること
+- `Bun` が使えること
+
+### Start wp-env
+1. ルートで `bun install` を実行する
+2. `bun run wp-env:start` を実行する
+3. サイトは `http://localhost:8888/`、管理画面は `http://localhost:8888/wp-admin/` を開く
+
+### Stop / Reset wp-env
+- 停止: `bun run wp-env:stop`
+- 破棄: `bun run wp-env:destroy`
+- Docker キャッシュの掃除: `bun run wp-env:clean`
+
+### Notes
+- ローカルの個別設定は `.wp-env.override.json` を作って上書きできます。このファイルは Git 管理しません
+- Bun で問題が出る場合は `npx wp-env start` のように npm 系コマンドへ切り替えてください
+- `wp-env` は Docker ベースの開発環境です。配布物ビルドや PHP 依存解決は引き続き `Composer` を使います
+
 ## Frontmatter Fields
 - `title`
   必須。投稿タイトルとして使います。
@@ -132,6 +156,10 @@ featuredImage: "web-caching-layers.png"
 
 ## Development Commands
 - 依存インストール: `composer install`
+- `wp-env` 依存インストール: `bun install`
+- `wp-env` 起動: `bun run wp-env:start`
+- `wp-env` 停止: `bun run wp-env:stop`
+- `wp-env` 破棄: `bun run wp-env:destroy`
 - メタデータ同期: `composer sync-meta`
 - メタデータ検証: `composer check-meta`
 - 配布物ビルド: `composer build-dist`

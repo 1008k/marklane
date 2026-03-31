@@ -1,0 +1,14 @@
+{
+    "name": "markdown-upload-importer",
+    "private": true,
+    "packageManager": "bun@1.3.11",
+    "devDependencies": {
+        "@wordpress/env": "^10.35.0"
+    },
+    "scripts": {
+        "wp-env:start": "wp-env start",
+        "wp-env:stop": "wp-env stop",
+        "wp-env:destroy": "wp-env destroy",
+        "wp-env:clean": "wp-env cleanup"
+    }
+}

@@ -4,6 +4,7 @@ coverage/
 vendor/
 .phpunit.result.cache
 .test-php.ini
+.wp-env.override.json
 .env
 .env.*
 *.pem
