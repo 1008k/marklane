@@ -1,0 +1,79 @@
+<?php
+
+use PHPUnit\Framework\TestCase;
+
+final class AdminRequestTest extends TestCase
+{
+    public function test_it_recognizes_posted_import_submissions(): void
+    {
+        $request = new MUI_Admin_Request(
+            array(
+                'mui_submit_import' => '1',
+            ),
+            array(),
+            array(
+                'REQUEST_METHOD' => 'POST',
+            )
+        );
+
+        self::assertTrue($request->is_import_submission());
+    }
+
+    public function test_it_rejects_non_post_requests(): void
+    {
+        $request = new MUI_Admin_Request(
+            array(
+                'mui_submit_import' => '1',
+            ),
+            array(),
+            array(
+                'REQUEST_METHOD' => 'GET',
+            )
+        );
+
+        self::assertFalse($request->is_import_submission());
+    }
+
+    public function test_it_sanitizes_import_options_and_attachment_id(): void
+    {
+        $request = new MUI_Admin_Request(
+            array(
+                'action' => 'mui_import_markdown',
+                'mui_status_mode' => 'invalid-mode',
+                'mui_allow_update' => '1',
+                'mui_dry_run' => '1',
+                'mui_attachment_id' => '42abc',
+            ),
+            array(),
+            array(
+                'REQUEST_METHOD' => 'POST',
+            )
+        );
+
+        self::assertSame('frontmatter', $request->get_status_mode());
+        self::assertTrue($request->allow_update());
+        self::assertTrue($request->dry_run());
+        self::assertSame(42, $request->get_attachment_id());
+    }
+
+    public function test_it_returns_uploaded_file_payload_when_present(): void
+    {
+        $request = new MUI_Admin_Request(
+            array(
+                'action' => 'mui_import_markdown',
+            ),
+            array(
+                'mui_markdown_file' => array(
+                    'name' => 'sample.md',
+                    'tmp_name' => '/tmp/sample.md',
+                    'error' => UPLOAD_ERR_OK,
+                ),
+            ),
+            array(
+                'REQUEST_METHOD' => 'POST',
+            )
+        );
+
+        self::assertSame('sample.md', $request->get_uploaded_file()['name']);
+    }
+}

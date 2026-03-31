@@ -119,6 +119,13 @@ if (!function_exists('sanitize_text_field')) {
     }
 }
 
+if (!function_exists('wp_unslash')) {
+    function wp_unslash($value)
+    {
+        return is_string($value) ? stripslashes($value) : $value;
+    }
+}
+
 if (!function_exists('wp_kses_post')) {
     function wp_kses_post(string $text): string
     {
@@ -438,6 +445,7 @@ if (!function_exists('pll_save_post_translations')) {
 }
 
 require_once dirname(__DIR__) . '/includes/class-frontmatter-parser.php';
+require_once dirname(__DIR__) . '/includes/class-admin-request.php';
 require_once dirname(__DIR__) . '/includes/class-importer.php';
 require_once dirname(__DIR__) . '/includes/class-logger.php';
 require_once dirname(__DIR__) . '/includes/class-markdown-converter.php';

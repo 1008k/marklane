@@ -38,23 +38,24 @@ final class MUI_Admin_Page
 
         wp_enqueue_media();
 
+        $request = new MUI_Admin_Request();
         $result = null;
         $preferences = $this->get_form_preferences();
         $status_mode = $preferences['status_mode'];
         $allow_update = $preferences['allow_update'];
         $dry_run = $preferences['dry_run'];
         $cached_upload = $this->get_cached_upload();
-        $selected_attachment = $this->get_requested_attachment();
+        $selected_attachment = array();
 
-        if ($this->is_form_submission()) {
+        if ($request->is_import_submission()) {
             check_admin_referer('mui_import_markdown', 'mui_nonce');
-            $result = $this->process_import_request();
+            $result = $this->process_import_request($request);
             $preferences = $this->get_form_preferences();
             $status_mode = $preferences['status_mode'];
             $allow_update = $preferences['allow_update'];
             $dry_run = $preferences['dry_run'];
             $cached_upload = $this->get_cached_upload();
-            $selected_attachment = $this->get_requested_attachment();
+            $selected_attachment = $this->get_requested_attachment($request->get_attachment_id());
         }
 
         $missing_dependencies = $this->importer->get_missing_dependencies();
@@ -408,9 +409,19 @@ final class MUI_Admin_Page
             );
         }
 
+        $request = new MUI_Admin_Request();
+        if (!$request->is_import_submission()) {
+            wp_send_json_error(
+                array(
+                    'message' => __('Invalid import request.', 'markdown-upload-importer'),
+                ),
+                400
+            );
+        }
+
         check_ajax_referer('mui_import_markdown', 'mui_nonce');
 
-        $result = $this->process_import_request();
+        $result = $this->process_import_request($request);
 
         wp_send_json_success(
             array(
@@ -567,36 +578,29 @@ final class MUI_Admin_Page
     /**
      * @return array<string, mixed>
      */
-    private function process_import_request(): array
+    private function process_import_request(MUI_Admin_Request $request): array
     {
-        $preferences = $this->get_form_preferences();
-        $status_mode = $preferences['status_mode'];
-        $allow_update = $preferences['allow_update'];
-        $dry_run = $preferences['dry_run'];
+        $status_mode = $request->get_status_mode();
+        $allow_update = $request->allow_update();
+        $dry_run = $request->dry_run();
+
+        $this->save_form_preferences(
+            array(
+                'status_mode' => $status_mode,
+                'allow_update' => $allow_update,
+                'dry_run' => $dry_run,
+            )
+        );
+
         $cached_upload = $this->get_cached_upload();
-        $selected_attachment = $this->get_requested_attachment();
+        $selected_attachment = $this->get_requested_attachment($request->get_attachment_id());
 
-        if ($this->is_form_submission()) {
-            $status_mode = $this->read_status_mode();
-            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in render_page() before this helper is called.
-            $allow_update = !empty($_POST['mui_allow_update']);
-            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in render_page() before this helper is called.
-            $dry_run = !empty($_POST['mui_dry_run']);
-            $this->save_form_preferences(
-                array(
-                    'status_mode' => $status_mode,
-                    'allow_update' => $allow_update,
-                    'dry_run' => $dry_run,
-                )
-            );
-        }
-
-        $uploaded_file = $this->resolve_uploaded_file($cached_upload, $selected_attachment);
+        $uploaded_file = $this->resolve_uploaded_file($request->get_uploaded_file(), $cached_upload, $selected_attachment);
         if ($this->has_uploaded_file($uploaded_file)) {
             $this->cache_uploaded_file($uploaded_file);
             $cached_upload = $this->get_cached_upload();
             $selected_attachment = array();
-            $uploaded_file = $this->resolve_uploaded_file($cached_upload, $selected_attachment);
+            $uploaded_file = $this->resolve_uploaded_file(array(), $cached_upload, $selected_attachment);
         }
 
         $result = $this->importer->process(
@@ -618,22 +622,6 @@ final class MUI_Admin_Page
     private function current_user_can_import(): bool
     {
         return current_user_can('edit_others_posts') && current_user_can('upload_files');
-    }
-
-    private function is_form_submission(): bool
-    {
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Request method inspection does not mutate data.
-        return (isset($_POST['mui_submit_import']) || isset($_POST['action']))
-            && isset($_SERVER['REQUEST_METHOD'])
-            && sanitize_text_field(wp_unslash((string) $_SERVER['REQUEST_METHOD'])) === 'POST';
-    }
-
-    private function read_status_mode(): string
-    {
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in render_page() before this helper is called.
-        $status_mode = isset($_POST['mui_status_mode']) ? sanitize_key(wp_unslash((string) $_POST['mui_status_mode'])) : 'frontmatter';
-
-        return $this->sanitize_status_mode($status_mode);
     }
 
     private function sanitize_status_mode(string $status_mode): string
@@ -793,19 +781,14 @@ final class MUI_Admin_Page
     }
 
     /**
+     * @param array<string, mixed> $request_file
      * @param array<string, mixed> $cached_upload
      * @return array<string, mixed>
      */
-    private function resolve_uploaded_file(array $cached_upload, array $selected_attachment): array
+    private function resolve_uploaded_file(array $request_file, array $cached_upload, array $selected_attachment): array
     {
-        // phpcs:disable WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce is verified in render_page(); uploaded file array is validated in assert_uploaded_file().
-        $uploaded_file = isset($_FILES['mui_markdown_file']) && is_array($_FILES['mui_markdown_file'])
-            ? $_FILES['mui_markdown_file']
-            : array();
-        // phpcs:enable WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-
-        if ($this->has_uploaded_file($uploaded_file)) {
-            return $uploaded_file;
+        if ($this->has_uploaded_file($request_file)) {
+            return $request_file;
         }
 
         if (!empty($selected_attachment['path']) && is_string($selected_attachment['path']) && file_exists($selected_attachment['path'])) {
@@ -930,10 +913,8 @@ final class MUI_Admin_Page
     /**
      * @return array{id?: int, name?: string, path?: string}
      */
-    private function get_requested_attachment(): array
+    private function get_requested_attachment(int $attachment_id): array
     {
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in render_page() before this helper is called.
-        $attachment_id = isset($_POST['mui_attachment_id']) ? absint(wp_unslash((string) $_POST['mui_attachment_id'])) : 0;
         if ($attachment_id <= 0) {
             return array();
         }

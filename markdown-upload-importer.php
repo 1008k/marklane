@@ -31,6 +31,7 @@ require_once MUI_PLUGIN_PATH . 'includes/class-markdown-converter.php';
 require_once MUI_PLUGIN_PATH . 'includes/class-validator.php';
 require_once MUI_PLUGIN_PATH . 'includes/class-post-mapper.php';
 require_once MUI_PLUGIN_PATH . 'includes/class-importer.php';
+require_once MUI_PLUGIN_PATH . 'includes/class-admin-request.php';
 require_once MUI_PLUGIN_PATH . 'includes/class-admin-page.php';
 
 function mui_get_whitelist(): array
