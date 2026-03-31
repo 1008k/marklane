@@ -94,15 +94,6 @@ function mui_fix_markdown_filetype(array $data, string $file, string $filename, 
     return $data;
 }
 
-function mui_load_textdomain(): void
-{
-    load_plugin_textdomain(
-        'markdown-upload-importer',
-        false,
-        dirname(plugin_basename(__FILE__)) . '/languages'
-    );
-}
-
 function mui_bootstrap(): void
 {
     add_filter('mime_types', 'mui_register_markdown_mime_types');
@@ -126,5 +117,4 @@ function mui_bootstrap(): void
     $admin_page->register();
 }
 
-add_action('init', 'mui_load_textdomain');
 add_action('plugins_loaded', 'mui_bootstrap');

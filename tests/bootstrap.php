@@ -231,6 +231,13 @@ if (!function_exists('get_posts')) {
     }
 }
 
+if (!function_exists('get_post')) {
+    function get_post(int $post_id)
+    {
+        return $GLOBALS['mui_test_posts'][$post_id] ?? null;
+    }
+}
+
 if (!function_exists('get_post_meta')) {
     function get_post_meta(int $post_id, string $key, bool $single = false)
     {
@@ -326,6 +333,59 @@ if (!function_exists('get_attached_file')) {
     function get_attached_file(int $attachment_id)
     {
         return $GLOBALS['mui_test_attachment_paths'][$attachment_id] ?? '';
+    }
+}
+
+if (!function_exists('wp_upload_dir')) {
+    function wp_upload_dir(): array
+    {
+        $base_dir = $GLOBALS['mui_test_upload_base_dir'] ?? sys_get_temp_dir() . '/mui-uploads';
+        $base_url = $GLOBALS['mui_test_upload_base_url'] ?? 'https://example.com/wp-content/uploads';
+
+        return array(
+            'path' => $base_dir,
+            'url' => $base_url,
+            'subdir' => '',
+            'basedir' => $base_dir,
+            'baseurl' => $base_url,
+            'error' => false,
+        );
+    }
+}
+
+if (!function_exists('wp_get_attachment_url')) {
+    function wp_get_attachment_url(int $attachment_id): string
+    {
+        $path = get_attached_file($attachment_id);
+        if (!is_string($path) || $path === '' || !file_exists($path)) {
+            return '';
+        }
+
+        $upload_dir = wp_upload_dir();
+        $base_dir = isset($upload_dir['basedir']) ? (string) $upload_dir['basedir'] : '';
+        $base_url = isset($upload_dir['baseurl']) ? (string) $upload_dir['baseurl'] : '';
+        if ($base_dir === '' || $base_url === '') {
+            return '';
+        }
+
+        $normalized_path = str_replace('\\', '/', $path);
+        $normalized_base_dir = rtrim(str_replace('\\', '/', $base_dir), '/');
+        if (!str_starts_with($normalized_path, $normalized_base_dir . '/')) {
+            return '';
+        }
+
+        $relative_path = ltrim(substr($normalized_path, strlen($normalized_base_dir)), '/');
+
+        return rtrim($base_url, '/') . '/' . $relative_path;
+    }
+}
+
+if (!function_exists('set_post_thumbnail')) {
+    function set_post_thumbnail(int $post_id, int $attachment_id): bool
+    {
+        $GLOBALS['mui_test_post_meta'][$post_id]['_thumbnail_id'] = $attachment_id;
+
+        return true;
     }
 }
 

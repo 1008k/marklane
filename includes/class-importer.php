@@ -76,54 +76,48 @@ final class MUI_Importer
             $parsed = $this->parser->parse_file((string) $uploaded_file['tmp_name']);
             $source_hash = hash('sha256', $parsed['normalized_source']);
             $frontmatter = $this->validator->validate($parsed['frontmatter'], $this->whitelist, $logger);
+            $mapping = $this->mapper->map($frontmatter, $status_mode);
 
-            if (!post_type_exists($frontmatter['postType'])) {
+            if (!post_type_exists($mapping['post']['post_type'])) {
                 throw new RuntimeException(
                     sprintf(
-                        __('Post type `%s` does not exist.', 'markdown-upload-importer'),
-                        sanitize_key((string) $frontmatter['postType'])
+                        /* translators: %s: requested WordPress post type slug. */
+                        esc_html__('Post type `%s` does not exist.', 'markdown-upload-importer'),
+                        sanitize_key((string) $mapping['post']['post_type'])
                     )
                 );
             }
 
             $this->assert_polylang_configuration(
-                (string) $frontmatter['postType'],
+                (string) $mapping['post']['post_type'],
                 (string) $frontmatter['lang'],
                 $frontmatter['translations']
             );
-
-            $conversion = $this->converter->convert($parsed['markdown']);
-            foreach ($conversion['warnings'] as $warning) {
-                $logger->warning($warning);
-            }
-
-            $mapping = $this->mapper->map($frontmatter, $status_mode);
-            $mapping['post']['post_content'] = $conversion['html'];
-            $resolved_terms = $this->mapper->resolve_terms($mapping['taxonomy_slugs'], $mapping['post']['post_type'], !$dry_run, $logger);
             $existing_post = $this->find_existing_post(
                 $mapping['post']['post_name'],
                 $mapping['post']['post_type'],
                 (string) $frontmatter['lang']
             );
-            $translation_targets = $this->resolve_translation_targets(
-                $mapping['post']['post_name'],
-                $mapping['post']['post_type'],
-                (string) $frontmatter['lang'],
-                $frontmatter['translations'],
-                $existing_post
-            );
-
-            $preview = $this->build_preview(
-                $mapping,
-                $resolved_terms,
-                $existing_post,
-                $allow_update,
-                (string) $frontmatter['lang'],
-                $frontmatter['translations'],
-                $translation_targets
-            );
 
             if ($existing_post instanceof WP_Post && !$allow_update) {
+                $initial_preview = $this->build_preview(
+                    $mapping,
+                    array(),
+                    $existing_post,
+                    $allow_update,
+                    (string) $frontmatter['lang'],
+                    $frontmatter['translations'],
+                    $this->resolve_translation_targets(
+                        $mapping['post']['post_name'],
+                        $mapping['post']['post_type'],
+                        (string) $frontmatter['lang'],
+                        $frontmatter['translations'],
+                        $existing_post
+                    ),
+                    array(),
+                    array(),
+                    array()
+                );
                 if ($dry_run) {
                     $logger->warning(__('An existing post with the same slug was found. Enable the update option to run the update.', 'markdown-upload-importer'));
 
@@ -133,12 +127,12 @@ final class MUI_Importer
                         'dry_run' => true,
                         'post_id' => (int) $existing_post->ID,
                         'attachment_id' => 0,
-                        'preview' => $preview,
+                        'preview' => $initial_preview,
                         'logs' => $logger->all(),
                     );
                 }
 
-                throw new RuntimeException(__('An existing post with the same slug was found. Enable the update option to overwrite it.', 'markdown-upload-importer'));
+                throw new RuntimeException(esc_html__('An existing post with the same slug was found. Enable the update option to overwrite it.', 'markdown-upload-importer'));
             }
 
             if ($existing_post instanceof WP_Post) {
@@ -158,7 +152,55 @@ final class MUI_Importer
                 }
             }
 
+            $source_context_path = $this->guess_markdown_source_path($uploaded_file, $existing_post);
+            $featured_image_reference = $mapping['featured_image'];
+            $media_context = $this->resolve_media_context(
+                $parsed['markdown'],
+                $featured_image_reference
+            );
+            $converted_markdown = $this->resolve_markdown_image_references(
+                $parsed['markdown'],
+                $source_context_path,
+                $logger,
+                $media_context['has_relative_images']
+            );
+            $conversion = $this->converter->convert($converted_markdown['markdown']);
+            foreach ($conversion['warnings'] as $warning) {
+                $logger->warning($warning);
+            }
+
+            $mapping['post']['post_content'] = $conversion['html'];
+            $mapping['featured_image'] = array();
+            if ($source_context_path !== '' || !$media_context['featured_is_relative'] || $dry_run) {
+                $mapping['featured_image'] = $this->resolve_featured_image(
+                    $featured_image_reference,
+                    $source_context_path,
+                    $logger,
+                    $media_context['featured_is_relative']
+                );
+            }
+            $resolved_terms = $this->mapper->resolve_terms($mapping['taxonomy_slugs'], $mapping['post']['post_type'], !$dry_run, $logger);
+            $translation_targets = $this->resolve_translation_targets(
+                $mapping['post']['post_name'],
+                $mapping['post']['post_type'],
+                (string) $frontmatter['lang'],
+                $frontmatter['translations'],
+                $existing_post
+            );
+
             if ($dry_run) {
+                $preview = $this->build_preview(
+                    $mapping,
+                    $resolved_terms,
+                    $existing_post,
+                    $allow_update,
+                    (string) $frontmatter['lang'],
+                    $frontmatter['translations'],
+                    $translation_targets,
+                    $converted_markdown['resolved_images'],
+                    $mapping['featured_image'],
+                    array()
+                );
                 $logger->info(__('Dry run only. No content was saved.', 'markdown-upload-importer'));
 
                 return array(
@@ -192,6 +234,41 @@ final class MUI_Importer
                     }
                 }
             }
+
+            if ($source_context_path === '' && ($media_context['has_relative_images'] || $media_context['featured_is_relative'])) {
+                $source_context_path = (string) get_attached_file($attachment_id);
+                $converted_markdown = $this->resolve_markdown_image_references(
+                    $parsed['markdown'],
+                    $source_context_path,
+                    $logger,
+                    $media_context['has_relative_images']
+                );
+                $conversion = $this->converter->convert($converted_markdown['markdown']);
+                foreach ($conversion['warnings'] as $warning) {
+                    $logger->warning($warning);
+                }
+
+                $mapping['post']['post_content'] = $conversion['html'];
+                $mapping['featured_image'] = $this->resolve_featured_image(
+                    $featured_image_reference,
+                    $source_context_path,
+                    $logger,
+                    $media_context['featured_is_relative']
+                );
+            }
+
+            $preview = $this->build_preview(
+                $mapping,
+                $resolved_terms,
+                $existing_post,
+                $allow_update,
+                (string) $frontmatter['lang'],
+                $frontmatter['translations'],
+                $translation_targets,
+                $converted_markdown['resolved_images'],
+                $mapping['featured_image'],
+                array()
+            );
 
             $new_post_id = $this->save_post($mapping, $resolved_terms, $attachment_id, $source_hash, $existing_post);
             $this->sync_polylang_translations($new_post_id, $mapping['post']['post_type'], $frontmatter, $logger);
@@ -244,19 +321,20 @@ final class MUI_Importer
     private function assert_uploaded_file(array $uploaded_file): void
     {
         if (empty($uploaded_file) || !isset($uploaded_file['name'], $uploaded_file['tmp_name'])) {
-            throw new RuntimeException(__('Select a Markdown file.', 'markdown-upload-importer'));
+            throw new RuntimeException(esc_html__('Select a Markdown file.', 'markdown-upload-importer'));
         }
 
         $error_code = isset($uploaded_file['error']) ? (int) $uploaded_file['error'] : UPLOAD_ERR_OK;
         if ($error_code !== UPLOAD_ERR_OK) {
+            /* translators: %d: PHP upload error code. */
             throw new RuntimeException(sprintf(
-                __('File upload failed. Error code: %d', 'markdown-upload-importer'),
+                esc_html__('File upload failed. Error code: %d', 'markdown-upload-importer'),
                 absint($error_code)
             ));
         }
 
         if (strtolower((string) pathinfo((string) $uploaded_file['name'], PATHINFO_EXTENSION)) !== 'md') {
-            throw new RuntimeException(__('Only `.md` files can be uploaded.', 'markdown-upload-importer'));
+            throw new RuntimeException(esc_html__('Only `.md` files can be uploaded.', 'markdown-upload-importer'));
         }
     }
 
@@ -273,7 +351,7 @@ final class MUI_Importer
 
         if ($language === '' || !$this->should_use_polylang_for_post_type($post_type)) {
             if (count($posts) > 1) {
-                throw new RuntimeException(__('Multiple posts share the same `slug + post_type`, so the update target cannot be determined.', 'markdown-upload-importer'));
+                throw new RuntimeException(esc_html__('Multiple posts share the same `slug + post_type`, so the update target cannot be determined.', 'markdown-upload-importer'));
             }
 
             if (count($posts) === 1 && $posts[0] instanceof WP_Post) {
@@ -296,7 +374,7 @@ final class MUI_Importer
         }
 
         if (count($matching_posts) > 1) {
-            throw new RuntimeException(__('Multiple posts share the same `slug + post_type`, so the update target cannot be determined.', 'markdown-upload-importer'));
+            throw new RuntimeException(esc_html__('Multiple posts share the same `slug + post_type`, so the update target cannot be determined.', 'markdown-upload-importer'));
         }
 
         if (count($matching_posts) === 1 && $matching_posts[0] instanceof WP_Post) {
@@ -337,11 +415,11 @@ final class MUI_Importer
         }
 
         $existing_dir = dirname($existing_path);
-        if (!is_dir($existing_dir) || !is_writable($existing_dir)) {
+        if (!is_dir($existing_dir) || !wp_is_writable($existing_dir)) {
             return array();
         }
 
-        if (file_exists($existing_path) && !is_writable($existing_path)) {
+        if (file_exists($existing_path) && !wp_is_writable($existing_path)) {
             return array();
         }
 
@@ -444,7 +522,7 @@ final class MUI_Importer
         );
 
         if (is_wp_error($attachment_id) || !$attachment_id) {
-            throw new RuntimeException(__('Failed to create the attachment.', 'markdown-upload-importer'));
+            throw new RuntimeException(esc_html__('Failed to create the attachment.', 'markdown-upload-importer'));
         }
 
         return (int) $attachment_id;
@@ -453,7 +531,7 @@ final class MUI_Importer
     private function cleanup_attachment_backup(string $backup_path): void
     {
         if ($backup_path !== '' && file_exists($backup_path)) {
-            unlink($backup_path);
+            wp_delete_file($backup_path);
         }
     }
 
@@ -468,7 +546,304 @@ final class MUI_Importer
             copy($backup_path, $existing_path);
         }
 
-        unlink($backup_path);
+        wp_delete_file($backup_path);
+    }
+
+    /**
+     * @return array{has_relative_images: bool, featured_is_relative: bool}
+     */
+    private function resolve_media_context(string $markdown, string $featured_image): array
+    {
+        return array(
+            'has_relative_images' => $this->markdown_contains_relative_images($markdown),
+            'featured_is_relative' => $this->is_relative_media_reference($featured_image),
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $uploaded_file
+     */
+    private function guess_markdown_source_path(array $uploaded_file, ?WP_Post $existing_post): string
+    {
+        if ($this->is_existing_attachment_payload($uploaded_file)) {
+            return isset($uploaded_file['tmp_name']) ? (string) $uploaded_file['tmp_name'] : '';
+        }
+
+        if ($existing_post instanceof WP_Post) {
+            $attachment_id = (int) get_post_meta($existing_post->ID, '_mui_markdown_attachment_id', true);
+            if ($attachment_id > 0) {
+                $attachment_path = get_attached_file($attachment_id);
+                if (is_string($attachment_path) && $attachment_path !== '' && file_exists($attachment_path)) {
+                    return $attachment_path;
+                }
+            }
+        }
+
+        $matching_attachment_id = $this->find_matching_attachment($uploaded_file);
+        if ($matching_attachment_id <= 0) {
+            return '';
+        }
+
+        $attachment_path = get_attached_file($matching_attachment_id);
+
+        return is_string($attachment_path) && $attachment_path !== '' && file_exists($attachment_path)
+            ? $attachment_path
+            : '';
+    }
+
+    /**
+     * @return array{markdown: string, resolved_images: array<int, array<string, scalar>>}
+     */
+    private function resolve_markdown_image_references(
+        string $markdown,
+        string $source_path,
+        MUI_Logger $logger,
+        bool $contains_relative_images
+    ): array {
+        $resolved_images = array();
+        if (!$contains_relative_images) {
+            return array(
+                'markdown' => $markdown,
+                'resolved_images' => $resolved_images,
+            );
+        }
+
+        $resolved_markdown = preg_replace_callback(
+            '/!\[(?<alt>[^\]]*)\]\((?<destination>[^)\s]+)(?<suffix>(?:\s+"[^"]*")?)\)/',
+            function (array $matches) use ($source_path, $logger, &$resolved_images): string {
+                $destination = isset($matches['destination']) ? (string) $matches['destination'] : '';
+                $resolution = $this->resolve_media_reference($destination, $source_path);
+                $resolved_images[] = $resolution;
+
+                if (($resolution['status'] ?? '') !== 'resolved') {
+                    if (($resolution['status'] ?? '') === 'source_unavailable') {
+                        $logger->warning(__('Relative images require a Markdown attachment stored in the Media Library or uploads directory.', 'markdown-upload-importer'));
+                    } elseif (($resolution['status'] ?? '') === 'missing') {
+                        /* translators: %s: relative image path from the Markdown file. */
+                        $logger->warning(sprintf(
+                            esc_html__('Relative image `%s` was not found next to the Markdown file.', 'markdown-upload-importer'),
+                            sanitize_text_field($destination)
+                        ));
+                    } elseif (($resolution['status'] ?? '') === 'unregistered') {
+                        /* translators: %s: relative image path from the Markdown file. */
+                        $logger->warning(sprintf(
+                            esc_html__('Relative image `%s` exists but is not registered in the Media Library.', 'markdown-upload-importer'),
+                            sanitize_text_field($destination)
+                        ));
+                    }
+
+                    return $matches[0];
+                }
+
+                $resolved_url = isset($resolution['url']) ? (string) $resolution['url'] : '';
+                $suffix = isset($matches['suffix']) ? (string) $matches['suffix'] : '';
+
+                return sprintf('![%1$s](%2$s%3$s)', (string) ($matches['alt'] ?? ''), $resolved_url, $suffix);
+            },
+            $markdown
+        );
+
+        return array(
+            'markdown' => is_string($resolved_markdown) ? $resolved_markdown : $markdown,
+            'resolved_images' => $resolved_images,
+        );
+    }
+
+    /**
+     * @return array<string, scalar>
+     */
+    private function resolve_featured_image(string $featured_image, string $source_path, MUI_Logger $logger, bool $is_relative): array
+    {
+        if ($featured_image === '') {
+            return array();
+        }
+
+        $resolution = $this->resolve_media_reference($featured_image, $source_path);
+        if (($resolution['status'] ?? '') === 'resolved') {
+            return $resolution;
+        }
+
+        if (!$is_relative) {
+            throw new RuntimeException(esc_html__('`featuredImage` must reference an existing Media Library image attachment.', 'markdown-upload-importer'));
+        }
+
+        if (($resolution['status'] ?? '') === 'source_unavailable') {
+            throw new RuntimeException(esc_html__('`featuredImage` requires the Markdown file to be stored in the Media Library or uploads directory.', 'markdown-upload-importer'));
+        }
+
+        if (($resolution['status'] ?? '') === 'missing') {
+            /* translators: %s: featured image path from frontmatter. */
+            throw new RuntimeException(sprintf(
+                esc_html__('`featuredImage` `%s` was not found next to the Markdown file.', 'markdown-upload-importer'),
+                sanitize_text_field($featured_image)
+            ));
+        }
+
+        /* translators: %s: featured image path from frontmatter. */
+        $logger->warning(sprintf(
+            esc_html__('`featuredImage` `%s` exists but is not registered in the Media Library.', 'markdown-upload-importer'),
+            sanitize_text_field($featured_image)
+        ));
+
+        throw new RuntimeException(esc_html__('`featuredImage` must reference an existing Media Library image attachment.', 'markdown-upload-importer'));
+    }
+
+    /**
+     * @return array<string, scalar>
+     */
+    private function resolve_media_reference(string $reference, string $source_path): array
+    {
+        $reference = trim($reference);
+        if ($reference === '') {
+            return array('status' => 'empty');
+        }
+
+        if (!$this->is_relative_media_reference($reference)) {
+            $attachment_id = $this->find_attachment_by_url($reference);
+            if ($attachment_id <= 0) {
+                return array(
+                    'reference' => $reference,
+                    'status' => 'unregistered',
+                );
+            }
+
+            return array(
+                'reference' => $reference,
+                'status' => 'resolved',
+                'attachment_id' => $attachment_id,
+                'url' => $reference,
+                'path' => (string) get_attached_file($attachment_id),
+            );
+        }
+
+        if ($source_path === '' || !file_exists($source_path)) {
+            return array(
+                'reference' => $reference,
+                'status' => 'source_unavailable',
+            );
+        }
+
+        $base_dir = dirname($source_path);
+        $candidate_path = $this->normalize_filesystem_path($base_dir . DIRECTORY_SEPARATOR . $reference);
+        $real_candidate_path = realpath($candidate_path);
+        if (!is_string($real_candidate_path) || $real_candidate_path === '' || !file_exists($real_candidate_path)) {
+            return array(
+                'reference' => $reference,
+                'status' => 'missing',
+                'path' => $candidate_path,
+            );
+        }
+
+        $attachment_id = $this->find_attachment_by_path($real_candidate_path);
+        if ($attachment_id <= 0) {
+            return array(
+                'reference' => $reference,
+                'status' => 'unregistered',
+                'path' => $real_candidate_path,
+            );
+        }
+
+        $attachment_url = wp_get_attachment_url($attachment_id);
+        if (!is_string($attachment_url) || $attachment_url === '') {
+            return array(
+                'reference' => $reference,
+                'status' => 'unregistered',
+                'path' => $real_candidate_path,
+            );
+        }
+
+        return array(
+            'reference' => $reference,
+            'status' => 'resolved',
+            'attachment_id' => $attachment_id,
+            'url' => $attachment_url,
+            'path' => $real_candidate_path,
+        );
+    }
+
+    private function markdown_contains_relative_images(string $markdown): bool
+    {
+        if (!preg_match_all('/!\[[^\]]*]\(([^)\s]+)(?:\s+"[^"]*")?\)/', $markdown, $matches)) {
+            return false;
+        }
+
+        foreach ($matches[1] as $destination) {
+            if ($this->is_relative_media_reference((string) $destination)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function is_relative_media_reference(string $reference): bool
+    {
+        $reference = trim($reference);
+        if ($reference === '') {
+            return false;
+        }
+
+        return preg_match('#^(?:https?:)?//#i', $reference) !== 1
+            && !str_starts_with($reference, 'data:')
+            && !str_starts_with($reference, '#');
+    }
+
+    private function find_attachment_by_path(string $path): int
+    {
+        $attachments = get_posts(
+            array(
+                'post_type' => 'attachment',
+                'post_status' => 'inherit',
+                'posts_per_page' => -1,
+            )
+        );
+
+        $normalized_path = $this->normalize_filesystem_path($path);
+        foreach ($attachments as $attachment) {
+            if (!$attachment instanceof WP_Post) {
+                continue;
+            }
+
+            $attachment_path = get_attached_file($attachment->ID);
+            if (!is_string($attachment_path) || $attachment_path === '') {
+                continue;
+            }
+
+            if ($this->normalize_filesystem_path($attachment_path) === $normalized_path) {
+                return (int) $attachment->ID;
+            }
+        }
+
+        return 0;
+    }
+
+    private function find_attachment_by_url(string $url): int
+    {
+        $attachments = get_posts(
+            array(
+                'post_type' => 'attachment',
+                'post_status' => 'inherit',
+                'posts_per_page' => -1,
+            )
+        );
+
+        foreach ($attachments as $attachment) {
+            if (!$attachment instanceof WP_Post) {
+                continue;
+            }
+
+            $attachment_url = wp_get_attachment_url($attachment->ID);
+            if ($attachment_url === $url) {
+                return (int) $attachment->ID;
+            }
+        }
+
+        return 0;
+    }
+
+    private function normalize_filesystem_path(string $path): string
+    {
+        return str_replace(array('/', '\\'), DIRECTORY_SEPARATOR, $path);
     }
 
     /**
@@ -484,16 +859,16 @@ final class MUI_Importer
 
         $post_id = wp_insert_post($post_data, true, false);
         if (is_wp_error($post_id)) {
-            throw new RuntimeException(__('Failed to save the post.', 'markdown-upload-importer'));
+            throw new RuntimeException(esc_html__('Failed to save the post.', 'markdown-upload-importer'));
         }
 
         foreach ($resolved_terms as $taxonomy => $term_ids) {
             $result = wp_set_object_terms($post_id, $term_ids, $taxonomy, false);
             if (is_wp_error($result)) {
                 $safe_taxonomy = sanitize_key($taxonomy);
-                // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is handled server-side and not rendered directly.
+                /* translators: %s: taxonomy slug that failed to save. */
                 throw new RuntimeException(sprintf(
-                    __('Failed to save taxonomy `%s`.', 'markdown-upload-importer'),
+                    esc_html__('Failed to save taxonomy `%s`.', 'markdown-upload-importer'),
                     $safe_taxonomy
                 ));
             }
@@ -501,6 +876,10 @@ final class MUI_Importer
 
         foreach ($mapping['meta'] as $key => $value) {
             update_post_meta($post_id, $key, $value);
+        }
+
+        if (!empty($mapping['featured_image']['attachment_id'])) {
+            set_post_thumbnail($post_id, (int) $mapping['featured_image']['attachment_id']);
         }
 
         $imported_at = current_time('mysql', true);
@@ -514,6 +893,10 @@ final class MUI_Importer
     /**
      * @param array<string, mixed> $mapping
      * @param array<string, array<int, int>> $resolved_terms
+     * @param array<string, string> $translations
+     * @param array<string, array{slug: string, post_id: int, status: string}> $translation_targets
+     * @param array<int, array<string, scalar>> $resolved_images
+     * @param array<string, scalar> $featured_image
      * @return array<string, mixed>
      */
     private function build_preview(
@@ -523,7 +906,10 @@ final class MUI_Importer
         bool $allow_update,
         string $language,
         array $translations,
-        array $translation_targets
+        array $translation_targets,
+        array $resolved_images,
+        array $featured_image,
+        array $image_warnings
     ): array
     {
         return array(
@@ -546,6 +932,9 @@ final class MUI_Importer
             'taxonomy_slugs' => $mapping['taxonomy_slugs'],
             'resolved_terms' => $resolved_terms,
             'meta' => $mapping['meta'],
+            'resolved_images' => $resolved_images,
+            'featured_image' => $featured_image,
+            'image_warnings' => $image_warnings,
         );
     }
 
@@ -563,12 +952,13 @@ final class MUI_Importer
             || !function_exists('pll_get_post_language')
             || !function_exists('pll_save_post_translations')
         ) {
-            throw new RuntimeException(__('Polylang is required when `lang` or `translations` is provided.', 'markdown-upload-importer'));
+            throw new RuntimeException(esc_html__('Polylang is required when `lang` or `translations` is provided.', 'markdown-upload-importer'));
         }
 
         if (function_exists('pll_is_translated_post_type') && !pll_is_translated_post_type($post_type)) {
+            /* translators: %s: WordPress post type slug. */
             throw new RuntimeException(sprintf(
-                __('Polylang does not manage post type `%s`.', 'markdown-upload-importer'),
+                esc_html__('Polylang does not manage post type `%s`.', 'markdown-upload-importer'),
                 sanitize_key($post_type)
             ));
         }
@@ -583,16 +973,18 @@ final class MUI_Importer
         }
 
         if ($language !== '' && !in_array($language, $languages, true)) {
+            /* translators: %s: Polylang language slug. */
             throw new RuntimeException(sprintf(
-                __('Polylang language `%s` does not exist.', 'markdown-upload-importer'),
+                esc_html__('Polylang language `%s` does not exist.', 'markdown-upload-importer'),
                 sanitize_key($language)
             ));
         }
 
         foreach (array_keys($translations) as $translation_language) {
             if (!in_array($translation_language, $languages, true)) {
+                /* translators: %s: Polylang language slug. */
                 throw new RuntimeException(sprintf(
-                    __('Polylang language `%s` does not exist.', 'markdown-upload-importer'),
+                    esc_html__('Polylang language `%s` does not exist.', 'markdown-upload-importer'),
                     sanitize_key($translation_language)
                 ));
             }
@@ -668,8 +1060,9 @@ final class MUI_Importer
 
             $translation_post = $this->find_existing_post((string) $translation_slug, $post_type, (string) $translation_language);
             if (!$translation_post instanceof WP_Post) {
+                /* translators: 1: Polylang language slug, 2: post slug. */
                 $logger->warning(sprintf(
-                    __('Translation target for language `%1$s` with slug `%2$s` was not found.', 'markdown-upload-importer'),
+                    esc_html__('Translation target for language `%1$s` with slug `%2$s` was not found.', 'markdown-upload-importer'),
                     sanitize_key((string) $translation_language),
                     sanitize_title((string) $translation_slug)
                 ));
@@ -703,8 +1096,9 @@ final class MUI_Importer
         }
 
         pll_save_post_translations($translation_map);
+        /* translators: %s: comma-separated Polylang language slugs. */
         $logger->info(sprintf(
-            __('Linked translations for languages: %s', 'markdown-upload-importer'),
+            esc_html__('Linked translations for languages: %s', 'markdown-upload-importer'),
             implode(', ', array_keys($translation_map))
         ));
     }

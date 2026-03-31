@@ -85,6 +85,7 @@ final class PostMapperTest extends TestCase
                 'excerpt' => '',
                 'postType' => 'post',
                 'status' => 'draft',
+                'featuredImage' => './hero.jpg',
                 'category' => array(),
                 'tags' => array(),
                 'tags_defined' => false,
@@ -101,6 +102,7 @@ final class PostMapperTest extends TestCase
         self::assertSame('', $mapping['post']['post_excerpt']);
         self::assertSame('2026-03-24 12:30:00', $mapping['post']['post_date']);
         self::assertSame('2026-03-24 03:30:00', $mapping['post']['post_date_gmt']);
+        self::assertSame('./hero.jpg', $mapping['featured_image']);
         self::assertArrayNotHasKey('category', $mapping['taxonomy_slugs']);
     }
 }

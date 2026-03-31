@@ -14,6 +14,8 @@ Import Markdown files into WordPress posts using YAML frontmatter.
 
 Markdown Upload Importer lets editors import a single Markdown file into WordPress and map YAML frontmatter into post fields, taxonomies, and selected meta keys.
 
+Relative Markdown image paths can be resolved against the selected Markdown attachment directory when the image files are already registered in the Media Library. The `featuredImage` frontmatter field uses the same rule to set the post thumbnail.
+
 == Installation ==
 
 1. Upload the plugin files to the `/wp-content/plugins/markdown-upload-importer` directory, or install the plugin through the WordPress plugins screen.
@@ -24,6 +26,7 @@ Markdown Upload Importer lets editors import a single Markdown file into WordPre
 
 = 0.1.5 =
 * Fixed duplicate Markdown attachments when updating an existing post from a renamed `.md` file.
+* Documented relative image resolution and `featuredImage` behavior.
 
 = 0.1.4 =
 * Fixed unquoted ISO 8601 `date` values such as `2026-03-27T18:45:00` so they import correctly.

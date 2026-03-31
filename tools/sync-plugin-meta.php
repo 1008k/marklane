@@ -1,0 +1,242 @@
+<?php
+
+declare(strict_types=1);
+
+if (isset($_SERVER['SCRIPT_FILENAME']) && realpath((string) $_SERVER['SCRIPT_FILENAME']) === __FILE__) {
+    exit(run_sync_plugin_meta($argv));
+}
+
+/**
+ * @param array<int, string> $argv
+ */
+function run_sync_plugin_meta(array $argv): int
+{
+    $root = dirname(__DIR__);
+    $meta = load_plugin_meta($root . DIRECTORY_SEPARATOR . 'plugin-meta.json');
+    $check_only = in_array('--check', $argv, true);
+
+    $updates = array(
+        update_file(
+            $root . DIRECTORY_SEPARATOR . 'markdown-upload-importer.php',
+            sync_plugin_header(
+                read_file($root . DIRECTORY_SEPARATOR . 'markdown-upload-importer.php'),
+                $meta
+            ),
+            $check_only
+        ),
+        update_file(
+            $root . DIRECTORY_SEPARATOR . 'readme.txt',
+            sync_wporg_readme(
+                read_file($root . DIRECTORY_SEPARATOR . 'readme.txt'),
+                $meta
+            ),
+            $check_only
+        ),
+        update_file(
+            $root . DIRECTORY_SEPARATOR . 'languages' . DIRECTORY_SEPARATOR . 'markdown-upload-importer-ja.po',
+            sync_po_header(
+                read_file($root . DIRECTORY_SEPARATOR . 'languages' . DIRECTORY_SEPARATOR . 'markdown-upload-importer-ja.po'),
+                $meta
+            ),
+            $check_only
+        ),
+    );
+
+    $changed_files = array_values(array_filter($updates));
+
+    if ($check_only && $changed_files !== array()) {
+        fwrite(STDERR, "Plugin metadata is out of sync:\n");
+        foreach ($changed_files as $changed_file) {
+            fwrite(STDERR, ' - ' . $changed_file . "\n");
+        }
+
+        return 1;
+    }
+
+    if ($check_only) {
+        fwrite(STDOUT, "Plugin metadata is in sync.\n");
+        return 0;
+    }
+
+    if ($changed_files === array()) {
+        fwrite(STDOUT, "No metadata changes were needed.\n");
+        return 0;
+    }
+
+    fwrite(STDOUT, "Synchronized plugin metadata:\n");
+    foreach ($changed_files as $changed_file) {
+        fwrite(STDOUT, ' - ' . $changed_file . "\n");
+    }
+
+    return 0;
+}
+
+/**
+ * @return array<string, string>
+ */
+function load_plugin_meta(string $file_path): array
+{
+    $decoded = json_decode(read_file($file_path), true);
+    if (!is_array($decoded)) {
+        throw new RuntimeException('Failed to parse plugin-meta.json.');
+    }
+
+    $required_keys = array(
+        'pluginName',
+        'projectName',
+        'description',
+        'slug',
+        'textDomain',
+        'version',
+        'requiresAtLeast',
+        'testedUpTo',
+        'requiresPhp',
+        'author',
+        'license',
+        'licenseUri',
+        'wporgContributor',
+        'lastTranslator',
+        'domainPath',
+    );
+
+    foreach ($required_keys as $required_key) {
+        if (!isset($decoded[$required_key]) || !is_string($decoded[$required_key]) || $decoded[$required_key] === '') {
+            throw new RuntimeException('Missing plugin metadata key: ' . $required_key);
+        }
+    }
+
+    /** @var array<string, string> $decoded */
+    return $decoded;
+}
+
+function read_file(string $file_path): string
+{
+    $contents = file_get_contents($file_path);
+    if (!is_string($contents)) {
+        throw new RuntimeException('Failed to read file: ' . $file_path);
+    }
+
+    return $contents;
+}
+
+function update_file(string $file_path, string $expected_contents, bool $check_only): ?string
+{
+    $current_contents = read_file($file_path);
+    if ($current_contents === $expected_contents) {
+        return null;
+    }
+
+    if (!$check_only) {
+        file_put_contents($file_path, $expected_contents);
+    }
+
+    return basename($file_path);
+}
+
+/**
+ * @param array<string, string> $meta
+ */
+function sync_plugin_header(string $contents, array $meta): string
+{
+    $replacements = array(
+        'Plugin Name' => $meta['pluginName'],
+        'Description' => $meta['description'],
+        'Version' => $meta['version'],
+        'Requires at least' => $meta['requiresAtLeast'],
+        'Requires PHP' => $meta['requiresPhp'],
+        'Author' => $meta['author'],
+        'License' => $meta['license'],
+        'License URI' => $meta['licenseUri'],
+        'Text Domain' => $meta['textDomain'],
+        'Domain Path' => $meta['domainPath'],
+    );
+
+    foreach ($replacements as $label => $value) {
+        $contents = replace_header_line($contents, $label, $value, 'plugin header');
+    }
+
+    return $contents;
+}
+
+/**
+ * @param array<string, string> $meta
+ */
+function sync_wporg_readme(string $contents, array $meta): string
+{
+    $replacements = array(
+        'Contributors' => $meta['wporgContributor'],
+        'Requires at least' => $meta['requiresAtLeast'],
+        'Tested up to' => $meta['testedUpTo'],
+        'Requires PHP' => $meta['requiresPhp'],
+        'Stable tag' => $meta['version'],
+        'License' => normalize_wporg_license($meta['license']),
+        'License URI' => $meta['licenseUri'],
+    );
+
+    foreach ($replacements as $label => $value) {
+        $contents = replace_header_line($contents, $label, $value, 'readme.txt');
+    }
+
+    return $contents;
+}
+
+/**
+ * @param array<string, string> $meta
+ */
+function sync_po_header(string $contents, array $meta): string
+{
+    $replacements = array(
+        'Project-Id-Version' => $meta['projectName'] . ' ' . $meta['version'],
+        'Last-Translator' => $meta['lastTranslator'],
+        'X-Domain' => $meta['textDomain'],
+    );
+
+    foreach ($replacements as $label => $value) {
+        $contents = replace_po_header_line($contents, $label, $value);
+    }
+
+    return $contents;
+}
+
+function normalize_wporg_license(string $license): string
+{
+    if ($license === 'GPL-2.0-or-later') {
+        return 'GPLv2 or later';
+    }
+
+    return $license;
+}
+
+function replace_header_line(string $contents, string $label, string $value, string $context): string
+{
+    $pattern = '/^([ \t\*#@]*' . preg_quote($label, '/') . ':\s*).+$/m';
+    if (preg_match($pattern, $contents) !== 1) {
+        throw new RuntimeException('Failed to update ' . $label . ' in ' . $context . '.');
+    }
+
+    $replacement = '${1}' . $value;
+    $updated = preg_replace($pattern, $replacement, $contents, 1);
+
+    if (!is_string($updated)) {
+        throw new RuntimeException('Failed to update ' . $label . ' in ' . $context . '.');
+    }
+
+    return $updated;
+}
+
+function replace_po_header_line(string $contents, string $label, string $value): string
+{
+    $pattern = '/^"' . preg_quote($label, '/') . ':\s*.*\\\\n"$/m';
+    if (preg_match($pattern, $contents) !== 1) {
+        throw new RuntimeException('Failed to update ' . $label . ' in PO header.');
+    }
+
+    $replacement = '"' . $label . ': ' . addcslashes($value, "\\\"") . '\\n"';
+    $updated = preg_replace($pattern, $replacement, $contents, 1);
+
+    if (!is_string($updated)) {
+        throw new RuntimeException('Failed to update ' . $label . ' in PO header.');
+    }
+
+    return $updated;
+}

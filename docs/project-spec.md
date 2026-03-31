@@ -32,7 +32,9 @@
 - 投稿タイプとカスタムフィールドは既存のもののみを対象とする
 - タクソノミーは既存のもののみを対象とするが、`category` と `post_tag` のターム追加だけはインポート時に許可する
 - Markdown 内の外部 URL は取得しない。コンテンツ中に残すだけとする
-- Markdown 内の相対パス画像やローカル参照は変換しない。検出した場合は警告として扱う
+- WordPress の `uploads` を年月ディレクトリで分けない運用を推奨する。Markdown attachment と参照画像を同じディレクトリへ置く前提とする
+- Markdown 内の相対パス画像は、Markdown attachment と同じディレクトリを基準に解決し、対応する Media Library 画像 URL へ変換する
+- `featuredImage` が相対パスの場合も、Markdown attachment と同じディレクトリを基準に解決する
 - 実装に追加依存を入れる場合は、必要性と保守コストを説明できること
 
 ## 5. 対応範囲
@@ -93,6 +95,7 @@
 - `translations`
 - `meta`
 - `taxonomies`
+- `featuredImage`
 
 `lang` と `translations` は多言語連携時のみ使う任意項目であり、通常の単言語インポートでは不要とする。
 
@@ -109,12 +112,25 @@
 - `translations`: `language => slug` の連想配列。Polylang の翻訳候補を frontmatter だけで表現する。現在の `lang` を含める場合は `slug` と一致している必要がある
 - `meta`: 既存カスタムフィールドへ保存する連想配列。MVP では scalar 値のみ許可する
 - `taxonomies`: `category` と `post_tag` を除く既存タクソノミーへ割り当てる連想配列。各値は文字列配列のみ許可し、実行時は slug 一致を優先し、見つからない場合のみ名前の完全一致を試す
+- `featuredImage`: Media Library に登録済みの画像をアイキャッチとして設定するための文字列。絶対 URL または Markdown attachment からの相対パスを受け付ける。相対パスは対応 attachment を解決できない場合エラー
 
 `translations` の値は、各言語版の既存 WordPress 投稿を探すための `slug` として扱う。
 たとえば `lang: ja` かつ `translations.en: "moonlit-garden-notes"` の場合、この Markdown 自体は日本語記事であり、英語版投稿の `slug` が `moonlit-garden-notes` であることを意味する。
 `translations` に現在の `lang` を含める場合は、その値は同じ frontmatter 内の `slug` と一致していなければならない。
 
-### 8.5 Frontmatter 例
+### 8.5 画像運用ルール
+- 本文画像は標準的な Markdown 画像記法 `![alt](path)` を使う
+- 絶対 URL の画像はそのまま `post_content` に残す
+- 相対パス画像は、インポート対象の Markdown attachment の保存ディレクトリを基準に解決する
+- 相対パス画像は、対応する実ファイルが存在し、かつ WordPress の Media Library attachment として登録済みである必要がある
+- WordPress の `Settings > Media` にある `Organize my uploads into month- and year-based folders` はオフ運用を推奨する
+- 画像ファイル名は記事単位で衝突しにくい一意な命名を推奨する。同名ファイルが複数あると、意図しない画像を解決してしまうおそれがある
+- `featuredImage` も同じ解決ルールを使う
+- `featuredImage` が解決できない場合はエラーとする
+- 本文画像が解決できない場合は警告とし、元の Markdown 記法を残す
+- Dry Run では相対パス画像と `featuredImage` の解決結果を表示する
+
+### 8.6 Frontmatter 例
 ```yaml
 ---
 title: "Moonlit Garden Notes｜夜の庭の観察記録"
@@ -136,6 +152,7 @@ translations:
 meta:
   source_ref: "garden-observatory-notebook"
   featured_area: "north-greenhouse"
+featuredImage: "./hero.jpg"
 ---
 ```
 
@@ -174,6 +191,7 @@ meta:
 - Markdown 変換は `CommonMark Core + GFM` 拡張を有効にする
 - 対応構文は見出し、段落、箇条書き、番号付きリスト、リンク、画像、コードブロック、水平線とする
 - Markdown 内の生 HTML は入力として受け付けるが、保存前に WordPress 側のサニタイズを通す
+- 相対パス画像は Markdown attachment と同じディレクトリにある Media Library 画像 attachment を探し、見つかった場合はその URL に置換する
 - 変換後 HTML を `post_content` に保存し、表示時レンダリングは行わない
 - 保存前の HTML は `wp_kses_post()` を通す
 
@@ -185,18 +203,20 @@ meta:
 3. YAML をパースする
 4. 本文 Markdown を抽出する
 5. Markdown を HTML に変換する
-6. HTML をサニタイズする
-7. 保存対象の投稿タイプ、メタキー、タクソノミー、タームを事前検証する
-8. `category` と `post_tag` の不足タームがあれば、本実行時のみ新規作成する
-9. 通常は `slug + post_type`、Polylang 連携時は `slug + post_type + lang` による既存投稿判定を行う
-10. `source_hash` を比較し、変更なしなら保存をスキップする
-11. Dry Run の場合はここで終了し、保存予定内容とログだけを返す
-12. 本実行で新規アップロードファイルの場合のみ attachment として保存する
-13. 新規作成または更新を実行する
-14. カテゴリ、タグ、タクソノミー、メタを保存する
-15. `lang` があれば Polylang に投稿言語を設定し、`translations` で見つかった投稿を翻訳セットへ紐づける
-16. attachment ID、source hash、imported at を投稿メタへ保存する
-17. ログを表示する
+6. 相対パス画像があれば Markdown attachment と同じディレクトリ基準で Media Library 画像へ解決する
+7. `featuredImage` があれば同じ基準で解決する
+8. HTML をサニタイズする
+9. 保存対象の投稿タイプ、メタキー、タクソノミー、タームを事前検証する
+10. `category` と `post_tag` の不足タームがあれば、本実行時のみ新規作成する
+11. 通常は `slug + post_type`、Polylang 連携時は `slug + post_type + lang` による既存投稿判定を行う
+12. `source_hash` を比較し、変更なしなら保存をスキップする
+13. Dry Run の場合はここで終了し、保存予定内容とログだけを返す
+14. 本実行で新規アップロードファイルの場合のみ attachment として保存する
+15. 新規作成または更新を実行する
+16. カテゴリ、タグ、タクソノミー、メタ、アイキャッチを保存する
+17. `lang` があれば Polylang に投稿言語を設定し、`translations` で見つかった投稿を翻訳セットへ紐づける
+18. attachment ID、source hash、imported at を投稿メタへ保存する
+19. ログを表示する
 
 ### 12.2 更新判定
 - 更新判定キーは、通常は `slug + post_type`、Polylang 連携時は `slug + post_type + lang` とする
@@ -217,6 +237,7 @@ meta:
 - `post_name`: `slug`
 - `post_status`: frontmatter または画面設定値
 - `post_type`: `postType` または `post`
+- `featuredImage`: 解決できた場合は `_thumbnail_id`
 
 ### 12.5 失敗時の挙動
 - 保存処理開始前に、可能な検証はすべて先に実施する
@@ -229,6 +250,7 @@ meta:
 - 画面項目は、ドラッグドロップ領域、メディアライブラリ起動ボタン、既存 Markdown attachment 選択、投稿ステータス選択、既存 slug 更新の有無、Dry Run 実行チェック、実行ボタン、実行結果表示領域とする
 - 投稿ステータス選択には `frontmatter の値を使う`, `draft`, `publish` を用意する
 - Dry Run は実保存を行わず、作成予定または更新予定、タイトル、slug、投稿タイプ、カテゴリ、タクソノミー、タグ、保存予定メタ、エラー、警告を表示する
+- 相対パス画像や `featuredImage` を解決した場合は、Dry Run で解決結果も表示する
 - `lang` がある場合は、Dry Run で対象言語と翻訳候補ごとの既存投稿有無を表示する
 - Dry Run の直後は、直前に読み込んだ Markdown を同じ画面内で再利用できるようにする
 - 実行結果は WordPress 標準 notice スタイルを使いつつ、プラグイン画面内の結果領域に表示する
@@ -254,12 +276,13 @@ meta:
 - `lang` または `translations` があるのに Polylang が使えない
 - 指定された Polylang の言語が存在しない
 - 指定されたタクソノミーまたはタームが存在しない
+- `featuredImage` が解決できない
 - 投稿保存失敗
 
 ### 14.2 警告条件
 - 許可されていないメタキー
 - 許可されていないタクソノミー
-- 相対パス画像またはローカル参照を検出した
+- 相対パス画像を解決できなかった
 - `source_hash` が前回と同一で、保存をスキップした
 - `category` または `post_tag` のタームを新規作成した
 - `translations` に指定された他言語投稿がまだ存在しない
@@ -295,6 +318,7 @@ markdown-upload-importer/
 - `MUI_Importer`: インポート全体の制御、新規作成または更新判定、保存処理の呼び出し
 - `MUI_Frontmatter_Parser`: frontmatter 抽出、YAML パース
 - `MUI_Markdown_Converter`: Markdown から HTML への変換
+- `MUI_Markdown_Converter`: Markdown から HTML への変換と、未解決画像参照の警告検出
 - `MUI_Post_Mapper`: frontmatter と WordPress 投稿データのマッピング、カテゴリ、タグ、タクソノミー、メタの反映
 - `MUI_Validator`: 必須項目チェック、ホワイトリスト判定、整合性検証
 - `MUI_Logger`: エラー、警告、成功メッセージの管理
@@ -319,6 +343,8 @@ markdown-upload-importer/
 - Markdown から HTML への変換
 - 投稿の新規作成または更新
 - `excerpt`, `slug`, `status` の反映
+- 相対パス画像の本文埋め込み
+- `featuredImage` によるアイキャッチ設定
 - `category` 配列ルール対応
 - `tags` の反映
 - 既存 `postType` への対応

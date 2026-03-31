@@ -14,12 +14,12 @@ final class MUI_Frontmatter_Parser
     public function parse_file(string $file_path): array
     {
         if (!is_readable($file_path)) {
-            throw new RuntimeException(__('Could not read the uploaded file.', 'markdown-upload-importer'));
+            throw new RuntimeException(esc_html__('Could not read the uploaded file.', 'markdown-upload-importer'));
         }
 
         $contents = file_get_contents($file_path);
         if ($contents === false) {
-            throw new RuntimeException(__('Failed to read the uploaded file.', 'markdown-upload-importer'));
+            throw new RuntimeException(esc_html__('Failed to read the uploaded file.', 'markdown-upload-importer'));
         }
 
         return $this->parse_string($contents);
@@ -33,17 +33,17 @@ final class MUI_Frontmatter_Parser
         $contents = $this->strip_utf8_bom($contents);
 
         if (!$this->is_utf8($contents)) {
-            throw new RuntimeException(__('Markdown files must be UTF-8 encoded.', 'markdown-upload-importer'));
+            throw new RuntimeException(esc_html__('Markdown files must be UTF-8 encoded.', 'markdown-upload-importer'));
         }
 
         $normalized = str_replace(array("\r\n", "\r"), "\n", $contents);
 
         if (!preg_match('/\A---\n(.*?)\n---\n?(.*)\z/s', $normalized, $matches)) {
-            throw new RuntimeException(__('Frontmatter not found. YAML frontmatter is required at the top of the file.', 'markdown-upload-importer'));
+            throw new RuntimeException(esc_html__('Frontmatter not found. YAML frontmatter is required at the top of the file.', 'markdown-upload-importer'));
         }
 
         if (!class_exists(Yaml::class)) {
-            throw new RuntimeException(__('YAML parser not found. Run `composer install`.', 'markdown-upload-importer'));
+            throw new RuntimeException(esc_html__('YAML parser not found. Run `composer install`.', 'markdown-upload-importer'));
         }
 
         $normalized_frontmatter = $this->normalize_plain_date_scalar($matches[1]);
@@ -51,17 +51,16 @@ final class MUI_Frontmatter_Parser
         try {
             $frontmatter = Yaml::parse($normalized_frontmatter);
         } catch (Throwable $throwable) {
-            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Previous exception is attached for debugging and is not rendered directly.
-            throw new RuntimeException(__('Invalid YAML syntax.', 'markdown-upload-importer'), 0, $throwable);
+            throw new RuntimeException(esc_html__('Invalid YAML syntax.', 'markdown-upload-importer'), 0, $throwable);
         }
 
         if (!is_array($frontmatter)) {
-            throw new RuntimeException(__('Frontmatter must parse to an associative array.', 'markdown-upload-importer'));
+            throw new RuntimeException(esc_html__('Frontmatter must parse to an associative array.', 'markdown-upload-importer'));
         }
 
         $markdown = ltrim($matches[2], "\n");
         if (trim($markdown) === '') {
-            throw new RuntimeException(__('Markdown content is empty.', 'markdown-upload-importer'));
+            throw new RuntimeException(esc_html__('Markdown content is empty.', 'markdown-upload-importer'));
         }
 
         return array(

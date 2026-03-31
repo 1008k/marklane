@@ -64,7 +64,9 @@ final class MUI_Admin_Page
         $dropzone_message = $this->build_selector_message($selected_attachment_name, $cached_filename);
         $script_i18n = array(
             'selectPrompt' => __('Open Media Library or drag and drop a file here', 'markdown-upload-importer'),
+            /* translators: %s: selected Markdown filename. */
             'selectedFormat' => __('Selected: %s', 'markdown-upload-importer'),
+            /* translators: %s: selected Media Library attachment filename. */
             'selectedMediaFormat' => __('Selected from Media Library: %s', 'markdown-upload-importer'),
             'mediaTitle' => __('Select Markdown', 'markdown-upload-importer'),
             'mediaButton' => __('Use this Markdown', 'markdown-upload-importer'),
@@ -144,7 +146,12 @@ final class MUI_Admin_Page
 
             <?php if (!empty($missing_dependencies)) : ?>
                 <div class="notice notice-error">
-                    <p><?php echo esc_html(sprintf(__('Missing dependencies: %s. Run `composer install` in the plugin directory.', 'markdown-upload-importer'), implode(', ', $missing_dependencies))); ?></p>
+                    <p>
+                        <?php
+                        /* translators: %s: comma-separated missing PHP dependency list. */
+                        echo esc_html(sprintf(esc_html__('Missing dependencies: %s. Run `composer install` in the plugin directory.', 'markdown-upload-importer'), implode(', ', $missing_dependencies)));
+                        ?>
+                    </p>
                 </div>
             <?php endif; ?>
 
@@ -426,6 +433,12 @@ final class MUI_Admin_Page
         $translation_targets = isset($preview['translation_targets']) && is_array($preview['translation_targets'])
             ? $preview['translation_targets']
             : array();
+        $resolved_images = isset($preview['resolved_images']) && is_array($preview['resolved_images'])
+            ? $preview['resolved_images']
+            : array();
+        $featured_image = isset($preview['featured_image']) && is_array($preview['featured_image'])
+            ? $preview['featured_image']
+            : array();
         $this->render_admin_notice($summary_message, $summary_type);
         ?>
         <?php if (!empty($preview)) : ?>
@@ -496,6 +509,18 @@ final class MUI_Admin_Page
                                 <th><?php echo esc_html__('Meta to save', 'markdown-upload-importer'); ?></th>
                                 <td><pre><?php echo esc_html(wp_json_encode($preview['meta'] ?? array(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre></td>
                             </tr>
+                            <?php if (!empty($resolved_images)) : ?>
+                                <tr>
+                                    <th><?php echo esc_html__('Resolved images', 'markdown-upload-importer'); ?></th>
+                                    <td><pre><?php echo esc_html(wp_json_encode($resolved_images, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre></td>
+                                </tr>
+                            <?php endif; ?>
+                            <?php if (!empty($featured_image)) : ?>
+                                <tr>
+                                    <th><?php echo esc_html__('Featured image', 'markdown-upload-importer'); ?></th>
+                                    <td><pre><?php echo esc_html(wp_json_encode($featured_image, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre></td>
+                                </tr>
+                            <?php endif; ?>
                         </tbody>
                     </table>
                 </div>
@@ -553,7 +578,9 @@ final class MUI_Admin_Page
 
         if ($this->is_form_submission()) {
             $status_mode = $this->read_status_mode();
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in render_page() before this helper is called.
             $allow_update = !empty($_POST['mui_allow_update']);
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in render_page() before this helper is called.
             $dry_run = !empty($_POST['mui_dry_run']);
             $this->save_form_preferences(
                 array(
@@ -936,14 +963,16 @@ final class MUI_Admin_Page
     private function build_selector_message(string $selected_attachment_name, string $cached_filename): string
     {
         if ($selected_attachment_name !== '') {
-            return sprintf(__('Selected from Media Library: %s', 'markdown-upload-importer'), $selected_attachment_name);
+            /* translators: %s: selected Media Library attachment filename. */
+            return sprintf(esc_html__('Selected from Media Library: %s', 'markdown-upload-importer'), $selected_attachment_name);
         }
 
         if ($cached_filename !== '') {
-            return sprintf(__('Previously loaded: %s', 'markdown-upload-importer'), $cached_filename);
+            /* translators: %s: previously uploaded Markdown filename. */
+            return sprintf(esc_html__('Previously loaded: %s', 'markdown-upload-importer'), $cached_filename);
         }
 
-        return __('Open Media Library or drag and drop a file here', 'markdown-upload-importer');
+        return esc_html__('Open Media Library or drag and drop a file here', 'markdown-upload-importer');
     }
 
     /**
@@ -959,19 +988,21 @@ final class MUI_Admin_Page
             $status = isset($target['status']) ? (string) $target['status'] : '';
 
             if ($status === 'matched_current' && $post_id > 0) {
+                /* translators: %d: matched WordPress post ID. */
                 $status_label = sprintf(
-                    __('Current language matches existing post #%d', 'markdown-upload-importer'),
+                    esc_html__('Current language matches existing post #%d', 'markdown-upload-importer'),
                     $post_id
                 );
             } elseif ($status === 'current_pending') {
-                $status_label = __('Current language will be linked after save', 'markdown-upload-importer');
+                $status_label = esc_html__('Current language will be linked after save', 'markdown-upload-importer');
             } elseif ($status === 'matched' && $post_id > 0) {
+                /* translators: %d: matched translation post ID. */
                 $status_label = sprintf(
-                    __('Existing translation found: post #%d', 'markdown-upload-importer'),
+                    esc_html__('Existing translation found: post #%d', 'markdown-upload-importer'),
                     $post_id
                 );
             } else {
-                $status_label = __('No matching translation was found yet', 'markdown-upload-importer');
+                $status_label = esc_html__('No matching translation was found yet', 'markdown-upload-importer');
             }
 
             $lines[] = sprintf('%1$s: %2$s (%3$s)', sanitize_key((string) $language), $slug, $status_label);

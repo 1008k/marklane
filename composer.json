@@ -22,6 +22,12 @@
         }
     },
     "scripts": {
+        "sync-meta": "php tools/sync-plugin-meta.php",
+        "check-meta": "php tools/sync-plugin-meta.php --check",
+        "build-dist": [
+            "@sync-meta",
+            "php tools/build-dist.php"
+        ],
         "test": "phpunit --configuration phpunit.xml.dist"
     }
 }

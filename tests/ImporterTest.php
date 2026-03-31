@@ -6,9 +6,15 @@ final class ImporterTest extends TestCase
 {
     private string $markdownPath = '';
     private string $existingAttachmentPath = '';
+    private string $uploadBaseDir = '';
+    private string $heroImagePath = '';
 
     protected function setUp(): void
     {
+        $this->uploadBaseDir = sys_get_temp_dir() . '/mui-uploads-' . uniqid('', true);
+        mkdir($this->uploadBaseDir, 0777, true);
+        $GLOBALS['mui_test_upload_base_dir'] = $this->uploadBaseDir;
+        $GLOBALS['mui_test_upload_base_url'] = 'https://example.com/wp-content/uploads';
         $GLOBALS['mui_test_terms'] = array(
             'category' => array(
                 'plugin' => new WP_Term(10, 'plugin', 'category', 'plugin'),
@@ -22,6 +28,7 @@ final class ImporterTest extends TestCase
             22 => new WP_Post(22, 'sample-post', 'post', 'English Post', 'publish'),
             31 => new WP_Post(31, 'sample-post-en', 'post', 'English Translation', 'publish'),
             501 => new WP_Post(501, 'sample-post', 'attachment', 'sample-post', 'inherit'),
+            701 => new WP_Post(701, 'hero', 'attachment', 'hero', 'inherit'),
         );
         $GLOBALS['mui_test_post_languages'] = array(
             21 => 'ja',
@@ -57,9 +64,12 @@ final class ImporterTest extends TestCase
             MD
         );
 
-        $this->existingAttachmentPath = sys_get_temp_dir() . '/sample-post.md';
+        $this->existingAttachmentPath = $this->uploadBaseDir . '/sample-post.md';
         file_put_contents($this->existingAttachmentPath, 'old markdown');
+        $this->heroImagePath = $this->uploadBaseDir . '/hero.jpg';
+        file_put_contents($this->heroImagePath, 'hero image');
         $GLOBALS['mui_test_attachment_paths'][501] = $this->existingAttachmentPath;
+        $GLOBALS['mui_test_attachment_paths'][701] = $this->heroImagePath;
         $GLOBALS['mui_test_post_meta'][21]['_mui_markdown_attachment_id'] = 501;
     }
 
@@ -71,6 +81,14 @@ final class ImporterTest extends TestCase
 
         if ($this->existingAttachmentPath !== '' && file_exists($this->existingAttachmentPath)) {
             unlink($this->existingAttachmentPath);
+        }
+
+        if ($this->heroImagePath !== '' && file_exists($this->heroImagePath)) {
+            unlink($this->heroImagePath);
+        }
+
+        if ($this->uploadBaseDir !== '' && is_dir($this->uploadBaseDir)) {
+            @rmdir($this->uploadBaseDir);
         }
     }
 
@@ -294,5 +312,103 @@ final class ImporterTest extends TestCase
 
         unlink($createPath);
         unlink($existingLibraryPath);
+    }
+
+    public function test_dry_run_resolves_relative_markdown_images_and_featured_image_from_attachment_directory(): void
+    {
+        file_put_contents(
+            $this->existingAttachmentPath,
+            <<<MD
+            ---
+            title: Sample Post
+            slug: sample-post
+            category:
+              - plugin
+            postType: post
+            featuredImage: ./hero.jpg
+            ---
+            ![Hero](./hero.jpg)
+            MD
+        );
+
+        $importer = new MUI_Importer(
+            new MUI_Frontmatter_Parser(),
+            new MUI_Markdown_Converter(),
+            new MUI_Validator(),
+            new MUI_Post_Mapper(),
+            array(
+                'post_types' => array('post'),
+                'meta_keys' => array(),
+                'taxonomies' => array('category', 'post_tag'),
+            )
+        );
+
+        $result = $importer->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->existingAttachmentPath,
+                'error' => UPLOAD_ERR_OK,
+                'attachment_id' => 501,
+                'is_existing_attachment' => true,
+            ),
+            array(
+                'dry_run' => true,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame('resolved', $result['preview']['resolved_images'][0]['status']);
+        self::assertSame(701, $result['preview']['resolved_images'][0]['attachment_id']);
+        self::assertSame(701, $result['preview']['featured_image']['attachment_id']);
+    }
+
+    public function test_import_sets_post_thumbnail_from_relative_featured_image(): void
+    {
+        file_put_contents(
+            $this->existingAttachmentPath,
+            <<<MD
+            ---
+            title: Sample Post
+            slug: sample-post
+            category:
+              - plugin
+            postType: post
+            featuredImage: ./hero.jpg
+            ---
+            Body
+            MD
+        );
+
+        $importer = new MUI_Importer(
+            new MUI_Frontmatter_Parser(),
+            new MUI_Markdown_Converter(),
+            new MUI_Validator(),
+            new MUI_Post_Mapper(),
+            array(
+                'post_types' => array('post'),
+                'meta_keys' => array(),
+                'taxonomies' => array('category', 'post_tag'),
+            )
+        );
+
+        $result = $importer->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->existingAttachmentPath,
+                'error' => UPLOAD_ERR_OK,
+                'attachment_id' => 501,
+                'is_existing_attachment' => true,
+            ),
+            array(
+                'dry_run' => false,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame(701, $GLOBALS['mui_test_post_meta'][21]['_thumbnail_id']);
     }
 }

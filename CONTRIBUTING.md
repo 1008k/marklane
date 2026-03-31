@@ -10,6 +10,8 @@
 
 ## Before Merging
 - 文書間の矛盾がないことを確認する
+- `plugin-meta.json` を更新した場合は `composer sync-meta` を実行して配布メタデータを同期する
+- 配布確認が必要な変更では `composer build-dist` で成果物を作り直す
 - 不要な生成物や機密情報が含まれていないことを確認する
 - 必要なら `CHANGELOG.md` を更新する
 

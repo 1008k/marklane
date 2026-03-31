@@ -215,4 +215,27 @@ final class ValidatorTest extends TestCase
         self::assertSame('2026-03-27 18:45:00', $frontmatter['date']['post_date']);
         self::assertSame('2026-03-27 09:45:00', $frontmatter['date']['post_date_gmt']);
     }
+
+    public function test_it_accepts_featured_image_reference(): void
+    {
+        $validator = new MUI_Validator();
+        $logger = new MUI_Logger();
+
+        $frontmatter = $validator->validate(
+            array(
+                'title' => 'Sample Post',
+                'slug' => 'sample-post',
+                'postType' => 'post',
+                'featuredImage' => './hero.jpg',
+            ),
+            array(
+                'post_types' => array('post'),
+                'meta_keys' => array(),
+                'taxonomies' => array('category', 'post_tag'),
+            ),
+            $logger
+        );
+
+        self::assertSame('./hero.jpg', $frontmatter['featuredImage']);
+    }
 }

@@ -72,14 +72,19 @@ Polylang を使う場合は、frontmatter に `lang` と `translations` を追�
   任意。保存を許可した既存カスタムフィールドへ書き込む連想配列です。
 - `taxonomies`
   任意。`category` と `post_tag` を除く既存カスタムタクソノミーへ割り当てる連想配列です。
+- `featuredImage`
+  任意。Media Library に登録済みの画像をアイキャッチに設定します。`./hero.jpg` のような相対パスは、Markdown attachment と同じディレクトリ基準で解決します。
 
 `translations` に現在の `lang` を含める場合は、この Markdown の `slug` と同じ値にしてください。
+
+画像を相対パスで使う場合は、WordPress の `Settings > Media` で `Organize my uploads into month- and year-based folders` をオフにした運用を推奨します。Markdown と参照画像を同じアップロードディレクトリへ置く前提です。
 
 ```yaml
 ---
 title: "Moonlit Garden Notes｜夜の庭の観察記録"
 slug: "moonlit-garden-notes"
 postType: "post"
+featuredImage: "./hero.jpg"
 lang: "ja"
 translations:
   en: "moonlit-garden-notes"
@@ -94,22 +99,52 @@ tags:
 excerpt: "週末に温室と庭を見回した内容をまとめた架空の記事です。"
 status: "draft"
 ---
+![温室の写真](./hero.jpg)
 ```
 
 この例では、現在のファイルは日本語記事で、英語版の `slug` は `moonlit-garden-notes`、フランス語版の `slug` は `notes-du-jardin-nocturne` という意味です。
 `category` は WordPress の `category` taxonomy、`tags` は WordPress の `post_tag` taxonomy にそのまま割り当てます。
 
+## Image Handling
+- 本文画像は通常の Markdown 画像記法 `![alt](image.png)` を使います。
+- `https://...` のような絶対 URL はそのまま本文へ残します。
+- `./image.png` や `image.png` のような相対パスは、選択した Markdown attachment と同じディレクトリを基準に解決します。
+- 相対パス画像は、実ファイルが存在するだけではなく、WordPress の Media Library attachment として登録済みである必要があります。
+- `featuredImage` も同じ解決ルールを使います。解決できた画像はアイキャッチに設定されます。
+- 画像を相対パスで使う場合は、Markdown をメディアライブラリから選んでインポートする運用を推奨します。
+- WordPress の `Settings > Media` で `Organize my uploads into month- and year-based folders` をオフにし、Markdown と参照画像を同じ `uploads` ディレクトリに置く運用を推奨します。
+- 画像ファイル名は記事単位で衝突しにくい一意な名前を推奨します。同名ファイルが複数ある運用だと、意図しない画像を参照してしまう原因になります。
+- 例: `web-caching-layers-hero.png`, `web-caching-layers-diagram-01.png`
+- Dry Run では `Resolved images` と `Featured image` に解決結果を表示します。
+- `featuredImage` が解決できない場合はエラーになります。本文画像は解決できなくても警告を出し、元の記法を残します。
+
+例:
+
+```yaml
+---
+title: "Caching Layers"
+slug: "caching-layers"
+postType: "post"
+featuredImage: "web-caching-layers.png"
+---
+![構成図](web-caching-layers.png)
+```
+
 ## Development Commands
 - 依存インストール: `composer install`
+- メタデータ同期: `composer sync-meta`
+- メタデータ検証: `composer check-meta`
+- 配布物ビルド: `composer build-dist`
 - 構文チェック: `Get-ChildItem -Recurse -Filter *.php | ForEach-Object { php -l $_.FullName }`
 - テスト: `vendor\\bin\\phpunit --configuration phpunit.xml.dist`
 - 配布準備: `composer install --no-dev`
 
 ## Distribution
-1. 配布用ディレクトリ `dist/markdown-upload-importer` を作り直す
-2. `markdown-upload-importer.php`, `composer.json`, `composer.lock`, `readme.txt`, `includes/`, `languages/`, `vendor/` をコピーする
-3. `dist/markdown-upload-importer/markdown-upload-importer.php` の `Plugin Name` と `Text Domain` を確認する
-4. 必要なら `dist/markdown-upload-importer.zip` を作る
+`composer build-dist` を実行すると、`composer sync-meta` を先に実行したうえで `dist/markdown-upload-importer` と `dist/markdown-upload-importer.zip` を作成します。
+
+1. `composer build-dist` を実行する
+2. `dist/markdown-upload-importer/markdown-upload-importer.php` の `Plugin Name` と `Text Domain` を確認する
+3. 必要なら `dist/markdown-upload-importer.zip` を配布する
 
 リポジトリのローカルフォルダ名を変更していても問題ありません。
 配布時はこのセクションの `markdown-upload-importer` を基準にパッケージングしてください。
@@ -121,11 +156,7 @@ status: "draft"
 
 PowerShell 例:
 ```powershell
-Remove-Item .\dist\markdown-upload-importer -Recurse -Force -ErrorAction SilentlyContinue
-New-Item .\dist\markdown-upload-importer -ItemType Directory | Out-Null
-Copy-Item .\markdown-upload-importer.php,.\composer.json,.\composer.lock,.\readme.txt .\dist\markdown-upload-importer\
-Copy-Item .\includes .\languages .\vendor .\dist\markdown-upload-importer\ -Recurse
-Compress-Archive -Path .\dist\markdown-upload-importer -DestinationPath .\dist\markdown-upload-importer.zip -Force
+composer build-dist
 ```
 
 ## Repository Layout
