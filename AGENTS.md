@@ -14,6 +14,12 @@
 - ホワイトリスト値はコード上の設定配列を既定とし、必要ならフィルターフックで上書きする
 - 実行コマンドは `README.md` の Development Commands を参照する
 
+## 外部ガイダンスの扱い
+- `WordPress/agent-skills` を参照する場合は、`wp-plugin-development` のようなプラグイン実装に直接関係する内容だけを選択的に使う。
+- 外部ガイダンスの互換性要件より、このプロジェクトの `WordPress 5.6+` と `PHP 8.0+` を優先する。
+- `blocks`, `block themes`, `interactivity api`, `wp-playground` など本プロジェクトの対象外領域は、明示指示がない限り既定で採用しない。
+- capability / nonce の早期検証、WordPress 標準 API 優先、入力の sanitize と出力の escape の徹底は、外部ガイダンスを参照しても維持する。
+
 ## エージェント向け最小ルール
 - まず懸念や代替案を伝え、問題なければ実装する。
 - 変更は最小差分で行い、不要なリファクタを混ぜない。
