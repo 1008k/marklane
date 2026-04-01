@@ -14,12 +14,12 @@ final class MUI_Frontmatter_Parser
     public function parse_file(string $file_path): array
     {
         if (!is_readable($file_path)) {
-            throw new RuntimeException(esc_html__('Could not read the uploaded file.', 'markdown-upload-importer'));
+            throw new RuntimeException(mui_translate('Could not read the uploaded file.'));
         }
 
         $contents = file_get_contents($file_path);
         if ($contents === false) {
-            throw new RuntimeException(esc_html__('Failed to read the uploaded file.', 'markdown-upload-importer'));
+            throw new RuntimeException(mui_translate('Failed to read the uploaded file.'));
         }
 
         return $this->parse_string($contents);
@@ -33,17 +33,17 @@ final class MUI_Frontmatter_Parser
         $contents = $this->strip_utf8_bom($contents);
 
         if (!$this->is_utf8($contents)) {
-            throw new RuntimeException(esc_html__('Markdown files must be UTF-8 encoded.', 'markdown-upload-importer'));
+            throw new RuntimeException(mui_translate('Markdown files must be UTF-8 encoded.'));
         }
 
         $normalized = str_replace(array("\r\n", "\r"), "\n", $contents);
 
         if (!preg_match('/\A---\n(.*?)\n---\n?(.*)\z/s', $normalized, $matches)) {
-            throw new RuntimeException(esc_html__('Frontmatter not found. YAML frontmatter is required at the top of the file.', 'markdown-upload-importer'));
+            throw new RuntimeException(mui_translate('Frontmatter not found. YAML frontmatter is required at the top of the file.'));
         }
 
         if (!class_exists(Yaml::class)) {
-            throw new RuntimeException(esc_html__('YAML parser not found. Run `composer install`.', 'markdown-upload-importer'));
+            throw new RuntimeException(mui_translate('YAML parser not found. Run `composer install`.'));
         }
 
         $normalized_frontmatter = $this->normalize_plain_date_scalar($matches[1]);
@@ -51,16 +51,16 @@ final class MUI_Frontmatter_Parser
         try {
             $frontmatter = Yaml::parse($normalized_frontmatter);
         } catch (Throwable $throwable) {
-            throw new RuntimeException(esc_html__('Invalid YAML syntax.', 'markdown-upload-importer'), 0, $throwable);
+            throw new RuntimeException(mui_translate('Invalid YAML syntax.'), 0, $throwable);
         }
 
         if (!is_array($frontmatter)) {
-            throw new RuntimeException(esc_html__('Frontmatter must parse to an associative array.', 'markdown-upload-importer'));
+            throw new RuntimeException(mui_translate('Frontmatter must parse to an associative array.'));
         }
 
         $markdown = ltrim($matches[2], "\n");
         if (trim($markdown) === '') {
-            throw new RuntimeException(esc_html__('Markdown content is empty.', 'markdown-upload-importer'));
+            throw new RuntimeException(mui_translate('Markdown content is empty.'));
         }
 
         return array(

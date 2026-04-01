@@ -14,7 +14,7 @@ final class MUI_Markdown_Converter
     public function convert(string $markdown): array
     {
         if (!class_exists(GithubFlavoredMarkdownConverter::class)) {
-            throw new RuntimeException(esc_html__('Markdown converter not found. Run `composer install`.', 'markdown-upload-importer'));
+            throw new RuntimeException(mui_translate('Markdown converter not found. Run `composer install`.'));
         }
 
         $converter = new GithubFlavoredMarkdownConverter(
@@ -49,7 +49,7 @@ final class MUI_Markdown_Converter
                 continue;
             }
 
-            $warnings[] = __('Some relative image paths could not be resolved automatically.', 'markdown-upload-importer');
+            $warnings[] = mui_translate('Some relative image paths could not be resolved automatically.');
             break;
         }
 

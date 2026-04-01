@@ -20,6 +20,16 @@ define('MUI_PLUGIN_FILE', __FILE__);
 define('MUI_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('MUI_PLUGIN_URL', plugin_dir_url(__FILE__));
 
+function mui_translate(string $text): string
+{
+    return translate($text, 'markdown-upload-importer');
+}
+
+function mui_translatef(string $text, ...$args): string
+{
+    return vsprintf(mui_translate($text), $args);
+}
+
 $mui_autoload = MUI_PLUGIN_PATH . 'vendor/autoload.php';
 if (file_exists($mui_autoload)) {
     require_once $mui_autoload;

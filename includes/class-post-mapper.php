@@ -84,17 +84,17 @@ final class MUI_Post_Mapper
         foreach ($taxonomy_slugs as $taxonomy => $slugs) {
             if (!taxonomy_exists($taxonomy)) {
                 /* translators: %s: taxonomy slug. */
-                throw new RuntimeException(sprintf(
-                    esc_html__('Taxonomy `%s` does not exist.', 'markdown-upload-importer'),
-                    sanitize_key($taxonomy)
-                ));
+                throw new RuntimeException(
+                    /* translators: %s: taxonomy slug. */
+                    mui_translatef('Taxonomy `%s` does not exist.', sanitize_key($taxonomy))
+                );
             }
 
             if (!is_object_in_taxonomy($post_type, $taxonomy)) {
                 throw new RuntimeException(
-                    sprintf(
-                        /* translators: 1: post type slug, 2: taxonomy slug. */
-                        esc_html__('Post type `%1$s` does not support taxonomy `%2$s`.', 'markdown-upload-importer'),
+                    /* translators: 1: post type slug, 2: taxonomy slug. */
+                    mui_translatef(
+                        'Post type `%1$s` does not support taxonomy `%2$s`.',
                         sanitize_key($post_type),
                         sanitize_key($taxonomy)
                     )
@@ -108,11 +108,10 @@ final class MUI_Post_Mapper
                     if ($this->can_create_terms($taxonomy)) {
                         if (!$allow_create) {
                             /* translators: 1: term reference, 2: taxonomy slug. */
-                            $logger->warning(sprintf(
-                                esc_html__('Term `%1$s` will be created in taxonomy `%2$s`.', 'markdown-upload-importer'),
-                                $reference,
-                                $taxonomy
-                            ));
+                            $logger->warning(
+                                /* translators: 1: term reference, 2: taxonomy slug. */
+                                mui_translatef('Term `%1$s` will be created in taxonomy `%2$s`.', $reference, $taxonomy)
+                            );
                             continue;
                         }
 
@@ -121,12 +120,8 @@ final class MUI_Post_Mapper
                         $safe_reference = sanitize_text_field($reference);
                         $safe_taxonomy = sanitize_key($taxonomy);
                         throw new RuntimeException(
-                            sprintf(
-                                /* translators: 1: term reference, 2: taxonomy slug. */
-                                esc_html__('Term `%1$s` does not exist in taxonomy `%2$s`.', 'markdown-upload-importer'),
-                                $safe_reference,
-                                $safe_taxonomy
-                            )
+                            /* translators: 1: term reference, 2: taxonomy slug. */
+                            mui_translatef('Term `%1$s` does not exist in taxonomy `%2$s`.', $safe_reference, $safe_taxonomy)
                         );
                     }
                 }
@@ -134,10 +129,10 @@ final class MUI_Post_Mapper
                 if (!$term || is_wp_error($term)) {
                     $safe_reference = sanitize_text_field($reference);
                     /* translators: %s: term reference. */
-                    throw new RuntimeException(sprintf(
-                        esc_html__('Failed to resolve term `%s`.', 'markdown-upload-importer'),
-                        $safe_reference
-                    ));
+                    throw new RuntimeException(
+                        /* translators: %s: term reference. */
+                        mui_translatef('Failed to resolve term `%s`.', $safe_reference)
+                    );
                 }
 
                 $term_ids[] = (int) $term->term_id;
@@ -190,24 +185,20 @@ final class MUI_Post_Mapper
         if ($name === '' || $slug === '') {
             $safe_reference = sanitize_text_field($reference);
             /* translators: %s: term reference. */
-            throw new RuntimeException(sprintf(
-                esc_html__('Invalid term value `%s`.', 'markdown-upload-importer'),
-                $safe_reference
-            ));
+            throw new RuntimeException(
+                /* translators: %s: term reference. */
+                mui_translatef('Invalid term value `%s`.', $safe_reference)
+            );
         }
 
         $result = wp_insert_term($name, $taxonomy, array('slug' => $slug));
         if (is_wp_error($result)) {
-            $message = method_exists($result, 'get_error_message') ? $result->get_error_message() : esc_html__('Unknown error', 'markdown-upload-importer');
+            $message = method_exists($result, 'get_error_message') ? $result->get_error_message() : mui_translate('Unknown error');
             $safe_reference = sanitize_text_field($reference);
             $safe_message = sanitize_text_field($message);
             throw new RuntimeException(
-                sprintf(
-                    /* translators: 1: term reference, 2: WordPress error message. */
-                    esc_html__('Failed to create term `%1$s`. %2$s', 'markdown-upload-importer'),
-                    $safe_reference,
-                    $safe_message
-                )
+                /* translators: 1: term reference, 2: WordPress error message. */
+                mui_translatef('Failed to create term `%1$s`. %2$s', $safe_reference, $safe_message)
             );
         }
 
@@ -216,18 +207,17 @@ final class MUI_Post_Mapper
         if (!$term || is_wp_error($term)) {
             $safe_reference = sanitize_text_field($reference);
             /* translators: %s: term reference. */
-            throw new RuntimeException(sprintf(
-                esc_html__('Could not load the created term `%s`.', 'markdown-upload-importer'),
-                $safe_reference
-            ));
+            throw new RuntimeException(
+                /* translators: %s: term reference. */
+                mui_translatef('Could not load the created term `%s`.', $safe_reference)
+            );
         }
 
         /* translators: 1: term name, 2: taxonomy slug. */
-        $logger->warning(sprintf(
-            esc_html__('Created term `%1$s` in taxonomy `%2$s`.', 'markdown-upload-importer'),
-            $name,
-            $taxonomy
-        ));
+        $logger->warning(
+            /* translators: 1: term name, 2: taxonomy slug. */
+            mui_translatef('Created term `%1$s` in taxonomy `%2$s`.', $name, $taxonomy)
+        );
 
         return $term;
     }

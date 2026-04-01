@@ -65,10 +65,8 @@ final class MUI_Admin_Page
         $dropzone_message = $this->build_selector_message($selected_attachment_name, $cached_filename);
         $script_i18n = array(
             'selectPrompt' => __('Open Media Library or drag and drop a file here', 'markdown-upload-importer'),
-            /* translators: %s: selected Markdown filename. */
-            'selectedFormat' => __('Selected: %s', 'markdown-upload-importer'),
-            /* translators: %s: selected Media Library attachment filename. */
-            'selectedMediaFormat' => __('Selected from Media Library: %s', 'markdown-upload-importer'),
+            'selectedLabel' => __('Selected:', 'markdown-upload-importer'),
+            'selectedMediaLabel' => __('Selected from Media Library:', 'markdown-upload-importer'),
             'mediaTitle' => __('Select Markdown', 'markdown-upload-importer'),
             'mediaButton' => __('Use this Markdown', 'markdown-upload-importer'),
             'invalidFileAlert' => __('Please select a `.md` file.', 'markdown-upload-importer'),
@@ -150,7 +148,7 @@ final class MUI_Admin_Page
                     <p>
                         <?php
                         /* translators: %s: comma-separated missing PHP dependency list. */
-                        echo esc_html(sprintf(esc_html__('Missing dependencies: %s. Run `composer install` in the plugin directory.', 'markdown-upload-importer'), implode(', ', $missing_dependencies)));
+                        echo esc_html(mui_translatef('Missing dependencies: %s. Run `composer install` in the plugin directory.', implode(', ', $missing_dependencies)));
                         ?>
                     </p>
                 </div>
@@ -252,7 +250,7 @@ final class MUI_Admin_Page
                 return;
             }
 
-            const formatLabel = (template, value) => template.replace('%s', value);
+            const formatLabel = (label, value) => `${label} ${value}`;
             const escapeHtml = (value) => String(value)
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
@@ -277,12 +275,12 @@ final class MUI_Admin_Page
 
             const updateFilename = () => {
                 const file = input.files && input.files[0];
-                filename.textContent = file ? formatLabel(i18n.selectedFormat, file.name) : (filename.dataset.defaultMessage || i18n.selectPrompt);
+                filename.textContent = file ? formatLabel(i18n.selectedLabel, file.name) : (filename.dataset.defaultMessage || i18n.selectPrompt);
             };
 
             const updateAttachmentSelection = (id, name) => {
                 attachmentId.value = id ? String(id) : '';
-                filename.dataset.defaultMessage = name ? formatLabel(i18n.selectedMediaFormat, name) : i18n.selectPrompt;
+                filename.dataset.defaultMessage = name ? formatLabel(i18n.selectedMediaLabel, name) : i18n.selectPrompt;
                 updateFilename();
             };
 
@@ -580,7 +578,9 @@ final class MUI_Admin_Page
      */
     private function process_import_request(MUI_Admin_Request $request): array
     {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in the caller before request values are read.
         $status_mode = $request->get_status_mode();
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in the caller before request values are read.
         $allow_update = $request->allow_update();
         $dry_run = $request->dry_run();
 
@@ -944,13 +944,11 @@ final class MUI_Admin_Page
     private function build_selector_message(string $selected_attachment_name, string $cached_filename): string
     {
         if ($selected_attachment_name !== '') {
-            /* translators: %s: selected Media Library attachment filename. */
-            return sprintf(esc_html__('Selected from Media Library: %s', 'markdown-upload-importer'), $selected_attachment_name);
+            return mui_translatef('Selected from Media Library: %s', $selected_attachment_name);
         }
 
         if ($cached_filename !== '') {
-            /* translators: %s: previously uploaded Markdown filename. */
-            return sprintf(esc_html__('Previously loaded: %s', 'markdown-upload-importer'), $cached_filename);
+            return mui_translatef('Previously loaded: %s', $cached_filename);
         }
 
         return esc_html__('Open Media Library or drag and drop a file here', 'markdown-upload-importer');
@@ -969,19 +967,11 @@ final class MUI_Admin_Page
             $status = isset($target['status']) ? (string) $target['status'] : '';
 
             if ($status === 'matched_current' && $post_id > 0) {
-                /* translators: %d: matched WordPress post ID. */
-                $status_label = sprintf(
-                    esc_html__('Current language matches existing post #%d', 'markdown-upload-importer'),
-                    $post_id
-                );
+                $status_label = mui_translatef('Current language matches existing post #%d', $post_id);
             } elseif ($status === 'current_pending') {
                 $status_label = esc_html__('Current language will be linked after save', 'markdown-upload-importer');
             } elseif ($status === 'matched' && $post_id > 0) {
-                /* translators: %d: matched translation post ID. */
-                $status_label = sprintf(
-                    esc_html__('Existing translation found: post #%d', 'markdown-upload-importer'),
-                    $post_id
-                );
+                $status_label = mui_translatef('Existing translation found: post #%d', $post_id);
             } else {
                 $status_label = esc_html__('No matching translation was found yet', 'markdown-upload-importer');
             }
