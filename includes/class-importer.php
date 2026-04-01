@@ -563,6 +563,14 @@ final class MUI_Importer
     private function guess_markdown_source_path(array $uploaded_file, ?WP_Post $existing_post): string
     {
         if ($this->is_existing_attachment_payload($uploaded_file)) {
+            $attachment_id = isset($uploaded_file['attachment_id']) ? (int) $uploaded_file['attachment_id'] : 0;
+            if ($attachment_id > 0) {
+                $attachment_path = get_attached_file($attachment_id);
+                if (is_string($attachment_path) && $attachment_path !== '' && file_exists($attachment_path)) {
+                    return $attachment_path;
+                }
+            }
+
             return isset($uploaded_file['tmp_name']) ? (string) $uploaded_file['tmp_name'] : '';
         }
 
@@ -740,7 +748,7 @@ final class MUI_Importer
             );
         }
 
-        $attachment_url = wp_get_attachment_url($attachment_id);
+        $attachment_url = $this->get_canonical_attachment_url($attachment_id);
         if (!is_string($attachment_url) || $attachment_url === '') {
             return array(
                 'reference' => $reference,
@@ -830,12 +838,49 @@ final class MUI_Importer
             }
 
             $attachment_url = wp_get_attachment_url($attachment->ID);
-            if ($attachment_url === $url) {
+            $canonical_url = $this->get_canonical_attachment_url((int) $attachment->ID);
+            if ($attachment_url === $url || $canonical_url === $url) {
                 return (int) $attachment->ID;
             }
         }
 
         return 0;
+    }
+
+    private function get_canonical_attachment_url(int $attachment_id): string
+    {
+        $attachment_path = get_attached_file($attachment_id);
+        if (!is_string($attachment_path) || $attachment_path === '' || !file_exists($attachment_path)) {
+            return '';
+        }
+
+        $upload_dir = wp_upload_dir();
+        $base_dir = isset($upload_dir['basedir']) ? (string) $upload_dir['basedir'] : '';
+        $base_url = isset($upload_dir['baseurl']) ? (string) $upload_dir['baseurl'] : '';
+        if ($base_dir === '' || $base_url === '') {
+            return '';
+        }
+
+        $normalized_path = str_replace('\\', '/', $attachment_path);
+        $normalized_base_dir = rtrim(str_replace('\\', '/', $base_dir), '/');
+        if (!str_starts_with($normalized_path, $normalized_base_dir . '/')) {
+            return '';
+        }
+
+        $relative_path = ltrim(substr($normalized_path, strlen($normalized_base_dir)), '/');
+        if ($relative_path === '') {
+            return '';
+        }
+
+        $encoded_relative_path = implode(
+            '/',
+            array_map(
+                'rawurlencode',
+                explode('/', $relative_path)
+            )
+        );
+
+        return rtrim($base_url, '/') . '/' . $encoded_relative_path;
     }
 
     private function normalize_filesystem_path(string $path): string

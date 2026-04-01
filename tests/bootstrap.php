@@ -20,14 +20,16 @@ if (!class_exists('WP_Post')) {
         public string $post_type;
         public string $post_title;
         public string $post_status;
+        public string $post_content;
 
-        public function __construct(int $id, string $post_name, string $post_type, string $post_title = '', string $post_status = 'draft')
+        public function __construct(int $id, string $post_name, string $post_type, string $post_title = '', string $post_status = 'draft', string $post_content = '')
         {
             $this->ID = $id;
             $this->post_name = $post_name;
             $this->post_type = $post_type;
             $this->post_title = $post_title;
             $this->post_status = $post_status;
+            $this->post_content = $post_content;
         }
     }
 }
@@ -272,7 +274,8 @@ if (!function_exists('wp_insert_post')) {
                 (string) $postarr['post_name'],
                 (string) $postarr['post_type'],
                 (string) ($postarr['post_title'] ?? ''),
-                (string) ($postarr['post_status'] ?? 'draft')
+                (string) ($postarr['post_status'] ?? 'draft'),
+                (string) ($postarr['post_content'] ?? '')
             );
 
             return $post_id;
@@ -285,7 +288,8 @@ if (!function_exists('wp_insert_post')) {
             (string) $postarr['post_name'],
             (string) $postarr['post_type'],
             (string) ($postarr['post_title'] ?? ''),
-            (string) ($postarr['post_status'] ?? 'draft')
+            (string) ($postarr['post_status'] ?? 'draft'),
+            (string) ($postarr['post_content'] ?? '')
         );
 
         return $post_id;
@@ -363,6 +367,10 @@ if (!function_exists('wp_upload_dir')) {
 if (!function_exists('wp_get_attachment_url')) {
     function wp_get_attachment_url(int $attachment_id): string
     {
+        if (isset($GLOBALS['mui_test_attachment_urls'][$attachment_id])) {
+            return (string) $GLOBALS['mui_test_attachment_urls'][$attachment_id];
+        }
+
         $path = get_attached_file($attachment_id);
         if (!is_string($path) || $path === '' || !file_exists($path)) {
             return '';

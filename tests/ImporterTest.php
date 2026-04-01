@@ -42,6 +42,7 @@ final class ImporterTest extends TestCase
         $GLOBALS['mui_test_next_post_id'] = 200;
         $GLOBALS['mui_test_object_terms'] = array();
         $GLOBALS['mui_test_attachment_paths'] = array();
+        $GLOBALS['mui_test_attachment_urls'] = array();
 
         $this->markdownPath = tempnam(sys_get_temp_dir(), 'mui');
         file_put_contents(
@@ -410,5 +411,109 @@ final class ImporterTest extends TestCase
 
         self::assertTrue($result['success']);
         self::assertSame(701, $GLOBALS['mui_test_post_meta'][21]['_thumbnail_id']);
+    }
+
+    public function test_dry_run_prefers_attachment_path_over_cached_tmp_file_for_relative_images(): void
+    {
+        file_put_contents(
+            $this->existingAttachmentPath,
+            <<<MD
+            ---
+            title: Sample Post
+            slug: sample-post
+            category:
+              - plugin
+            postType: post
+            ---
+            ![Hero](./hero.jpg)
+            MD
+        );
+        $cachedPath = tempnam(sys_get_temp_dir(), 'mui-cache');
+        file_put_contents($cachedPath, (string) file_get_contents($this->existingAttachmentPath));
+
+        $importer = new MUI_Importer(
+            new MUI_Frontmatter_Parser(),
+            new MUI_Markdown_Converter(),
+            new MUI_Validator(),
+            new MUI_Post_Mapper(),
+            array(
+                'post_types' => array('post'),
+                'meta_keys' => array(),
+                'taxonomies' => array('category', 'post_tag'),
+            )
+        );
+
+        $result = $importer->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $cachedPath,
+                'error' => UPLOAD_ERR_OK,
+                'attachment_id' => 501,
+                'is_existing_attachment' => true,
+                'is_cached' => true,
+            ),
+            array(
+                'dry_run' => true,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame('resolved', $result['preview']['resolved_images'][0]['status']);
+        self::assertSame(701, $result['preview']['resolved_images'][0]['attachment_id']);
+
+        unlink($cachedPath);
+    }
+
+    public function test_import_uses_canonical_upload_url_for_resolved_images_even_if_attachment_url_is_filtered(): void
+    {
+        file_put_contents(
+            $this->existingAttachmentPath,
+            <<<MD
+            ---
+            title: Sample Post
+            slug: sample-post
+            category:
+              - plugin
+            postType: post
+            ---
+            ![Hero](./hero.jpg)
+            MD
+        );
+        $GLOBALS['mui_test_attachment_urls'][701] = 'https://i1.wp.com/example.com/wp-content/uploads/hero.jpg?ssl=1';
+
+        $importer = new MUI_Importer(
+            new MUI_Frontmatter_Parser(),
+            new MUI_Markdown_Converter(),
+            new MUI_Validator(),
+            new MUI_Post_Mapper(),
+            array(
+                'post_types' => array('post'),
+                'meta_keys' => array(),
+                'taxonomies' => array('category', 'post_tag'),
+            )
+        );
+
+        $result = $importer->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->existingAttachmentPath,
+                'error' => UPLOAD_ERR_OK,
+                'attachment_id' => 501,
+                'is_existing_attachment' => true,
+            ),
+            array(
+                'dry_run' => false,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame(
+            '<p><img src="https://example.com/wp-content/uploads/hero.jpg" alt="Hero" /></p>' . "\n",
+            $GLOBALS['mui_test_posts'][21]->post_content
+        );
     }
 }
