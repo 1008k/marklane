@@ -630,18 +630,18 @@ final class MUI_Importer
 
                 if (($resolution['status'] ?? '') !== 'resolved') {
                     if (($resolution['status'] ?? '') === 'source_unavailable') {
-                        $logger->warning(mui_translate('Relative images require a Markdown attachment stored in the Media Library or uploads directory.'));
+                        $logger->warning(mui_translate('Relative images require a Markdown attachment path in uploads or a matching Media Library image.'));
                     } elseif (($resolution['status'] ?? '') === 'missing') {
                         /* translators: %s: relative image path from the Markdown file. */
                         $logger->warning(
                             /* translators: %s: relative image path from the Markdown file. */
-                            mui_translatef('Relative image `%s` was not found next to the Markdown file.', sanitize_text_field($destination))
+                            mui_translatef('Relative image `%s` was not found in uploads or matching Media Library entries.', sanitize_text_field($destination))
                         );
                     } elseif (($resolution['status'] ?? '') === 'unregistered') {
                         /* translators: %s: relative image path from the Markdown file. */
                         $logger->warning(
                             /* translators: %s: relative image path from the Markdown file. */
-                            mui_translatef('Relative image `%s` exists but is not registered in the Media Library.', sanitize_text_field($destination))
+                            mui_translatef('Relative image `%s` exists in uploads but is not registered in the Media Library.', sanitize_text_field($destination))
                         );
                     }
 
@@ -681,21 +681,21 @@ final class MUI_Importer
         }
 
         if (($resolution['status'] ?? '') === 'source_unavailable') {
-            throw new RuntimeException(mui_translate('`featuredImage` requires the Markdown file to be stored in the Media Library or uploads directory.'));
+            throw new RuntimeException(mui_translate('`featuredImage` requires a Markdown attachment path in uploads or a matching Media Library image.'));
         }
 
         if (($resolution['status'] ?? '') === 'missing') {
             /* translators: %s: featured image path from frontmatter. */
             throw new RuntimeException(
                 /* translators: %s: featured image path from frontmatter. */
-                mui_translatef('`featuredImage` `%s` was not found next to the Markdown file.', sanitize_text_field($featured_image))
+                mui_translatef('`featuredImage` `%s` was not found in uploads or matching Media Library entries.', sanitize_text_field($featured_image))
             );
         }
 
         /* translators: %s: featured image path from frontmatter. */
         $logger->warning(
             /* translators: %s: featured image path from frontmatter. */
-            mui_translatef('`featuredImage` `%s` exists but is not registered in the Media Library.', sanitize_text_field($featured_image))
+            mui_translatef('`featuredImage` `%s` exists in uploads but is not registered in the Media Library.', sanitize_text_field($featured_image))
         );
 
         throw new RuntimeException(mui_translate('`featuredImage` must reference an existing Media Library image attachment.'));
@@ -777,6 +777,10 @@ final class MUI_Importer
         }
 
         $attachment_id = $this->find_attachment_by_path($real_candidate_path);
+        if ($attachment_id <= 0) {
+            $attachment_id = $this->find_attachment_by_basename(basename($reference), dirname($real_candidate_path));
+        }
+
         if ($attachment_id <= 0) {
             return array(
                 'reference' => $reference,

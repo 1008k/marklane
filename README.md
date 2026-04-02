@@ -97,7 +97,7 @@ Polylang を使う場合は、frontmatter に `lang` と `translations` を追�
 - `taxonomies`
   任意。`category` と `post_tag` を除く既存カスタムタクソノミーへ割り当てる連想配列です。
 - `featuredImage`
-  任意。Media Library に登録済みの画像をアイキャッチに設定します。`./hero.jpg` のような相対パスは、Markdown attachment と同じディレクトリ基準で解決します。
+  任意。Media Library に登録済みの画像をアイキャッチに設定します。`./hero.jpg` のような相対パスは、Markdown attachment と同じディレクトリ基準で解決します。画像最適化プラグインで `avif` や `webp` に変換されている場合は、同じ basename の代替拡張子も探索します。
 
 `translations` に現在の `lang` を含める場合は、この Markdown の `slug` と同じ値にしてください。
 
@@ -134,9 +134,11 @@ status: "draft"
 - `https://...` のような絶対 URL はそのまま本文へ残します。
 - `./image.png` や `image.png` のような相対パスは、選択した Markdown attachment と同じディレクトリを基準に解決します。
 - 相対パス画像は、実ファイルが存在するだけではなく、WordPress の Media Library attachment として登録済みである必要があります。
+- 画像最適化プラグインが元画像を `avif` / `webp` などへ置き換えている場合は、同じ basename の代替拡張子を探索します。例: `hero.png` → `hero.avif`
 - `featuredImage` も同じ解決ルールを使います。解決できた画像はアイキャッチに設定されます。
 - 画像を相対パスで使う場合は、Markdown をメディアライブラリから選んでインポートする運用を推奨します。
 - WordPress の `Settings > Media` で `Organize my uploads into month- and year-based folders` をオフにし、Markdown と参照画像を同じ `uploads` ディレクトリに置く運用を推奨します。
+- ただし年月フォルダ運用がオンでも、同名ファイルが一意なら uploads 配下全体からのフォールバック解決を試みます。
 - 画像ファイル名は記事単位で衝突しにくい一意な名前を推奨します。同名ファイルが複数ある運用だと、意図しない画像を参照してしまう原因になります。
 - 例: `web-caching-layers-hero.png`, `web-caching-layers-diagram-01.png`
 - Dry Run では `Resolved images` と `Featured image` に解決結果を表示します。
@@ -168,17 +170,18 @@ featuredImage: "web-caching-layers.png"
 - 配布準備: `composer install --no-dev`
 
 ## Distribution
-`composer build-dist` を実行すると、`composer sync-meta` を先に実行したうえで `dist/markdown-upload-importer` と `dist/markdown-upload-importer.zip` を作成します。
+`composer build-dist` を実行すると、`composer sync-meta` を先に実行したうえで `dist/markdown-upload-importer` を作成します。`ZipArchive` が利用できる環境では `dist/markdown-upload-importer.zip` も作成します。配布用 zip の正本は GitHub Release workflow が生成する成果物です。
 
 1. `composer build-dist` を実行する
 2. `dist/markdown-upload-importer/markdown-upload-importer.php` の `Plugin Name` と `Text Domain` を確認する
-3. 必要なら `dist/markdown-upload-importer.zip` を配布する
+3. ローカルで zip が生成された場合だけ `dist/markdown-upload-importer.zip` を確認する
+4. 正式配布は GitHub Release の成果物を使う
 
 リポジトリのローカルフォルダ名を変更していても問題ありません。
 配布時はこのセクションの `markdown-upload-importer` を基準にパッケージングしてください。
 
 ## Release Automation
-- GitHub Release を `v1.0.0` のようなタグ名で公開すると、Actions が `markdown-upload-importer-v1.0.0.zip` を自動生成して Release に添付する
+- GitHub Release を `v1.0.0` のようなタグ名で公開すると、Actions が `tools/build-dist.php` を使って `markdown-upload-importer-v1.0.0.zip` を自動生成して Release に添付する
 - zip の中身は `markdown-upload-importer/` フォルダ直下にプラグイン配布物が入る
 - 配布物は `composer install --no-dev` を実行した内容で作られる
 
@@ -202,3 +205,4 @@ composer build-dist
 - 既定値や運用ルールは特定サイトに依存しすぎないようにし、プロジェクト固有の値はハードコードせず、MVP はコード上のホワイトリスト設定で制御する
 - 外部通信は WordPress 標準のアップロード処理と管理画面操作に限定し、Markdown 内の外部 URL は取得しない
 - 依存パッケージはコミットせず、`vendor/` はローカルまたは配布ビルドで生成する
+- `dist/` の配布物はコミットせず、必要な zip は GitHub Release workflow で生成する

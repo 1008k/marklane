@@ -673,4 +673,62 @@ final class ImporterTest extends TestCase
 
         unlink($optimizedImagePath);
     }
+
+    public function test_featured_image_resolves_alternative_optimized_extension_when_original_file_is_unregistered(): void
+    {
+        file_put_contents(
+            $this->existingAttachmentPath,
+            <<<MD
+            ---
+            title: Sample Post
+            slug: sample-post
+            category:
+              - plugin
+            postType: post
+            featuredImage: hero.png
+            ---
+            Body
+            MD
+        );
+
+        $unregisteredOriginalPath = $this->uploadBaseDir . '/hero.png';
+        file_put_contents($unregisteredOriginalPath, 'unregistered original image');
+        $optimizedImagePath = $this->uploadBaseDir . '/hero.avif';
+        file_put_contents($optimizedImagePath, 'optimized registered image');
+        $GLOBALS['mui_test_posts'][702] = new WP_Post(702, 'hero-avif', 'attachment', 'hero-avif', 'inherit');
+        $GLOBALS['mui_test_attachment_paths'][702] = $optimizedImagePath;
+
+        $importer = new MUI_Importer(
+            new MUI_Frontmatter_Parser(),
+            new MUI_Markdown_Converter(),
+            new MUI_Validator(),
+            new MUI_Post_Mapper(),
+            array(
+                'post_types' => array('post'),
+                'meta_keys' => array(),
+                'taxonomies' => array('category', 'post_tag'),
+            )
+        );
+
+        $result = $importer->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->existingAttachmentPath,
+                'error' => UPLOAD_ERR_OK,
+                'attachment_id' => 501,
+                'is_existing_attachment' => true,
+            ),
+            array(
+                'dry_run' => true,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame(702, $result['preview']['featured_image']['attachment_id']);
+
+        unlink($unregisteredOriginalPath);
+        unlink($optimizedImagePath);
+    }
 }

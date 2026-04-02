@@ -29,21 +29,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          php tools/build-dist.php
           SLUG="markdown-upload-importer"
           TAG_NAME="${{ github.event.release.tag_name }}"
           ZIP_NAME="${SLUG}-${TAG_NAME}.zip"
-          BUILD_ROOT="$RUNNER_TEMP/build"
-          PACKAGE_DIR="$BUILD_ROOT/$SLUG"
-
-          rm -rf "$BUILD_ROOT"
-          mkdir -p "$PACKAGE_DIR"
-
-          cp markdown-upload-importer.php composer.json composer.lock readme.txt "$PACKAGE_DIR"/
-          cp -R includes languages vendor "$PACKAGE_DIR"/
-
-          cd "$BUILD_ROOT"
-          zip -r "$ZIP_NAME" "$SLUG" > /dev/null
-          echo "zip_path=$BUILD_ROOT/$ZIP_NAME" >> "$GITHUB_ENV"
+          cp "dist/${SLUG}.zip" "dist/${ZIP_NAME}"
+          echo "zip_path=${GITHUB_WORKSPACE}/dist/${ZIP_NAME}" >> "$GITHUB_ENV"
 
       - name: Upload release asset
         uses: softprops/action-gh-release@v2

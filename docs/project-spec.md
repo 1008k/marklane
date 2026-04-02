@@ -112,7 +112,7 @@
 - `translations`: `language => slug` の連想配列。Polylang の翻訳候補を frontmatter だけで表現する。現在の `lang` を含める場合は `slug` と一致している必要がある
 - `meta`: 既存カスタムフィールドへ保存する連想配列。MVP では scalar 値のみ許可する
 - `taxonomies`: `category` と `post_tag` を除く既存タクソノミーへ割り当てる連想配列。各値は文字列配列のみ許可し、実行時は slug 一致を優先し、見つからない場合のみ名前の完全一致を試す
-- `featuredImage`: Media Library に登録済みの画像をアイキャッチとして設定するための文字列。絶対 URL または Markdown attachment からの相対パスを受け付ける。相対パスは対応 attachment を解決できない場合エラー
+- `featuredImage`: Media Library に登録済みの画像をアイキャッチとして設定するための文字列。絶対 URL または Markdown attachment からの相対パスを受け付ける。相対パスは対応 attachment を解決できない場合エラー。画像最適化プラグインで同じ basename の `avif` / `webp` などへ変換されている場合は、その代替拡張子も解決対象に含める
 
 `translations` の値は、各言語版の既存 WordPress 投稿を探すための `slug` として扱う。
 たとえば `lang: ja` かつ `translations.en: "moonlit-garden-notes"` の場合、この Markdown 自体は日本語記事であり、英語版投稿の `slug` が `moonlit-garden-notes` であることを意味する。
@@ -124,7 +124,9 @@
 - 相対パス画像は、インポート対象の Markdown attachment の保存ディレクトリを基準に解決する
 - 相対パス画像は、対応する実ファイルが存在し、かつ WordPress の Media Library attachment として登録済みである必要がある
 - WordPress の `Settings > Media` にある `Organize my uploads into month- and year-based folders` はオフ運用を推奨する
+- ただし年月フォルダ運用がオンでも、uploads 配下に同 basename の画像 attachment が一意に存在する場合は、その画像をフォールバック解決の候補に含める
 - 画像ファイル名は記事単位で衝突しにくい一意な命名を推奨する。同名ファイルが複数あると、意図しない画像を解決してしまうおそれがある
+- 画像最適化プラグインが元画像を `avif` / `webp` などへ変換して元拡張子のファイルを削除する場合でも、同 basename の代替拡張子を探索して解決を試みる
 - `featuredImage` も同じ解決ルールを使う
 - `featuredImage` が解決できない場合はエラーとする
 - 本文画像が解決できない場合は警告とし、元の Markdown 記法を残す

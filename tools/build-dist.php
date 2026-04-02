@@ -15,6 +15,7 @@ if (run_sync_plugin_meta(array('sync-plugin-meta.php')) !== 0) {
 }
 
 recreate_directory($dist_dir);
+delete_file_if_exists($zip_path);
 
 $files_to_copy = array(
     'markdown-upload-importer.php',
@@ -53,7 +54,8 @@ if (class_exists(ZipArchive::class)) {
 
 fwrite(STDOUT, "Built dist directory.\n");
 fwrite(STDOUT, " - Directory: " . $dist_dir . "\n");
-fwrite(STDOUT, "ZipArchive is not available, so the ZIP file was skipped.\n");
+fwrite(STDOUT, "ZipArchive is not available, so the ZIP file was not created.\n");
+fwrite(STDOUT, "Use the GitHub release workflow to generate the distributable ZIP artifact.\n");
 exit(0);
 
 /**
@@ -92,6 +94,17 @@ function recreate_directory(string $directory): void
 
     if (!is_dir($directory) && !mkdir($directory, 0777, true) && !is_dir($directory)) {
         throw new RuntimeException('Failed to create directory: ' . $directory);
+    }
+}
+
+function delete_file_if_exists(string $file_path): void
+{
+    if (!file_exists($file_path)) {
+        return;
+    }
+
+    if (!unlink($file_path)) {
+        throw new RuntimeException('Failed to remove file: ' . $file_path);
     }
 }
 
