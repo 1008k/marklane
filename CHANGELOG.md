@@ -4,6 +4,8 @@
 形式は Keep a Changelog、バージョニングは Semantic Versioning を前提にします。GitHub Release や配布向けの changelog は、利用者から見える振る舞い、互換性、修正内容、連携への影響を中心に、各項目を短く「何がよくなったか」が分かる形で記録します。内部保守、ローカル運用、内部リファクタ、コード構造の詳細は、利用者への影響を理解するために必要な場合を除き、commit や PR に記録します。
 
 ## [Unreleased]
+
+## [0.1.6] - 2026-04-02
 ### Fixed
 - 相対パス画像と `featuredImage` の解決を改善し、Dry Run 再利用、新規アップロード、年月フォルダ運用、画像最適化後の `avif` / `webp` などの代替拡張子でも Media Library 画像を解決しやすくした
 - 画像解決まわりのログ文言を、実際の uploads / Media Library ベースの挙動に合わせて調整

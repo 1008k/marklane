@@ -24,6 +24,10 @@ Relative Markdown image paths can be resolved against the selected Markdown atta
 
 == Changelog ==
 
+= 0.1.6 =
+* Improved relative image and `featuredImage` resolution for cached imports, month-based uploads, and optimized image variants such as `avif` and `webp`.
+* Aligned release packaging so GitHub Releases generate the canonical distributable zip.
+
 = 0.1.5 =
 * Fixed duplicate Markdown attachments when updating an existing post from a renamed `.md` file.
 * Documented relative image resolution and `featuredImage` behavior.
