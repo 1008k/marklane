@@ -153,6 +153,13 @@ if (!function_exists('trailingslashit')) {
     }
 }
 
+if (!function_exists('wp_is_writable')) {
+    function wp_is_writable(string $path): bool
+    {
+        return is_writable($path);
+    }
+}
+
 if (!function_exists('wp_unslash')) {
     function wp_unslash($value)
     {
@@ -369,6 +376,13 @@ if (!function_exists('wp_delete_attachment')) {
     function wp_delete_attachment(int $post_id, bool $force_delete = false): bool
     {
         return true;
+    }
+}
+
+if (!function_exists('wp_delete_file')) {
+    function wp_delete_file(string $file): bool
+    {
+        return !file_exists($file) || unlink($file);
     }
 }
 
