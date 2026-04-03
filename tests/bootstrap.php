@@ -135,6 +135,24 @@ if (!function_exists('sanitize_text_field')) {
     }
 }
 
+if (!function_exists('sanitize_file_name')) {
+    function sanitize_file_name(string $filename): string
+    {
+        $filename = preg_replace('/[\x00-\x1F\x7F]/u', '', $filename) ?? '';
+        $filename = str_replace(array('\\', '/'), '-', $filename);
+        $filename = preg_replace('/[^A-Za-z0-9._-]+/u', '-', $filename) ?? '';
+
+        return trim($filename, '-');
+    }
+}
+
+if (!function_exists('trailingslashit')) {
+    function trailingslashit(string $value): string
+    {
+        return rtrim($value, "/\\") . '/';
+    }
+}
+
 if (!function_exists('wp_unslash')) {
     function wp_unslash($value)
     {
