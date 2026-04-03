@@ -454,8 +454,10 @@ if (!function_exists('pll_save_post_translations')) {
 
 require_once dirname(__DIR__) . '/includes/class-frontmatter-parser.php';
 require_once dirname(__DIR__) . '/includes/class-admin-request.php';
-require_once dirname(__DIR__) . '/includes/class-importer.php';
 require_once dirname(__DIR__) . '/includes/class-logger.php';
 require_once dirname(__DIR__) . '/includes/class-markdown-converter.php';
+require_once dirname(__DIR__) . '/includes/class-media-resolver.php';
 require_once dirname(__DIR__) . '/includes/class-post-mapper.php';
 require_once dirname(__DIR__) . '/includes/class-validator.php';
+require_once dirname(__DIR__) . '/includes/class-importer.php';
+require_once __DIR__ . '/ImporterTestCase.php';
