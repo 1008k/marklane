@@ -73,6 +73,20 @@ if (!function_exists('esc_html__')) {
     }
 }
 
+if (!function_exists('mui_translate')) {
+    function mui_translate(string $text): string
+    {
+        return $text;
+    }
+}
+
+if (!function_exists('mui_translatef')) {
+    function mui_translatef(string $text, ...$args): string
+    {
+        return vsprintf($text, $args);
+    }
+}
+
 if (!function_exists('sanitize_title')) {
     function sanitize_title(string $title): string
     {

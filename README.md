@@ -144,6 +144,23 @@ status: "draft"
 - Dry Run では `Resolved images` と `Featured image` に解決結果を表示します。
 - `featuredImage` が解決できない場合はエラーになります。本文画像は解決できなくても警告を出し、元の記法を残します。
 
+解決順は次のとおりです。
+
+1. 絶対 URL は Media Library attachment の URL と照合します。`wp_get_attachment_url()` で変換済みの URL だけでなく、uploads から組み立てた canonical URL にも一致判定します。
+2. 相対パスは Markdown source attachment と同じディレクトリで、まず元のファイル名を探します。
+3. 同じディレクトリで見つからなければ、同じ basename の代替拡張子を優先順付きで探します。優先順は `元拡張子 -> avif -> webp -> jpg -> jpeg -> png -> gif` です。
+4. それでも見つからなければ、uploads 配下全体と Media Library attachment を同じ basename で再探索し、Markdown ディレクトリに最も近い候補を採用します。
+5. 解決できた本文画像 URL は、CDN フィルタ後 URL ではなく uploads の canonical URL を本文へ保存します。
+
+管理画面ログの意味は次のとおりです。
+
+- `source path in uploads was unavailable`
+  Markdown source attachment の実パスが取れず、相対解決の基準ディレクトリを決められなかった状態です。
+- `was not found in the Markdown directory, optimized variant candidates, or matching Media Library entries`
+  元ファイル名、代替拡張子、uploads 全体の basename フォールバックまで試しても候補が見つからなかった状態です。
+- `matched a file in uploads, but no Media Library attachment was registered`
+  実ファイル自体は見つかったものの、WordPress attachment として未登録だった状態です。
+
 例:
 
 ```yaml

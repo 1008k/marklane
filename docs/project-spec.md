@@ -35,6 +35,7 @@
 - WordPress の `uploads` を年月ディレクトリで分けない運用を推奨する。Markdown attachment と参照画像を同じディレクトリへ置く前提とする
 - Markdown 内の相対パス画像は、Markdown attachment と同じディレクトリを基準に解決し、対応する Media Library 画像 URL へ変換する
 - `featuredImage` が相対パスの場合も、Markdown attachment と同じディレクトリを基準に解決する
+- 画像解決の正本実装は `MUI_Media_Resolver` とし、本文画像と `featuredImage` は同じ探索規則を共有する
 - 実装に追加依存を入れる場合は、必要性と保守コストを説明できること
 
 ## 5. 対応範囲
@@ -127,6 +128,10 @@
 - ただし年月フォルダ運用がオンでも、uploads 配下に同 basename の画像 attachment が一意に存在する場合は、その画像をフォールバック解決の候補に含める
 - 画像ファイル名は記事単位で衝突しにくい一意な命名を推奨する。同名ファイルが複数あると、意図しない画像を解決してしまうおそれがある
 - 画像最適化プラグインが元画像を `avif` / `webp` などへ変換して元拡張子のファイルを削除する場合でも、同 basename の代替拡張子を探索して解決を試みる
+- 代替拡張子の探索順は `元拡張子 -> avif -> webp -> jpg -> jpeg -> png -> gif` とする
+- relative image 解決では、同一ディレクトリの実ファイル探索を優先し、見つからない場合に uploads 全体と Media Library を basename ベースでフォールバック探索する
+- basename フォールバックで候補が複数ある場合は、Markdown attachment のディレクトリに最も近い候補を優先する。同順位なら拡張子優先順、その後にパス文字列順で決定する
+- 解決後に本文へ保存する URL は `wp_get_attachment_url()` のフィルタ後 URL ではなく、uploads から組み立てた canonical URL を正本とする
 - `featuredImage` も同じ解決ルールを使う
 - `featuredImage` が解決できない場合はエラーとする
 - 本文画像が解決できない場合は警告とし、元の Markdown 記法を残す
@@ -194,6 +199,7 @@ featuredImage: "./hero.jpg"
 - 対応構文は見出し、段落、箇条書き、番号付きリスト、リンク、画像、コードブロック、水平線とする
 - Markdown 内の生 HTML は入力として受け付けるが、保存前に WordPress 側のサニタイズを通す
 - 相対パス画像は Markdown attachment と同じディレクトリにある Media Library 画像 attachment を探し、見つかった場合はその URL に置換する
+- 画像解決は `MUI_Media_Resolver` が担当し、canonical URL の採用、最適化後拡張子フォールバック、uploads 全体の basename フォールバックを含む
 - 変換後 HTML を `post_content` に保存し、表示時レンダリングは行わない
 - 保存前の HTML は `wp_kses_post()` を通す
 
@@ -206,7 +212,7 @@ featuredImage: "./hero.jpg"
 4. 本文 Markdown を抽出する
 5. Markdown を HTML に変換する
 6. 相対パス画像があれば Markdown attachment と同じディレクトリ基準で Media Library 画像へ解決する
-7. `featuredImage` があれば同じ基準で解決する
+7. `featuredImage` があれば同じ探索規則で解決する
 8. HTML をサニタイズする
 9. 保存対象の投稿タイプ、メタキー、タクソノミー、タームを事前検証する
 10. `category` と `post_tag` の不足タームがあれば、本実行時のみ新規作成する
@@ -320,7 +326,7 @@ markdown-upload-importer/
 - `MUI_Importer`: インポート全体の制御、新規作成または更新判定、保存処理の呼び出し
 - `MUI_Frontmatter_Parser`: frontmatter 抽出、YAML パース
 - `MUI_Markdown_Converter`: Markdown から HTML への変換
-- `MUI_Markdown_Converter`: Markdown から HTML への変換と、未解決画像参照の警告検出
+- `MUI_Media_Resolver`: 本文画像と `featuredImage` の解決、canonical URL 化、basename / 代替拡張子フォールバック
 - `MUI_Post_Mapper`: frontmatter と WordPress 投稿データのマッピング、カテゴリ、タグ、タクソノミー、メタの反映
 - `MUI_Validator`: 必須項目チェック、ホワイトリスト判定、整合性検証
 - `MUI_Logger`: エラー、警告、成功メッセージの管理
@@ -336,6 +342,7 @@ markdown-upload-importer/
 - `MUI_Frontmatter_Parser` では frontmatter 抽出、UTF-8 検証、YAML エラーを単体テストする
 - `MUI_Validator` では必須項目、ホワイトリスト、taxonomy 競合ルール、status 制約を単体テストする
 - `MUI_Post_Mapper` では frontmatter から WordPress 保存データへの変換を単体テストする
+- `MUI_Media_Resolver` では相対画像、`featuredImage`、canonical URL、basename フォールバック、代替拡張子フォールバックを単体寄りの統合テストで検証する
 - `MUI_Importer` では `slug + post_type` および `slug + post_type + lang` による新規作成、更新、重複検出、Dry Run、Polylang 連携を統合テストする
 - 管理画面は nonce、権限チェック、保存結果表示を手動確認または WordPress 統合テストで検証する
 

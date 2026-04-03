@@ -90,14 +90,25 @@ final class MUI_Media_Resolver
 
                 if (($resolution['status'] ?? '') !== 'resolved') {
                     if (($resolution['status'] ?? '') === 'source_unavailable') {
-                        $logger->warning(mui_translate('Relative images require a Markdown attachment path in uploads or a matching Media Library image.'));
+                        $logger->warning(
+                            mui_translatef(
+                                'Relative image `%s` could not be resolved because the Markdown source path in uploads was unavailable. Select a Markdown attachment from the Media Library, or keep the Markdown file and images in the same uploads directory.',
+                                sanitize_text_field($destination)
+                            )
+                        );
                     } elseif (($resolution['status'] ?? '') === 'missing') {
                         $logger->warning(
-                            mui_translatef('Relative image `%s` was not found in uploads or matching Media Library entries.', sanitize_text_field($destination))
+                            mui_translatef(
+                                'Relative image `%s` was not found in the Markdown directory, optimized variant candidates, or matching Media Library entries.',
+                                sanitize_text_field($destination)
+                            )
                         );
                     } elseif (($resolution['status'] ?? '') === 'unregistered') {
                         $logger->warning(
-                            mui_translatef('Relative image `%s` exists in uploads but is not registered in the Media Library.', sanitize_text_field($destination))
+                            mui_translatef(
+                                'Relative image `%s` matched a file in uploads, but no Media Library attachment was registered for the resolved file.',
+                                sanitize_text_field($destination)
+                            )
                         );
                     }
 
@@ -137,17 +148,27 @@ final class MUI_Media_Resolver
         }
 
         if (($resolution['status'] ?? '') === 'source_unavailable') {
-            throw new RuntimeException(mui_translate('`featuredImage` requires a Markdown attachment path in uploads or a matching Media Library image.'));
+            throw new RuntimeException(
+                mui_translate(
+                    '`featuredImage` could not be resolved because the Markdown source path in uploads was unavailable. Select a Markdown attachment from the Media Library, or keep the Markdown file and images in the same uploads directory.'
+                )
+            );
         }
 
         if (($resolution['status'] ?? '') === 'missing') {
             throw new RuntimeException(
-                mui_translatef('`featuredImage` `%s` was not found in uploads or matching Media Library entries.', sanitize_text_field($featured_image))
+                mui_translatef(
+                    '`featuredImage` `%s` was not found in the Markdown directory, optimized variant candidates, or matching Media Library entries.',
+                    sanitize_text_field($featured_image)
+                )
             );
         }
 
         $logger->warning(
-            mui_translatef('`featuredImage` `%s` exists in uploads but is not registered in the Media Library.', sanitize_text_field($featured_image))
+            mui_translatef(
+                '`featuredImage` `%s` matched a file in uploads, but no Media Library attachment was registered for the resolved file.',
+                sanitize_text_field($featured_image)
+            )
         );
 
         throw new RuntimeException(mui_translate('`featuredImage` must reference an existing Media Library image attachment.'));
