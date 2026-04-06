@@ -1,6 +1,7 @@
 # Markdown Upload Importer
 
 英語版: [README.md](README.md)
+紹介ページ: [日本語](https://happas.jp/markdown-upload-importer/) | [English](https://happas.jp/en/markdown-upload-importer/)
 
 Markdown Upload Importerは、MarkdownファイルをWordPressにアップロードし、投稿として取り込めるWordPressプラグインです。
 

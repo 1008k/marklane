@@ -4,6 +4,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- This file builds exception and logger strings for server-side handling, not direct output.
 final class MUI_Media_Resolver
 {
     /**
@@ -91,22 +92,25 @@ final class MUI_Media_Resolver
                 if (($resolution['status'] ?? '') !== 'resolved') {
                     if (($resolution['status'] ?? '') === 'source_unavailable') {
                         $logger->warning(
-                            mui_translatef(
-                                'Relative image `%s` could not be resolved because the Markdown source path in uploads was unavailable. Select a Markdown attachment from the Media Library, or keep the Markdown file and images in the same uploads directory.',
+                            sprintf(
+                                /* translators: %s: unresolved relative image path from Markdown content. */
+                                __('Relative image `%s` could not be resolved because the Markdown source path in uploads was unavailable. Select a Markdown attachment from the Media Library, or keep the Markdown file and images in the same uploads directory.', 'markdown-upload-importer'),
                                 sanitize_text_field($destination)
                             )
                         );
                     } elseif (($resolution['status'] ?? '') === 'missing') {
                         $logger->warning(
-                            mui_translatef(
-                                'Relative image `%s` was not found in the Markdown directory, optimized variant candidates, or matching Media Library entries.',
+                            sprintf(
+                                /* translators: %s: unresolved relative image path from Markdown content. */
+                                __('Relative image `%s` was not found in the Markdown directory, optimized variant candidates, or matching Media Library entries.', 'markdown-upload-importer'),
                                 sanitize_text_field($destination)
                             )
                         );
                     } elseif (($resolution['status'] ?? '') === 'unregistered') {
                         $logger->warning(
-                            mui_translatef(
-                                'Relative image `%s` matched a file in uploads, but no Media Library attachment was registered for the resolved file.',
+                            sprintf(
+                                /* translators: %s: relative image path from Markdown content. */
+                                __('Relative image `%s` matched a file in uploads, but no Media Library attachment was registered for the resolved file.', 'markdown-upload-importer'),
                                 sanitize_text_field($destination)
                             )
                         );
@@ -144,34 +148,37 @@ final class MUI_Media_Resolver
         }
 
         if (!$is_relative) {
-            throw new RuntimeException(mui_translate('`featuredImage` must reference an existing Media Library image attachment.'));
+            throw new RuntimeException(__('`featuredImage` must reference an existing Media Library image attachment.', 'markdown-upload-importer'));
         }
 
         if (($resolution['status'] ?? '') === 'source_unavailable') {
             throw new RuntimeException(
-                mui_translate(
-                    '`featuredImage` could not be resolved because the Markdown source path in uploads was unavailable. Select a Markdown attachment from the Media Library, or keep the Markdown file and images in the same uploads directory.'
+                __(
+                    '`featuredImage` could not be resolved because the Markdown source path in uploads was unavailable. Select a Markdown attachment from the Media Library, or keep the Markdown file and images in the same uploads directory.',
+                    'markdown-upload-importer'
                 )
             );
         }
 
         if (($resolution['status'] ?? '') === 'missing') {
             throw new RuntimeException(
-                mui_translatef(
-                    '`featuredImage` `%s` was not found in the Markdown directory, optimized variant candidates, or matching Media Library entries.',
+                sprintf(
+                    /* translators: %s: unresolved featured image path from frontmatter. */
+                    __('`featuredImage` `%s` was not found in the Markdown directory, optimized variant candidates, or matching Media Library entries.', 'markdown-upload-importer'),
                     sanitize_text_field($featured_image)
                 )
             );
         }
 
         $logger->warning(
-            mui_translatef(
-                '`featuredImage` `%s` matched a file in uploads, but no Media Library attachment was registered for the resolved file.',
+            sprintf(
+                /* translators: %s: featured image path from frontmatter. */
+                __('`featuredImage` `%s` matched a file in uploads, but no Media Library attachment was registered for the resolved file.', 'markdown-upload-importer'),
                 sanitize_text_field($featured_image)
             )
         );
 
-        throw new RuntimeException(mui_translate('`featuredImage` must reference an existing Media Library image attachment.'));
+        throw new RuntimeException(__('`featuredImage` must reference an existing Media Library image attachment.', 'markdown-upload-importer'));
     }
 
     /**
@@ -628,3 +635,4 @@ final class MUI_Media_Resolver
         return str_replace(array('/', '\\'), DIRECTORY_SEPARATOR, $path);
     }
 }
+// phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped

@@ -6,6 +6,7 @@ if (!defined('ABSPATH')) {
 
 use League\CommonMark\GithubFlavoredMarkdownConverter;
 
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- This file builds exception and warning strings for server-side handling, not direct output.
 final class MUI_Markdown_Converter
 {
     /**
@@ -14,7 +15,7 @@ final class MUI_Markdown_Converter
     public function convert(string $markdown): array
     {
         if (!class_exists(GithubFlavoredMarkdownConverter::class)) {
-            throw new RuntimeException(mui_translate('Markdown converter not found. Run `composer install`.'));
+            throw new RuntimeException(__('Markdown converter not found. Run `composer install`.', 'markdown-upload-importer'));
         }
 
         $converter = new GithubFlavoredMarkdownConverter(
@@ -49,10 +50,11 @@ final class MUI_Markdown_Converter
                 continue;
             }
 
-            $warnings[] = mui_translate('Some relative image paths could not be resolved automatically.');
+            $warnings[] = __('Some relative image paths could not be resolved automatically.', 'markdown-upload-importer');
             break;
         }
 
         return $warnings;
     }
 }
+// phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped

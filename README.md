@@ -1,6 +1,7 @@
 # Markdown Upload Importer
 
 Japanese: [README-ja.md](README-ja.md)
+Plugin page: [English](https://happas.jp/en/markdown-upload-importer/) | [Japanese](https://happas.jp/markdown-upload-importer/)
 
 Markdown Upload Importer is a WordPress plugin that lets you upload Markdown files to WordPress and import them as posts.
 

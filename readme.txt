@@ -4,46 +4,152 @@ Tags: markdown, import, importer, yaml, frontmatter
 Requires at least: 5.6
 Tested up to: 6.9
 Requires PHP: 8.0
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Import Markdown files into WordPress posts using YAML frontmatter.
+Upload Markdown files to WordPress and import them as posts with YAML frontmatter.
 
 == Description ==
 
-Markdown Upload Importer lets editors import a single Markdown file into WordPress and map YAML frontmatter into post fields and taxonomies.
+Markdown Upload Importer is a WordPress plugin for editors who want to write locally in Markdown but publish through WordPress.
 
-Relative Markdown image paths can be resolved against the selected Markdown attachment directory when the image files are already registered in the Media Library. The `featuredImage` frontmatter field uses the same rule to set the post thumbnail.
+It lets you upload a single `.md` file, import it from the WordPress admin, and map YAML frontmatter into post fields and taxonomies.
+
+Plugin page: [English](https://happas.jp/en/markdown-upload-importer/) | [Japanese](https://happas.jp/markdown-upload-importer/)
+
+Development repository: https://github.com/1008k/markdown-upload-importer
+
+Features:
+
+* Upload Markdown files into WordPress and import them as posts
+* Re-import and update existing posts instead of creating duplicates
+* Preview the result before saving with Dry Run
+* Apply categories, tags, excerpt, status, date, and other post settings from YAML frontmatter
+* Link multilingual posts with Polylang
+* Resolve relative Markdown image paths and `featuredImage` against Media Library attachments
+* Reuse Markdown files already stored in the Media Library
+* Parse Markdown with `league/commonmark` using a CommonMark + GFM based converter
+
+This plugin is best suited to workflows where:
+
+* articles are written locally in Markdown
+* WordPress is used as the publishing destination
+* editors want to keep the import source file manageable inside WordPress
+* repeated imports and post updates are part of the workflow
+
+Known limitations:
+
+* Imports one Markdown file at a time
+* Does not save custom fields
+* Does not create custom post types or taxonomy definitions
+* Does not import ZIP archives
+* Does not import through REST API or WP-CLI
+* Does not download external image URLs automatically
 
 == Installation ==
 
-1. Upload the plugin files to the `/wp-content/plugins/markdown-upload-importer` directory, or install the plugin through the WordPress plugins screen.
-2. Activate the plugin through the WordPress plugins screen.
-3. Open `Tools > Markdown Upload Importer`.
+1. In the WordPress admin screen, go to `Plugins > Add New`.
+2. Search for `Markdown Upload Importer`.
+3. Click `Install Now`, then activate the plugin.
+4. Open `Tools > Markdown Upload Importer`.
+5. Upload a Markdown file or select one from the Media Library.
+6. Run a dry run to preview the result.
+7. Run the import to create or update the post.
+
+If you prefer manual installation, upload the plugin folder to `/wp-content/plugins/` and activate it from the `Plugins` screen.
+
+== Frequently Asked Questions ==
+
+= What can I set with frontmatter? =
+
+You can set values such as:
+
+* `title`
+* `slug`
+* `postType`
+* `excerpt`
+* `status`
+* `date`
+* `category`
+* `tags`
+* `taxonomies`
+* `featuredImage`
+* `lang`
+* `translations`
+
+= Can it update an existing post? =
+
+Yes.
+
+The plugin matches an existing post by `slug + post_type`, or by `slug + post_type + lang` when Polylang is in use.
+
+= What does Dry Run show? =
+
+Dry Run shows the planned action before saving anything, including:
+
+* whether the import will create a new post or update an existing one
+* which existing post was matched
+* taxonomy assignment results
+* relative image and `featuredImage` resolution
+* warnings and errors raised during the import
+
+= How are images resolved? =
+
+Relative image paths are resolved against Media Library images in the same directory as the selected Markdown attachment.
+
+The `featuredImage` frontmatter field follows the same rule and sets the post thumbnail when the target image is already registered in the Media Library.
+
+= Does it work with Polylang? =
+
+Yes.
+
+When Polylang is active, you can use `lang` and `translations` in frontmatter to connect translated posts.
+
+= Does it support custom fields? =
+
+No.
+
+Custom field import is intentionally out of scope for the current release.
+
+= Does it import multiple files at once? =
+
+No.
+
+This plugin is intentionally focused on importing a single Markdown file at a time.
+
+== Screenshots ==
+
+1. Import screen with Markdown upload, Dry Run, and existing post update options.
+2. Dry Run preview showing the planned action, taxonomy mapping, image resolution, and execution log.
 
 == Changelog ==
 
+= 1.0.0 =
+
+* First WordPress.org release
+* Add Markdown upload, frontmatter mapping, Dry Run, update workflow, relative image resolution, and Polylang support
+
 = 0.1.6 =
-* Improved relative image and `featuredImage` resolution for cached imports, month-based uploads, and optimized image variants such as `avif` and `webp`.
-* Aligned release packaging so GitHub Releases generate the canonical distributable zip.
+
+* Improve relative image and `featuredImage` resolution
 
 = 0.1.5 =
-* Fixed duplicate Markdown attachments when updating an existing post from a renamed `.md` file.
-* Documented relative image resolution and `featuredImage` behavior.
+
+* Improve existing post update handling for Markdown attachments
 
 = 0.1.4 =
-* Fixed unquoted ISO 8601 `date` values such as `2026-03-27T18:45:00` so they import correctly.
-* Clarified the accepted `date` formats in the documentation.
+
+* Improve `date` handling for ISO 8601 values
 
 = 0.1.2 =
-* Simplified frontmatter: `title` and `slug` are required; `excerpt`, `category`, and `date` are optional.
-* Unified category and tag assignment to `category` and `tags`, with `date` now saved to the post timestamp.
-* Added Polylang-aware language and translation preview plus frontmatter documentation updates.
+
+* Simplify frontmatter fields and improve preview behavior
 
 = 0.1.1 =
-* English source strings with Japanese translation files for localized admin UI and messages.
-* Preview now clearly shows whether the import will create a new post or update an existing one.
+
+* Improve import preview clarity
 
 = 0.1.0 =
-* Initial release.
+
+* Initial release

@@ -32,14 +32,6 @@ function run_sync_plugin_meta(array $argv): int
             ),
             $check_only
         ),
-        update_file(
-            $root . DIRECTORY_SEPARATOR . 'languages' . DIRECTORY_SEPARATOR . 'markdown-upload-importer-ja.po',
-            sync_po_header(
-                read_file($root . DIRECTORY_SEPARATOR . 'languages' . DIRECTORY_SEPARATOR . 'markdown-upload-importer-ja.po'),
-                $meta
-            ),
-            $check_only
-        ),
     );
 
     $changed_files = array_values(array_filter($updates));
@@ -85,6 +77,7 @@ function load_plugin_meta(string $file_path): array
         'pluginName',
         'projectName',
         'description',
+        'pluginUri',
         'slug',
         'textDomain',
         'version',
@@ -95,7 +88,6 @@ function load_plugin_meta(string $file_path): array
         'license',
         'licenseUri',
         'wporgContributor',
-        'lastTranslator',
         'domainPath',
     );
 
@@ -138,8 +130,16 @@ function update_file(string $file_path, string $expected_contents, bool $check_o
  */
 function sync_plugin_header(string $contents, array $meta): string
 {
+    $contents = ensure_plugin_header_line(
+        $contents,
+        'Plugin URI',
+        $meta['pluginUri'],
+        'Plugin Name'
+    );
+
     $replacements = array(
         'Plugin Name' => $meta['pluginName'],
+        'Plugin URI' => $meta['pluginUri'],
         'Description' => $meta['description'],
         'Version' => $meta['version'],
         'Requires at least' => $meta['requiresAtLeast'],
@@ -156,6 +156,32 @@ function sync_plugin_header(string $contents, array $meta): string
     }
 
     return $contents;
+}
+
+function ensure_plugin_header_line(string $contents, string $label, string $value, string $insert_after_label): string
+{
+    $pattern = '/^([ \t\*#@]*' . preg_quote($label, '/') . ':\s*).+$/m';
+    if (preg_match($pattern, $contents) === 1) {
+        return $contents;
+    }
+
+    $insert_after_pattern = '/^([ \t\*#@]*' . preg_quote($insert_after_label, '/') . ':\s*.+)$/m';
+    if (preg_match($insert_after_pattern, $contents) !== 1) {
+        throw new RuntimeException('Failed to insert ' . $label . ' in plugin header.');
+    }
+
+    $updated = preg_replace(
+        $insert_after_pattern,
+        '${1}' . "\n" . ' * ' . $label . ': ' . $value,
+        $contents,
+        1
+    );
+
+    if (!is_string($updated)) {
+        throw new RuntimeException('Failed to insert ' . $label . ' in plugin header.');
+    }
+
+    return $updated;
 }
 
 /**
@@ -175,24 +201,6 @@ function sync_wporg_readme(string $contents, array $meta): string
 
     foreach ($replacements as $label => $value) {
         $contents = replace_header_line($contents, $label, $value, 'readme.txt');
-    }
-
-    return $contents;
-}
-
-/**
- * @param array<string, string> $meta
- */
-function sync_po_header(string $contents, array $meta): string
-{
-    $replacements = array(
-        'Project-Id-Version' => $meta['projectName'] . ' ' . $meta['version'],
-        'Last-Translator' => $meta['lastTranslator'],
-        'X-Domain' => $meta['textDomain'],
-    );
-
-    foreach ($replacements as $label => $value) {
-        $contents = replace_po_header_line($contents, $label, $value);
     }
 
     return $contents;
@@ -219,23 +227,6 @@ function replace_header_line(string $contents, string $label, string $value, str
 
     if (!is_string($updated)) {
         throw new RuntimeException('Failed to update ' . $label . ' in ' . $context . '.');
-    }
-
-    return $updated;
-}
-
-function replace_po_header_line(string $contents, string $label, string $value): string
-{
-    $pattern = '/^"' . preg_quote($label, '/') . ':\s*.*\\\\n"$/m';
-    if (preg_match($pattern, $contents) !== 1) {
-        throw new RuntimeException('Failed to update ' . $label . ' in PO header.');
-    }
-
-    $replacement = '"' . $label . ': ' . addcslashes($value, "\\\"") . '\\n"';
-    $updated = preg_replace($pattern, $replacement, $contents, 1);
-
-    if (!is_string($updated)) {
-        throw new RuntimeException('Failed to update ' . $label . ' in PO header.');
     }
 
     return $updated;

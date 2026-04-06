@@ -148,7 +148,7 @@ final class MUI_Admin_Page
                     <p>
                         <?php
                         /* translators: %s: comma-separated missing PHP dependency list. */
-                        echo esc_html(mui_translatef('Missing dependencies: %s. Run `composer install` in the plugin directory.', implode(', ', $missing_dependencies)));
+                        echo esc_html(sprintf(__('Missing dependencies: %s. Run `composer install` in the plugin directory.', 'markdown-upload-importer'), implode(', ', $missing_dependencies)));
                         ?>
                     </p>
                 </div>
@@ -940,11 +940,13 @@ final class MUI_Admin_Page
     private function build_selector_message(string $selected_attachment_name, string $cached_filename): string
     {
         if ($selected_attachment_name !== '') {
-            return mui_translatef('Selected from Media Library: %s', $selected_attachment_name);
+            /* translators: %s: selected Markdown attachment filename. */
+            return sprintf(__('Selected from Media Library: %s', 'markdown-upload-importer'), $selected_attachment_name);
         }
 
         if ($cached_filename !== '') {
-            return mui_translatef('Previously loaded: %s', $cached_filename);
+            /* translators: %s: previously uploaded Markdown filename cached for reuse. */
+            return sprintf(__('Previously loaded: %s', 'markdown-upload-importer'), $cached_filename);
         }
 
         return esc_html__('Open Media Library or drag and drop a file here', 'markdown-upload-importer');
@@ -963,11 +965,13 @@ final class MUI_Admin_Page
             $status = isset($target['status']) ? (string) $target['status'] : '';
 
             if ($status === 'matched_current' && $post_id > 0) {
-                $status_label = mui_translatef('Current language matches existing post #%d', $post_id);
+                /* translators: %d: existing WordPress post ID for the current language. */
+                $status_label = sprintf(__('Current language matches existing post #%d', 'markdown-upload-importer'), $post_id);
             } elseif ($status === 'current_pending') {
                 $status_label = esc_html__('Current language will be linked after save', 'markdown-upload-importer');
             } elseif ($status === 'matched' && $post_id > 0) {
-                $status_label = mui_translatef('Existing translation found: post #%d', $post_id);
+                /* translators: %d: existing WordPress post ID for a translation target. */
+                $status_label = sprintf(__('Existing translation found: post #%d', 'markdown-upload-importer'), $post_id);
             } else {
                 $status_label = esc_html__('No matching translation was found yet', 'markdown-upload-importer');
             }

@@ -28,7 +28,9 @@ final class MUI_Admin_Request
      */
     public function __construct(?array $post = null, ?array $files = null, ?array $server = null)
     {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Request data is only normalized here; nonce verification happens before processing.
         $this->post = is_array($post) ? $post : $_POST;
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Uploaded files are only normalized here; nonce verification happens before processing.
         $this->files = is_array($files) ? $files : $_FILES;
         $this->server = is_array($server) ? $server : $_SERVER;
     }

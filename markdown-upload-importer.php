@@ -1,8 +1,9 @@
 <?php
 /**
  * Plugin Name: Markdown Upload Importer
+ * Plugin URI: https://happas.jp/en/markdown-upload-importer/
  * Description: Import Markdown files into WordPress posts using YAML frontmatter.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Requires at least: 5.6
  * Requires PHP: 8.0
  * Author: Happas
@@ -19,16 +20,6 @@ if (!defined('ABSPATH')) {
 define('MUI_PLUGIN_FILE', __FILE__);
 define('MUI_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('MUI_PLUGIN_URL', plugin_dir_url(__FILE__));
-
-function mui_translate(string $text): string
-{
-    return translate($text, 'markdown-upload-importer');
-}
-
-function mui_translatef(string $text, ...$args): string
-{
-    return vsprintf(mui_translate($text), $args);
-}
 
 $mui_autoload = MUI_PLUGIN_PATH . 'vendor/autoload.php';
 if (file_exists($mui_autoload)) {

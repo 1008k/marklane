@@ -4,6 +4,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- This file builds exception and logger strings for server-side handling, not direct output.
 final class MUI_Post_Mapper
 {
     /**
@@ -85,15 +86,16 @@ final class MUI_Post_Mapper
                 /* translators: %s: taxonomy slug. */
                 throw new RuntimeException(
                     /* translators: %s: taxonomy slug. */
-                    mui_translatef('Taxonomy `%s` does not exist.', sanitize_key($taxonomy))
+                    sprintf(__('Taxonomy `%s` does not exist.', 'markdown-upload-importer'), sanitize_key($taxonomy))
                 );
             }
 
             if (!is_object_in_taxonomy($post_type, $taxonomy)) {
                 throw new RuntimeException(
                     /* translators: 1: post type slug, 2: taxonomy slug. */
-                    mui_translatef(
-                        'Post type `%1$s` does not support taxonomy `%2$s`.',
+                    sprintf(
+                        /* translators: 1: WordPress post type slug, 2: taxonomy slug. */
+                        __('Post type `%1$s` does not support taxonomy `%2$s`.', 'markdown-upload-importer'),
                         sanitize_key($post_type),
                         sanitize_key($taxonomy)
                     )
@@ -109,7 +111,7 @@ final class MUI_Post_Mapper
                             /* translators: 1: term reference, 2: taxonomy slug. */
                             $logger->warning(
                                 /* translators: 1: term reference, 2: taxonomy slug. */
-                                mui_translatef('Term `%1$s` will be created in taxonomy `%2$s`.', $reference, $taxonomy)
+                                sprintf(__('Term `%1$s` will be created in taxonomy `%2$s`.', 'markdown-upload-importer'), $reference, $taxonomy)
                             );
                             continue;
                         }
@@ -120,7 +122,7 @@ final class MUI_Post_Mapper
                         $safe_taxonomy = sanitize_key($taxonomy);
                         throw new RuntimeException(
                             /* translators: 1: term reference, 2: taxonomy slug. */
-                            mui_translatef('Term `%1$s` does not exist in taxonomy `%2$s`.', $safe_reference, $safe_taxonomy)
+                            sprintf(__('Term `%1$s` does not exist in taxonomy `%2$s`.', 'markdown-upload-importer'), $safe_reference, $safe_taxonomy)
                         );
                     }
                 }
@@ -130,7 +132,7 @@ final class MUI_Post_Mapper
                     /* translators: %s: term reference. */
                     throw new RuntimeException(
                         /* translators: %s: term reference. */
-                        mui_translatef('Failed to resolve term `%s`.', $safe_reference)
+                        sprintf(__('Failed to resolve term `%s`.', 'markdown-upload-importer'), $safe_reference)
                     );
                 }
 
@@ -186,18 +188,18 @@ final class MUI_Post_Mapper
             /* translators: %s: term reference. */
             throw new RuntimeException(
                 /* translators: %s: term reference. */
-                mui_translatef('Invalid term value `%s`.', $safe_reference)
+                sprintf(__('Invalid term value `%s`.', 'markdown-upload-importer'), $safe_reference)
             );
         }
 
         $result = wp_insert_term($name, $taxonomy, array('slug' => $slug));
         if (is_wp_error($result)) {
-            $message = method_exists($result, 'get_error_message') ? $result->get_error_message() : mui_translate('Unknown error');
+            $message = method_exists($result, 'get_error_message') ? $result->get_error_message() : __('Unknown error', 'markdown-upload-importer');
             $safe_reference = sanitize_text_field($reference);
             $safe_message = sanitize_text_field($message);
             throw new RuntimeException(
                 /* translators: 1: term reference, 2: WordPress error message. */
-                mui_translatef('Failed to create term `%1$s`. %2$s', $safe_reference, $safe_message)
+                sprintf(__('Failed to create term `%1$s`. %2$s', 'markdown-upload-importer'), $safe_reference, $safe_message)
             );
         }
 
@@ -208,16 +210,17 @@ final class MUI_Post_Mapper
             /* translators: %s: term reference. */
             throw new RuntimeException(
                 /* translators: %s: term reference. */
-                mui_translatef('Could not load the created term `%s`.', $safe_reference)
+                sprintf(__('Could not load the created term `%s`.', 'markdown-upload-importer'), $safe_reference)
             );
         }
 
         /* translators: 1: term name, 2: taxonomy slug. */
         $logger->warning(
             /* translators: 1: term name, 2: taxonomy slug. */
-            mui_translatef('Created term `%1$s` in taxonomy `%2$s`.', $name, $taxonomy)
+            sprintf(__('Created term `%1$s` in taxonomy `%2$s`.', 'markdown-upload-importer'), $name, $taxonomy)
         );
 
         return $term;
     }
 }
+// phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped
