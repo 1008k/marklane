@@ -38,6 +38,10 @@ foreach ($files_to_copy as $relative_path) {
 }
 
 foreach ($directories_to_copy as $relative_path) {
+    if (!is_dir($root . DIRECTORY_SEPARATOR . $relative_path)) {
+        continue;
+    }
+
     copy_directory(
         $root . DIRECTORY_SEPARATOR . $relative_path,
         $dist_dir . DIRECTORY_SEPARATOR . $relative_path
