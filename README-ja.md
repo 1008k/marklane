@@ -1,122 +1,119 @@
 # Markdown Upload Importer
 
-英語版: [README.md](README.md)
-紹介ページ: [日本語](https://happas.jp/markdown-upload-importer/) | [English](https://happas.jp/en/markdown-upload-importer/)
+![Banner](assets/banner.png)
 
-Markdown Upload Importerは、MarkdownファイルをWordPressにアップロードし、投稿として取り込めるWordPressプラグインです。
+<div align="center">
 
-YAML frontmatter付きMarkdownのインポートに対応しており、WordPress管理画面からDry Run、既存投稿更新、カテゴリ・タグ連携、相対画像解決、Polylang連携を扱えます。
+[English](README.md) | [日本語](README-ja.md)
 
-## このプラグインは？
+[![WordPress 5.6+](https://img.shields.io/badge/WordPress-5.6%2B-blue.svg)](https://wordpress.org/)
+[![PHP 8.0+](https://img.shields.io/badge/PHP-8.0%2B-purple.svg)](https://www.php.net/)
+[![License: GPL-2.0-or-later](https://img.shields.io/badge/License-GPL--2.0--or--later-green.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 
-「原稿はローカルで書きたいが、公開はWordPressで行いたい」という動機から開発しました。
+</div>
 
-Markdownファイル自体をWordPressへアップロードでき、YAML frontmatterを使って投稿情報をまとめて反映できます。さらに、既存投稿の更新、Dry Runによる事前確認、メディアライブラリ上のMarkdown attachment再利用にも対応しており、Markdown原稿からWordPress公開までの流れを扱いやすくします。
+「文章はMarkdownで心地よく書きたい、でもWordPressへの投稿作業は省きたい」——そんな編集担当者のためのインポーターです。
+手元の原稿と画像をそのままアップロードするだけで、面倒なコピペや画像設定の手間を最小限に抑えられます。
 
-## 主な機能
+---
 
-- Markdownファイルのアップロードと投稿への取り込み
-- 既存投稿の更新に対応した再インポート運用
-- Dry Runによる保存前の確認
-- Polylangを使った多言語向け記事の紐づけ
-- frontmatterの設定によるカテゴリやタグなど、記事に付随するメタ情報の自動設定
-- 相対パス画像と `featuredImage` の解決
-- `league/commonmark` を使ったCommonMark + GFMベースのMarkdown変換
+## 主な特徴
 
-## このプラグインの強み
+- **Markdownをそのまま投稿へ**: ファイルをアップロードするだけで、既存の投稿タイプに変換して取り込めます。
+- **既存投稿のスマートな更新**: `slug`をもとに既存投稿を特定。修正後の再インポートでも重複せず、内容を上書き更新できます。
+- **Dry Runによる事前検証**: カテゴリ割当や画像解決の結果を事前にプレビュー可能。実行前に実際の設定内容を検証できます。
+- **相対パス画像の解決**: 本文中の相対パス画像をメディアライブラリから自動探索。`avif`や`webp`への変換も考慮してリンクを解決します。
+- **Polylang連携**: `lang`や`translations`の指定により、多言語サイトの翻訳紐づけも自動化します。
 
-### 1. WordPressに `.md` をアップロードできる
+---
 
-このプラグインは、Markdownを単に読み込むだけではなく、WordPressで `.md` ファイルを扱えるようにしています。
+## プレビュー
 
-- 新しく `.md` をアップロードしてインポートできる
-- アップロード済みのMarkdown attachmentをメディアライブラリから選べる
-- 既存投稿に紐づくMarkdown attachmentを再利用しやすい
+![Admin Mockup](assets/admin-mockup.png)
 
-Markdown原稿をWordPress外だけで管理するのではなく、WordPress側にもインポート元ファイルを残しておきたい運用に向いています。
+---
 
-### 2. Dry Runで保存前に確認できる
+## 使いかた
 
-いきなり保存せず、まずDry Runで結果を確認できます。
+1.  **原稿作成**: お手元のエディタでYAML frontmatter付きのMarkdownを作成します。
+2.  **アップロード**: `ツール > Markdown Upload Importer`を開き、ファイルをアップロード（またはメディアライブラリから選択）します。
+3.  **Dry Run**: まずはDry Runを実行し、画像解決やタクソノミーの設定に問題がないか確認します。
+4.  **保存**: 結果が問題なければ、Dry Runをオフにして実行して投稿を保存します。
 
-- 新規作成か既存投稿更新か
-- どの投稿が更新対象になるか
-- カテゴリやタグ、タクソノミーの割り当て結果
-- 相対画像や `featuredImage` の解決結果
-- 実行時の警告やエラー
-
-インポート系の処理で「何が起きるか分からない」を減らしやすい構成です。
-
-### 3. 再インポート運用を想定
-
-`slug + post_type`、またはPolylang利用時の `slug + post_type + lang` を基準に既存投稿を判定するため、Markdown原稿の修正後に再インポートして更新する運用と相性が良いです。
-
-### 4. 画像運用を現実寄りに扱える
-
-相対パス画像は、Markdown attachmentと同じディレクトリにあるMedia Library登録済み画像を解決対象にします。さらに、画像最適化で `avif` や `webp` に置き換えられたケースも考慮しています。
-
-Markdown原稿と画像素材をセットで管理したい場合に扱いやすい設計です。
-
-より安定して扱うには、WordPressのアップロード設定で年月ベースのフォルダ分けを無効にし、Markdownファイルや画像ファイルには完全に一意なファイル名を使うことを推奨します。
-
-## 現時点でやらないこと
-
-- カスタム投稿タイプの作成
-- カスタムフィールドの保存
-- タクソノミー定義の新規作成
-- 複数ファイル一括取り込み
-- ZIP取り込み
-- REST API取り込み
-- WP-CLI取り込み
-- 外部画像URLの自動ダウンロード
-
-## Frontmatter例
+### Frontmatter設定例
 
 ```yaml
 ---
-title: "夜の庭の観察記録" # 必須 / post_title
-slug: "moonlit-garden-notes" # 必須 / post_name
-postType: "post" # 任意 / post_type
-featuredImage: "./hero.jpg" # 任意 / _thumbnail_id
-lang: "ja" # 任意 / Polylangの投稿言語
+title: "夜の庭の観察記録"          # 投稿タイトル
+slug: "moonlit-garden-notes"      # 投稿スラッグ（更新判定のキー）
+postType: "post"                  # 投稿タイプ（post/page/任意）
+excerpt: "温室と庭の深夜記録。"   # 投稿の抜粋
+status: "publish"                 # 公開ステータス (publish/draft)
+date: "2026-04-06T23:00:00+09:00" # 投稿日時 (ISO 8601等)
+category: ["園芸", "日記"]        # カテゴリ（新規作成にも対応）
+tags: ["週末", "趣味"]            # タグ（新規作成にも対応）
+taxonomies:
+  location: ["東京", "自宅"]      # カスタムタクソノミー (タクソノミー名: [ターム])
+featuredImage: "./hero.jpg"       # アイキャッチ画像（相対パスまたはURL）
+lang: "ja"                        # Polylang 言語コード
 translations:
-  en: "moonlit-garden-notes-en" # 任意 / 英語版投稿のslug
-  fr: "notes-du-jardin-nocturne-fr" # 任意 / フランス語版投稿のslug
-category:
-  ["journal", "garden"] # 任意 / category taxonomy
-tags:
-  ["seasonal-notes", "greenhouse", "weekend"] # 任意 / post_tag taxonomy
-excerpt: "週末に温室と庭を見回した内容をまとめた架空の記事です。" # 任意 / post_excerpt
-status: "draft" # 任意 / post_status
+  en: "moonlit-garden-notes-en"   # Polylang 他言語版記事の紐づけ (言語: スラッグ)
 ---
-![温室の写真](./hero.jpg)
 ```
 
-## よくある使い方
+---
 
-- ローカルでMarkdown原稿を書く
-- Markdown原稿と記事内画像を同じまとまりで管理し、ファイル名はできるだけ完全に一意にする
-- 可能であれば、WordPressのアップロード設定で年月ベースのフォルダ分けを無効にしておく
-- WordPress管理画面のツール→Markdown Upload Importerを開く
-- アップロードボタンを押してWordPressのメディアライブラリを開き、Markdownや記事内で使っている画像をアップロード、またはアップロード済のMarkdownファイルを選ぶ
-- Dry Runで結果を確認する
-- 問題なければ本実行して投稿を作成または更新する
+## Frontmatter仕様詳細
+
+| キー | 必須 | 説明 | 備考 |
+| :--- | :---: | :--- | :--- |
+| `title` | ✅ | 投稿のタイトル | `post_title` |
+| `slug` | ✅ | 投稿のスラッグ | 更新判定の主キーになります。 |
+| `postType` | | 投稿タイプ | デフォルトは `post` です。 |
+| `status` | | 公開ステータス | `draft` または `publish`（デフォルト: `draft`） |
+| `category` | | カテゴリ | 配列で指定。存在しない場合は新規作成します。 |
+| `tags` | | タグ | 配列で指定。存在しない場合は新規作成します。 |
+| `taxonomies` | | カスタムタクソノミー | `タクソノミー名: [ターム]` の形式で指定。 |
+| `featuredImage` | | アイキャッチ画像 | 相対パスまたはURL。 |
+| `excerpt` | | 抜粋 | `post_excerpt` |
+| `date` | | 投稿日時 | ISO 8601等。`post_date` に反映されます。 |
+| `lang` | | Polylang 言語コード | 例: `ja` |
+| `translations` | | Polylang 翻訳紐づけ | `言語コード: スラッグ` の形式で指定。 |
+
+---
+
+## よくある質問
+
+**Q: 既存投稿を更新する際、以前の画像はどうなりますか？**  
+A: 本文内の画像パスが解決され、メディアライブラリの既存画像に正しく紐づきます。以前にアップロードされた画像が重複して作成されることはありません。
+
+**Q: 画像の解決（本文内のパス置換）がうまくいきません。**  
+A: 本プラグインは、**インポート対象のMarkdownファイルと同じディレクトリ**にある画像を探索します。原稿と画像を同じタイミングでアップロードし、かつ同一階層に配置されているか確認してください。
+
+**Q: カスタムフィールド（ACF等）には対応していますか？**  
+A: 現在のバージョンでは標準投稿項目とタクソノミーに特化しており、カスタムフィールドの保存には対応していません。
+
+**Q: 下書き状態のまま、内容だけを繰り返し更新することは可能ですか？**  
+A: はい、YAML frontmatterの `status` を `draft` に設定したまま、`slug` をキーにして内容のみを繰り返しインポートして更新いただけます。
+
+---
+
+## 運用上のご注意
+
+より確実に動作させるために、以下の運用を推奨しています。
+
+*   **一意なファイル名**: 画像やMarkdownファイルには、重複を避けるために一意な（basenameが被らない）ファイル名を使ってください。
+*   **Media Libraryの設定**: 安定した相対画像解決のため、WordPressの `設定 > メディア` > `アップロードしたファイルを年月ベースのフォルダーに整理する` を **オフ** にして運用することを強く推奨します。これにより、インポート対象のMarkdownと参照画像が同じディレクトリに配置されるようになります。
+
+---
 
 ## 動作環境
 
-- WordPress 5.6以上
-- PHP 8.0以上
+*   **WordPress**: 5.6 以上
+*   **PHP**: 8.0 以上
 
-この互換性要件は、現在の実装と採用しているPHP構文、WordPress APIに基づいています。
-
-## インストール
-
-1. WordPress管理画面の `プラグイン > 新規追加` からプラグインをインストールします。
-2. `Markdown Upload Importer` を有効化します。
-3. `ツール > Markdown Upload Importer` を開きます。
-
-手動インストールする場合は、配布用の `markdown-upload-importer` フォルダを `/wp-content/plugins/` に配置して、WordPress管理画面から有効化してください。
+---
 
 ## ライセンス
 
-GPL-2.0-or-later。詳細は [LICENSE](LICENSE) を参照してください。
+[GPL-2.0-or-later](LICENSE)。詳細は [LICENSE](LICENSE) を参照してください。

@@ -1,122 +1,120 @@
 # Markdown Upload Importer
 
-Japanese: [README-ja.md](README-ja.md)
-Plugin page: [English](https://happas.jp/en/markdown-upload-importer/) | [Japanese](https://happas.jp/markdown-upload-importer/)
+![Banner](assets/banner.png)
 
-Markdown Upload Importer is a WordPress plugin that lets you upload Markdown files to WordPress and import them as posts.
+<div align="center">
 
-It supports Markdown imports with YAML frontmatter and gives you dry runs, existing post updates, category and tag mapping, relative image resolution, and Polylang integration from the WordPress admin.
+[English](README.md) | [日本語](README-ja.md)
 
-## What Is This Plugin?
+[![WordPress 5.6+](https://img.shields.io/badge/WordPress-5.6%2B-blue.svg)](https://wordpress.org/)
+[![PHP 8.0+](https://img.shields.io/badge/PHP-8.0%2B-purple.svg)](https://www.php.net/)
+[![License: GPL-2.0-or-later](https://img.shields.io/badge/License-GPL--2.0--or--later-green.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 
-This plugin was built from a simple motivation:
+</div>
 
-write content locally, but publish it through WordPress.
+Writing articles in Markdown is a joy, but manually transferring content and configuring images in WordPress can be a chore. Skip the tedious work and focus on writing.
 
-It lets you upload the Markdown file itself into WordPress and apply post settings through YAML frontmatter. It also supports updating existing posts, previewing the result with dry run before saving, and reusing Markdown attachments already stored in the Media Library. The goal is to make the path from local Markdown writing to WordPress publishing easier to manage.
+Markdown Upload Importer allows you to upload Markdown files directly to WordPress and uses YAML frontmatter to create or update posts automatically.
 
-## Main Features
+---
 
-- Upload Markdown files and import them into posts
-- Re-import and update existing posts
-- Preview changes before saving with dry run
-- Link multilingual posts with Polylang
-- Automatically apply categories, tags, and other post settings from frontmatter
-- Resolve relative body images and `featuredImage`
-- Convert Markdown with `league/commonmark` using a CommonMark + GFM-based parser
+## Key Features
 
-## Why It Helps
+- **Direct Markdown-to-Post**: Instantly convert uploaded Markdown files into WordPress posts for any existing post type.
+- **Smart Updates**: Identifies existing posts using the `slug` (+ language) key, allowing for seamless content updates via repeated re-imports.
+- **Dry Run Preview**: Preview how categories, tags, and images will be resolved. Use this to verify exactly what will happen before committing to the final save.
+- **Realistic Image Resolution**: Automatically searches for relative images in the Media Library. It intelligently considers optimized variants such as `avif` or `webp`.
+- **Polylang Support**: Built-in support for multilingual sites. Use `lang` and `translations` in frontmatter to link translated posts.
 
-### 1. You can upload `.md` files into WordPress
+---
 
-This plugin does more than just parse Markdown. It makes `.md` files part of the WordPress publishing workflow.
+## Preview
 
-- Upload new `.md` files and import them
-- Select existing Markdown attachments from the Media Library
-- Reuse Markdown attachments already linked to an existing post
+![Admin Mockup](assets/admin-mockup.png)
 
-That makes it a better fit for workflows where you want the source Markdown file to remain visible and manageable inside WordPress, not only outside it.
+---
 
-### 2. You can check the result before saving
+## Getting Started
 
-Dry run lets you inspect the import before it writes anything.
+1.  **Draft Your Content**: Create a Markdown file with YAML frontmatter using your favorite editor.
+2.  **Upload**: Navigate to `Tools > Markdown Upload Importer` and upload your Markdown file (or select one from the Media Library).
+3.  **Dry Run**: Enable "Dry Run" and execute to review the transformation results, warnings, and image resolution status.
+4.  **Save**: If everything looks correct, disable "Dry Run" and run! Your content will be published (or saved as a draft) as a WordPress post.
 
-- whether the plugin will create a new post or update an existing one
-- which post will be updated
-- how categories, tags, and taxonomies will be assigned
-- how relative images and `featuredImage` will resolve
-- warnings and errors raised during the import
-
-This makes the import process more predictable and easier to trust.
-
-### 3. It works well for re-import workflows
-
-The plugin matches existing posts by `slug + post_type`, or by `slug + post_type + lang` when Polylang is in use. That makes it practical to revise a Markdown source file and import it again as an update instead of creating duplicates.
-
-### 4. It handles image workflows more realistically
-
-Relative image paths are resolved against Media Library images in the same directory as the Markdown attachment. It also considers optimized variants such as `avif` and `webp` when the original file has been replaced.
-
-That makes it easier to manage Markdown content and image assets together.
-
-For the most predictable results, it is recommended to disable WordPress's year/month based upload folders and to use fully unique filenames for Markdown files and image assets.
-
-## What It Does Not Try to Do
-
-- Create custom post types
-- Save custom fields
-- Create taxonomy definitions
-- Import multiple files at once
-- Import ZIP archives
-- Import through a REST API
-- Import through WP-CLI
-- Download external image URLs automatically
-
-## Frontmatter Example
+### Frontmatter Example
 
 ```yaml
 ---
-title: "Moonlit Garden Notes" # required / post_title
-slug: "moonlit-garden-notes" # required / post_name
-postType: "post" # optional / post_type
-featuredImage: "./hero.jpg" # optional / _thumbnail_id
-lang: "ja" # optional / Polylang post language
+title: "Moonlit Garden Notes"     # Post Title
+slug: "moonlit-garden-notes"      # Post Slug (Update Key)
+postType: "post"                  # Post Type (post/page/custom)
+excerpt: "Daily notes from garden." # Excerpt
+status: "publish"                 # Post Status (publish/draft)
+date: "2026-04-06T23:00:00+09:00" # Post Date (ISO 8601 etc)
+category: ["Garden", "Journal"]   # Categories (Created if missing)
+tags: ["Weekend", "Hobby"]        # Tags (Created if missing)
+taxonomies:
+  location: ["Tokyo", "Home"]     # Custom Taxonomies (Taxonomy: [Terms])
+featuredImage: "./hero.jpg"       # Featured Image (Relative path or URL)
+lang: "en"                        # Polylang Language Code
 translations:
-  en: "moonlit-garden-notes-en" # optional / English post slug
-  fr: "notes-du-jardin-nocturne-fr" # optional / French post slug
-category: ["journal", "garden"] # optional / category taxonomy
-tags: ["seasonal-notes", "greenhouse", "weekend"] # optional / post_tag taxonomy
-excerpt: "An example summary for the post." # optional / post_excerpt
-status: "draft" # optional / post_status
+  ja: "moonlit-garden-notes-ja"   # Polylang Translation Links (Language: Slug)
 ---
-![Greenhouse photo](./hero.jpg)
 ```
 
-## Typical Usage
+---
 
-- Write the article locally in Markdown
-- Keep Markdown files and related images together, and prefer fully unique filenames
-- If possible, disable WordPress's year/month based upload folders before uploading the Markdown file and related images
-- Open `Tools > Markdown Upload Importer` in the WordPress admin
-- Upload the Markdown file and, if needed, the images used in the article, or select a Markdown file already stored in the Media Library
-- Run a dry run to review the result
-- If everything looks correct, run the actual import to create or update the post
+## Frontmatter Specifications
+
+| Key | Required | Description | Notes |
+| :--- | :---: | :--- | :--- |
+| `title` | ✅ | Post title | Maps to `post_title` |
+| `slug` | ✅ | Post slug | Used as the primary key for updates. |
+| `postType` | | Post type | Defaults to `post`. |
+| `status` | | Post status | `draft` or `publish` (Default: `draft`) |
+| `category` | | Categories | Array format. Created if missing. |
+| `tags` | | Tags | Array format. Created if missing. |
+| `taxonomies` | | Custom Taxonomies | Mapping format: `Taxonomy: [Terms]`. |
+| `featuredImage` | | Featured Image | Relative path or URL. |
+| `excerpt` | | Excerpt | Maps to `post_excerpt`. |
+| `date` | | Post Date | ISO 8601 etc. Maps to `post_date`. |
+| `lang` | | Polylang Language | Example: `en` |
+| `translations` | | Polylang Translations | Mapping format: `Language: Slug`. |
+
+---
+
+## Frequently Asked Questions
+
+**Q: What happens to existing images when I update a post?**  
+A: Body image paths are resolved and linked to existing Media Library attachments. New duplicates won't be created for images already in the library.
+
+**Q: Image path resolution (replacement) is failing.**  
+A: This plugin searches for images located in the **same directory as the uploaded Markdown file**. Ensure that your images and the Markdown file are uploaded together and reside in the same folder.
+
+**Q: Does it support custom fields (ACF etc.)?**  
+A: The current release focuses on standard post fields and taxonomies. Custom field support is not available at this time.
+
+**Q: Can I repeatedly update a post while keeping it as a draft?**  
+A: Yes. Keep the `status` as `draft` in your YAML frontmatter, and you can re-import and update the content as many times as you like before publishing.
+
+---
+
+## Guidelines & Important Notes
+
+To ensure the most reliable operation, we recommend the following:
+
+*   **Unique Filenames**: Use unique filenames (basenames) for your images and Markdown files to prevent ambiguity during resolution.
+*   **Media Library Settings**: We strongly recommend **disabling** the "Organize my uploads into month- and year-based folders" option in WordPress **Settings > Media**. This ensures that your Markdown file and images are placed in the same directory, which is required for correct relative path resolution.
+
+---
 
 ## Requirements
 
-- WordPress 5.6 or later
-- PHP 8.0 or later
+*   **WordPress**: 5.6 or later
+*   **PHP**: 8.0 or later
 
-These requirements are based on the current implementation, PHP syntax, and WordPress APIs used by the plugin.
-
-## Installation
-
-1. Install the plugin from `Plugins > Add New` in the WordPress admin.
-2. Activate `Markdown Upload Importer`.
-3. Open `Tools > Markdown Upload Importer`.
-
-For manual installation, place the distributable `markdown-upload-importer` folder in `/wp-content/plugins/` and activate it from the WordPress admin.
+---
 
 ## License
 
-GPL-2.0-or-later. See [LICENSE](LICENSE).
+[GPL-2.0-or-later](LICENSE). See [LICENSE](LICENSE) for more details.
