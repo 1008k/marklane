@@ -89,7 +89,6 @@ final class PostMapperTest extends TestCase
                 'category' => array(),
                 'tags' => array(),
                 'tags_defined' => false,
-                'meta' => array(),
                 'taxonomies' => array(),
                 'date' => array(
                     'post_date' => '2026-03-24 12:30:00',

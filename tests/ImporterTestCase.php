@@ -102,7 +102,6 @@ abstract class ImporterTestCase extends TestCase
             new MUI_Post_Mapper(),
             array(
                 'post_types' => array('post'),
-                'meta_keys' => array(),
                 'taxonomies' => array('category', 'post_tag'),
             )
         );

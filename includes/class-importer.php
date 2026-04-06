@@ -13,12 +13,12 @@ final class MUI_Importer
     private MUI_Media_Resolver $media_resolver;
 
     /**
-     * @var array{post_types: array<int, string>, meta_keys: array<int, string>, taxonomies: array<int, string>}
+     * @var array{post_types: array<int, string>, taxonomies: array<int, string>}
      */
     private array $whitelist;
 
     /**
-     * @param array{post_types: array<int, string>, meta_keys: array<int, string>, taxonomies: array<int, string>} $whitelist
+     * @param array{post_types: array<int, string>, taxonomies: array<int, string>} $whitelist
      */
     public function __construct(
         MUI_Frontmatter_Parser $parser,
@@ -577,10 +577,6 @@ final class MUI_Importer
             }
         }
 
-        foreach ($mapping['meta'] as $key => $value) {
-            update_post_meta($post_id, $key, $value);
-        }
-
         if (!empty($mapping['featured_image']['attachment_id'])) {
             set_post_thumbnail($post_id, (int) $mapping['featured_image']['attachment_id']);
         }
@@ -634,7 +630,6 @@ final class MUI_Importer
             'translation_targets' => $translation_targets,
             'taxonomy_slugs' => $mapping['taxonomy_slugs'],
             'resolved_terms' => $resolved_terms,
-            'meta' => $mapping['meta'],
             'resolved_images' => $resolved_images,
             'featured_image' => $featured_image,
             'image_warnings' => $image_warnings,

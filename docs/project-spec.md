@@ -18,7 +18,7 @@
 ## 2. 成功条件
 - 単一 `.md` ファイルから投稿を作成できる
 - 通常は `slug + post_type`、Polylang 連携時は `slug + post_type + lang` が一致する既存投稿を更新できる
-- frontmatter の主要項目が既存の投稿タイプ、タクソノミー、メタへ反映される
+- frontmatter の主要項目が既存の投稿タイプとタクソノミーへ反映される
 - Dry Run で保存予定内容とエラー内容を確認できる
 - 失敗時に何が原因だったかを管理画面で判別できる
 - Polylang が有効な場合に、frontmatter の言語情報から翻訳投稿を自動で紐づけできる
@@ -35,7 +35,7 @@
 ## 4. 運用前提と既定値
 - MVP は単一サイト運用を前提とする。WordPress マルチサイト対応は対象外
 - 初期前提の対応環境は `WordPress 5.6+`, `PHP 8.0+`, `Composer`
-- 投稿タイプとカスタムフィールドは既存のもののみを対象とする
+- 投稿タイプは既存のもののみを対象とする
 - タクソノミーは既存のもののみを対象とするが、`category` と `post_tag` のターム追加だけはインポート時に許可する
 - Markdown 内の外部 URL は取得しない。コンテンツ中に残すだけとする
 - WordPress の `uploads` を年月ディレクトリで分けない運用を推奨する。Markdown attachment と参照画像を同じディレクトリへ置く前提とする
@@ -59,7 +59,6 @@
 - 標準投稿 `post`
 - 既存のカスタム投稿タイプ
 - 既存のカテゴリ、タグ、カスタムタクソノミー
-- 既存のカスタムフィールド
 
 ## 6. ファイルアップロード仕様
 - `.md` のアップロード許可は `upload_mimes` フィルタを利用して実装する
@@ -100,7 +99,6 @@
 - `date`
 - `lang`
 - `translations`
-- `meta`
 - `taxonomies`
 - `featuredImage`
 
@@ -117,7 +115,6 @@
 - `date`: 任意の投稿日。妥当な日時として解釈できる場合は `post_date` / `post_date_gmt` として保存する。`2026-03-27T18:45:00` や `2026-03-27T18:45:00+09:00` のような ISO 8601 形式を受け付ける
 - `lang`: Polylang の言語 slug。指定時は Polylang が有効で、対象投稿タイプを管理している必要がある
 - `translations`: `language => slug` の連想配列。Polylang の翻訳候補を frontmatter だけで表現する。現在の `lang` を含める場合は `slug` と一致している必要がある
-- `meta`: 既存カスタムフィールドへ保存する連想配列。MVP では scalar 値のみ許可する
 - `taxonomies`: `category` と `post_tag` を除く既存タクソノミーへ割り当てる連想配列。各値は文字列配列のみ許可し、実行時は slug 一致を優先し、見つからない場合のみ名前の完全一致を試す
 - `featuredImage`: Media Library に登録済みの画像をアイキャッチとして設定するための文字列。絶対 URL または Markdown attachment からの相対パスを受け付ける。相対パスは対応 attachment を解決できない場合エラー。画像最適化プラグインで同じ basename の `avif` / `webp` などへ変換されている場合は、その代替拡張子も解決対象に含める
 
@@ -162,9 +159,6 @@ lang: "ja"
 translations:
   en: "moonlit-garden-notes"
   fr: "notes-du-jardin-nocturne"
-meta:
-  source_ref: "garden-observatory-notebook"
-  featured_area: "north-greenhouse"
 featuredImage: "./hero.jpg"
 ---
 ```
@@ -176,22 +170,21 @@ featuredImage: "./hero.jpg"
 - `category` と `post_tag` は、指定タームが存在しない場合に限り slug と name に同じ値を使って新規作成できる
 - `category` と `post_tag` 以外のカスタムタクソノミーは、指定タームが存在しない場合はエラーとし、保存処理を中止する
 
-## 10. カスタム投稿タイプ・メタ・タクソノミー対応
+## 10. カスタム投稿タイプ・タクソノミー対応
 
 ### 10.1 基本方針
-- 本プラグインは、既に存在する投稿タイプ、メタ、タクソノミーへのインポートを基本とする
+- 本プラグインは、既に存在する投稿タイプとタクソノミーへのインポートを基本とする
 - ただし `category` と `post_tag` のターム作成だけは例外として許可する
 - 保存対象はホワイトリスト方式で制御する
 
 ### 10.2 ホワイトリスト
-- 許可する投稿タイプ、メタキー、タクソノミーはコード上の設定配列で管理する
+- 許可する投稿タイプとタクソノミーはコード上の設定配列で管理する
 - MVP では管理画面からホワイトリストを編集しない
 - 実装ではフィルターフックを用意し、環境ごとの上書きを可能にする
 
 ### 10.3 保存ルール
 - `postType` がホワイトリスト外、または WordPress 上に存在しない場合はエラー
-- `meta` の未許可キーは保存せず、警告ログへ記録する
-- `meta` の値が scalar でない場合はエラー
+- `meta` はサポート対象外とし、指定されていた場合はエラー
 - `taxonomies` の未許可キーは保存せず、警告ログへ記録する
 - `taxonomies` の値が配列でない場合はエラー
 - `category` または `post_tag` のタームが存在しない場合は、Dry Run では作成予定として表示し、本実行では新規作成してから割り当てる
@@ -220,14 +213,14 @@ featuredImage: "./hero.jpg"
 6. 相対パス画像があれば Markdown attachment と同じディレクトリ基準で Media Library 画像へ解決する
 7. `featuredImage` があれば同じ探索規則で解決する
 8. HTML をサニタイズする
-9. 保存対象の投稿タイプ、メタキー、タクソノミー、タームを事前検証する
+9. 保存対象の投稿タイプ、タクソノミー、タームを事前検証する
 10. `category` と `post_tag` の不足タームがあれば、本実行時のみ新規作成する
 11. 通常は `slug + post_type`、Polylang 連携時は `slug + post_type + lang` による既存投稿判定を行う
 12. `source_hash` を比較し、変更なしなら保存をスキップする
 13. Dry Run の場合はここで終了し、保存予定内容とログだけを返す
 14. 本実行で新規アップロードファイルの場合のみ attachment として保存する
 15. 新規作成または更新を実行する
-16. カテゴリ、タグ、タクソノミー、メタ、アイキャッチを保存する
+16. カテゴリ、タグ、タクソノミー、アイキャッチを保存する
 17. `lang` があれば Polylang に投稿言語を設定し、`translations` で見つかった投稿を翻訳セットへ紐づける
 18. attachment ID、source hash、imported at を投稿メタへ保存する
 19. ログを表示する
@@ -263,7 +256,7 @@ featuredImage: "./hero.jpg"
 - メニューは `ツール > Markdown Upload Importer` とする
 - 画面項目は、ドラッグドロップ領域、メディアライブラリ起動ボタン、既存 Markdown attachment 選択、投稿ステータス選択、既存 slug 更新の有無、Dry Run 実行チェック、実行ボタン、実行結果表示領域とする
 - 投稿ステータス選択には `frontmatter の値を使う`, `draft`, `publish` を用意する
-- Dry Run は実保存を行わず、作成予定または更新予定、タイトル、slug、投稿タイプ、カテゴリ、タクソノミー、タグ、保存予定メタ、エラー、警告を表示する
+- Dry Run は実保存を行わず、作成予定または更新予定、タイトル、slug、投稿タイプ、カテゴリ、タクソノミー、タグ、エラー、警告を表示する
 - 相対パス画像や `featuredImage` を解決した場合は、Dry Run で解決結果も表示する
 - `lang` がある場合は、Dry Run で対象言語と翻訳候補ごとの既存投稿有無を表示する
 - Dry Run の直後は、直前に読み込んだ Markdown を同じ画面内で再利用できるようにする
@@ -294,7 +287,6 @@ featuredImage: "./hero.jpg"
 - 投稿保存失敗
 
 ### 14.2 警告条件
-- 許可されていないメタキー
 - 許可されていないタクソノミー
 - 相対パス画像を解決できなかった
 - `source_hash` が前回と同一で、保存をスキップした
@@ -306,7 +298,7 @@ featuredImage: "./hero.jpg"
 - 実行権限は `edit_others_posts` と `upload_files` を両方持つユーザーに限定する
 - アップロードは WordPress 標準 API を利用する
 - HTML は `wp_kses_post()` でサニタイズする
-- 許可されていない投稿タイプ、メタキー、タクソノミーは保存しない
+- 許可されていない投稿タイプとタクソノミーは保存しない
 - エラーログには機密情報やファイル本文をそのまま出力しない
 
 ## 16. 実装構成案
@@ -333,7 +325,7 @@ markdown-upload-importer/
 - `MUI_Frontmatter_Parser`: frontmatter 抽出、YAML パース
 - `MUI_Markdown_Converter`: Markdown から HTML への変換
 - `MUI_Media_Resolver`: 本文画像と `featuredImage` の解決、canonical URL 化、basename / 代替拡張子フォールバック
-- `MUI_Post_Mapper`: frontmatter と WordPress 投稿データのマッピング、カテゴリ、タグ、タクソノミー、メタの反映
+- `MUI_Post_Mapper`: frontmatter と WordPress 投稿データのマッピング、カテゴリ、タグ、タクソノミーの反映
 - `MUI_Validator`: 必須項目チェック、ホワイトリスト判定、整合性検証
 - `MUI_Logger`: エラー、警告、成功メッセージの管理
 
@@ -346,7 +338,7 @@ markdown-upload-importer/
 
 ## 18. テスト方針
 - `MUI_Frontmatter_Parser` では frontmatter 抽出、UTF-8 検証、YAML エラーを単体テストする
-- `MUI_Validator` では必須項目、ホワイトリスト、taxonomy 競合ルール、status 制約を単体テストする
+- `MUI_Validator` では必須項目、ホワイトリスト、taxonomy 競合ルール、status 制約、`meta` 非対応を単体テストする
 - `MUI_Post_Mapper` では frontmatter から WordPress 保存データへの変換を単体テストする
 - `MUI_Media_Resolver` では相対画像、`featuredImage`、canonical URL、basename フォールバック、代替拡張子フォールバックを単体寄りの統合テストで検証する
 - `MUI_Importer` では `slug + post_type` および `slug + post_type + lang` による新規作成、更新、重複検出、Dry Run、Polylang 連携を統合テストする
@@ -363,7 +355,7 @@ markdown-upload-importer/
 - `category` 配列ルール対応
 - `tags` の反映
 - 既存 `postType` への対応
-- 既存 `meta / taxonomy` への対応
+- 既存 `taxonomy` への対応
 - Dry Run
 - 実行ログ
 
@@ -385,7 +377,7 @@ markdown-upload-importer/
 - Markdown が HTML として正常表示される
 - frontmatter の `title`, `slug`, `excerpt`, `status`, `tags` が反映される
 - `category` に指定した値が WordPress の `category` taxonomy へ反映される
-- 既存 `postType`, `meta`, `taxonomy` に値を保存できる
+- 既存 `postType`, `taxonomy` に値を保存できる
 - 元 `.md` の attachment ID と source hash が投稿に紐付く
 - Dry Run で内容確認できる
 - エラー時に原因が分かる

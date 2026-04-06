@@ -11,7 +11,7 @@ final class MUI_Validator
 
     /**
      * @param array<string, mixed> $frontmatter
-     * @param array{post_types: array<int, string>, meta_keys: array<int, string>, taxonomies: array<int, string>} $whitelist
+     * @param array{post_types: array<int, string>, taxonomies: array<int, string>} $whitelist
      * @return array<string, mixed>
      */
     public function validate(array $frontmatter, array $whitelist, MUI_Logger $logger): array
@@ -58,7 +58,7 @@ final class MUI_Validator
         $normalized['tags'] = $this->validate_tags($frontmatter);
         $normalized['tags_defined'] = array_key_exists('tags', $frontmatter);
         $normalized['featuredImage'] = $this->validate_featured_image($frontmatter);
-        $normalized['meta'] = $this->validate_meta($frontmatter, $whitelist, $logger);
+        $this->assert_meta_is_not_present($frontmatter);
         $normalized['taxonomies'] = $this->validate_taxonomies($frontmatter, $whitelist, $logger);
 
         return $normalized;
@@ -270,52 +270,19 @@ final class MUI_Validator
 
     /**
      * @param array<string, mixed> $frontmatter
-     * @param array{post_types: array<int, string>, meta_keys: array<int, string>, taxonomies: array<int, string>} $whitelist
-     * @return array<string, scalar>
      */
-    private function validate_meta(array $frontmatter, array $whitelist, MUI_Logger $logger): array
+    private function assert_meta_is_not_present(array $frontmatter): void
     {
         if (!array_key_exists('meta', $frontmatter)) {
-            return array();
+            return;
         }
 
-        if (!is_array($frontmatter['meta'])) {
-            throw new RuntimeException(mui_translate('`meta` must be an associative array.'));
-        }
-
-        $meta = array();
-        foreach ($frontmatter['meta'] as $key => $value) {
-            $normalized_key = sanitize_key((string) $key);
-            if ($normalized_key === '') {
-                throw new RuntimeException(mui_translate('`meta` contains an invalid key.'));
-            }
-
-            if (!in_array($normalized_key, $whitelist['meta_keys'], true)) {
-                /* translators: %s: unauthorized meta key. */
-                $logger->warning(
-                    /* translators: %s: unauthorized meta key. */
-                    mui_translatef('Skipping unauthorized meta key `%s`.', $normalized_key)
-                );
-                continue;
-            }
-
-            if (!is_scalar($value)) {
-                /* translators: %s: meta key. */
-                throw new RuntimeException(
-                    /* translators: %s: meta key. */
-                    mui_translatef('`meta.%s` can only store scalar values.', sanitize_key($normalized_key))
-                );
-            }
-
-            $meta[$normalized_key] = is_string($value) ? trim($value) : $value;
-        }
-
-        return $meta;
+        throw new RuntimeException(mui_translate('`meta` is no longer supported.'));
     }
 
     /**
      * @param array<string, mixed> $frontmatter
-     * @param array{post_types: array<int, string>, meta_keys: array<int, string>, taxonomies: array<int, string>} $whitelist
+     * @param array{post_types: array<int, string>, taxonomies: array<int, string>} $whitelist
      * @return array<string, array<int, string>>
      */
     private function validate_taxonomies(array $frontmatter, array $whitelist, MUI_Logger $logger): array

@@ -132,9 +132,6 @@ msgstr "Markdown ファイルは UTF-8 である必要があります。"
 msgid "Matched existing post"
 msgstr "更新対象の既存投稿"
 
-msgid "Meta to save"
-msgstr "保存予定のメタ"
-
 msgid "Missing dependencies: %s. Run `composer install` in the plugin directory."
 msgstr "依存パッケージが不足しています: %s。プラグインディレクトリで `composer install` を実行してください。"
 
@@ -228,9 +225,6 @@ msgstr "Dry Run の結果を表示しています。"
 msgid "Skipped saving because there were no changes."
 msgstr "変更がないため保存をスキップしました。"
 
-msgid "Skipping unauthorized meta key `%s`."
-msgstr "未許可のメタキー `%s` をスキップしました。"
-
 msgid "Skipping unauthorized taxonomy `%s`."
 msgstr "未許可のタクソノミー `%s` をスキップしました。"
 
@@ -318,14 +312,8 @@ msgstr "`lang` の値が不正です。"
 msgid "`lang` must be a string."
 msgstr "`lang` は文字列である必要があります。"
 
-msgid "`meta.%s` can only store scalar values."
-msgstr "`meta.%s` は scalar 値のみ保存できます。"
-
-msgid "`meta` contains an invalid key."
-msgstr "`meta` に不正なキーが含まれています。"
-
-msgid "`meta` must be an associative array."
-msgstr "`meta` は連想配列である必要があります。"
+msgid "`meta` is no longer supported."
+msgstr "`meta` はサポート対象外になりました。"
 
 msgid "`postType` `%s` is not allowed."
 msgstr "`postType` `%s` はホワイトリスト外です。"

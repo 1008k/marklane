@@ -1,7 +1,7 @@
 # Contributing
 
 このリポジトリへの変更提案時の基本方針です。
-実装判断やコーディングルールは `docs/coding-rules.md` を参照してください。
+実装判断やコーディングルールは `docs/coding-rules.md` を参照してください。README は英語正本が `README.md`、日本語版が `README-ja.md` です。
 
 ## Pull Requests
 - 変更理由を明記する
@@ -9,6 +9,25 @@
 - ライセンスや公開ポリシーに関わる変更は、意図を明示する
 - 例外的に生成物や生成コードを Git 管理する場合は、理由と更新方法を明記する
 - コミットメッセージは簡潔にし、変更意図が分かるようにする
+
+## Development Setup
+- PHP依存は `composer install` でインストールする
+- `wp-env` の依存は `bun install` でインストールする
+- このリポジトリでは `.wp-env.json` で `WordPress 5.6.14` と `PHP 8.0` を固定している
+- JavaScriptパッケージ管理は `Bun` を既定とするが、必要なら `npm` / `npx` に切り替えてよい
+
+### `wp-env`
+- 起動: `bun run wp-env:start`
+- 停止: `bun run wp-env:stop`
+- 破棄: `bun run wp-env:destroy`
+- Dockerキャッシュの掃除: `bun run wp-env:clean`
+
+### Quality Checks
+- メタデータ同期: `composer sync-meta`
+- メタデータ検証: `composer check-meta`
+- 配布物ビルド: `composer build-dist`
+- テスト: `vendor\\bin\\phpunit --configuration phpunit.xml.dist`
+- 本番向け依存に絞る場合: `composer install --no-dev`
 
 ## Before Merging
 - 文書間の矛盾がないことを確認する
@@ -20,7 +39,7 @@
 - `CHANGELOG.md` は利用者向けの変更を短く記録し、内部向けの詳細は commit や PR に寄せる
 
 ## Related Files
-- 使い方: `README.md`
+- 使い方: `README.md` / `README-ja.md`
 - 初回要件整理: `docs/initial-brief.md`
 - 仕様のひな形: `docs/project-spec.md`
 - 実装ルール: `docs/coding-rules.md`

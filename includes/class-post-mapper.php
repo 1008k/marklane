@@ -8,7 +8,7 @@ final class MUI_Post_Mapper
 {
     /**
      * @param array<string, mixed> $frontmatter
-     * @return array{post: array<string, mixed>, taxonomy_slugs: array<string, array<int, string>>, meta: array<string, scalar>, featured_image: string}
+     * @return array{post: array<string, mixed>, taxonomy_slugs: array<string, array<int, string>>, featured_image: string}
      */
     public function map(array $frontmatter, string $status_mode): array
     {
@@ -29,7 +29,6 @@ final class MUI_Post_Mapper
         return array(
             'post' => $post,
             'taxonomy_slugs' => $this->build_taxonomy_slugs($frontmatter),
-            'meta' => $frontmatter['meta'],
             'featured_image' => isset($frontmatter['featuredImage']) ? (string) $frontmatter['featuredImage'] : '',
         );
     }

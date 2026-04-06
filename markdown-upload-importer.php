@@ -49,11 +49,6 @@ function mui_get_whitelist(): array
 {
     $whitelist = array(
         'post_types' => array('post'),
-        'meta_keys' => array(
-            'plugin_url',
-            'pricing_note',
-            'is_recommended',
-        ),
         'taxonomies' => array(
             'category',
             'post_tag',

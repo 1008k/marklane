@@ -514,10 +514,6 @@ final class MUI_Admin_Page
                                 <th><?php echo esc_html__('Resolved term IDs', 'markdown-upload-importer'); ?></th>
                                 <td><pre><?php echo esc_html(wp_json_encode($preview['resolved_terms'] ?? array(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre></td>
                             </tr>
-                            <tr>
-                                <th><?php echo esc_html__('Meta to save', 'markdown-upload-importer'); ?></th>
-                                <td><pre><?php echo esc_html(wp_json_encode($preview['meta'] ?? array(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre></td>
-                            </tr>
                             <?php if (!empty($resolved_images)) : ?>
                                 <tr>
                                     <th><?php echo esc_html__('Resolved images', 'markdown-upload-importer'); ?></th>

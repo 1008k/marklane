@@ -25,7 +25,6 @@ final class ValidatorTest extends TestCase
             ),
             array(
                 'post_types' => array('post'),
-                'meta_keys' => array(),
                 'taxonomies' => array('category', 'post_tag'),
             ),
             $logger
@@ -51,7 +50,6 @@ final class ValidatorTest extends TestCase
             ),
             array(
                 'post_types' => array('post'),
-                'meta_keys' => array(),
                 'taxonomies' => array('category', 'post_tag'),
             ),
             $logger
@@ -76,7 +74,6 @@ final class ValidatorTest extends TestCase
             ),
             array(
                 'post_types' => array('post'),
-                'meta_keys' => array(),
                 'taxonomies' => array('category', 'post_tag'),
             ),
             $logger
@@ -102,7 +99,6 @@ final class ValidatorTest extends TestCase
             ),
             array(
                 'post_types' => array('post'),
-                'meta_keys' => array(),
                 'taxonomies' => array('category', 'post_tag'),
             ),
             $logger
@@ -138,7 +134,6 @@ final class ValidatorTest extends TestCase
             ),
             array(
                 'post_types' => array('post'),
-                'meta_keys' => array(),
                 'taxonomies' => array('category', 'post_tag'),
             ),
             $logger
@@ -158,7 +153,6 @@ final class ValidatorTest extends TestCase
             ),
             array(
                 'post_types' => array('post'),
-                'meta_keys' => array(),
                 'taxonomies' => array('category', 'post_tag'),
             ),
             $logger
@@ -182,7 +176,6 @@ final class ValidatorTest extends TestCase
             ),
             array(
                 'post_types' => array('post'),
-                'meta_keys' => array(),
                 'taxonomies' => array('category', 'post_tag'),
             ),
             $logger
@@ -206,7 +199,6 @@ final class ValidatorTest extends TestCase
             ),
             array(
                 'post_types' => array('post'),
-                'meta_keys' => array(),
                 'taxonomies' => array('category', 'post_tag'),
             ),
             $logger
@@ -230,12 +222,36 @@ final class ValidatorTest extends TestCase
             ),
             array(
                 'post_types' => array('post'),
-                'meta_keys' => array(),
                 'taxonomies' => array('category', 'post_tag'),
             ),
             $logger
         );
 
         self::assertSame('./hero.jpg', $frontmatter['featuredImage']);
+    }
+
+    public function test_it_rejects_meta_frontmatter(): void
+    {
+        $validator = new MUI_Validator();
+        $logger = new MUI_Logger();
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('`meta` is no longer supported.');
+
+        $validator->validate(
+            array(
+                'title' => 'Sample Post',
+                'slug' => 'sample-post',
+                'postType' => 'post',
+                'meta' => array(
+                    'custom_key' => 'value',
+                ),
+            ),
+            array(
+                'post_types' => array('post'),
+                'taxonomies' => array('category', 'post_tag'),
+            ),
+            $logger
+        );
     }
 }

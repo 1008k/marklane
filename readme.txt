@@ -12,7 +12,7 @@ Import Markdown files into WordPress posts using YAML frontmatter.
 
 == Description ==
 
-Markdown Upload Importer lets editors import a single Markdown file into WordPress and map YAML frontmatter into post fields, taxonomies, and selected meta keys.
+Markdown Upload Importer lets editors import a single Markdown file into WordPress and map YAML frontmatter into post fields and taxonomies.
 
 Relative Markdown image paths can be resolved against the selected Markdown attachment directory when the image files are already registered in the Media Library. The `featuredImage` frontmatter field uses the same rule to set the post thumbnail.
 

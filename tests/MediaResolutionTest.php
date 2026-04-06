@@ -10,6 +10,7 @@ final class MediaResolutionTest extends ImporterTestCase
             ---
             title: Sample Post
             slug: sample-post
+            lang: ja
             category:
               - plugin
             postType: post
@@ -82,6 +83,7 @@ final class MediaResolutionTest extends ImporterTestCase
             ---
             title: Sample Post
             slug: sample-post
+            lang: ja
             category:
               - plugin
             postType: post
@@ -118,6 +120,7 @@ final class MediaResolutionTest extends ImporterTestCase
             ---
             title: Sample Post
             slug: sample-post
+            lang: ja
             category:
               - plugin
             postType: post
@@ -159,6 +162,7 @@ final class MediaResolutionTest extends ImporterTestCase
             ---
             title: Sample Post
             slug: sample-post
+            lang: ja
             category:
               - plugin
             postType: post
@@ -201,6 +205,7 @@ final class MediaResolutionTest extends ImporterTestCase
             ---
             title: Sample Post
             slug: sample-post
+            lang: ja
             category:
               - plugin
             postType: post
@@ -242,6 +247,7 @@ final class MediaResolutionTest extends ImporterTestCase
             ---
             title: Sample Post
             slug: sample-post
+            lang: ja
             category:
               - plugin
             postType: post
@@ -285,6 +291,7 @@ final class MediaResolutionTest extends ImporterTestCase
             ---
             title: Sample Post
             slug: sample-post
+            lang: ja
             category:
               - plugin
             postType: post
