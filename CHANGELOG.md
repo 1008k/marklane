@@ -5,6 +5,18 @@
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-04-06
+### Added
+- WordPress管理画面から `.md` ファイルをアップロードし、そのまま投稿インポートに使える運用を整理
+
+### Changed
+- README を公開向けの内容へ見直し、英語版 `README.md` と日本語版 `README-ja.md` を分けて整備
+- frontmatter例を、必須 / 任意と WordPress への反映先が分かる形に改善
+- カスタムフィールド対応を外し、frontmatterの対象を投稿項目とタクソノミー中心に整理
+
+### Fixed
+- 画像解決系テストの前提を多言語 fixture に合わせて補正
+
 ## [0.1.6] - 2026-04-02
 ### Fixed
 - 相対パス画像と `featuredImage` の解決を改善し、Dry Run 再利用、新規アップロード、年月フォルダ運用、画像最適化後の `avif` / `webp` などの代替拡張子でも Media Library 画像を解決しやすくした
