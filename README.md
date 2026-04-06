@@ -59,6 +59,8 @@ Relative image paths are resolved against Media Library images in the same direc
 
 That makes it easier to manage Markdown content and image assets together.
 
+For the most predictable results, it is recommended to disable WordPress's year/month based upload folders and to use fully unique filenames for Markdown files and image assets.
+
 ## What It Does Not Try to Do
 
 - Create custom post types
@@ -93,6 +95,8 @@ status: "draft" # optional / post_status
 ## Typical Usage
 
 - Write the article locally in Markdown
+- Keep Markdown files and related images together, and prefer fully unique filenames
+- If possible, disable WordPress's year/month based upload folders before uploading the Markdown file and related images
 - Open `Tools > Markdown Upload Importer` in the WordPress admin
 - Upload the Markdown file and, if needed, the images used in the article, or select a Markdown file already stored in the Media Library
 - Run a dry run to review the result

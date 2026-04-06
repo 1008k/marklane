@@ -31,6 +31,8 @@ Features:
 * Reuse Markdown files already stored in the Media Library
 * Parse Markdown with `league/commonmark` using a CommonMark + GFM based converter
 
+For the most predictable image resolution behavior, it is recommended to disable WordPress's year/month based upload folders and to use fully unique filenames for Markdown files and image assets.
+
 This plugin is best suited to workflows where:
 
 * articles are written locally in Markdown
@@ -99,6 +101,8 @@ Dry Run shows the planned action before saving anything, including:
 Relative image paths are resolved against Media Library images in the same directory as the selected Markdown attachment.
 
 The `featuredImage` frontmatter field follows the same rule and sets the post thumbnail when the target image is already registered in the Media Library.
+
+For more predictable results, use fully unique filenames and, if possible, disable WordPress's year/month based upload folders before uploading the Markdown file and related images.
 
 = Does it work with Polylang? =
 
