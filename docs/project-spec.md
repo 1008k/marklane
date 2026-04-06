@@ -2,6 +2,12 @@
 
 この文書は `Markdown Upload Importer` の正本仕様です。日々の実装判断は `docs/coding-rules.md`、セットアップと運用は `README.md` を参照してください。
 
+## この文書の位置づけ
+- この文書は「何を作るか」「どこまでを対象にするか」「何を満たせばよいか」を定義する
+- 実装ルールやコーディングスタイルは `docs/coding-rules.md` で管理する
+- 実装と衝突した場合は、この文書と `docs/coding-rules.md` を見直し、必要なら両方を更新する
+- 実装や文書更新の前に、完了条件と確認方法を明確にする
+
 ## 1. プロジェクト概要
 - プロジェクト名: `Markdown Upload Importer`
 - 想定カテゴリ: `WordPress plugin`
