@@ -13,17 +13,11 @@
 ### Fixed
 - Plugin Check 対応を整理し、WordPress.org 配布向けのパッケージを調整した
 
-### Changed
-- WordPress.org 向け readme と changelog を公開向けに整理した
-- 同梱の日本語翻訳ファイルを外し、翻訳配布は translate.wordpress.org 前提に整理した
 
 ## [1.0.0] - 2026-04-06
 ### Added
 - WordPress管理画面から Markdown ファイルをアップロードして投稿へ取り込めるようにした
 - Dry Run、既存投稿更新、Polylang 連携、相対画像解決に対応した
-
-### Changed
-- カスタムフィールド対応を外し、frontmatter の対象を投稿項目とタクソノミー中心に整理した
 
 ## [0.1.6] - 2026-04-02
 ### Fixed

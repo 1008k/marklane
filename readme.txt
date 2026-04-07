@@ -139,8 +139,7 @@ This plugin is intentionally focused on importing a single Markdown file at a ti
 
 = 1.0.0 =
 
-* First WordPress.org release
-* Add Markdown upload, frontmatter mapping, Dry Run, update workflow, relative image resolution, and Polylang support
+* First WordPress.org release with Markdown import, Dry Run, and Polylang support
 
 = 0.1.6 =
 
