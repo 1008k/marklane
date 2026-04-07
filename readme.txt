@@ -129,6 +129,15 @@ This plugin is intentionally focused on importing a single Markdown file at a ti
 
 == Changelog ==
 
+= 1.0.2 =
+
+* Fix "Domain Path" heading for Plugin Check and create missing languages directory
+* Implement load_plugin_textdomain to support internationalization
+
+= 1.0.1 =
+
+* Improve Plugin Check compatibility for WordPress.org submission
+
 = 1.0.0 =
 
 * First WordPress.org release
