@@ -131,8 +131,7 @@ This plugin is intentionally focused on importing a single Markdown file at a ti
 
 = 1.0.2 =
 
-* Fix "Domain Path" heading for Plugin Check and create missing languages directory
-* Implement load_plugin_textdomain to support internationalization
+* Improve Plugin Check compatibility and initialize translation support
 
 = 1.0.1 =
 

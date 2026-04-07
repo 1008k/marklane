@@ -7,10 +7,7 @@
 
 ## [1.0.2] - 2026-04-07
 ### Fixed
-- Plugin Check で警告されていた `Domain Path` を WordPress 推奨形式に修正し、ディレクトリ不足を解消した。
-
-### Added
-- `languages/markdown-upload-importer.pot` を追加し、プラグイン本体で `load_plugin_textdomain` を実行するようにした。
+- Plugin Check 警告への対応および多言語化の準備
 
 ## [1.0.1] - 2026-04-06
 ### Fixed
