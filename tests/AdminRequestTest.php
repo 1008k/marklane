@@ -43,6 +43,7 @@ final class AdminRequestTest extends TestCase
                 'mui_allow_update' => '1',
                 'mui_dry_run' => '1',
                 'mui_attachment_id' => '42abc',
+                'mui_attachment_ids' => '42abc,7,42',
             ),
             array(),
             array(
@@ -54,6 +55,7 @@ final class AdminRequestTest extends TestCase
         self::assertTrue($request->allow_update());
         self::assertTrue($request->dry_run());
         self::assertSame(42, $request->get_attachment_id());
+        self::assertSame(array(42, 7), $request->get_attachment_ids());
     }
 
     public function test_it_returns_uploaded_file_payload_when_present(): void
@@ -75,5 +77,46 @@ final class AdminRequestTest extends TestCase
         );
 
         self::assertSame('sample.md', $request->get_uploaded_file()['name']);
+    }
+
+    public function test_it_normalizes_multiple_uploaded_files(): void
+    {
+        $request = new MUI_Admin_Request(
+            array(
+                'action' => 'mui_import_markdown',
+            ),
+            array(
+                'mui_markdown_file' => array(
+                    'name' => array('first.md', 'second.md'),
+                    'type' => array('text/plain', 'text/plain'),
+                    'tmp_name' => array('/tmp/first.md', '/tmp/second.md'),
+                    'error' => array(UPLOAD_ERR_OK, UPLOAD_ERR_OK),
+                    'size' => array(10, 20),
+                ),
+            ),
+            array(
+                'REQUEST_METHOD' => 'POST',
+            )
+        );
+
+        self::assertSame(
+            array(
+                array(
+                    'name' => 'first.md',
+                    'type' => 'text/plain',
+                    'tmp_name' => '/tmp/first.md',
+                    'error' => UPLOAD_ERR_OK,
+                    'size' => 10,
+                ),
+                array(
+                    'name' => 'second.md',
+                    'type' => 'text/plain',
+                    'tmp_name' => '/tmp/second.md',
+                    'error' => UPLOAD_ERR_OK,
+                    'size' => 20,
+                ),
+            ),
+            $request->get_uploaded_files()
+        );
     }
 }

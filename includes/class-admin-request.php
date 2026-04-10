@@ -76,15 +76,68 @@ final class MUI_Admin_Request
     }
 
     /**
+     * @return array<int, int>
+     */
+    public function get_attachment_ids(): array
+    {
+        $raw_ids = '';
+        if (isset($this->post['mui_attachment_ids'])) {
+            $raw_ids = (string) wp_unslash((string) $this->post['mui_attachment_ids']);
+        } elseif (isset($this->post['mui_attachment_id'])) {
+            $raw_ids = (string) wp_unslash((string) $this->post['mui_attachment_id']);
+        }
+
+        if ($raw_ids === '') {
+            return array();
+        }
+
+        $ids = array();
+        foreach (explode(',', $raw_ids) as $raw_id) {
+            $attachment_id = absint($raw_id);
+            if ($attachment_id > 0) {
+                $ids[] = $attachment_id;
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function get_uploaded_file(): array
+    {
+        $files = $this->get_uploaded_files();
+        return !empty($files) ? $files[0] : array();
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function get_uploaded_files(): array
     {
         if (!isset($this->files['mui_markdown_file']) || !is_array($this->files['mui_markdown_file'])) {
             return array();
         }
 
-        return $this->files['mui_markdown_file'];
+        $file = $this->files['mui_markdown_file'];
+        if (!isset($file['name']) || !is_array($file['name'])) {
+            return array($file);
+        }
+
+        $normalized = array();
+        $count = count($file['name']);
+        for ($index = 0; $index < $count; ++$index) {
+            $normalized[] = array(
+                'name' => $file['name'][$index] ?? '',
+                'type' => $file['type'][$index] ?? '',
+                'tmp_name' => $file['tmp_name'][$index] ?? '',
+                'error' => $file['error'][$index] ?? UPLOAD_ERR_NO_FILE,
+                'size' => $file['size'][$index] ?? 0,
+            );
+        }
+
+        return $normalized;
     }
 
     private function is_post_request(): bool

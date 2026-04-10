@@ -254,4 +254,130 @@ final class ValidatorTest extends TestCase
             $logger
         );
     }
+
+    public function test_it_uses_injected_meta_validator(): void
+    {
+        $validator = new MUI_Validator(
+            new class extends MUI_Meta_Validator {
+                public function validate(array $frontmatter, array $whitelist, MUI_Logger $logger): array
+                {
+                    return array(
+                        'subtitle' => 'Injected value',
+                        'related_codes' => array('A-1', 'B-2'),
+                    );
+                }
+            }
+        );
+        $logger = new MUI_Logger();
+
+        $frontmatter = $validator->validate(
+            array(
+                'title' => 'Sample Post',
+                'slug' => 'sample-post',
+                'postType' => 'post',
+                'meta' => array(
+                    'custom_key' => 'value',
+                ),
+            ),
+            array(
+                'post_types' => array('post'),
+                'taxonomies' => array('category', 'post_tag'),
+            ),
+            $logger
+        );
+
+        self::assertSame(
+            array(
+                'subtitle' => 'Injected value',
+                'related_codes' => array('A-1', 'B-2'),
+            ),
+            $frontmatter['meta']
+        );
+    }
+
+    public function test_pro_meta_validator_normalizes_allowed_values(): void
+    {
+        $validator = new MUI_Pro_Meta_Validator();
+        $logger = new MUI_Logger();
+
+        $meta = $validator->validate(
+            array(
+                'postType' => 'post',
+                'meta' => array(
+                    'subtitle' => ' Short summary ',
+                    'reading_time' => 5,
+                    'rating' => 4.5,
+                    'is_featured' => true,
+                    'related_codes' => array('A-1', 'B-2'),
+                ),
+            ),
+            array(
+                'meta_keys' => array(
+                    'post' => array('subtitle', 'reading_time', 'rating', 'is_featured', 'related_codes'),
+                ),
+            ),
+            $logger
+        );
+
+        self::assertSame(
+            array(
+                'subtitle' => 'Short summary',
+                'reading_time' => 5,
+                'rating' => 4.5,
+                'is_featured' => true,
+                'related_codes' => array('A-1', 'B-2'),
+            ),
+            $meta
+        );
+    }
+
+    public function test_pro_meta_validator_rejects_unauthorized_key(): void
+    {
+        $validator = new MUI_Pro_Meta_Validator();
+        $logger = new MUI_Logger();
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('`meta.secret_key` is not allowed.');
+
+        $validator->validate(
+            array(
+                'postType' => 'post',
+                'meta' => array(
+                    'secret_key' => 'value',
+                ),
+            ),
+            array(
+                'meta_keys' => array(
+                    'post' => array('subtitle'),
+                ),
+            ),
+            $logger
+        );
+    }
+
+    public function test_pro_meta_validator_rejects_nested_array(): void
+    {
+        $validator = new MUI_Pro_Meta_Validator();
+        $logger = new MUI_Logger();
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('`meta.related_codes` must be a list of strings.');
+
+        $validator->validate(
+            array(
+                'postType' => 'post',
+                'meta' => array(
+                    'related_codes' => array(
+                        'primary' => 'A-1',
+                    ),
+                ),
+            ),
+            array(
+                'meta_keys' => array(
+                    'post' => array('related_codes'),
+                ),
+            ),
+            $logger
+        );
+    }
 }

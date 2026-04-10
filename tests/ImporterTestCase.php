@@ -93,17 +93,20 @@ abstract class ImporterTestCase extends TestCase
         }
     }
 
-    protected function createImporter(): MUI_Importer
+    protected function createImporter(?MUI_Meta_Validator $metaValidator = null, ?MUI_Meta_Persister $metaPersister = null, ?array $whitelist = null): MUI_Importer
     {
         return new MUI_Importer(
             new MUI_Frontmatter_Parser(),
             new MUI_Markdown_Converter(),
-            new MUI_Validator(),
+            new MUI_Validator($metaValidator),
             new MUI_Post_Mapper(),
-            array(
+            $whitelist ?? array(
                 'post_types' => array('post'),
                 'taxonomies' => array('category', 'post_tag'),
-            )
+                'meta_keys' => array(),
+            ),
+            null,
+            $metaPersister
         );
     }
 }

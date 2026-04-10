@@ -163,4 +163,211 @@ final class ImporterTest extends ImporterTestCase
         unlink($createPath);
         unlink($existingLibraryPath);
     }
+
+    public function test_dry_run_preview_includes_meta_from_injected_validator(): void
+    {
+        file_put_contents(
+            $this->markdownPath,
+            <<<MD
+            ---
+            title: Sample Post
+            slug: sample-post
+            postType: post
+            meta:
+              subtitle: Short summary
+            ---
+            # Heading
+            Body
+            MD
+        );
+
+        $result = $this->createImporter(
+            new class extends MUI_Meta_Validator {
+                public function validate(array $frontmatter, array $whitelist, MUI_Logger $logger): array
+                {
+                    return array(
+                        'subtitle' => 'Short summary',
+                        'related_codes' => array('A-1', 'B-2'),
+                    );
+                }
+            }
+        )->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => true,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame(
+            array(
+                'subtitle' => 'Short summary',
+                'related_codes' => array('A-1', 'B-2'),
+            ),
+            $result['preview']['meta']
+        );
+    }
+
+    public function test_dry_run_preview_includes_meta_from_pro_validator(): void
+    {
+        file_put_contents(
+            $this->markdownPath,
+            <<<MD
+            ---
+            title: Sample Post
+            slug: sample-post
+            postType: post
+            meta:
+              subtitle: Short summary
+              related_codes:
+                - A-1
+                - B-2
+            ---
+            # Heading
+            Body
+            MD
+        );
+
+        $result = $this->createImporter(
+            new MUI_Pro_Meta_Validator(),
+            null,
+            array(
+                'post_types' => array('post'),
+                'taxonomies' => array('category', 'post_tag'),
+                'meta_keys' => array(
+                    'post' => array('subtitle', 'related_codes'),
+                ),
+            )
+        )->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => true,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame(
+            array(
+                'subtitle' => 'Short summary',
+                'related_codes' => array('A-1', 'B-2'),
+            ),
+            $result['preview']['meta']
+        );
+    }
+
+    public function test_save_post_uses_injected_meta_persister(): void
+    {
+        file_put_contents(
+            $this->markdownPath,
+            <<<MD
+            ---
+            title: Sample Post
+            slug: sample-post
+            postType: post
+            meta:
+              subtitle: Short summary
+              related_codes:
+                - A-1
+                - B-2
+            ---
+            # Heading
+            Body
+            MD
+        );
+
+        $result = $this->createImporter(
+            new class extends MUI_Meta_Validator {
+                public function validate(array $frontmatter, array $whitelist, MUI_Logger $logger): array
+                {
+                    return array(
+                        'subtitle' => 'Short summary',
+                        'related_codes' => array('A-1', 'B-2'),
+                    );
+                }
+            },
+            new class extends MUI_Meta_Persister {
+                public function persist(int $post_id, array $meta): void
+                {
+                    foreach ($meta as $key => $value) {
+                        update_post_meta($post_id, $key, $value);
+                    }
+                }
+            }
+        )->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => false,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame('Short summary', $GLOBALS['mui_test_post_meta'][21]['subtitle']);
+        self::assertSame(array('A-1', 'B-2'), $GLOBALS['mui_test_post_meta'][21]['related_codes']);
+    }
+
+    public function test_save_post_uses_pro_meta_persister(): void
+    {
+        file_put_contents(
+            $this->markdownPath,
+            <<<MD
+            ---
+            title: Sample Post
+            slug: sample-post
+            postType: post
+            meta:
+              subtitle: Short summary
+              related_codes:
+                - A-1
+                - B-2
+            ---
+            # Heading
+            Body
+            MD
+        );
+
+        $result = $this->createImporter(
+            new MUI_Pro_Meta_Validator(),
+            new MUI_Pro_Meta_Persister(),
+            array(
+                'post_types' => array('post'),
+                'taxonomies' => array('category', 'post_tag'),
+                'meta_keys' => array(
+                    'post' => array('subtitle', 'related_codes'),
+                ),
+            )
+        )->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => false,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame('Short summary', $GLOBALS['mui_test_post_meta'][21]['subtitle']);
+        self::assertSame(array('A-1', 'B-2'), $GLOBALS['mui_test_post_meta'][21]['related_codes']);
+    }
 }

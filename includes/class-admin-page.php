@@ -7,10 +7,12 @@ if (!defined('ABSPATH')) {
 final class MUI_Admin_Page
 {
     private MUI_Importer $importer;
+    private MUI_Pro_Batch_Importer $batch_importer;
 
-    public function __construct(MUI_Importer $importer)
+    public function __construct(MUI_Importer $importer, ?MUI_Pro_Batch_Importer $batch_importer = null)
     {
         $this->importer = $importer;
+        $this->batch_importer = $batch_importer ?? new MUI_Pro_Batch_Importer($importer);
     }
 
     public function register(): void
@@ -45,7 +47,7 @@ final class MUI_Admin_Page
         $allow_update = $preferences['allow_update'];
         $dry_run = $preferences['dry_run'];
         $cached_upload = $this->get_cached_upload();
-        $selected_attachment = array();
+        $selected_attachments = array();
 
         if ($request->is_import_submission()) {
             check_admin_referer('mui_import_markdown', 'mui_nonce');
@@ -55,20 +57,20 @@ final class MUI_Admin_Page
             $allow_update = $preferences['allow_update'];
             $dry_run = $preferences['dry_run'];
             $cached_upload = $this->get_cached_upload();
-            $selected_attachment = $this->get_requested_attachment($request->get_attachment_id());
+            $selected_attachments = $this->get_requested_attachments($request->get_attachment_ids());
         }
 
         $missing_dependencies = $this->importer->get_missing_dependencies();
-        $selected_attachment_id = isset($selected_attachment['id']) ? (int) $selected_attachment['id'] : 0;
-        $selected_attachment_name = isset($selected_attachment['name']) ? (string) $selected_attachment['name'] : '';
+        $selected_attachment_ids = $this->extract_attachment_ids($selected_attachments);
+        $selected_attachment_names = $this->extract_attachment_names($selected_attachments);
         $cached_filename = isset($cached_upload['name']) ? (string) $cached_upload['name'] : '';
-        $dropzone_message = $this->build_selector_message($selected_attachment_name, $cached_filename);
+        $dropzone_message = $this->build_selector_message($selected_attachment_names, $cached_filename);
         $script_i18n = array(
             'selectPrompt' => __('Open Media Library or drag and drop a file here', 'markdown-upload-importer'),
             'selectedLabel' => __('Selected:', 'markdown-upload-importer'),
             'selectedMediaLabel' => __('Selected from Media Library:', 'markdown-upload-importer'),
             'mediaTitle' => __('Select Markdown', 'markdown-upload-importer'),
-            'mediaButton' => __('Use this Markdown', 'markdown-upload-importer'),
+            'mediaButton' => __('Use selected Markdown files', 'markdown-upload-importer'),
             'invalidFileAlert' => __('Please select a `.md` file.', 'markdown-upload-importer'),
             'processing' => __('Processing import...', 'markdown-upload-importer'),
             'processingHint' => __('The preview and execution log will appear below when the import finishes.', 'markdown-upload-importer'),
@@ -165,22 +167,23 @@ final class MUI_Admin_Page
                                     <p style="margin:0 0 8px; font-weight:600;"><?php echo esc_html__('Drag and drop a `.md` file here', 'markdown-upload-importer'); ?></p>
                                     <p id="mui-dropzone-filename" data-default-message="<?php echo esc_attr($dropzone_message); ?>" style="margin:0 0 12px; color:#50575e;"><?php echo esc_html($dropzone_message); ?></p>
                                     <button type="button" class="button" id="mui-select-file"><?php echo esc_html__('Open Media Library', 'markdown-upload-importer'); ?></button>
-                                    <input type="hidden" id="mui_attachment_id" name="mui_attachment_id" value="<?php echo esc_attr((string) $selected_attachment_id); ?>">
+                                    <input type="hidden" id="mui_attachment_ids" name="mui_attachment_ids" value="<?php echo esc_attr(implode(',', array_map('strval', $selected_attachment_ids))); ?>">
                                     <input
                                         type="file"
                                         id="mui_markdown_file"
                                         name="mui_markdown_file"
                                         accept=".md,text/markdown,text/plain"
+                                        multiple
                                         style="position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;"
                                     >
                                 </div>
                                 <p class="description" style="max-width:640px;">
-                                    <?php if ($selected_attachment_name !== '') : ?>
-                                        <?php echo esc_html__('Using the Markdown file selected from the Media Library. To switch files, click the button again or drag and drop a new file.', 'markdown-upload-importer'); ?>
+                                    <?php if (!empty($selected_attachment_names)) : ?>
+                                        <?php echo esc_html__('Using the Markdown files selected from the Media Library. To switch files, click the button again or drag and drop new files.', 'markdown-upload-importer'); ?>
                                     <?php elseif ($cached_filename !== '') : ?>
                                         <?php echo esc_html__('You can reuse this file after a dry run. To switch files, drag and drop a new file or choose another file.', 'markdown-upload-importer'); ?>
                                     <?php else : ?>
-                                        <?php echo esc_html__('Select an existing Markdown file from the Media Library or drag and drop a `.md` file.', 'markdown-upload-importer'); ?>
+                                        <?php echo esc_html__('Select existing Markdown files from the Media Library or drag and drop `.md` files.', 'markdown-upload-importer'); ?>
                                     <?php endif; ?>
                                 </p>
                             </td>
@@ -238,7 +241,7 @@ final class MUI_Admin_Page
             const dropzone = document.getElementById('mui-dropzone');
             const button = document.getElementById('mui-select-file');
             const filename = document.getElementById('mui-dropzone-filename');
-            const attachmentId = document.getElementById('mui_attachment_id');
+            const attachmentIds = document.getElementById('mui_attachment_ids');
             const form = document.getElementById('mui-import-form');
             const submitButton = form ? form.querySelector('[name="mui_submit_import"]') : null;
             const submitSpinner = document.getElementById('mui-submit-spinner');
@@ -246,7 +249,7 @@ final class MUI_Admin_Page
             const resultsContainer = document.getElementById('mui-results-container');
             let mediaFrame = null;
 
-            if (!input || !dropzone || !button || !filename || !attachmentId || !form || !submitButton || !submitSpinner || !submitStatus || !resultsContainer) {
+            if (!input || !dropzone || !button || !filename || !attachmentIds || !form || !submitButton || !submitSpinner || !submitStatus || !resultsContainer) {
                 return;
             }
 
@@ -274,13 +277,19 @@ final class MUI_Admin_Page
             };
 
             const updateFilename = () => {
-                const file = input.files && input.files[0];
-                filename.textContent = file ? formatLabel(i18n.selectedLabel, file.name) : (filename.dataset.defaultMessage || i18n.selectPrompt);
+                const files = input.files ? Array.from(input.files) : [];
+                filename.textContent = files.length > 0
+                    ? formatLabel(i18n.selectedLabel, files.map((file) => file.name).join(', '))
+                    : (filename.dataset.defaultMessage || i18n.selectPrompt);
             };
 
-            const updateAttachmentSelection = (id, name) => {
-                attachmentId.value = id ? String(id) : '';
-                filename.dataset.defaultMessage = name ? formatLabel(i18n.selectedMediaLabel, name) : i18n.selectPrompt;
+            const updateAttachmentSelection = (attachments) => {
+                const ids = attachments.map((attachment) => String(attachment.id || '')).filter(Boolean);
+                const names = attachments.map((attachment) => attachment.name || '').filter(Boolean);
+                attachmentIds.value = ids.join(',');
+                filename.dataset.defaultMessage = names.length > 0
+                    ? formatLabel(i18n.selectedMediaLabel, names.join(', '))
+                    : i18n.selectPrompt;
                 updateFilename();
             };
 
@@ -296,23 +305,28 @@ final class MUI_Admin_Page
                         button: {
                             text: i18n.mediaButton,
                         },
-                        multiple: false,
+                        multiple: true,
                         library: {
                             type: ['text/plain', 'text/markdown', 'text/x-markdown'],
                         },
                     });
 
                     mediaFrame.on('select', () => {
-                        const attachment = mediaFrame.state().get('selection').first().toJSON();
-                        const selectedName = attachment.filename || attachment.title || '';
+                        const selection = mediaFrame.state().get('selection').toJSON();
+                        const attachments = selection
+                            .map((attachment) => ({
+                                id: attachment.id,
+                                name: attachment.filename || attachment.title || '',
+                            }))
+                            .filter((attachment) => attachment.name && /\.md$/i.test(attachment.name));
 
-                        if (!selectedName || !/\.md$/i.test(selectedName)) {
+                        if (attachments.length === 0) {
                             window.alert(i18n.invalidFileAlert);
                             return;
                         }
 
                         input.value = '';
-                        updateAttachmentSelection(attachment.id, selectedName);
+                        updateAttachmentSelection(attachments);
                     });
                 }
 
@@ -321,7 +335,7 @@ final class MUI_Admin_Page
 
             input.addEventListener('change', () => {
                 if (input.files && input.files.length > 0) {
-                    updateAttachmentSelection('', '');
+                    updateAttachmentSelection([]);
                 }
 
                 updateFilename();
@@ -349,7 +363,7 @@ final class MUI_Admin_Page
                     return;
                 }
 
-                updateAttachmentSelection('', '');
+                updateAttachmentSelection([]);
                 input.files = files;
                 updateFilename();
             });
@@ -433,6 +447,11 @@ final class MUI_Admin_Page
      */
     private function render_result(array $result): void
     {
+        if (isset($result['results']) && is_array($result['results'])) {
+            $this->render_batch_result($result);
+            return;
+        }
+
         $preview = isset($result['preview']) && is_array($result['preview']) ? $result['preview'] : array();
         $summary_type = $this->resolve_summary_notice_type($result);
         $summary_message = $this->build_summary_message($result);
@@ -555,6 +574,72 @@ final class MUI_Admin_Page
     /**
      * @param array<string, mixed> $result
      */
+    private function render_batch_result(array $result): void
+    {
+        $summary_type = !empty($result['success']) ? 'success' : (!empty($result['error_count']) ? 'warning' : 'info');
+        $summary_message = sprintf(
+            /* translators: 1: processed item count, 2: success count, 3: error count, 4: warning count. */
+            __('Batch processed %1$d items. Success: %2$d, Errors: %3$d, Warnings: %4$d.', 'markdown-upload-importer'),
+            (int) ($result['processed_count'] ?? 0),
+            (int) ($result['success_count'] ?? 0),
+            (int) ($result['error_count'] ?? 0),
+            (int) ($result['warning_count'] ?? 0)
+        );
+
+        if (!empty($result['stopped_on_error'])) {
+            $summary_message .= ' ' . esc_html__('Processing stopped after the first error.', 'markdown-upload-importer');
+        }
+
+        $this->render_admin_notice($summary_message, $summary_type);
+        ?>
+        <details class="mui-accordion" open>
+            <summary><?php echo esc_html__('Batch results', 'markdown-upload-importer'); ?></summary>
+            <div class="mui-accordion__body">
+                <table class="widefat striped">
+                    <thead>
+                        <tr>
+                            <th><?php echo esc_html__('Source', 'markdown-upload-importer'); ?></th>
+                            <th><?php echo esc_html__('Result', 'markdown-upload-importer'); ?></th>
+                            <th><?php echo esc_html__('Action', 'markdown-upload-importer'); ?></th>
+                            <th>slug</th>
+                            <th><?php echo esc_html__('Post type', 'markdown-upload-importer'); ?></th>
+                            <th><?php echo esc_html__('Attachment ID', 'markdown-upload-importer'); ?></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($result['results'] as $entry) : ?>
+                            <?php
+                            if (!is_array($entry)) {
+                                continue;
+                            }
+                            $row_type = !empty($entry['success']) ? 'success' : 'error';
+                            ?>
+                            <tr>
+                                <td><?php echo esc_html((string) ($entry['source_name'] ?? '')); ?></td>
+                                <td><?php echo esc_html($row_type === 'success' ? __('Success', 'markdown-upload-importer') : __('Error', 'markdown-upload-importer')); ?></td>
+                                <td><?php echo esc_html((string) ($entry['action'] ?? '')); ?></td>
+                                <td><?php echo esc_html((string) ($entry['slug'] ?? '')); ?></td>
+                                <td><?php echo esc_html((string) ($entry['post_type'] ?? '')); ?></td>
+                                <td><?php echo esc_html((string) ($entry['attachment_id'] ?? 0)); ?></td>
+                            </tr>
+                            <?php if (!empty($entry['logs']) && is_array($entry['logs'])) : ?>
+                                <tr>
+                                    <td colspan="6">
+                                        <pre><?php echo esc_html(wp_json_encode($entry['logs'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre>
+                                    </td>
+                                </tr>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </details>
+        <?php
+    }
+
+    /**
+     * @param array<string, mixed> $result
+     */
     private function render_results_markup(array $result): string
     {
         ob_start();
@@ -589,26 +674,35 @@ final class MUI_Admin_Page
         );
 
         $cached_upload = $this->get_cached_upload();
-        $selected_attachment = $this->get_requested_attachment($request->get_attachment_id());
-
-        $uploaded_file = $this->resolve_uploaded_file($request->get_uploaded_file(), $cached_upload, $selected_attachment);
-        if ($this->has_uploaded_file($uploaded_file)) {
-            $this->cache_uploaded_file($uploaded_file);
-            $cached_upload = $this->get_cached_upload();
-            $selected_attachment = array();
-            $uploaded_file = $this->resolve_uploaded_file(array(), $cached_upload, $selected_attachment);
-        }
-
-        $result = $this->importer->process(
-            $uploaded_file,
-            array(
-                'dry_run' => $dry_run,
-                'allow_update' => $allow_update,
-                'status_mode' => $status_mode,
-            )
+        $selected_attachments = $this->get_requested_attachments($request->get_attachment_ids());
+        $uploaded_files = $this->resolve_uploaded_files($request->get_uploaded_files(), $cached_upload, $selected_attachments);
+        $options = array(
+            'dry_run' => $dry_run,
+            'allow_update' => $allow_update,
+            'status_mode' => $status_mode,
         );
 
-        if (!empty($result['success']) && empty($result['dry_run'])) {
+        if (count($uploaded_files) === 1 && $this->has_uploaded_file($uploaded_files[0])) {
+            $this->cache_uploaded_file($uploaded_files[0]);
+            $cached_upload = $this->get_cached_upload();
+            $uploaded_files = $this->resolve_uploaded_files(array(), $cached_upload, array());
+        }
+
+        if (count($uploaded_files) <= 1) {
+            $result = $this->importer->process(
+                !empty($uploaded_files) ? $uploaded_files[0] : array(),
+                $options
+            );
+
+            if (!empty($result['success']) && empty($result['dry_run'])) {
+                $this->clear_cached_upload();
+            }
+
+            return $result;
+        }
+
+        $result = $this->batch_importer->process($uploaded_files, $options);
+        if (!empty($result['success']) && empty($dry_run)) {
             $this->clear_cached_upload();
         }
 
@@ -819,6 +913,41 @@ final class MUI_Admin_Page
     }
 
     /**
+     * @param array<int, array<string, mixed>> $request_files
+     * @param array<string, mixed> $cached_upload
+     * @param array<int, array{id?: int, name?: string, path?: string}> $selected_attachments
+     * @return array<int, array<string, mixed>>
+     */
+    private function resolve_uploaded_files(array $request_files, array $cached_upload, array $selected_attachments): array
+    {
+        $uploaded_files = array();
+        foreach ($request_files as $request_file) {
+            if ($this->has_uploaded_file($request_file)) {
+                $uploaded_files[] = $request_file;
+            }
+        }
+
+        if (!empty($uploaded_files)) {
+            return $uploaded_files;
+        }
+
+        if (!empty($selected_attachments)) {
+            $resolved = array();
+            foreach ($selected_attachments as $selected_attachment) {
+                $resolved_file = $this->resolve_uploaded_file(array(), array(), $selected_attachment);
+                if (!empty($resolved_file)) {
+                    $resolved[] = $resolved_file;
+                }
+            }
+
+            return $resolved;
+        }
+
+        $resolved_file = $this->resolve_uploaded_file(array(), $cached_upload, array());
+        return !empty($resolved_file) ? array($resolved_file) : array();
+    }
+
+    /**
      * @param array<string, mixed> $uploaded_file
      */
     private function has_uploaded_file(array $uploaded_file): bool
@@ -937,11 +1066,31 @@ final class MUI_Admin_Page
         );
     }
 
-    private function build_selector_message(string $selected_attachment_name, string $cached_filename): string
+    /**
+     * @param array<int, int> $attachment_ids
+     * @return array<int, array{id?: int, name?: string, path?: string}>
+     */
+    private function get_requested_attachments(array $attachment_ids): array
     {
-        if ($selected_attachment_name !== '') {
-            /* translators: %s: selected Markdown attachment filename. */
-            return sprintf(__('Selected from Media Library: %s', 'markdown-upload-importer'), $selected_attachment_name);
+        $attachments = array();
+        foreach ($attachment_ids as $attachment_id) {
+            $attachment = $this->get_requested_attachment($attachment_id);
+            if (!empty($attachment)) {
+                $attachments[] = $attachment;
+            }
+        }
+
+        return $attachments;
+    }
+
+    /**
+     * @param array<int, string> $selected_attachment_names
+     */
+    private function build_selector_message(array $selected_attachment_names, string $cached_filename): string
+    {
+        if (!empty($selected_attachment_names)) {
+            /* translators: %s: selected Markdown attachment filenames. */
+            return sprintf(__('Selected from Media Library: %s', 'markdown-upload-importer'), implode(', ', $selected_attachment_names));
         }
 
         if ($cached_filename !== '') {
@@ -950,6 +1099,38 @@ final class MUI_Admin_Page
         }
 
         return esc_html__('Open Media Library or drag and drop a file here', 'markdown-upload-importer');
+    }
+
+    /**
+     * @param array<int, array{id?: int, name?: string, path?: string}> $attachments
+     * @return array<int, int>
+     */
+    private function extract_attachment_ids(array $attachments): array
+    {
+        $ids = array();
+        foreach ($attachments as $attachment) {
+            if (!empty($attachment['id'])) {
+                $ids[] = (int) $attachment['id'];
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
+     * @param array<int, array{id?: int, name?: string, path?: string}> $attachments
+     * @return array<int, string>
+     */
+    private function extract_attachment_names(array $attachments): array
+    {
+        $names = array();
+        foreach ($attachments as $attachment) {
+            if (!empty($attachment['name'])) {
+                $names[] = (string) $attachment['name'];
+            }
+        }
+
+        return $names;
     }
 
     /**

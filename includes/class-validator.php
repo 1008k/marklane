@@ -9,10 +9,16 @@ final class MUI_Validator
 {
     private const REQUIRED_FIELDS = array('title', 'slug');
     private const ALLOWED_STATUSES = array('draft', 'publish');
+    private MUI_Meta_Validator $meta_validator;
+
+    public function __construct(?MUI_Meta_Validator $meta_validator = null)
+    {
+        $this->meta_validator = $meta_validator ?? new MUI_Meta_Validator();
+    }
 
     /**
      * @param array<string, mixed> $frontmatter
-     * @param array{post_types: array<int, string>, taxonomies: array<int, string>} $whitelist
+     * @param array<string, mixed> $whitelist
      * @return array<string, mixed>
      */
     public function validate(array $frontmatter, array $whitelist, MUI_Logger $logger): array
@@ -59,7 +65,7 @@ final class MUI_Validator
         $normalized['tags'] = $this->validate_tags($frontmatter);
         $normalized['tags_defined'] = array_key_exists('tags', $frontmatter);
         $normalized['featuredImage'] = $this->validate_featured_image($frontmatter);
-        $this->assert_meta_is_not_present($frontmatter);
+        $normalized['meta'] = $this->meta_validator->validate($frontmatter, $whitelist, $logger);
         $normalized['taxonomies'] = $this->validate_taxonomies($frontmatter, $whitelist, $logger);
 
         return $normalized;
@@ -271,19 +277,7 @@ final class MUI_Validator
 
     /**
      * @param array<string, mixed> $frontmatter
-     */
-    private function assert_meta_is_not_present(array $frontmatter): void
-    {
-        if (!array_key_exists('meta', $frontmatter)) {
-            return;
-        }
-
-        throw new RuntimeException(__('`meta` is no longer supported.', 'markdown-upload-importer'));
-    }
-
-    /**
-     * @param array<string, mixed> $frontmatter
-     * @param array{post_types: array<int, string>, taxonomies: array<int, string>} $whitelist
+     * @param array<string, mixed> $whitelist
      * @return array<string, array<int, string>>
      */
     private function validate_taxonomies(array $frontmatter, array $whitelist, MUI_Logger $logger): array

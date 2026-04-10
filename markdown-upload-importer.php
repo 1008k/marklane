@@ -29,6 +29,11 @@ if (file_exists($mui_autoload)) {
 require_once MUI_PLUGIN_PATH . 'includes/class-logger.php';
 require_once MUI_PLUGIN_PATH . 'includes/class-frontmatter-parser.php';
 require_once MUI_PLUGIN_PATH . 'includes/class-markdown-converter.php';
+require_once MUI_PLUGIN_PATH . 'includes/class-meta-validator.php';
+require_once MUI_PLUGIN_PATH . 'includes/class-meta-persister.php';
+require_once MUI_PLUGIN_PATH . 'includes/class-pro-meta-validator.php';
+require_once MUI_PLUGIN_PATH . 'includes/class-pro-meta-persister.php';
+require_once MUI_PLUGIN_PATH . 'includes/class-pro-batch-importer.php';
 require_once MUI_PLUGIN_PATH . 'includes/class-validator.php';
 require_once MUI_PLUGIN_PATH . 'includes/class-post-mapper.php';
 require_once MUI_PLUGIN_PATH . 'includes/class-media-resolver.php';
@@ -44,6 +49,7 @@ function mui_get_whitelist(): array
             'category',
             'post_tag',
         ),
+        'meta_keys' => array(),
     );
 
     return apply_filters('mui_whitelist', $whitelist);

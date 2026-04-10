@@ -12,14 +12,15 @@ final class MUI_Importer
     private MUI_Validator $validator;
     private MUI_Post_Mapper $mapper;
     private MUI_Media_Resolver $media_resolver;
+    private MUI_Meta_Persister $meta_persister;
 
     /**
-     * @var array{post_types: array<int, string>, taxonomies: array<int, string>}
+     * @var array<string, mixed>
      */
     private array $whitelist;
 
     /**
-     * @param array{post_types: array<int, string>, taxonomies: array<int, string>} $whitelist
+     * @param array<string, mixed> $whitelist
      */
     public function __construct(
         MUI_Frontmatter_Parser $parser,
@@ -27,7 +28,8 @@ final class MUI_Importer
         MUI_Validator $validator,
         MUI_Post_Mapper $mapper,
         array $whitelist,
-        ?MUI_Media_Resolver $media_resolver = null
+        ?MUI_Media_Resolver $media_resolver = null,
+        ?MUI_Meta_Persister $meta_persister = null
     ) {
         $this->parser = $parser;
         $this->converter = $converter;
@@ -35,6 +37,7 @@ final class MUI_Importer
         $this->mapper = $mapper;
         $this->whitelist = $whitelist;
         $this->media_resolver = $media_resolver ?? new MUI_Media_Resolver();
+        $this->meta_persister = $meta_persister ?? new MUI_Meta_Persister();
     }
 
     /**
@@ -117,7 +120,8 @@ final class MUI_Importer
                     ),
                     array(),
                     array(),
-                    array()
+                    array(),
+                    $mapping['meta']
                 );
                 if ($dry_run) {
                     $logger->warning(__('An existing post with the same slug was found. Enable the update option to run the update.', 'markdown-upload-importer'));
@@ -200,7 +204,8 @@ final class MUI_Importer
                     $translation_targets,
                     $converted_markdown['resolved_images'],
                     $mapping['featured_image'],
-                    array()
+                    array(),
+                    $mapping['meta']
                 );
                 $logger->info(__('Dry run only. No content was saved.', 'markdown-upload-importer'));
 
@@ -268,7 +273,8 @@ final class MUI_Importer
                 $translation_targets,
                 $converted_markdown['resolved_images'],
                 $mapping['featured_image'],
-                array()
+                array(),
+                $mapping['meta']
             );
 
             $new_post_id = $this->save_post($mapping, $resolved_terms, $attachment_id, $source_hash, $existing_post);
@@ -582,6 +588,8 @@ final class MUI_Importer
             set_post_thumbnail($post_id, (int) $mapping['featured_image']['attachment_id']);
         }
 
+        $this->meta_persister->persist((int) $post_id, isset($mapping['meta']) && is_array($mapping['meta']) ? $mapping['meta'] : array());
+
         $imported_at = current_time('mysql', true);
         update_post_meta($post_id, '_mui_markdown_attachment_id', $attachment_id);
         update_post_meta($post_id, '_mui_markdown_source_hash', $source_hash);
@@ -597,6 +605,7 @@ final class MUI_Importer
      * @param array<string, array{slug: string, post_id: int, status: string}> $translation_targets
      * @param array<int, array<string, scalar>> $resolved_images
      * @param array<string, scalar> $featured_image
+     * @param array<string, mixed> $meta
      * @return array<string, mixed>
      */
     private function build_preview(
@@ -609,7 +618,8 @@ final class MUI_Importer
         array $translation_targets,
         array $resolved_images,
         array $featured_image,
-        array $image_warnings
+        array $image_warnings,
+        array $meta
     ): array
     {
         return array(
@@ -634,6 +644,7 @@ final class MUI_Importer
             'resolved_images' => $resolved_images,
             'featured_image' => $featured_image,
             'image_warnings' => $image_warnings,
+            'meta' => $meta,
         );
     }
 
