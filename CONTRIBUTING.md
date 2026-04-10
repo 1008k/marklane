@@ -41,6 +41,7 @@
 ## Related Files
 - 使い方: `README.md` / `README-ja.md`
 - 初回要件整理: `docs/initial-brief.md`
-- 仕様のひな形: `docs/project-spec.md`
+- 無料版仕様: `docs/project-spec.md`
+- Pro 版検討メモ: `docs/pro-spec.md`
 - 実装ルール: `docs/coding-rules.md`
 - エージェント向け入口: `AGENTS.md`
