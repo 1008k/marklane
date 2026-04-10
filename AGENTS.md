@@ -46,6 +46,6 @@
 - バックグラウンド実行や継続タスク化を伴う場合は、開始条件と停止方法も明示する。
 
 ## 維持対象（プロジェクト固有）
-- 主要ファイル: `README.md`, `README-ja.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/initial-brief.md`, `docs/project-spec.md`, `docs/pro-spec.md`, `docs/coding-rules.md`
+- 主要ファイル: `README.md`, `README-ja.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `CHANGELOG-pro.md`, `docs/initial-brief.md`, `docs/project-spec.md`, `docs/pro-spec.md`, `docs/coding-rules.md`
 - 重要な命名規則: `file_case は kebab-case`, `識別子の命名規則は採用言語に合わせて明記する`
 - 互換性要件: `WordPress 5.6+`, `PHP 8.0+`, 単一サイト前提

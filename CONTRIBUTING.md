@@ -37,11 +37,13 @@
 - Git 管理対象が、プロジェクトの再現性や共有運用に必要なものに収まっていることを確認する
 - 必要なら `CHANGELOG.md` を更新する
 - `CHANGELOG.md` は配布物の動作に関わる変更だけを短く記録し、内部向けの詳細は commit や PR に寄せる
+- Pro 専用機能の公開変更は `CHANGELOG-pro.md` に記録する
 
 ## Related Files
 - 使い方: `README.md` / `README-ja.md`
 - 初回要件整理: `docs/initial-brief.md`
 - 無料版仕様: `docs/project-spec.md`
 - Pro 版検討メモ: `docs/pro-spec.md`
+- 変更履歴: `CHANGELOG.md` / `CHANGELOG-pro.md`
 - 実装ルール: `docs/coding-rules.md`
 - エージェント向け入口: `AGENTS.md`
