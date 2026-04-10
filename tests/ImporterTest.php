@@ -172,7 +172,12 @@ final class ImporterTest extends ImporterTestCase
             ---
             title: Sample Post
             slug: sample-post
+            category:
+              - plugin
             postType: post
+            lang: ja
+            translations:
+              en: sample-post-en
             meta:
               subtitle: Short summary
             ---
@@ -222,7 +227,12 @@ final class ImporterTest extends ImporterTestCase
             ---
             title: Sample Post
             slug: sample-post
+            category:
+              - plugin
             postType: post
+            lang: ja
+            translations:
+              en: sample-post-en
             meta:
               subtitle: Short summary
               related_codes:
@@ -275,7 +285,12 @@ final class ImporterTest extends ImporterTestCase
             ---
             title: Sample Post
             slug: sample-post
+            category:
+              - plugin
             postType: post
+            lang: ja
+            translations:
+              en: sample-post-en
             meta:
               subtitle: Short summary
               related_codes:
@@ -331,7 +346,12 @@ final class ImporterTest extends ImporterTestCase
             ---
             title: Sample Post
             slug: sample-post
+            category:
+              - plugin
             postType: post
+            lang: ja
+            translations:
+              en: sample-post-en
             meta:
               subtitle: Short summary
               related_codes:
