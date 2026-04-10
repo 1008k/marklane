@@ -41,7 +41,7 @@ final class AdminRequestTest extends TestCase
                 'action' => 'mui_import_markdown',
                 'mui_status_mode' => 'invalid-mode',
                 'mui_allow_update' => '1',
-                'mui_dry_run' => '1',
+                'mui_execution_mode' => 'dry_run',
                 'mui_attachment_id' => '42abc',
                 'mui_attachment_ids' => '42abc,7,42',
             ),
@@ -56,6 +56,22 @@ final class AdminRequestTest extends TestCase
         self::assertTrue($request->dry_run());
         self::assertSame(42, $request->get_attachment_id());
         self::assertSame(array(42, 7), $request->get_attachment_ids());
+    }
+
+    public function test_it_treats_dry_run_button_as_submission(): void
+    {
+        $request = new MUI_Admin_Request(
+            array(
+                'mui_submit_dry_run' => '1',
+            ),
+            array(),
+            array(
+                'REQUEST_METHOD' => 'POST',
+            )
+        );
+
+        self::assertTrue($request->is_import_submission());
+        self::assertTrue($request->dry_run());
     }
 
     public function test_it_returns_uploaded_file_payload_when_present(): void

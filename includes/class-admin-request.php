@@ -42,6 +42,7 @@ final class MUI_Admin_Request
         }
 
         return isset($this->post['mui_submit_import'])
+            || isset($this->post['mui_submit_dry_run'])
             || $this->get_action() === 'mui_import_markdown';
     }
 
@@ -65,7 +66,11 @@ final class MUI_Admin_Request
 
     public function dry_run(): bool
     {
-        return !empty($this->post['mui_dry_run']);
+        if (isset($this->post['mui_execution_mode'])) {
+            return sanitize_key(wp_unslash((string) $this->post['mui_execution_mode'])) === 'dry_run';
+        }
+
+        return isset($this->post['mui_submit_dry_run']);
     }
 
     public function get_attachment_id(): int

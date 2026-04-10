@@ -45,7 +45,6 @@ final class MUI_Admin_Page
         $preferences = $this->get_form_preferences();
         $status_mode = $preferences['status_mode'];
         $allow_update = $preferences['allow_update'];
-        $dry_run = $preferences['dry_run'];
         $cached_upload = $this->get_cached_upload();
         $selected_attachments = array();
 
@@ -55,7 +54,6 @@ final class MUI_Admin_Page
             $preferences = $this->get_form_preferences();
             $status_mode = $preferences['status_mode'];
             $allow_update = $preferences['allow_update'];
-            $dry_run = $preferences['dry_run'];
             $cached_upload = $this->get_cached_upload();
             $selected_attachments = $this->get_requested_attachments($request->get_attachment_ids());
         }
@@ -168,6 +166,7 @@ final class MUI_Admin_Page
                                     <p id="mui-dropzone-filename" data-default-message="<?php echo esc_attr($dropzone_message); ?>" style="margin:0 0 12px; color:#50575e;"><?php echo esc_html($dropzone_message); ?></p>
                                     <button type="button" class="button" id="mui-select-file"><?php echo esc_html__('Open Media Library', 'markdown-upload-importer'); ?></button>
                                     <input type="hidden" id="mui_attachment_ids" name="mui_attachment_ids" value="<?php echo esc_attr(implode(',', array_map('strval', $selected_attachment_ids))); ?>">
+                                    <input type="hidden" id="mui_execution_mode" name="mui_execution_mode" value="import">
                                     <input
                                         type="file"
                                         id="mui_markdown_file"
@@ -207,19 +206,11 @@ final class MUI_Admin_Page
                                 </label>
                             </td>
                         </tr>
-                        <tr>
-                            <th scope="row"><?php echo esc_html__('Dry run', 'markdown-upload-importer'); ?></th>
-                            <td>
-                                <label>
-                                    <input type="checkbox" name="mui_dry_run" value="1" <?php checked($dry_run); ?>>
-                                    <?php echo esc_html__('Preview changes without saving', 'markdown-upload-importer'); ?>
-                                </label>
-                            </td>
-                        </tr>
                     </tbody>
                 </table>
                 <div style="display:flex; align-items:center; gap:12px;">
-                    <?php submit_button(__('Run Import', 'markdown-upload-importer'), 'primary', 'mui_submit_import', false); ?>
+                    <?php submit_button(__('Dry Run', 'markdown-upload-importer'), 'secondary', 'mui_submit_dry_run', false); ?>
+                    <?php submit_button(__('Import', 'markdown-upload-importer'), 'primary', 'mui_submit_import', false); ?>
                     <span id="mui-submit-spinner" class="spinner" aria-hidden="true"></span>
                     <span id="mui-submit-status" style="color:#50575e;"></span>
                 </div>
@@ -243,13 +234,14 @@ final class MUI_Admin_Page
             const filename = document.getElementById('mui-dropzone-filename');
             const attachmentIds = document.getElementById('mui_attachment_ids');
             const form = document.getElementById('mui-import-form');
-            const submitButton = form ? form.querySelector('[name="mui_submit_import"]') : null;
+            const submitButtons = form ? Array.from(form.querySelectorAll('button[type="submit"], input[type="submit"]')) : [];
             const submitSpinner = document.getElementById('mui-submit-spinner');
             const submitStatus = document.getElementById('mui-submit-status');
             const resultsContainer = document.getElementById('mui-results-container');
+            const executionMode = document.getElementById('mui_execution_mode');
             let mediaFrame = null;
 
-            if (!input || !dropzone || !button || !filename || !attachmentIds || !form || !submitButton || !submitSpinner || !submitStatus || !resultsContainer) {
+            if (!input || !dropzone || !button || !filename || !attachmentIds || !form || submitButtons.length === 0 || !submitSpinner || !submitStatus || !resultsContainer || !executionMode) {
                 return;
             }
 
@@ -261,7 +253,9 @@ final class MUI_Admin_Page
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#039;');
             const setSubmitting = (isSubmitting, message = '') => {
-                submitButton.disabled = isSubmitting;
+                submitButtons.forEach((submitButton) => {
+                    submitButton.disabled = isSubmitting;
+                });
                 submitSpinner.classList.toggle('is-active', isSubmitting);
                 submitStatus.textContent = message;
             };
@@ -372,6 +366,12 @@ final class MUI_Admin_Page
 
             form.addEventListener('submit', async (event) => {
                 event.preventDefault();
+
+                const submitter = event.submitter;
+                const requestedMode = submitter && submitter.getAttribute('name') === 'mui_submit_dry_run'
+                    ? 'dry_run'
+                    : 'import';
+                executionMode.value = requestedMode;
 
                 const formData = new FormData(form);
                 formData.append('action', 'mui_import_markdown');
@@ -669,7 +669,6 @@ final class MUI_Admin_Page
             array(
                 'status_mode' => $status_mode,
                 'allow_update' => $allow_update,
-                'dry_run' => $dry_run,
             )
         );
 
@@ -724,14 +723,13 @@ final class MUI_Admin_Page
     }
 
     /**
-     * @return array{status_mode: string, allow_update: bool, dry_run: bool}
+     * @return array{status_mode: string, allow_update: bool}
      */
     private function get_form_preferences(): array
     {
         $defaults = array(
             'status_mode' => 'frontmatter',
             'allow_update' => false,
-            'dry_run' => false,
         );
 
         $preferences = get_user_meta(get_current_user_id(), 'mui_form_preferences', true);
@@ -742,12 +740,11 @@ final class MUI_Admin_Page
         return array(
             'status_mode' => $this->sanitize_status_mode(isset($preferences['status_mode']) ? (string) $preferences['status_mode'] : $defaults['status_mode']),
             'allow_update' => !empty($preferences['allow_update']),
-            'dry_run' => !empty($preferences['dry_run']),
         );
     }
 
     /**
-     * @param array{status_mode: string, allow_update: bool, dry_run: bool} $preferences
+     * @param array{status_mode: string, allow_update: bool} $preferences
      */
     private function save_form_preferences(array $preferences): void
     {
@@ -757,7 +754,6 @@ final class MUI_Admin_Page
             array(
                 'status_mode' => $this->sanitize_status_mode($preferences['status_mode']),
                 'allow_update' => !empty($preferences['allow_update']),
-                'dry_run' => !empty($preferences['dry_run']),
             )
         );
     }
