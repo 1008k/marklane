@@ -119,6 +119,52 @@ final class ImporterTest extends ImporterTestCase
         unlink($existingLibraryPath);
     }
 
+    public function test_create_reuses_same_named_markdown_attachment_and_replaces_contents(): void
+    {
+        $createPath = tempnam(sys_get_temp_dir(), 'mui');
+        file_put_contents(
+            $createPath,
+            <<<MD
+            ---
+            title: New Garden Log
+            slug: new-garden-log
+            category:
+              - plugin
+            excerpt: Updated source
+            postType: post
+            ---
+            # Fresh Entry
+            Updated body
+            MD
+        );
+
+        $existingLibraryPath = $this->uploadBaseDir . '/new-garden-log.md';
+        file_put_contents($existingLibraryPath, 'stale markdown');
+        $GLOBALS['mui_test_posts'][603] = new WP_Post(603, 'new-garden-log', 'attachment', 'new-garden-log', 'inherit');
+        $GLOBALS['mui_test_attachment_paths'][603] = $existingLibraryPath;
+
+        $result = $this->createImporter()->process(
+            array(
+                'name' => 'new-garden-log.md',
+                'tmp_name' => $createPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => false,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame('create', $result['action']);
+        self::assertSame(603, $result['attachment_id']);
+        self::assertStringContainsString('Updated body', (string) file_get_contents($existingLibraryPath));
+
+        unlink($createPath);
+        unlink($existingLibraryPath);
+    }
+
     public function test_create_reuses_matching_attachment_even_when_library_filename_was_renamed(): void
     {
         $createPath = tempnam(sys_get_temp_dir(), 'mui');
@@ -162,6 +208,41 @@ final class ImporterTest extends ImporterTestCase
 
         unlink($createPath);
         unlink($existingLibraryPath);
+    }
+
+    public function test_it_imports_markdown_without_frontmatter_using_filename_and_h1_defaults(): void
+    {
+        $createPath = tempnam(sys_get_temp_dir(), 'mui');
+        file_put_contents(
+            $createPath,
+            <<<MD
+            # Fresh Entry
+
+            Body
+            MD
+        );
+
+        $result = $this->createImporter()->process(
+            array(
+                'name' => 'fresh-entry.md',
+                'tmp_name' => $createPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => true,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame('create', $result['action']);
+        self::assertSame('Fresh Entry', $result['preview']['title']);
+        self::assertSame('fresh-entry', $result['preview']['slug']);
+        self::assertSame('post', $result['preview']['post_type']);
+        self::assertSame('draft', $result['preview']['post_status']);
+
+        unlink($createPath);
     }
 
     public function test_dry_run_preview_includes_meta_from_injected_validator(): void

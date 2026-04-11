@@ -81,6 +81,11 @@ final class MUI_Importer
             $this->assert_uploaded_file($uploaded_file);
 
             $parsed = $this->parser->parse_file((string) $uploaded_file['tmp_name']);
+            $parsed['frontmatter'] = $this->apply_frontmatter_defaults(
+                $parsed['frontmatter'],
+                $parsed['markdown'],
+                isset($uploaded_file['name']) ? (string) $uploaded_file['name'] : ''
+            );
             $source_hash = hash('sha256', $parsed['normalized_source']);
             $frontmatter = $this->validator->validate($parsed['frontmatter'], $this->whitelist, $logger);
             $mapping = $this->mapper->map($frontmatter, $status_mode);
@@ -224,6 +229,9 @@ final class MUI_Importer
                 $attachment_id = (int) $uploaded_file['attachment_id'];
             } else {
                 $reused_attachment = $this->maybe_replace_existing_attachment($uploaded_file, $existing_post);
+                if (empty($reused_attachment['attachment_id'])) {
+                    $reused_attachment = $this->maybe_replace_same_named_attachment($uploaded_file);
+                }
                 if (!empty($reused_attachment['attachment_id'])) {
                     $attachment_id = (int) $reused_attachment['attachment_id'];
                     $replaced_attachment_id = $attachment_id;
@@ -345,6 +353,53 @@ final class MUI_Importer
         }
     }
 
+    /**
+     * @param array<string, mixed> $frontmatter
+     * @return array<string, mixed>
+     */
+    private function apply_frontmatter_defaults(array $frontmatter, string $markdown, string $uploaded_name): array
+    {
+        if (
+            isset($frontmatter['title'])
+            && is_string($frontmatter['title'])
+            && trim($frontmatter['title']) !== ''
+            && isset($frontmatter['slug'])
+            && is_string($frontmatter['slug'])
+            && trim($frontmatter['slug']) !== ''
+        ) {
+            return $frontmatter;
+        }
+
+        $filename_base = pathinfo($uploaded_name, PATHINFO_FILENAME);
+        $fallback_slug = sanitize_title((string) $filename_base);
+        $fallback_title = $this->extract_title_from_markdown($markdown);
+
+        if (
+            (!isset($frontmatter['title']) || !is_string($frontmatter['title']) || trim($frontmatter['title']) === '')
+            && $fallback_title !== ''
+        ) {
+            $frontmatter['title'] = $fallback_title;
+        }
+
+        if (
+            (!isset($frontmatter['slug']) || !is_string($frontmatter['slug']) || trim($frontmatter['slug']) === '')
+            && $fallback_slug !== ''
+        ) {
+            $frontmatter['slug'] = $fallback_slug;
+        }
+
+        return $frontmatter;
+    }
+
+    private function extract_title_from_markdown(string $markdown): string
+    {
+        if (preg_match('/^\#\s+(.+)$/m', $markdown, $matches) === 1) {
+            return trim(wp_strip_all_tags($matches[1]));
+        }
+
+        return '';
+    }
+
     private function find_existing_post(string $slug, string $post_type, string $language = ''): ?WP_Post
     {
         $posts = get_posts(
@@ -451,13 +506,108 @@ final class MUI_Importer
 
     /**
      * @param array<string, mixed> $uploaded_file
+     * @return array{attachment_id?: int, backup_path?: string}
+     */
+    private function maybe_replace_same_named_attachment(array $uploaded_file): array
+    {
+        $uploaded_name = isset($uploaded_file['name']) ? basename((string) $uploaded_file['name']) : '';
+        if ($uploaded_name === '' || strtolower((string) pathinfo($uploaded_name, PATHINFO_EXTENSION)) !== 'md') {
+            return array();
+        }
+
+        $attachment_id = $this->find_unambiguous_markdown_attachment_by_filename($uploaded_name);
+        if ($attachment_id <= 0) {
+            return array();
+        }
+
+        return $this->replace_attachment_file($attachment_id, $uploaded_file);
+    }
+
+    /**
+     * @param array<string, mixed> $uploaded_file
+     * @return array{attachment_id?: int, backup_path?: string}
+     */
+    private function replace_attachment_file(int $attachment_id, array $uploaded_file): array
+    {
+        $existing_path = get_attached_file($attachment_id);
+        $uploaded_tmp_name = isset($uploaded_file['tmp_name']) ? (string) $uploaded_file['tmp_name'] : '';
+        if ($uploaded_tmp_name === '' || !file_exists($uploaded_tmp_name) || !is_string($existing_path) || $existing_path === '') {
+            return array();
+        }
+
+        $existing_dir = dirname($existing_path);
+        if (!is_dir($existing_dir) || !wp_is_writable($existing_dir)) {
+            return array();
+        }
+
+        if (file_exists($existing_path) && !wp_is_writable($existing_path)) {
+            return array();
+        }
+
+        $backup_path = '';
+        if (file_exists($existing_path)) {
+            $backup_path = $existing_path . '.mui-backup-' . uniqid('', true);
+            if (!copy($existing_path, $backup_path)) {
+                return array();
+            }
+        }
+
+        if (!copy($uploaded_tmp_name, $existing_path)) {
+            $this->restore_attachment_backup($attachment_id, $backup_path);
+            return array();
+        }
+
+        return array(
+            'attachment_id' => $attachment_id,
+            'backup_path' => $backup_path,
+        );
+    }
+
+    private function find_unambiguous_markdown_attachment_by_filename(string $filename): int
+    {
+        $attachments = get_posts(
+            array(
+                'post_type' => 'attachment',
+                'post_status' => 'inherit',
+                'posts_per_page' => -1,
+            )
+        );
+
+        $matches = array();
+        foreach ($attachments as $attachment) {
+            if (!$attachment instanceof WP_Post) {
+                continue;
+            }
+
+            $attachment_path = get_attached_file($attachment->ID);
+            if (!is_string($attachment_path) || $attachment_path === '') {
+                continue;
+            }
+
+            if (strtolower((string) pathinfo($attachment_path, PATHINFO_EXTENSION)) !== 'md') {
+                continue;
+            }
+
+            if (basename($attachment_path) !== $filename) {
+                continue;
+            }
+
+            $matches[] = (int) $attachment->ID;
+            if (count($matches) > 1) {
+                return 0;
+            }
+        }
+
+        return isset($matches[0]) ? (int) $matches[0] : 0;
+    }
+
+    /**
+     * @param array<string, mixed> $uploaded_file
      */
     private function find_matching_attachment(array $uploaded_file): int
     {
         $uploaded_tmp_name = isset($uploaded_file['tmp_name']) ? (string) $uploaded_file['tmp_name'] : '';
-        $uploaded_name = isset($uploaded_file['name']) ? basename((string) $uploaded_file['name']) : '';
-
-        if ($uploaded_tmp_name === '' || $uploaded_name === '' || !file_exists($uploaded_tmp_name)) {
+        if ($uploaded_tmp_name === '' || !file_exists($uploaded_tmp_name)) {
             return 0;
         }
 
