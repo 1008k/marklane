@@ -19,7 +19,16 @@ final class BatchImporterTest extends ImporterTestCase
         );
 
         $invalidPath = tempnam(sys_get_temp_dir(), 'mui');
-        file_put_contents($invalidPath, "# Missing frontmatter\nBody\n");
+        file_put_contents(
+            $invalidPath,
+            <<<MD
+            ---
+            title: Broken
+            slug broken
+            ---
+            Body
+            MD
+        );
 
         $batchImporter = new MUI_Pro_Batch_Importer($this->createImporter());
         $result = $batchImporter->process(
@@ -64,7 +73,16 @@ final class BatchImporterTest extends ImporterTestCase
     public function test_it_stops_on_error_when_requested(): void
     {
         $invalidPath = tempnam(sys_get_temp_dir(), 'mui');
-        file_put_contents($invalidPath, "# Missing frontmatter\nBody\n");
+        file_put_contents(
+            $invalidPath,
+            <<<MD
+            ---
+            title: Broken
+            slug broken
+            ---
+            Body
+            MD
+        );
 
         $batchImporter = new MUI_Pro_Batch_Importer($this->createImporter());
         $result = $batchImporter->process(
