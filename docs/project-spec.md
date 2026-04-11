@@ -256,7 +256,7 @@ featuredImage: "./hero.jpg"
 
 ## 13. 管理画面仕様
 - メニューは `ツール > Markdown Upload Importer` とする
-- 画面項目は、ドラッグドロップ領域、メディアライブラリ起動ボタン、既存 Markdown attachment 選択、投稿ステータス選択、既存 slug 更新の有無、Dry Run 実行チェック、実行ボタン、実行結果表示領域とする
+- 画面項目は、ドラッグドロップ領域、メディアライブラリ起動ボタン、既存 Markdown attachment 選択、投稿ステータス選択、既存 slug 更新の有無、`Dry Run` ボタン、`Import` ボタン、実行結果表示領域とする
 - 投稿ステータス選択には `frontmatter の値を使う`, `draft`, `publish` を用意する
 - Dry Run は実保存を行わず、作成予定または更新予定、タイトル、slug、投稿タイプ、カテゴリ、タクソノミー、タグ、エラー、警告を表示する
 - 相対パス画像や `featuredImage` を解決した場合は、Dry Run で解決結果も表示する
@@ -270,7 +270,6 @@ featuredImage: "./hero.jpg"
 ### 14.1 エラー条件
 - `.md` ファイルでない
 - UTF-8 として読めない
-- frontmatter が存在しない
 - YAML 構文が不正
 - 必須項目が不足
 - `category` が配列または文字列でない

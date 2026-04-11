@@ -4,17 +4,17 @@ Tags: markdown, import, importer, yaml, frontmatter
 Requires at least: 5.6
 Tested up to: 6.9
 Requires PHP: 8.0
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Upload Markdown files to WordPress and import them as posts with YAML frontmatter.
+Upload Markdown files to WordPress and import them as posts with or without YAML frontmatter.
 
 == Description ==
 
 Markdown Upload Importer is a WordPress plugin for editors who want to write locally in Markdown but publish through WordPress.
 
-It lets you upload a single `.md` file, import it from the WordPress admin, and map YAML frontmatter into post fields and taxonomies.
+It lets you upload a single `.md` file, import it from the WordPress admin, and map YAML frontmatter into post fields and taxonomies. When frontmatter is omitted, it can derive a draft title and slug from the first H1 and filename.
 
 Plugin page: [English](https://happas.jp/en/markdown-upload-importer/) | [Japanese](https://happas.jp/markdown-upload-importer/)
 
@@ -128,6 +128,10 @@ This plugin is intentionally focused on importing a single Markdown file at a ti
 2. Dry Run preview showing the planned action, taxonomy mapping, image resolution, and execution log.
 
 == Changelog ==
+
+= 1.2.0 =
+* Allow importing Markdown files without YAML frontmatter by deriving defaults from the filename and first H1
+* Reuse an existing same-named Markdown attachment instead of creating another duplicate upload when re-importing
 
 = 1.1.0 =
 * Added batch import execution for multiple Markdown files from the admin UI
