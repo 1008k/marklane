@@ -83,13 +83,13 @@
 - ファイル先頭が単独行 `---` の場合のみ frontmatter ありとみなす
 - 次の単独行 `---` までを frontmatter として抽出する
 - それ以降を Markdown 本文とする
-- frontmatter が存在しない場合はエラーとする
+- frontmatter が存在しない場合でも Markdown 本文だけで取り込みできる
 
 ### 8.2 必須項目
 - `title`
 - `slug`
 
-これらは常に必須であり、多言語連携を使わない場合でも省略できない。
+これらは frontmatter を使う場合の必須項目とする。frontmatter が存在しない場合、`title` は最初の H1、見つからなければファイル名から補完し、`slug` はファイル名から補完する。
 
 ### 8.3 任意項目
 - `excerpt`
@@ -107,12 +107,13 @@
 
 ### 8.4 項目の意味と制約
 - `title`: 投稿タイトル。文字列必須
-- `slug`: 投稿スラッグ。更新判定にも使用する。WordPress 保存前に sanitize し、空になった場合はエラー
+- `slug`: 投稿スラッグ。更新判定にも使用する。WordPress 保存前に sanitize し、空になった場合はエラー。frontmatter がない場合はファイル名から補完する
 - `category`: 投稿へ付与するカテゴリの配列。各値は既存カテゴリの slug または名前を指定できる。未指定ならカテゴリは変更しない
 - `excerpt`: 投稿抜粋。未指定なら空文字として保存する
 - `postType`: 保存先投稿タイプ。未指定時は `post`
 - `tags`: 投稿タグ。文字列配列のみ許可し、各値は tag slug または名前を指定できる
 - `status`: `draft` または `publish` のみ許可。未指定時は `draft`
+- frontmatter がない場合の既定値は `postType=post`, `status=draft`, `excerpt=''`, `category=[]`, `tags=[]`, `taxonomies=[]` とする
 - `date`: 任意の投稿日。妥当な日時として解釈できる場合は `post_date` / `post_date_gmt` として保存する。`2026-03-27T18:45:00` や `2026-03-27T18:45:00+09:00` のような ISO 8601 形式を受け付ける
 - `lang`: Polylang の言語 slug。指定時は Polylang が有効で、対象投稿タイプを管理している必要がある
 - `translations`: `language => slug` の連想配列。Polylang の翻訳候補を frontmatter だけで表現する。現在の `lang` を含める場合は `slug` と一致している必要がある

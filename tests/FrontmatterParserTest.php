@@ -26,12 +26,13 @@ final class FrontmatterParserTest extends TestCase
         self::assertStringContainsString('# Heading', $result['markdown']);
     }
 
-    public function test_it_rejects_missing_frontmatter(): void
+    public function test_it_allows_missing_frontmatter(): void
     {
         $parser = new MUI_Frontmatter_Parser();
+        $result = $parser->parse_string("# Missing\n");
 
-        $this->expectException(RuntimeException::class);
-        $parser->parse_string("# Missing\n");
+        self::assertSame(array(), $result['frontmatter']);
+        self::assertSame("# Missing\n", $result['markdown']);
     }
 
     public function test_it_preserves_plain_iso8601_date_as_string(): void

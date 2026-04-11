@@ -14,7 +14,7 @@
 
 Writing articles in Markdown is a joy, but manually transferring content and configuring images in WordPress can be a chore. Skip the tedious work and focus on writing.
 
-Markdown Upload Importer allows you to upload Markdown files directly to WordPress and uses YAML frontmatter to create or update posts automatically.
+Markdown Upload Importer allows you to upload Markdown files directly to WordPress and uses YAML frontmatter to create or update posts automatically. If frontmatter is omitted, it can still create a draft post using the filename and the first H1 heading.
 
 ---
 
@@ -36,10 +36,10 @@ Markdown Upload Importer allows you to upload Markdown files directly to WordPre
 
 ## Getting Started
 
-1.  **Draft Your Content**: Create a Markdown file with YAML frontmatter using your favorite editor.
+1.  **Draft Your Content**: Create a Markdown file with YAML frontmatter, or write plain Markdown and let the plugin derive defaults from the filename and first H1.
 2.  **Upload**: Navigate to `Tools > Markdown Upload Importer` and upload your Markdown file (or select one from the Media Library).
-3.  **Dry Run**: Enable "Dry Run" and execute to review the transformation results, warnings, and image resolution status.
-4.  **Save**: If everything looks correct, disable "Dry Run" and run! Your content will be published (or saved as a draft) as a WordPress post.
+3.  **Dry Run**: Run `Dry Run` to review the transformation results, warnings, and image resolution status.
+4.  **Save**: If everything looks correct, run `Import` to create or update the post.
 
 ### Frontmatter Example
 

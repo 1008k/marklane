@@ -39,28 +39,30 @@ final class MUI_Frontmatter_Parser
 
         $normalized = str_replace(array("\r\n", "\r"), "\n", $contents);
 
-        if (!preg_match('/\A---\n(.*?)\n---\n?(.*)\z/s', $normalized, $matches)) {
-            throw new RuntimeException(__('Frontmatter not found. YAML frontmatter is required at the top of the file.', 'markdown-upload-importer'));
+        $frontmatter = array();
+        $markdown = $normalized;
+
+        if (preg_match('/\A---\n(.*?)\n---\n?(.*)\z/s', $normalized, $matches)) {
+            if (!class_exists(Yaml::class)) {
+                throw new RuntimeException(__('YAML parser not found. Run `composer install`.', 'markdown-upload-importer'));
+            }
+
+            $normalized_frontmatter = $this->normalize_plain_date_scalar($matches[1]);
+
+            try {
+                $frontmatter = Yaml::parse($normalized_frontmatter);
+            } catch (Throwable $throwable) {
+                // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The previous throwable is chained for internal error handling.
+                throw new RuntimeException(__('Invalid YAML syntax.', 'markdown-upload-importer'), 0, $throwable);
+            }
+
+            if (!is_array($frontmatter)) {
+                throw new RuntimeException(__('Frontmatter must parse to an associative array.', 'markdown-upload-importer'));
+            }
+
+            $markdown = ltrim($matches[2], "\n");
         }
 
-        if (!class_exists(Yaml::class)) {
-            throw new RuntimeException(__('YAML parser not found. Run `composer install`.', 'markdown-upload-importer'));
-        }
-
-        $normalized_frontmatter = $this->normalize_plain_date_scalar($matches[1]);
-
-        try {
-            $frontmatter = Yaml::parse($normalized_frontmatter);
-        } catch (Throwable $throwable) {
-            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The previous throwable is chained for internal error handling.
-            throw new RuntimeException(__('Invalid YAML syntax.', 'markdown-upload-importer'), 0, $throwable);
-        }
-
-        if (!is_array($frontmatter)) {
-            throw new RuntimeException(__('Frontmatter must parse to an associative array.', 'markdown-upload-importer'));
-        }
-
-        $markdown = ltrim($matches[2], "\n");
         if (trim($markdown) === '') {
             throw new RuntimeException(__('Markdown content is empty.', 'markdown-upload-importer'));
         }
