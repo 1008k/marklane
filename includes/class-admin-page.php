@@ -7,12 +7,15 @@ if (!defined('ABSPATH')) {
 final class MUI_Admin_Page
 {
     private MUI_Importer $importer;
-    private MUI_Pro_Batch_Importer $batch_importer;
+    /**
+     * @var object|null
+     */
+    private $batch_importer;
 
-    public function __construct(MUI_Importer $importer, ?MUI_Pro_Batch_Importer $batch_importer = null)
+    public function __construct(MUI_Importer $importer, $batch_importer = null)
     {
         $this->importer = $importer;
-        $this->batch_importer = $batch_importer ?? new MUI_Pro_Batch_Importer($importer);
+        $this->batch_importer = $batch_importer;
     }
 
     public function register(): void
@@ -63,12 +66,13 @@ final class MUI_Admin_Page
         $selected_attachment_names = $this->extract_attachment_names($selected_attachments);
         $cached_filename = isset($cached_upload['name']) ? (string) $cached_upload['name'] : '';
         $dropzone_message = $this->build_selector_message($selected_attachment_names, $cached_filename);
+        $batch_import_enabled = $this->supports_batch_import();
         $script_i18n = array(
             'selectPrompt' => __('Open Media Library or drag and drop a file here', 'markdown-upload-importer'),
             'selectedLabel' => __('Selected:', 'markdown-upload-importer'),
             'selectedMediaLabel' => __('Selected from Media Library:', 'markdown-upload-importer'),
             'mediaTitle' => __('Select Markdown', 'markdown-upload-importer'),
-            'mediaButton' => __('Use selected Markdown files', 'markdown-upload-importer'),
+            'mediaButton' => $batch_import_enabled ? __('Use selected Markdown files', 'markdown-upload-importer') : __('Use selected Markdown file', 'markdown-upload-importer'),
             'invalidFileAlert' => __('Please select a `.md` file.', 'markdown-upload-importer'),
             'processing' => __('Processing import...', 'markdown-upload-importer'),
             'processingHint' => __('The preview and execution log will appear below when the import finishes.', 'markdown-upload-importer'),
@@ -172,17 +176,21 @@ final class MUI_Admin_Page
                                         id="mui_markdown_file"
                                         name="mui_markdown_file"
                                         accept=".md,text/markdown,text/plain"
-                                        multiple
+                                        <?php echo $batch_import_enabled ? 'multiple' : ''; ?>
                                         style="position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;"
                                     >
                                 </div>
                                 <p class="description" style="max-width:640px;">
                                     <?php if (!empty($selected_attachment_names)) : ?>
-                                        <?php echo esc_html__('Using the Markdown files selected from the Media Library. To switch files, click the button again or drag and drop new files.', 'markdown-upload-importer'); ?>
+                                        <?php echo esc_html($batch_import_enabled
+                                            ? __('Using the Markdown files selected from the Media Library. To switch files, click the button again or drag and drop new files.', 'markdown-upload-importer')
+                                            : __('Using the Markdown file selected from the Media Library. To switch files, click the button again or drag and drop a new file.', 'markdown-upload-importer')); ?>
                                     <?php elseif ($cached_filename !== '') : ?>
                                         <?php echo esc_html__('You can reuse this file after a dry run. To switch files, drag and drop a new file or choose another file.', 'markdown-upload-importer'); ?>
                                     <?php else : ?>
-                                        <?php echo esc_html__('Select existing Markdown files from the Media Library or drag and drop `.md` files.', 'markdown-upload-importer'); ?>
+                                        <?php echo esc_html($batch_import_enabled
+                                            ? __('Select existing Markdown files from the Media Library or drag and drop `.md` files.', 'markdown-upload-importer')
+                                            : __('Select an existing Markdown file from the Media Library or drag and drop a `.md` file.', 'markdown-upload-importer')); ?>
                                     <?php endif; ?>
                                 </p>
                             </td>
@@ -228,6 +236,7 @@ final class MUI_Admin_Page
         (() => {
             const i18n = <?php echo wp_json_encode($script_i18n, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
             const ajaxUrl = <?php echo wp_json_encode(admin_url('admin-ajax.php'), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
+            const batchImportEnabled = <?php echo wp_json_encode($batch_import_enabled); ?>;
             const input = document.getElementById('mui_markdown_file');
             const dropzone = document.getElementById('mui-dropzone');
             const button = document.getElementById('mui-select-file');
@@ -299,7 +308,7 @@ final class MUI_Admin_Page
                         button: {
                             text: i18n.mediaButton,
                         },
-                        multiple: true,
+                        multiple: batchImportEnabled,
                         library: {
                             type: ['text/plain', 'text/markdown', 'text/x-markdown'],
                         },
@@ -313,6 +322,10 @@ final class MUI_Admin_Page
                                 name: attachment.filename || attachment.title || '',
                             }))
                             .filter((attachment) => attachment.name && /\.md$/i.test(attachment.name));
+
+                        if (!batchImportEnabled && attachments.length > 1) {
+                            attachments.splice(1);
+                        }
 
                         if (attachments.length === 0) {
                             window.alert(i18n.invalidFileAlert);
@@ -358,7 +371,13 @@ final class MUI_Admin_Page
                 }
 
                 updateAttachmentSelection([]);
-                input.files = files;
+                if (batchImportEnabled || files.length === 1) {
+                    input.files = files;
+                } else {
+                    const singleFileList = new DataTransfer();
+                    singleFileList.items.add(files[0]);
+                    input.files = singleFileList.files;
+                }
                 updateFilename();
             });
 
@@ -700,12 +719,26 @@ final class MUI_Admin_Page
             return $result;
         }
 
+        if (!$this->supports_batch_import()) {
+            $uploaded_files = array_slice($uploaded_files, 0, 1);
+
+            return $this->importer->process(
+                $uploaded_files[0],
+                $options
+            );
+        }
+
         $result = $this->batch_importer->process($uploaded_files, $options);
         if (!empty($result['success']) && empty($dry_run)) {
             $this->clear_cached_upload();
         }
 
         return $result;
+    }
+
+    private function supports_batch_import(): bool
+    {
+        return is_object($this->batch_importer) && method_exists($this->batch_importer, 'process');
     }
 
     private function current_user_can_import(): bool

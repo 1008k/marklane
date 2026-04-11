@@ -6,60 +6,23 @@ $root = dirname(__DIR__);
 $meta = load_build_meta($root . DIRECTORY_SEPARATOR . 'plugin-meta.json');
 $slug = $meta['slug'];
 $dist_root = $root . DIRECTORY_SEPARATOR . 'dist';
-$dist_dir = $dist_root . DIRECTORY_SEPARATOR . $slug;
-$zip_path = $dist_root . DIRECTORY_SEPARATOR . $slug . '.zip';
+$variants = resolve_build_variants($argv, $slug, $dist_root);
 
 require_once $root . DIRECTORY_SEPARATOR . 'tools' . DIRECTORY_SEPARATOR . 'sync-plugin-meta.php';
 if (run_sync_plugin_meta(array('sync-plugin-meta.php')) !== 0) {
     throw new RuntimeException('Failed to synchronize plugin metadata.');
 }
 
-recreate_directory($dist_dir);
-delete_file_if_exists($zip_path);
-
-$files_to_copy = array(
-    'markdown-upload-importer.php',
-    'composer.json',
-    'composer.lock',
-    'readme.txt',
-);
-
-$directories_to_copy = array(
-    'includes',
-    'languages',
-    'vendor',
-);
-
-foreach ($files_to_copy as $relative_path) {
-    copy_file(
-        $root . DIRECTORY_SEPARATOR . $relative_path,
-        $dist_dir . DIRECTORY_SEPARATOR . $relative_path
-    );
-}
-
-foreach ($directories_to_copy as $relative_path) {
-    if (!is_dir($root . DIRECTORY_SEPARATOR . $relative_path)) {
-        continue;
-    }
-
-    copy_directory(
-        $root . DIRECTORY_SEPARATOR . $relative_path,
-        $dist_dir . DIRECTORY_SEPARATOR . $relative_path
-    );
+foreach ($variants as $variant) {
+    build_distribution_variant($root, $slug, $variant);
 }
 
 if (class_exists(ZipArchive::class)) {
-    create_zip_archive($dist_dir, $zip_path, $slug);
-    fwrite(STDOUT, "Built dist directory and ZIP archive.\n");
-    fwrite(STDOUT, " - Directory: " . $dist_dir . "\n");
-    fwrite(STDOUT, " - ZIP: " . $zip_path . "\n");
     exit(0);
 }
 
-fwrite(STDOUT, "Built dist directory.\n");
-fwrite(STDOUT, " - Directory: " . $dist_dir . "\n");
-fwrite(STDOUT, "ZipArchive is not available, so the ZIP file was not created.\n");
-fwrite(STDOUT, "Use the GitHub release workflow to generate the distributable ZIP artifact.\n");
+fwrite(STDOUT, "ZipArchive is not available, so the ZIP files were not created.\n");
+fwrite(STDOUT, "Use the GitHub release workflow or an external archiver to generate the distributable ZIP artifacts.\n");
 exit(0);
 
 /**
@@ -150,7 +113,7 @@ function copy_file(string $source, string $destination): void
     }
 }
 
-function copy_directory(string $source, string $destination): void
+function copy_directory(string $source, string $destination, string $root_relative_path = '', array $skip_prefixes = array()): void
 {
     if (!is_dir($destination) && !mkdir($destination, 0777, true) && !is_dir($destination)) {
         throw new RuntimeException('Failed to create directory: ' . $destination);
@@ -163,6 +126,11 @@ function copy_directory(string $source, string $destination): void
 
     foreach ($iterator as $item) {
         $target_path = $destination . DIRECTORY_SEPARATOR . $iterator->getSubPathName();
+        $relative_path = trim($root_relative_path . '/' . str_replace(DIRECTORY_SEPARATOR, '/', $iterator->getSubPathName()), '/');
+
+        if (should_skip_distribution_path($relative_path, $skip_prefixes)) {
+            continue;
+        }
 
         if ($item->isDir()) {
             if (!is_dir($target_path) && !mkdir($target_path, 0777, true) && !is_dir($target_path)) {
@@ -174,6 +142,46 @@ function copy_directory(string $source, string $destination): void
 
         if (!copy($item->getPathname(), $target_path)) {
             throw new RuntimeException('Failed to copy file: ' . $item->getPathname());
+        }
+    }
+
+    remove_empty_directories($destination);
+}
+
+function should_skip_distribution_path(string $relative_path, array $skip_prefixes = array()): bool
+{
+    if (str_starts_with($relative_path, 'vendor/bin/')) {
+        return true;
+    }
+
+    foreach ($skip_prefixes as $prefix) {
+        if (str_starts_with($relative_path, $prefix)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+function remove_empty_directories(string $directory): void
+{
+    $iterator = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS),
+        RecursiveIteratorIterator::CHILD_FIRST
+    );
+
+    foreach ($iterator as $item) {
+        if (!$item->isDir()) {
+            continue;
+        }
+
+        $children = new FilesystemIterator($item->getPathname(), FilesystemIterator::SKIP_DOTS);
+        if ($children->valid()) {
+            continue;
+        }
+
+        if (!rmdir($item->getPathname())) {
+            throw new RuntimeException('Failed to remove empty directory: ' . $item->getPathname());
         }
     }
 }
@@ -202,4 +210,486 @@ function create_zip_archive(string $source_directory, string $zip_path, string $
     }
 
     $zip->close();
+}
+
+/**
+ * @return array<int, array{name: string, build_variant: string, dist_dir: string, zip_path: string, skip_prefixes: array<int, string>}>
+ */
+function resolve_build_variants(array $argv, string $slug, string $dist_root): array
+{
+    $requested = 'all';
+
+    foreach ($argv as $argument) {
+        if (str_starts_with($argument, '--variant=')) {
+            $requested = substr($argument, strlen('--variant='));
+        }
+    }
+
+    $variants = array(
+        'free' => array(
+            'name' => 'free',
+            'build_variant' => 'free',
+            'dist_dir' => $dist_root . DIRECTORY_SEPARATOR . $slug,
+            'zip_path' => $dist_root . DIRECTORY_SEPARATOR . $slug . '.zip',
+            'skip_prefixes' => array(
+                'includes/class-pro-',
+            ),
+        ),
+        'pro' => array(
+            'name' => 'pro',
+            'build_variant' => 'pro',
+            'dist_dir' => $dist_root . DIRECTORY_SEPARATOR . 'pro' . DIRECTORY_SEPARATOR . $slug,
+            'zip_path' => $dist_root . DIRECTORY_SEPARATOR . $slug . '-pro.zip',
+            'skip_prefixes' => array(),
+        ),
+    );
+
+    if ($requested === 'all') {
+        return array_values($variants);
+    }
+
+    if (!isset($variants[$requested])) {
+        throw new RuntimeException('Unknown build variant: ' . $requested);
+    }
+
+    return array($variants[$requested]);
+}
+
+/**
+ * @param array{name: string, build_variant: string, dist_dir: string, zip_path: string, skip_prefixes: array<int, string>} $variant
+ */
+function build_distribution_variant(string $root, string $slug, array $variant): void
+{
+    recreate_directory($variant['dist_dir']);
+    delete_file_if_exists($variant['zip_path']);
+
+    $files_to_copy = array(
+        'LICENSE',
+        'markdown-upload-importer.php',
+        'composer.json',
+        'composer.lock',
+        'readme.txt',
+    );
+
+    $directories_to_copy = array(
+        'includes',
+        'languages',
+        'vendor',
+    );
+
+    foreach ($files_to_copy as $relative_path) {
+        copy_file(
+            $root . DIRECTORY_SEPARATOR . $relative_path,
+            $variant['dist_dir'] . DIRECTORY_SEPARATOR . $relative_path
+        );
+    }
+
+    foreach ($directories_to_copy as $relative_path) {
+        if (!is_dir($root . DIRECTORY_SEPARATOR . $relative_path)) {
+            continue;
+        }
+
+        copy_directory(
+            $root . DIRECTORY_SEPARATOR . $relative_path,
+            $variant['dist_dir'] . DIRECTORY_SEPARATOR . $relative_path,
+            $relative_path,
+            $variant['skip_prefixes']
+        );
+    }
+
+    rewrite_distribution_plugin_bootstrap(
+        $variant['dist_dir'] . DIRECTORY_SEPARATOR . 'markdown-upload-importer.php',
+        $variant['build_variant']
+    );
+
+    rewrite_distribution_autoloader(
+        $root . DIRECTORY_SEPARATOR . 'vendor',
+        $variant['dist_dir'] . DIRECTORY_SEPARATOR . 'vendor'
+    );
+
+    if (class_exists(ZipArchive::class)) {
+        create_zip_archive($variant['dist_dir'], $variant['zip_path'], $slug);
+        fwrite(STDOUT, sprintf("Built %s dist directory and ZIP archive.\n", strtoupper($variant['name'])));
+        fwrite(STDOUT, " - Directory: " . $variant['dist_dir'] . "\n");
+        fwrite(STDOUT, " - ZIP: " . $variant['zip_path'] . "\n");
+        return;
+    }
+
+    fwrite(STDOUT, sprintf("Built %s dist directory.\n", strtoupper($variant['name'])));
+    fwrite(STDOUT, " - Directory: " . $variant['dist_dir'] . "\n");
+}
+
+function rewrite_distribution_autoloader(string $source_vendor_dir, string $dist_vendor_dir): void
+{
+    $source_composer_dir = $source_vendor_dir . DIRECTORY_SEPARATOR . 'composer';
+    $dist_composer_dir = $dist_vendor_dir . DIRECTORY_SEPARATOR . 'composer';
+
+    write_php_file(
+        $dist_vendor_dir . DIRECTORY_SEPARATOR . 'autoload.php',
+        build_distribution_vendor_autoload_php()
+    );
+
+    write_php_file(
+        $dist_composer_dir . DIRECTORY_SEPARATOR . 'autoload_real.php',
+        build_distribution_autoload_real_php()
+    );
+
+    write_php_file(
+        $dist_composer_dir . DIRECTORY_SEPARATOR . 'autoload_files.php',
+        build_distribution_autoload_files_php(
+            load_composer_map($source_composer_dir . DIRECTORY_SEPARATOR . 'autoload_files.php'),
+            $source_vendor_dir
+        )
+    );
+
+    write_php_file(
+        $dist_composer_dir . DIRECTORY_SEPARATOR . 'autoload_psr4.php',
+        build_distribution_autoload_psr4_php(
+            load_composer_map($source_composer_dir . DIRECTORY_SEPARATOR . 'autoload_psr4.php'),
+            $source_vendor_dir
+        )
+    );
+
+    write_php_file(
+        $dist_composer_dir . DIRECTORY_SEPARATOR . 'autoload_classmap.php',
+        build_distribution_autoload_classmap_php(
+            load_composer_map($source_composer_dir . DIRECTORY_SEPARATOR . 'autoload_classmap.php'),
+            $source_vendor_dir
+        )
+    );
+
+    write_php_file(
+        $dist_composer_dir . DIRECTORY_SEPARATOR . 'autoload_namespaces.php',
+        build_distribution_empty_map_php('autoload_namespaces.php')
+    );
+
+    delete_file_if_exists($dist_composer_dir . DIRECTORY_SEPARATOR . 'autoload_static.php');
+
+    rewrite_distribution_installed_metadata($source_composer_dir, $dist_vendor_dir);
+}
+
+function rewrite_distribution_plugin_bootstrap(string $file_path, string $build_variant): void
+{
+    $contents = build_read_file($file_path);
+    $updated = preg_replace(
+        "/define\\('MUI_BUILD_VARIANT', '(free|pro)'\\);/",
+        "define('MUI_BUILD_VARIANT', '" . $build_variant . "');",
+        $contents,
+        1,
+        $replacements
+    );
+
+    if (!is_string($updated) || $replacements !== 1) {
+        throw new RuntimeException('Failed to rewrite plugin bootstrap variant: ' . $file_path);
+    }
+
+    write_php_file($file_path, $updated);
+}
+
+/**
+ * @return array<mixed>
+ */
+function load_composer_map(string $file_path): array
+{
+    $map = require $file_path;
+    if (!is_array($map)) {
+        throw new RuntimeException('Failed to load Composer map: ' . $file_path);
+    }
+
+    return $map;
+}
+
+/**
+ * @param array<string, string> $map
+ */
+function build_distribution_autoload_files_php(array $map, string $source_vendor_dir): string
+{
+    $entries = array();
+
+    foreach ($map as $identifier => $path) {
+        if (!is_string($path) || !file_exists($path)) {
+            continue;
+        }
+
+        $entries[$identifier] = build_vendor_expression($path, $source_vendor_dir);
+    }
+
+    return render_php_map_file('autoload_files.php', $entries, false);
+}
+
+/**
+ * @param array<string, array<int, string>> $map
+ */
+function build_distribution_autoload_psr4_php(array $map, string $source_vendor_dir): string
+{
+    $entries = array();
+
+    foreach ($map as $prefix => $paths) {
+        if (!is_array($paths)) {
+            continue;
+        }
+
+        $valid_paths = array();
+        foreach ($paths as $path) {
+            if (!is_string($path) || !file_exists($path)) {
+                continue;
+            }
+
+            $valid_paths[] = build_vendor_expression($path, $source_vendor_dir);
+        }
+
+        if ($valid_paths === array()) {
+            continue;
+        }
+
+        $entries[$prefix] = $valid_paths;
+    }
+
+    return render_php_map_file('autoload_psr4.php', $entries, true);
+}
+
+/**
+ * @param array<string, string> $map
+ */
+function build_distribution_autoload_classmap_php(array $map, string $source_vendor_dir): string
+{
+    $source_base_dir = dirname($source_vendor_dir);
+    $entries = array();
+
+    foreach ($map as $class => $path) {
+        if (!is_string($path) || !file_exists($path)) {
+            continue;
+        }
+
+        $entries[$class] = build_path_expression($path, $source_vendor_dir, $source_base_dir);
+    }
+
+    return render_php_map_file('autoload_classmap.php', $entries, false);
+}
+
+function build_distribution_vendor_autoload_php(): string
+{
+    return <<<'PHP'
+<?php
+
+require_once __DIR__ . '/composer/autoload_real.php';
+
+return ComposerAutoloaderInitDistribution::getLoader();
+PHP;
+}
+
+function build_distribution_autoload_real_php(): string
+{
+    return <<<'PHP'
+<?php
+
+class ComposerAutoloaderInitDistribution
+{
+    /** @var \Composer\Autoload\ClassLoader|null */
+    private static $loader = null;
+
+    public static function loadClassLoader($class)
+    {
+        if ('Composer\\Autoload\\ClassLoader' === $class && !class_exists('Composer\\Autoload\\ClassLoader', false)) {
+            require __DIR__ . '/ClassLoader.php';
+        }
+    }
+
+    /**
+     * @return \Composer\Autoload\ClassLoader
+     */
+    public static function getLoader()
+    {
+        if (null !== self::$loader) {
+            return self::$loader;
+        }
+
+        require __DIR__ . '/platform_check.php';
+
+        spl_autoload_register(array('ComposerAutoloaderInitDistribution', 'loadClassLoader'), true, true);
+
+        $loader = new \Composer\Autoload\ClassLoader(dirname(__DIR__));
+        spl_autoload_unregister(array('ComposerAutoloaderInitDistribution', 'loadClassLoader'));
+
+        $namespaces = require __DIR__ . '/autoload_namespaces.php';
+        foreach ($namespaces as $prefix => $paths) {
+            $loader->set($prefix, $paths);
+        }
+
+        $psr4 = require __DIR__ . '/autoload_psr4.php';
+        foreach ($psr4 as $prefix => $paths) {
+            $loader->setPsr4($prefix, $paths);
+        }
+
+        $classMap = require __DIR__ . '/autoload_classmap.php';
+        if ($classMap !== array()) {
+            $loader->addClassMap($classMap);
+        }
+
+        $loader->register(true);
+
+        $filesToLoad = require __DIR__ . '/autoload_files.php';
+        foreach ($filesToLoad as $fileIdentifier => $file) {
+            if (!empty($GLOBALS['__composer_autoload_files'][$fileIdentifier])) {
+                continue;
+            }
+
+            $GLOBALS['__composer_autoload_files'][$fileIdentifier] = true;
+            require $file;
+        }
+
+        self::$loader = $loader;
+
+        return $loader;
+    }
+}
+PHP;
+}
+
+function build_distribution_empty_map_php(string $label): string
+{
+    return sprintf(
+        "<?php\n\n// %s @generated by distribution build\n\nreturn array(\n);\n",
+        $label
+    );
+}
+
+/**
+ * @param array<string, string|array<int, string>> $entries
+ */
+function render_php_map_file(string $label, array $entries, bool $nested_arrays): string
+{
+    $lines = array(
+        '<?php',
+        '',
+        sprintf('// %s @generated by distribution build', $label),
+        '',
+        '$vendorDir = dirname(__DIR__);',
+        '$baseDir = dirname($vendorDir);',
+        '',
+        'return array(',
+    );
+
+    foreach ($entries as $key => $value) {
+        if ($nested_arrays) {
+            $lines[] = sprintf("    %s => array(%s),", var_export($key, true), implode(', ', $value));
+            continue;
+        }
+
+        $lines[] = sprintf("    %s => %s,", var_export($key, true), $value);
+    }
+
+    $lines[] = ');';
+    $lines[] = '';
+
+    return implode("\n", $lines);
+}
+
+function build_vendor_expression(string $path, string $source_vendor_dir): string
+{
+    $source_base_dir = dirname($source_vendor_dir);
+
+    return build_path_expression($path, $source_vendor_dir, $source_base_dir);
+}
+
+function build_path_expression(string $path, string $source_vendor_dir, string $source_base_dir): string
+{
+    $normalized_path = str_replace('\\', '/', $path);
+    $normalized_vendor_dir = str_replace('\\', '/', $source_vendor_dir);
+    $normalized_base_dir = str_replace('\\', '/', $source_base_dir);
+
+    if (str_starts_with($normalized_path, $normalized_vendor_dir)) {
+        return '$vendorDir . ' . var_export(substr($normalized_path, strlen($normalized_vendor_dir)), true);
+    }
+
+    if (str_starts_with($normalized_path, $normalized_base_dir)) {
+        return '$baseDir . ' . var_export(substr($normalized_path, strlen($normalized_base_dir)), true);
+    }
+
+    throw new RuntimeException('Unsupported Composer path: ' . $path);
+}
+
+function rewrite_distribution_installed_metadata(string $source_composer_dir, string $dist_vendor_dir): void
+{
+    $source_installed_php = require $source_composer_dir . DIRECTORY_SEPARATOR . 'installed.php';
+    if (!is_array($source_installed_php) || !isset($source_installed_php['versions']) || !is_array($source_installed_php['versions'])) {
+        throw new RuntimeException('Failed to load Composer installed.php metadata.');
+    }
+
+    $filtered_versions = array();
+
+    foreach ($source_installed_php['versions'] as $package => $metadata) {
+        if ($package === $source_installed_php['root']['name']) {
+            $filtered_versions[$package] = $metadata;
+            continue;
+        }
+
+        if (!is_array($metadata)) {
+            continue;
+        }
+
+        $install_path = $metadata['install_path'] ?? null;
+        if (!is_string($install_path) || !is_dir($install_path)) {
+            continue;
+        }
+
+        $filtered_versions[$package] = $metadata;
+    }
+
+    $source_installed_php['versions'] = $filtered_versions;
+
+    $dist_installed_php = "<?php return " . var_export($source_installed_php, true) . ";\n";
+    write_php_file(
+        $dist_vendor_dir . DIRECTORY_SEPARATOR . 'composer' . DIRECTORY_SEPARATOR . 'installed.php',
+        $dist_installed_php
+    );
+
+    $source_installed_json = json_decode(
+        build_read_file($source_composer_dir . DIRECTORY_SEPARATOR . 'installed.json'),
+        true
+    );
+
+    if (!is_array($source_installed_json) || !isset($source_installed_json['packages']) || !is_array($source_installed_json['packages'])) {
+        throw new RuntimeException('Failed to load Composer installed.json metadata.');
+    }
+
+    $source_packages = $source_installed_json['packages'];
+    $filtered_packages = array();
+
+    foreach ($source_packages as $package) {
+        if (!is_array($package)) {
+            continue;
+        }
+
+        $install_path = $package['install-path'] ?? null;
+        if (!is_string($install_path)) {
+            continue;
+        }
+
+        $package_path = realpath($source_composer_dir . DIRECTORY_SEPARATOR . $install_path);
+        if ($package_path === false || !is_dir($package_path)) {
+            continue;
+        }
+
+        $filtered_packages[] = $package;
+    }
+
+    $source_installed_json['packages'] = $filtered_packages;
+
+    write_php_file(
+        $dist_vendor_dir . DIRECTORY_SEPARATOR . 'composer' . DIRECTORY_SEPARATOR . 'installed.json',
+        json_encode($source_installed_json, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n"
+    );
+}
+
+function write_php_file(string $file_path, string $contents): void
+{
+    $directory = dirname($file_path);
+    if (!is_dir($directory) && !mkdir($directory, 0777, true) && !is_dir($directory)) {
+        throw new RuntimeException('Failed to create directory: ' . $directory);
+    }
+
+    if (file_put_contents($file_path, $contents) === false) {
+        throw new RuntimeException('Failed to write file: ' . $file_path);
+    }
 }

@@ -21,6 +21,10 @@ define('MUI_PLUGIN_FILE', __FILE__);
 define('MUI_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('MUI_PLUGIN_URL', plugin_dir_url(__FILE__));
 
+if (!defined('MUI_BUILD_VARIANT')) {
+    define('MUI_BUILD_VARIANT', 'pro');
+}
+
 $mui_autoload = MUI_PLUGIN_PATH . 'vendor/autoload.php';
 if (file_exists($mui_autoload)) {
     require_once $mui_autoload;
@@ -31,15 +35,23 @@ require_once MUI_PLUGIN_PATH . 'includes/class-frontmatter-parser.php';
 require_once MUI_PLUGIN_PATH . 'includes/class-markdown-converter.php';
 require_once MUI_PLUGIN_PATH . 'includes/class-meta-validator.php';
 require_once MUI_PLUGIN_PATH . 'includes/class-meta-persister.php';
-require_once MUI_PLUGIN_PATH . 'includes/class-pro-meta-validator.php';
-require_once MUI_PLUGIN_PATH . 'includes/class-pro-meta-persister.php';
-require_once MUI_PLUGIN_PATH . 'includes/class-pro-batch-importer.php';
 require_once MUI_PLUGIN_PATH . 'includes/class-validator.php';
 require_once MUI_PLUGIN_PATH . 'includes/class-post-mapper.php';
 require_once MUI_PLUGIN_PATH . 'includes/class-media-resolver.php';
 require_once MUI_PLUGIN_PATH . 'includes/class-importer.php';
 require_once MUI_PLUGIN_PATH . 'includes/class-admin-request.php';
 require_once MUI_PLUGIN_PATH . 'includes/class-admin-page.php';
+
+if (mui_is_pro_build()) {
+    require_once MUI_PLUGIN_PATH . 'includes/class-pro-meta-validator.php';
+    require_once MUI_PLUGIN_PATH . 'includes/class-pro-meta-persister.php';
+    require_once MUI_PLUGIN_PATH . 'includes/class-pro-batch-importer.php';
+}
+
+function mui_is_pro_build(): bool
+{
+    return MUI_BUILD_VARIANT === 'pro';
+}
 
 function mui_get_whitelist(): array
 {
@@ -109,15 +121,21 @@ function mui_bootstrap(): void
         return;
     }
 
+    $meta_validator = mui_is_pro_build() ? new MUI_Pro_Meta_Validator() : new MUI_Meta_Validator();
+    $meta_persister = mui_is_pro_build() ? new MUI_Pro_Meta_Persister() : new MUI_Meta_Persister();
+
     $importer = new MUI_Importer(
         new MUI_Frontmatter_Parser(),
         new MUI_Markdown_Converter(),
-        new MUI_Validator(),
+        new MUI_Validator($meta_validator),
         new MUI_Post_Mapper(),
-        mui_get_whitelist()
+        mui_get_whitelist(),
+        null,
+        $meta_persister
     );
+    $batch_importer = mui_is_pro_build() ? new MUI_Pro_Batch_Importer($importer) : null;
 
-    $admin_page = new MUI_Admin_Page($importer);
+    $admin_page = new MUI_Admin_Page($importer, $batch_importer);
     $admin_page->register();
 }
 
