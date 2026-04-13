@@ -50,7 +50,7 @@ pro/
 ### 4.1 `MUI_Meta_Validator`
 役割:
 - frontmatter 内の `meta` を検証し、正規化済みデータへ変換する
-- 許可された `meta_key` と許可された型だけを通す
+- 正規化できる `meta_key` と許可された型だけを通す
 - Dry Run と本実行で共通利用する
 
 入出力:
@@ -154,7 +154,7 @@ public function __construct(
 役割:
 - `meta` が配列か確認する
 - key を `sanitize_key()` で正規化する
-- ホワイトリスト外 key を例外にする
+- 正規化後に空になる key を例外にする
 - 値型を `string | int | float | bool | string[]` に制限する
 - `string[]` は一次元・空文字なし・各要素文字列に正規化する
 
@@ -179,35 +179,16 @@ array(
 - 指定済み key は毎回上書きする
 - 同一 key の複数行保存は第一期では行わない
 
-## 6. ホワイトリスト設計
-
-現状:
-```php
-array(
-  'post_types' => array(...),
-  'taxonomies' => array(...),
-)
-```
-
-拡張後:
-```php
-array(
-  'post_types' => array(...),
-  'taxonomies' => array(...),
-  'meta_keys' => array(
-    'post' => array('subtitle', 'reading_time', 'is_featured', 'related_codes'),
-  ),
-)
-```
+## 6. Meta Key 設計
 
 方針:
-- `meta_keys` は post type ごとのホワイトリストにする
-- 同じ key でも post type により許可可否を変えられるようにする
-- フィルターフックは既存の `mui_whitelist` を拡張して使う
+- Pro 版の `meta` は post type ごとの key 制限を持たない
+- key 名は `sanitize_key()` の結果をそのまま保存キーとして使う
+- `post_types` と `taxonomies` の whitelist は従来どおり維持する
 
 理由:
-- `meta` は taxonomy より投稿タイプ依存が強い
-- 将来 UI を持たせる場合もこの形の方が移行しやすい
+- Pro 版では運用者が任意の custom field を frontmatter からそのまま渡したい要求が強い
+- key 制限をなくしても、値型制限と WordPress 標準の key 正規化で最低限の境界は維持できる
 
 ## 7. バッチ処理との接続
 
@@ -242,21 +223,20 @@ preview 追加例:
 ```
 
 ## 9. 実装順
-1. `whitelist` 構造を `meta_keys` 対応に拡張する
-2. `MUI_Meta_Validator` と無料版既定実装を追加する
-3. `MUI_Validator` を `meta` 委譲型へ変更する
-4. `MUI_Post_Mapper` の返却へ `meta` を追加する
-5. `MUI_Meta_Persister` と無料版 no-op 実装を追加する
-6. `MUI_Importer` へ `meta_persister` 注入と preview 反映を追加する
-7. `pro/` 側に `MUI_Pro_Meta_Validator` と `MUI_Pro_Meta_Persister` を追加する
-8. その後に `MUI_Pro_Batch_Importer` を追加する
+1. `MUI_Meta_Validator` と無料版既定実装を追加する
+2. `MUI_Validator` を `meta` 委譲型へ変更する
+3. `MUI_Post_Mapper` の返却へ `meta` を追加する
+4. `MUI_Meta_Persister` と無料版 no-op 実装を追加する
+5. `MUI_Importer` へ `meta_persister` 注入と preview 反映を追加する
+6. `pro/` 側に `MUI_Pro_Meta_Validator` と `MUI_Pro_Meta_Persister` を追加する
+7. その後に `MUI_Pro_Batch_Importer` を追加する
 
 `meta` を先に入れてから batch を載せる理由は、単体 import のデータ契約を先に固定した方が batch 側の集約設計がぶれないためです。
 
 ## 10. テスト方針
 
 追加対象:
-- `meta` 未許可 key を弾くテスト
+- 任意の `meta` key が保存できるテスト
 - `meta` の許可型だけ通るテスト
 - `string[]` が単一 meta 値として渡るテスト
 - Dry Run で `meta` preview が出るテスト

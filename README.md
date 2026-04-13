@@ -94,6 +94,9 @@ A: This plugin searches for images located in the **same directory as the upload
 **Q: Does it support custom fields (ACF etc.)?**  
 A: The current release focuses on standard post fields and taxonomies. Custom field support is not available at this time.
 
+**Q: How do I write a custom field like `lang=ja` in Pro?**  
+A: In Pro, use the `meta` object in frontmatter, for example `meta: { lang: "ja" }`. Pro currently accepts any sanitizable meta key, while value types are limited to `string`, `int`, `float`, `bool`, and `string[]`.
+
 **Q: Can I repeatedly update a post while keeping it as a draft?**  
 A: Yes. Keep the `status` as `draft` in your YAML frontmatter, and you can re-import and update the content as many times as you like before publishing.
 

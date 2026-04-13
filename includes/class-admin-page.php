@@ -486,6 +486,9 @@ final class MUI_Admin_Page
         $featured_image = isset($preview['featured_image']) && is_array($preview['featured_image'])
             ? $preview['featured_image']
             : array();
+        $meta = isset($preview['meta']) && is_array($preview['meta'])
+            ? $preview['meta']
+            : array();
         $this->render_admin_notice($summary_message, $summary_type);
         ?>
         <?php if (!empty($preview)) : ?>
@@ -562,6 +565,12 @@ final class MUI_Admin_Page
                                 <tr>
                                     <th><?php echo esc_html__('Featured image', 'markdown-upload-importer'); ?></th>
                                     <td><pre><?php echo esc_html(wp_json_encode($featured_image, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre></td>
+                                </tr>
+                            <?php endif; ?>
+                            <?php if (!empty($meta)) : ?>
+                                <tr>
+                                    <th><?php echo esc_html__('Custom fields', 'markdown-upload-importer'); ?></th>
+                                    <td><pre><?php echo esc_html(wp_json_encode($meta, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre></td>
                                 </tr>
                             <?php endif; ?>
                         </tbody>

@@ -4,7 +4,7 @@ Tags: markdown, import, importer, yaml, frontmatter
 Requires at least: 5.6
 Tested up to: 6.9
 Requires PHP: 8.0
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -129,13 +129,15 @@ This plugin is intentionally focused on importing a single Markdown file at a ti
 
 == Changelog ==
 
+= 1.3.0 =
+
+* Split free and Pro distribution readmes so package metadata stays edition-specific.
+
 = 1.2.0 =
 * Allow importing Markdown files without YAML frontmatter by deriving defaults from the filename and first H1
 * Reuse an existing same-named Markdown attachment instead of creating another duplicate upload when re-importing
 
 = 1.1.0 =
-* Added batch import execution for multiple Markdown files from the admin UI
-* Added Pro-oriented custom field import foundations with validated `meta` handling
 * Changed Dry Run from a checkbox option to a dedicated action button
 
 = 1.0.2 =

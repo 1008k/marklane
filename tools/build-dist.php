@@ -268,8 +268,9 @@ function build_distribution_variant(string $root, string $slug, array $variant):
         'markdown-upload-importer.php',
         'composer.json',
         'composer.lock',
-        'readme.txt',
     );
+
+    $variant_readme = $variant['name'] === 'pro' ? 'readme-pro.txt' : 'readme.txt';
 
     $directories_to_copy = array(
         'includes',
@@ -283,6 +284,11 @@ function build_distribution_variant(string $root, string $slug, array $variant):
             $variant['dist_dir'] . DIRECTORY_SEPARATOR . $relative_path
         );
     }
+
+    copy_file(
+        $root . DIRECTORY_SEPARATOR . $variant_readme,
+        $variant['dist_dir'] . DIRECTORY_SEPARATOR . 'readme.txt'
+    );
 
     foreach ($directories_to_copy as $relative_path) {
         if (!is_dir($root . DIRECTORY_SEPARATOR . $relative_path)) {

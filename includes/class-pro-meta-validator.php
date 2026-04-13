@@ -22,10 +22,6 @@ class MUI_Pro_Meta_Validator extends MUI_Meta_Validator
             throw new RuntimeException(__('`meta` must be an associative array.', 'markdown-upload-importer'));
         }
 
-        $post_type = array_key_exists('postType', $frontmatter)
-            ? sanitize_key((string) $frontmatter['postType'])
-            : 'post';
-        $allowed_keys = $this->get_allowed_meta_keys($whitelist, $post_type);
         $normalized = array();
 
         foreach ($frontmatter['meta'] as $raw_key => $raw_value) {
@@ -34,46 +30,10 @@ class MUI_Pro_Meta_Validator extends MUI_Meta_Validator
                 throw new RuntimeException(__('`meta` contains an invalid key.', 'markdown-upload-importer'));
             }
 
-            if (!in_array($meta_key, $allowed_keys, true)) {
-                throw new RuntimeException(
-                    sprintf(__('`meta.%s` is not allowed.', 'markdown-upload-importer'), $meta_key)
-                );
-            }
-
             $normalized[$meta_key] = $this->normalize_meta_value($meta_key, $raw_value);
         }
 
         return $normalized;
-    }
-
-    /**
-     * @param array<string, mixed> $whitelist
-     * @return array<int, string>
-     */
-    private function get_allowed_meta_keys(array $whitelist, string $post_type): array
-    {
-        if (
-            !isset($whitelist['meta_keys'])
-            || !is_array($whitelist['meta_keys'])
-            || !isset($whitelist['meta_keys'][$post_type])
-            || !is_array($whitelist['meta_keys'][$post_type])
-        ) {
-            return array();
-        }
-
-        $keys = array();
-        foreach ($whitelist['meta_keys'][$post_type] as $meta_key) {
-            if (!is_string($meta_key)) {
-                continue;
-            }
-
-            $normalized = sanitize_key($meta_key);
-            if ($normalized !== '') {
-                $keys[] = $normalized;
-            }
-        }
-
-        return array_values(array_unique($keys));
     }
 
     /**

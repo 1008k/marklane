@@ -331,27 +331,27 @@ final class ValidatorTest extends TestCase
         );
     }
 
-    public function test_pro_meta_validator_rejects_unauthorized_key(): void
+    public function test_pro_meta_validator_accepts_arbitrary_sanitizable_key(): void
     {
         $validator = new MUI_Pro_Meta_Validator();
         $logger = new MUI_Logger();
 
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('`meta.secret_key` is not allowed.');
-
-        $validator->validate(
+        $meta = $validator->validate(
             array(
                 'postType' => 'post',
                 'meta' => array(
                     'secret_key' => 'value',
                 ),
             ),
-            array(
-                'meta_keys' => array(
-                    'post' => array('subtitle'),
-                ),
-            ),
+            array(),
             $logger
+        );
+
+        self::assertSame(
+            array(
+                'secret_key' => 'value',
+            ),
+            $meta
         );
     }
 
@@ -372,12 +372,32 @@ final class ValidatorTest extends TestCase
                     ),
                 ),
             ),
+            array(),
+            $logger
+        );
+    }
+
+    public function test_pro_meta_validator_accepts_lang_without_whitelist(): void
+    {
+        $validator = new MUI_Pro_Meta_Validator();
+        $logger = new MUI_Logger();
+
+        $meta = $validator->validate(
             array(
-                'meta_keys' => array(
-                    'post' => array('related_codes'),
+                'postType' => 'post',
+                'meta' => array(
+                    'lang' => 'ja',
                 ),
             ),
+            array(),
             $logger
+        );
+
+        self::assertSame(
+            array(
+                'lang' => 'ja',
+            ),
+            $meta
         );
     }
 }

@@ -327,14 +327,7 @@ final class ImporterTest extends ImporterTestCase
 
         $result = $this->createImporter(
             new MUI_Pro_Meta_Validator(),
-            null,
-            array(
-                'post_types' => array('post'),
-                'taxonomies' => array('category', 'post_tag'),
-                'meta_keys' => array(
-                    'post' => array('subtitle', 'related_codes'),
-                ),
-            )
+            null
         )->process(
             array(
                 'name' => 'sample-post.md',
@@ -446,14 +439,7 @@ final class ImporterTest extends ImporterTestCase
 
         $result = $this->createImporter(
             new MUI_Pro_Meta_Validator(),
-            new MUI_Pro_Meta_Persister(),
-            array(
-                'post_types' => array('post'),
-                'taxonomies' => array('category', 'post_tag'),
-                'meta_keys' => array(
-                    'post' => array('subtitle', 'related_codes'),
-                ),
-            )
+            new MUI_Pro_Meta_Persister()
         )->process(
             array(
                 'name' => 'sample-post.md',
@@ -470,5 +456,107 @@ final class ImporterTest extends ImporterTestCase
         self::assertTrue($result['success']);
         self::assertSame('Short summary', $GLOBALS['mui_test_post_meta'][21]['subtitle']);
         self::assertSame(array('A-1', 'B-2'), $GLOBALS['mui_test_post_meta'][21]['related_codes']);
+    }
+
+    public function test_pro_meta_lang_is_included_in_preview_and_saved(): void
+    {
+        file_put_contents(
+            $this->markdownPath,
+            <<<MD
+            ---
+            title: Sample Post
+            slug: sample-post
+            category:
+              - plugin
+            postType: post
+            meta:
+              lang: ja
+            ---
+            # Heading
+            Body
+            MD
+        );
+
+        $dry_run_result = $this->createImporter(
+            new MUI_Pro_Meta_Validator(),
+            null
+        )->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => true,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($dry_run_result['success']);
+        self::assertSame(
+            array(
+                'lang' => 'ja',
+            ),
+            $dry_run_result['preview']['meta']
+        );
+
+        $save_result = $this->createImporter(
+            new MUI_Pro_Meta_Validator(),
+            new MUI_Pro_Meta_Persister()
+        )->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => false,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($save_result['success']);
+        self::assertSame('ja', $GLOBALS['mui_test_post_meta'][21]['lang']);
+    }
+
+    public function test_pro_meta_arbitrary_key_is_saved_without_whitelist(): void
+    {
+        file_put_contents(
+            $this->markdownPath,
+            <<<MD
+            ---
+            title: Sample Post
+            slug: sample-post
+            category:
+              - plugin
+            postType: post
+            meta:
+              custom_flag: enabled
+            ---
+            # Heading
+            Body
+            MD
+        );
+
+        $result = $this->createImporter(
+            new MUI_Pro_Meta_Validator(),
+            new MUI_Pro_Meta_Persister()
+        )->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => false,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame('enabled', $GLOBALS['mui_test_post_meta'][21]['custom_flag']);
     }
 }
