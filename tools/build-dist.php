@@ -154,10 +154,47 @@ function should_skip_distribution_path(string $relative_path, array $skip_prefix
         return true;
     }
 
+    if (should_skip_vendor_support_path($relative_path)) {
+        return true;
+    }
+
     foreach ($skip_prefixes as $prefix) {
         if (str_starts_with($relative_path, $prefix)) {
             return true;
         }
+    }
+
+    return false;
+}
+
+function should_skip_vendor_support_path(string $relative_path): bool
+{
+    if (!str_starts_with($relative_path, 'vendor/')) {
+        return false;
+    }
+
+    $normalized_path = str_replace('\\', '/', $relative_path);
+    $segments = explode('/', $normalized_path);
+
+    foreach ($segments as $segment) {
+        if (in_array($segment, array('test', 'tests', 'doc', 'docs', 'example', 'examples', 'benchmark', 'benchmarks', '.github'), true)) {
+            return true;
+        }
+    }
+
+    $basename = basename($normalized_path);
+    $lower_basename = strtolower($basename);
+
+    if (in_array($lower_basename, array('composer.json', '.editorconfig', '.gitattributes', '.gitignore', 'makefile'), true)) {
+        return true;
+    }
+
+    if (str_starts_with($lower_basename, 'phpunit.xml')) {
+        return true;
+    }
+
+    if (pathinfo($lower_basename, PATHINFO_EXTENSION) === 'md') {
+        return true;
     }
 
     return false;
@@ -262,6 +299,10 @@ function build_distribution_variant(string $root, string $slug, array $variant):
 {
     recreate_directory($variant['dist_dir']);
     delete_file_if_exists($variant['zip_path']);
+    $distribution_skip_prefixes = array_merge(
+        $variant['skip_prefixes'],
+        load_distribution_dev_skip_prefixes($root . DIRECTORY_SEPARATOR . 'vendor')
+    );
 
     $files_to_copy = array(
         'LICENSE',
@@ -299,7 +340,7 @@ function build_distribution_variant(string $root, string $slug, array $variant):
             $root . DIRECTORY_SEPARATOR . $relative_path,
             $variant['dist_dir'] . DIRECTORY_SEPARATOR . $relative_path,
             $relative_path,
-            $variant['skip_prefixes']
+            $distribution_skip_prefixes
         );
     }
 
@@ -310,6 +351,11 @@ function build_distribution_variant(string $root, string $slug, array $variant):
 
     rewrite_distribution_autoloader(
         $root . DIRECTORY_SEPARATOR . 'vendor',
+        $variant['dist_dir'] . DIRECTORY_SEPARATOR . 'vendor'
+    );
+
+    prune_distribution_dev_packages(
+        $root . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'composer' . DIRECTORY_SEPARATOR . 'installed.php',
         $variant['dist_dir'] . DIRECTORY_SEPARATOR . 'vendor'
     );
 
@@ -344,7 +390,8 @@ function rewrite_distribution_autoloader(string $source_vendor_dir, string $dist
         $dist_composer_dir . DIRECTORY_SEPARATOR . 'autoload_files.php',
         build_distribution_autoload_files_php(
             load_composer_map($source_composer_dir . DIRECTORY_SEPARATOR . 'autoload_files.php'),
-            $source_vendor_dir
+            $source_vendor_dir,
+            $dist_vendor_dir
         )
     );
 
@@ -352,7 +399,8 @@ function rewrite_distribution_autoloader(string $source_vendor_dir, string $dist
         $dist_composer_dir . DIRECTORY_SEPARATOR . 'autoload_psr4.php',
         build_distribution_autoload_psr4_php(
             load_composer_map($source_composer_dir . DIRECTORY_SEPARATOR . 'autoload_psr4.php'),
-            $source_vendor_dir
+            $source_vendor_dir,
+            $dist_vendor_dir
         )
     );
 
@@ -360,7 +408,8 @@ function rewrite_distribution_autoloader(string $source_vendor_dir, string $dist
         $dist_composer_dir . DIRECTORY_SEPARATOR . 'autoload_classmap.php',
         build_distribution_autoload_classmap_php(
             load_composer_map($source_composer_dir . DIRECTORY_SEPARATOR . 'autoload_classmap.php'),
-            $source_vendor_dir
+            $source_vendor_dir,
+            $dist_vendor_dir
         )
     );
 
@@ -408,12 +457,12 @@ function load_composer_map(string $file_path): array
 /**
  * @param array<string, string> $map
  */
-function build_distribution_autoload_files_php(array $map, string $source_vendor_dir): string
+function build_distribution_autoload_files_php(array $map, string $source_vendor_dir, string $dist_vendor_dir): string
 {
     $entries = array();
 
     foreach ($map as $identifier => $path) {
-        if (!is_string($path) || !file_exists($path)) {
+        if (!is_string($path) || !file_exists($path) || !distribution_path_exists($path, $source_vendor_dir, $dist_vendor_dir)) {
             continue;
         }
 
@@ -426,7 +475,7 @@ function build_distribution_autoload_files_php(array $map, string $source_vendor
 /**
  * @param array<string, array<int, string>> $map
  */
-function build_distribution_autoload_psr4_php(array $map, string $source_vendor_dir): string
+function build_distribution_autoload_psr4_php(array $map, string $source_vendor_dir, string $dist_vendor_dir): string
 {
     $entries = array();
 
@@ -437,7 +486,7 @@ function build_distribution_autoload_psr4_php(array $map, string $source_vendor_
 
         $valid_paths = array();
         foreach ($paths as $path) {
-            if (!is_string($path) || !file_exists($path)) {
+            if (!is_string($path) || !file_exists($path) || !distribution_path_exists($path, $source_vendor_dir, $dist_vendor_dir)) {
                 continue;
             }
 
@@ -457,13 +506,13 @@ function build_distribution_autoload_psr4_php(array $map, string $source_vendor_
 /**
  * @param array<string, string> $map
  */
-function build_distribution_autoload_classmap_php(array $map, string $source_vendor_dir): string
+function build_distribution_autoload_classmap_php(array $map, string $source_vendor_dir, string $dist_vendor_dir): string
 {
     $source_base_dir = dirname($source_vendor_dir);
     $entries = array();
 
     foreach ($map as $class => $path) {
-        if (!is_string($path) || !file_exists($path)) {
+        if (!is_string($path) || !file_exists($path) || !distribution_path_exists($path, $source_vendor_dir, $dist_vendor_dir)) {
             continue;
         }
 
@@ -471,6 +520,19 @@ function build_distribution_autoload_classmap_php(array $map, string $source_ven
     }
 
     return render_php_map_file('autoload_classmap.php', $entries, false);
+}
+
+function distribution_path_exists(string $source_path, string $source_vendor_dir, string $dist_vendor_dir): bool
+{
+    $normalized_source_path = str_replace('\\', '/', $source_path);
+    $normalized_source_vendor_dir = str_replace('\\', '/', $source_vendor_dir);
+
+    if (str_starts_with($normalized_source_path, $normalized_source_vendor_dir)) {
+        $relative_path = substr($normalized_source_path, strlen($normalized_source_vendor_dir));
+        return file_exists($dist_vendor_dir . str_replace('/', DIRECTORY_SEPARATOR, $relative_path));
+    }
+
+    return file_exists($source_path);
 }
 
 function build_distribution_vendor_autoload_php(): string
@@ -634,6 +696,10 @@ function rewrite_distribution_installed_metadata(string $source_composer_dir, st
             continue;
         }
 
+        if (!empty($metadata['dev_requirement'])) {
+            continue;
+        }
+
         $install_path = $metadata['install_path'] ?? null;
         if (!is_string($install_path) || !is_dir($install_path)) {
             continue;
@@ -667,6 +733,10 @@ function rewrite_distribution_installed_metadata(string $source_composer_dir, st
             continue;
         }
 
+        if (!empty($package['dev_requirement'])) {
+            continue;
+        }
+
         $install_path = $package['install-path'] ?? null;
         if (!is_string($install_path)) {
             continue;
@@ -686,6 +756,83 @@ function rewrite_distribution_installed_metadata(string $source_composer_dir, st
         $dist_vendor_dir . DIRECTORY_SEPARATOR . 'composer' . DIRECTORY_SEPARATOR . 'installed.json',
         json_encode($source_installed_json, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n"
     );
+}
+
+/**
+ * @return array<int, string>
+ */
+function load_distribution_dev_skip_prefixes(string $source_vendor_dir): array
+{
+    $installed_php_path = $source_vendor_dir . DIRECTORY_SEPARATOR . 'composer' . DIRECTORY_SEPARATOR . 'installed.php';
+    if (!file_exists($installed_php_path)) {
+        return array();
+    }
+
+    $installed_php = require $installed_php_path;
+    if (!is_array($installed_php) || !isset($installed_php['versions']) || !is_array($installed_php['versions'])) {
+        return array();
+    }
+
+    $skip_prefixes = array();
+    foreach ($installed_php['versions'] as $package => $metadata) {
+        if (!is_array($metadata) || empty($metadata['dev_requirement'])) {
+            continue;
+        }
+
+        $install_path = $metadata['install_path'] ?? null;
+        if (!is_string($install_path) || $install_path === '') {
+            continue;
+        }
+
+        $resolved_install_path = realpath($install_path);
+        if ($resolved_install_path === false) {
+            continue;
+        }
+
+        $normalized_install_path = str_replace('\\', '/', $resolved_install_path);
+        $normalized_vendor_dir = str_replace('\\', '/', realpath($source_vendor_dir) ?: $source_vendor_dir);
+        if (!str_starts_with($normalized_install_path, $normalized_vendor_dir)) {
+            continue;
+        }
+
+        $relative_path = trim(substr($normalized_install_path, strlen($normalized_vendor_dir)), '/');
+        if ($relative_path === '' || $relative_path === 'composer') {
+            continue;
+        }
+
+        $skip_prefixes[] = 'vendor/' . $relative_path;
+    }
+
+    return array_values(array_unique($skip_prefixes));
+}
+
+function prune_distribution_dev_packages(string $installed_php_path, string $dist_vendor_dir): void
+{
+    if (!file_exists($installed_php_path)) {
+        return;
+    }
+
+    $installed_php = require $installed_php_path;
+    if (!is_array($installed_php) || !isset($installed_php['versions']) || !is_array($installed_php['versions'])) {
+        return;
+    }
+
+    foreach ($installed_php['versions'] as $package => $metadata) {
+        if (!is_array($metadata) || empty($metadata['dev_requirement']) || !is_string($package)) {
+            continue;
+        }
+
+        if (!str_contains($package, '/')) {
+            continue;
+        }
+
+        $package_dir = $dist_vendor_dir . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $package);
+        if (!is_dir($package_dir)) {
+            continue;
+        }
+
+        delete_directory($package_dir);
+    }
 }
 
 function write_php_file(string $file_path, string $contents): void
