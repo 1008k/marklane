@@ -89,12 +89,20 @@ final class MUI_Importer
             );
             $source_hash = hash('sha256', $parsed['normalized_source']);
             $frontmatter = $this->validator->validate($parsed['frontmatter'], $this->whitelist, $logger);
-            $existing_post = $this->find_existing_post(
-                (string) $frontmatter['slug'],
-                (string) $frontmatter['postType'],
-                (string) $frontmatter['lang']
-            );
-            $mapping = $this->mapper->map($frontmatter, $status_mode, $date_mode, $existing_post);
+            $date_context_post = null;
+            if ($date_mode === 'keep_existing') {
+                try {
+                    $date_context_post = $this->find_existing_post(
+                        (string) $frontmatter['slug'],
+                        (string) $frontmatter['postType'],
+                        (string) $frontmatter['lang']
+                    );
+                } catch (RuntimeException $exception) {
+                    $date_context_post = null;
+                }
+            }
+
+            $mapping = $this->mapper->map($frontmatter, $status_mode, $date_mode, $date_context_post);
 
             if (!post_type_exists($mapping['post']['post_type'])) {
                 throw new RuntimeException(
@@ -108,6 +116,11 @@ final class MUI_Importer
                 (string) $frontmatter['lang'],
                 $frontmatter['translations'],
                 $logger
+            );
+            $existing_post = $this->find_existing_post(
+                $mapping['post']['post_name'],
+                $mapping['post']['post_type'],
+                (string) $frontmatter['lang']
             );
             if ($existing_post instanceof WP_Post && !$allow_update) {
                 $initial_preview = $this->build_preview(

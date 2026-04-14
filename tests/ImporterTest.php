@@ -469,6 +469,7 @@ final class ImporterTest extends ImporterTestCase
             category:
               - plugin
             postType: post
+            lang: ja
             meta:
               lang: ja
             ---
@@ -532,6 +533,7 @@ final class ImporterTest extends ImporterTestCase
             category:
               - plugin
             postType: post
+            lang: ja
             meta:
               custom_flag: enabled
             ---
