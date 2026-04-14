@@ -95,10 +95,10 @@ function mui_allow_markdown_in_multisite_upload_filetypes($filetypes): string
 
 /**
  * @param array<string, mixed> $data
- * @param array<string, string>|null $mimes
+ * @param array<string, string>|false|null $mimes
  * @return array<string, mixed>
  */
-function mui_fix_markdown_filetype(array $data, string $file, string $filename, ?array $mimes = null): array
+function mui_fix_markdown_filetype(array $data, string $file, string $filename, $mimes = null): array
 {
     if (strtolower((string) pathinfo($filename, PATHINFO_EXTENSION)) !== 'md') {
         return $data;

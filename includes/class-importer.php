@@ -97,10 +97,11 @@ final class MUI_Importer
                 );
             }
 
-            $this->assert_polylang_configuration(
+            $polylang_available = $this->assert_polylang_configuration(
                 (string) $mapping['post']['post_type'],
                 (string) $frontmatter['lang'],
-                $frontmatter['translations']
+                $frontmatter['translations'],
+                $logger
             );
             $existing_post = $this->find_existing_post(
                 $mapping['post']['post_name'],
@@ -286,7 +287,9 @@ final class MUI_Importer
             );
 
             $new_post_id = $this->save_post($mapping, $resolved_terms, $attachment_id, $source_hash, $existing_post);
-            $this->sync_polylang_translations($new_post_id, $mapping['post']['post_type'], $frontmatter, $logger);
+            if ($polylang_available) {
+                $this->sync_polylang_translations($new_post_id, $mapping['post']['post_type'], $frontmatter, $logger);
+            }
 
             $logger->success($existing_post instanceof WP_Post
                 ? __('Existing post updated.', 'markdown-upload-importer')
@@ -801,18 +804,16 @@ final class MUI_Importer
     /**
      * @param array<string, string> $translations
      */
-    private function assert_polylang_configuration(string $post_type, string $language, array $translations): void
+    private function assert_polylang_configuration(string $post_type, string $language, array $translations, MUI_Logger $logger): bool
     {
         if ($language === '' && empty($translations)) {
-            return;
+            return false;
         }
 
-        if (
-            !function_exists('pll_set_post_language')
-            || !function_exists('pll_get_post_language')
-            || !function_exists('pll_save_post_translations')
-        ) {
-            throw new RuntimeException(__('Polylang is required when `lang` or `translations` is provided.', 'markdown-upload-importer'));
+        if (!$this->is_polylang_available()) {
+            $logger->warning(__('Polylang is not active. `lang` and `translations` were ignored.', 'markdown-upload-importer'));
+
+            return false;
         }
 
         if (function_exists('pll_is_translated_post_type') && !pll_is_translated_post_type($post_type)) {
@@ -824,12 +825,12 @@ final class MUI_Importer
         }
 
         if (!function_exists('pll_languages_list')) {
-            return;
+            return true;
         }
 
         $languages = pll_languages_list(array('fields' => 'slug'));
         if (!is_array($languages) || empty($languages)) {
-            return;
+            return true;
         }
 
         if ($language !== '' && !in_array($language, $languages, true)) {
@@ -849,12 +850,25 @@ final class MUI_Importer
                 );
             }
         }
+
+        return true;
     }
 
     private function should_use_polylang_for_post_type(string $post_type): bool
     {
-        return function_exists('pll_get_post_language')
+        return $this->is_polylang_available()
             && (!function_exists('pll_is_translated_post_type') || pll_is_translated_post_type($post_type));
+    }
+
+    private function is_polylang_available(): bool
+    {
+        if (array_key_exists('mui_test_polylang_available', $GLOBALS) && $GLOBALS['mui_test_polylang_available'] === false) {
+            return false;
+        }
+
+        return function_exists('pll_set_post_language')
+            && function_exists('pll_get_post_language')
+            && function_exists('pll_save_post_translations');
     }
 
     /**

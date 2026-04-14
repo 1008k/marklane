@@ -559,4 +559,46 @@ final class ImporterTest extends ImporterTestCase
         self::assertTrue($result['success']);
         self::assertSame('enabled', $GLOBALS['mui_test_post_meta'][21]['custom_flag']);
     }
+
+    public function test_import_continues_with_warning_when_polylang_is_not_active(): void
+    {
+        $GLOBALS['mui_test_polylang_available'] = false;
+        file_put_contents(
+            $this->markdownPath,
+            <<<MD
+            ---
+            title: No Polylang Post
+            slug: no-polylang-post
+            category:
+              - plugin
+            postType: post
+            lang: ja
+            translations:
+              en: no-polylang-post-en
+            ---
+            # Heading
+            Body
+            MD
+        );
+
+        $result = $this->createImporter()->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => false,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame('create', $result['action']);
+        self::assertSame('warning', $result['logs'][0]['level']);
+        self::assertSame('Polylang is not active. `lang` and `translations` were ignored.', $result['logs'][0]['message']);
+        self::assertSame('ja', $result['preview']['lang']);
+        self::assertSame(array(), $GLOBALS['mui_test_polylang_translations']);
+    }
 }

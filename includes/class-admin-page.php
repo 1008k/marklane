@@ -410,7 +410,19 @@ final class MUI_Admin_Page
                         body: formData,
                         credentials: 'same-origin',
                     });
-                    const payload = await response.json();
+                    const responseText = await response.text();
+                    let payload = null;
+
+                    try {
+                        payload = JSON.parse(responseText);
+                    } catch (parseError) {
+                        const strippedResponse = responseText
+                            .replace(/<[^>]+>/g, ' ')
+                            .replace(/\s+/g, ' ')
+                            .trim();
+                        const fallbackMessage = strippedResponse || i18n.requestFailed;
+                        throw new Error(fallbackMessage);
+                    }
 
                     if (!response.ok || !payload || !payload.success || !payload.data || !payload.data.html) {
                         throw new Error((payload && payload.data && payload.data.message) || i18n.requestFailed);
@@ -431,7 +443,10 @@ final class MUI_Admin_Page
 
     public function handle_ajax_import(): void
     {
+        ob_start();
+
         if (!$this->current_user_can_import()) {
+            ob_end_clean();
             wp_send_json_error(
                 array(
                     'message' => __('You do not have permission to run the import.', 'markdown-upload-importer'),
@@ -442,6 +457,7 @@ final class MUI_Admin_Page
 
         $request = new MUI_Admin_Request();
         if (!$request->is_import_submission()) {
+            ob_end_clean();
             wp_send_json_error(
                 array(
                     'message' => __('Invalid import request.', 'markdown-upload-importer'),
@@ -450,15 +466,46 @@ final class MUI_Admin_Page
             );
         }
 
-        check_ajax_referer('mui_import_markdown', 'mui_nonce');
+        try {
+            check_ajax_referer('mui_import_markdown', 'mui_nonce');
 
-        $result = $this->process_import_request($request);
+            $result = $this->process_import_request($request);
+            $html = $this->render_results_markup($result);
+            $unexpected_output = trim((string) ob_get_clean());
 
-        wp_send_json_success(
-            array(
-                'html' => $this->render_results_markup($result),
-            )
-        );
+            if ($unexpected_output !== '') {
+                $html = $this->render_results_markup(
+                    array(
+                        'success' => false,
+                        'action' => 'error',
+                        'dry_run' => !empty($result['dry_run']),
+                        'post_id' => 0,
+                        'attachment_id' => 0,
+                        'preview' => array(),
+                        'logs' => array(
+                            array(
+                                'level' => 'error',
+                                'message' => $this->build_unexpected_output_message($unexpected_output),
+                            ),
+                        ),
+                    )
+                );
+            }
+
+            wp_send_json_success(
+                array(
+                    'html' => $html,
+                )
+            );
+        } catch (Throwable $throwable) {
+            ob_end_clean();
+            wp_send_json_error(
+                array(
+                    'message' => sanitize_text_field($throwable->getMessage()),
+                ),
+                500
+            );
+        }
     }
 
     /**
@@ -1199,5 +1246,25 @@ final class MUI_Admin_Page
         }
 
         return implode("\n", $lines);
+    }
+
+    private function build_unexpected_output_message(string $unexpected_output): string
+    {
+        $normalized = wp_strip_all_tags($unexpected_output);
+        $normalized = preg_replace('/\s+/', ' ', $normalized);
+        $normalized = is_string($normalized) ? trim($normalized) : '';
+
+        if ($normalized === '') {
+            return __('The server returned unexpected output during import.', 'markdown-upload-importer');
+        }
+
+        if (function_exists('mb_substr')) {
+            $normalized = mb_substr($normalized, 0, 300);
+        } else {
+            $normalized = substr($normalized, 0, 300);
+        }
+
+        /* translators: %s: sanitized unexpected server output snippet. */
+        return sprintf(__('The server returned unexpected output during import: %s', 'markdown-upload-importer'), $normalized);
     }
 }

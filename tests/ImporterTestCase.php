@@ -38,6 +38,7 @@ abstract class ImporterTestCase extends TestCase
         $GLOBALS['mui_test_polylang_languages'] = array('ja', 'en', 'fr');
         $GLOBALS['mui_test_polylang_post_types'] = array('post');
         $GLOBALS['mui_test_polylang_translations'] = array();
+        $GLOBALS['mui_test_polylang_available'] = true;
         $GLOBALS['mui_test_post_meta'] = array();
         $GLOBALS['mui_test_next_post_id'] = 200;
         $GLOBALS['mui_test_object_terms'] = array();
