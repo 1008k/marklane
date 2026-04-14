@@ -628,20 +628,7 @@ final class MUI_Admin_Page
 
         <?php if (!empty($result['logs']) && is_array($result['logs'])) : ?>
             <h2><?php echo esc_html__('Execution log', 'markdown-upload-importer'); ?></h2>
-            <?php foreach ($result['logs'] as $entry) : ?>
-                <?php
-                $level = isset($entry['level']) ? (string) $entry['level'] : 'info';
-                $message = isset($entry['message']) ? (string) $entry['message'] : '';
-                $this->render_admin_notice(
-                    sprintf('<strong>%s:</strong> %s', esc_html(strtoupper($level)), esc_html($message)),
-                    $this->map_log_level_to_notice_type($level),
-                    array(
-                        'additional_classes' => array('inline', 'notice-alt'),
-                        'paragraph_wrap' => true,
-                    )
-                );
-                ?>
-            <?php endforeach; ?>
+            <?php $this->render_log_entries($result['logs']); ?>
         <?php endif; ?>
         <?php
     }
@@ -700,7 +687,7 @@ final class MUI_Admin_Page
                             <?php if (!empty($entry['logs']) && is_array($entry['logs'])) : ?>
                                 <tr>
                                     <td colspan="6">
-                                        <pre><?php echo esc_html(wp_json_encode($entry['logs'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre>
+                                        <?php $this->render_log_entries($entry['logs']); ?>
                                     </td>
                                 </tr>
                             <?php endif; ?>
@@ -922,6 +909,34 @@ final class MUI_Admin_Page
         }
 
         return 'info';
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $entries
+     */
+    private function render_log_entries(array $entries): void
+    {
+        foreach ($entries as $entry) {
+            if (!is_array($entry)) {
+                continue;
+            }
+
+            $level = isset($entry['level']) ? (string) $entry['level'] : 'info';
+            $message = isset($entry['message']) ? (string) $entry['message'] : '';
+            if ($message === '') {
+                continue;
+            }
+
+            $label = ucfirst($level);
+            $this->render_admin_notice(
+                sprintf('<strong>%s:</strong> %s', esc_html($label), esc_html($message)),
+                $this->map_log_level_to_notice_type($level),
+                array(
+                    'additional_classes' => array('inline', 'notice-alt'),
+                    'paragraph_wrap' => true,
+                )
+            );
+        }
     }
 
     /**
