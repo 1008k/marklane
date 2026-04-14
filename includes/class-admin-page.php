@@ -49,6 +49,7 @@ final class MUI_Admin_Page
         $status_mode = $preferences['status_mode'];
         $date_mode = $preferences['date_mode'];
         $allow_update = $preferences['allow_update'];
+        $recover_invalid_frontmatter = $preferences['recover_invalid_frontmatter'];
         $cached_upload = $this->get_cached_upload();
         $selected_attachments = array();
 
@@ -59,6 +60,7 @@ final class MUI_Admin_Page
             $status_mode = $preferences['status_mode'];
             $date_mode = $preferences['date_mode'];
             $allow_update = $preferences['allow_update'];
+            $recover_invalid_frontmatter = $preferences['recover_invalid_frontmatter'];
             $cached_upload = $this->get_cached_upload();
             $selected_attachments = $this->get_requested_attachments($request->get_attachment_ids());
         }
@@ -223,6 +225,15 @@ final class MUI_Admin_Page
                                 <label>
                                     <input type="checkbox" name="mui_allow_update" value="1" <?php checked($allow_update); ?>>
                                     <?php echo esc_html__('Allow overwrite when an existing slug is found', 'markdown-upload-importer'); ?>
+                                </label>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><?php echo esc_html__('Recover invalid frontmatter', 'markdown-upload-importer'); ?></th>
+                            <td>
+                                <label>
+                                    <input type="checkbox" name="mui_recover_invalid_frontmatter" value="1" <?php checked($recover_invalid_frontmatter); ?>>
+                                    <?php echo esc_html__('If YAML frontmatter is invalid, ignore it and import the Markdown body as a new draft.', 'markdown-upload-importer'); ?>
                                 </label>
                             </td>
                         </tr>
@@ -745,6 +756,7 @@ final class MUI_Admin_Page
         $date_mode = $request->get_date_mode();
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in the caller before request values are read.
         $allow_update = $request->allow_update();
+        $recover_invalid_frontmatter = $request->recover_invalid_frontmatter();
         $dry_run = $request->dry_run();
 
         $this->save_form_preferences(
@@ -752,6 +764,7 @@ final class MUI_Admin_Page
                 'status_mode' => $status_mode,
                 'date_mode' => $date_mode,
                 'allow_update' => $allow_update,
+                'recover_invalid_frontmatter' => $recover_invalid_frontmatter,
             )
         );
 
@@ -763,6 +776,7 @@ final class MUI_Admin_Page
             'allow_update' => $allow_update,
             'status_mode' => $status_mode,
             'date_mode' => $date_mode,
+            'recover_invalid_frontmatter' => $recover_invalid_frontmatter,
         );
 
         if (count($uploaded_files) === 1 && $this->has_uploaded_file($uploaded_files[0])) {
@@ -830,7 +844,7 @@ final class MUI_Admin_Page
     }
 
     /**
-     * @return array{status_mode: string, date_mode: string, allow_update: bool}
+     * @return array{status_mode: string, date_mode: string, allow_update: bool, recover_invalid_frontmatter: bool}
      */
     private function get_form_preferences(): array
     {
@@ -838,6 +852,7 @@ final class MUI_Admin_Page
             'status_mode' => 'frontmatter',
             'date_mode' => 'frontmatter',
             'allow_update' => false,
+            'recover_invalid_frontmatter' => false,
         );
 
         $preferences = get_user_meta(get_current_user_id(), 'mui_form_preferences', true);
@@ -849,11 +864,12 @@ final class MUI_Admin_Page
             'status_mode' => $this->sanitize_status_mode(isset($preferences['status_mode']) ? (string) $preferences['status_mode'] : $defaults['status_mode']),
             'date_mode' => $this->sanitize_date_mode(isset($preferences['date_mode']) ? (string) $preferences['date_mode'] : $defaults['date_mode']),
             'allow_update' => !empty($preferences['allow_update']),
+            'recover_invalid_frontmatter' => !empty($preferences['recover_invalid_frontmatter']),
         );
     }
 
     /**
-     * @param array{status_mode: string, date_mode: string, allow_update: bool} $preferences
+     * @param array{status_mode: string, date_mode: string, allow_update: bool, recover_invalid_frontmatter: bool} $preferences
      */
     private function save_form_preferences(array $preferences): void
     {
@@ -864,6 +880,7 @@ final class MUI_Admin_Page
                 'status_mode' => $this->sanitize_status_mode($preferences['status_mode']),
                 'date_mode' => $this->sanitize_date_mode($preferences['date_mode']),
                 'allow_update' => !empty($preferences['allow_update']),
+                'recover_invalid_frontmatter' => !empty($preferences['recover_invalid_frontmatter']),
             )
         );
     }

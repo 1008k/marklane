@@ -41,6 +41,8 @@ Markdown Upload Importer allows you to upload Markdown files directly to WordPre
 3.  **Dry Run**: Run `Dry Run` to review the transformation results, warnings, and image resolution status.
 4.  **Save**: If everything looks correct, run `Import` to create or update the post.
 
+If you enable `Recover invalid frontmatter`, YAML syntax errors in the frontmatter are ignored and the Markdown body is imported as a new `draft` using the filename and first H1.
+
 ### Frontmatter Example
 
 ```yaml
@@ -75,7 +77,7 @@ translations:
 | `category` | | Categories | Array format. Created if missing. |
 | `tags` | | Tags | Array format. Created if missing. |
 | `taxonomies` | | Custom Taxonomies | Mapping format: `Taxonomy: [Terms]`. |
-| `featuredImage` | | Featured Image | Relative path or URL. |
+| `featuredImage` | | Featured Image | Relative path, a Media Library URL, or an external URL when FIFU is active. |
 | `excerpt` | | Excerpt | Maps to `post_excerpt`. |
 | `date` | | Post Date | ISO 8601 etc. Maps to `post_date`. |
 | `lang` | | Polylang Language | Example: `en` |
@@ -87,6 +89,12 @@ translations:
 
 **Q: What happens to existing images when I update a post?**  
 A: Body image paths are resolved and linked to existing Media Library attachments. New duplicates won't be created for images already in the library.
+
+**Q: Can `featuredImage` use an external URL?**  
+A: Yes, if [FIFU](https://wordpress.org/plugins/featured-image-from-url/) is active. Without FIFU, `featuredImage` must resolve to an existing Media Library attachment.
+
+**Q: Can I still import a file when the YAML frontmatter is broken?**  
+A: Yes. Enable `Recover invalid frontmatter` and the plugin will ignore invalid YAML, then import the Markdown body as a new draft using the filename and first H1.
 
 **Q: Image path resolution (replacement) is failing.**  
 A: This plugin searches for images located in the **same directory as the uploaded Markdown file**. Ensure that your images and the Markdown file are uploaded together and reside in the same folder.

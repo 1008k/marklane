@@ -40,6 +40,8 @@
 3.  **Dry Run**: まずはDry Runを実行し、画像解決やタクソノミーの設定に問題がないか確認します。
 4.  **保存**: 結果が問題なければ、`Import` を実行して投稿を作成または更新します。
 
+`Recover invalid frontmatter` を有効にすると、YAML frontmatter の構文エラー時でも frontmatter を無視して、ファイル名と最初の H1 を使った `draft` として本文を取り込めます。
+
 ### Frontmatter設定例
 
 ```yaml
@@ -74,7 +76,7 @@ translations:
 | `category` | | カテゴリ | 配列で指定。存在しない場合は新規作成します。 |
 | `tags` | | タグ | 配列で指定。存在しない場合は新規作成します。 |
 | `taxonomies` | | カスタムタクソノミー | `タクソノミー名: [ターム]` の形式で指定。 |
-| `featuredImage` | | アイキャッチ画像 | 相対パスまたはURL。 |
+| `featuredImage` | | アイキャッチ画像 | 相対パス、Media Library の URL、または FIFU 有効時の外部 URL。 |
 | `excerpt` | | 抜粋 | `post_excerpt` |
 | `date` | | 投稿日時 | ISO 8601等。`post_date` に反映されます。 |
 | `lang` | | Polylang 言語コード | 例: `ja` |
@@ -86,6 +88,12 @@ translations:
 
 **Q: 既存投稿を更新する際、以前の画像はどうなりますか？**  
 A: 本文内の画像パスが解決され、メディアライブラリの既存画像に正しく紐づきます。以前にアップロードされた画像が重複して作成されることはありません。
+
+**Q: `featuredImage` に外部 URL は使えますか？**  
+A: [FIFU](https://wordpress.org/plugins/featured-image-from-url/) が有効なら使えます。FIFU が無効な場合、`featuredImage` は既存の Media Library attachment に解決できる必要があります。
+
+**Q: YAML frontmatter が壊れていても取り込めますか？**  
+A: はい。`Recover invalid frontmatter` を有効にすると、frontmatter を無視して本文だけを新規 `draft` として取り込みます。タイトルは最初の H1、slug はファイル名から補完します。
 
 **Q: frontmatter がない Markdown でも取り込めますか？**  
 A: はい。frontmatter がない場合でも、最初の H1 をタイトルに使い、スラッグはファイル名から補完して `draft` として取り込めます。

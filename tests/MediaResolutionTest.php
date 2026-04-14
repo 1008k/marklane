@@ -112,6 +112,87 @@ final class MediaResolutionTest extends ImporterTestCase
         self::assertSame(701, $GLOBALS['mui_test_post_meta'][21]['_thumbnail_id']);
     }
 
+    public function test_dry_run_allows_external_featured_image_when_fifu_is_available(): void
+    {
+        $GLOBALS['mui_test_fifu_available'] = true;
+
+        file_put_contents(
+            $this->existingAttachmentPath,
+            <<<MD
+            ---
+            title: Sample Post
+            slug: sample-post
+            lang: ja
+            category:
+              - plugin
+            postType: post
+            featuredImage: https://cdn.example.com/hero.jpg
+            ---
+            Body
+            MD
+        );
+
+        $result = $this->createImporter()->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->existingAttachmentPath,
+                'error' => UPLOAD_ERR_OK,
+                'attachment_id' => 501,
+                'is_existing_attachment' => true,
+            ),
+            array(
+                'dry_run' => true,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame('external', $result['preview']['featured_image']['mode']);
+        self::assertSame('https://cdn.example.com/hero.jpg', $result['preview']['featured_image']['external_url']);
+    }
+
+    public function test_import_sets_external_featured_image_via_fifu(): void
+    {
+        $GLOBALS['mui_test_fifu_available'] = true;
+        $GLOBALS['mui_test_post_meta'][21]['_thumbnail_id'] = 701;
+
+        file_put_contents(
+            $this->existingAttachmentPath,
+            <<<MD
+            ---
+            title: Sample Post
+            slug: sample-post
+            lang: ja
+            category:
+              - plugin
+            postType: post
+            featuredImage: https://cdn.example.com/hero.jpg
+            ---
+            Body
+            MD
+        );
+
+        $result = $this->createImporter()->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->existingAttachmentPath,
+                'error' => UPLOAD_ERR_OK,
+                'attachment_id' => 501,
+                'is_existing_attachment' => true,
+            ),
+            array(
+                'dry_run' => false,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame('https://cdn.example.com/hero.jpg', $GLOBALS['mui_test_post_meta'][21]['fifu_image_url']);
+        self::assertArrayNotHasKey('_thumbnail_id', $GLOBALS['mui_test_post_meta'][21]);
+    }
+
     public function test_dry_run_prefers_attachment_path_over_cached_tmp_file_for_relative_images(): void
     {
         file_put_contents(

@@ -51,4 +51,24 @@ final class FrontmatterParserTest extends TestCase
 
         self::assertSame('2026-03-27T18:45:00', $result['frontmatter']['date']);
     }
+
+    public function test_it_can_ignore_invalid_frontmatter_when_recovery_is_enabled(): void
+    {
+        $parser = new MUI_Frontmatter_Parser();
+        $result = $parser->parse_string(
+            <<<MD
+            ---
+            title: Broken
+            slug: [oops
+            ---
+            # Heading
+            Body
+            MD,
+            true
+        );
+
+        self::assertSame(array(), $result['frontmatter']);
+        self::assertTrue($result['frontmatter_recovery']);
+        self::assertStringContainsString('# Heading', $result['markdown']);
+    }
 }

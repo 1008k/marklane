@@ -84,6 +84,7 @@
 - 次の単独行 `---` までを frontmatter として抽出する
 - それ以降を Markdown 本文とする
 - frontmatter が存在しない場合でも Markdown 本文だけで取り込みできる
+- 管理画面で救済オプションを有効にした場合、YAML frontmatter の構文エラー時は frontmatter を無視し、Markdown 本文だけで新規 `draft` を作成できる
 
 ### 8.2 必須項目
 - `title`
@@ -118,7 +119,7 @@
 - `lang`: Polylang の言語 slug。指定時は Polylang が有効で、対象投稿タイプを管理している必要がある
 - `translations`: `language => slug` の連想配列。Polylang の翻訳候補を frontmatter だけで表現する。現在の `lang` を含める場合は `slug` と一致している必要がある
 - `taxonomies`: `category` と `post_tag` を除く既存タクソノミーへ割り当てる連想配列。各値は文字列配列のみ許可し、実行時は slug 一致を優先し、見つからない場合のみ名前の完全一致を試す
-- `featuredImage`: Media Library に登録済みの画像をアイキャッチとして設定するための文字列。絶対 URL または Markdown attachment からの相対パスを受け付ける。相対パスは対応 attachment を解決できない場合エラー。画像最適化プラグインで同じ basename の `avif` / `webp` などへ変換されている場合は、その代替拡張子も解決対象に含める
+- `featuredImage`: アイキャッチとして設定する画像参照。Markdown attachment からの相対パス、または絶対 URL を受け付ける。相対パスは Media Library に登録済みの画像 attachment を解決できない場合エラー。絶対 URL は Media Library の既存 attachment URL と一致すれば通常のアイキャッチとして設定し、FIFU が有効な場合のみ外部 URL のまま設定できる。画像最適化プラグインで同じ basename の `avif` / `webp` などへ変換されている場合は、その代替拡張子も解決対象に含める
 
 `translations` の値は、各言語版の既存 WordPress 投稿を探すための `slug` として扱う。
 たとえば `lang: ja` かつ `translations.en: "moonlit-garden-notes"` の場合、この Markdown 自体は日本語記事であり、英語版投稿の `slug` が `moonlit-garden-notes` であることを意味する。
@@ -137,10 +138,11 @@
 - relative image 解決では、同一ディレクトリの実ファイル探索を優先し、見つからない場合に uploads 全体と Media Library を basename ベースでフォールバック探索する
 - basename フォールバックで候補が複数ある場合は、Markdown attachment のディレクトリに最も近い候補を優先する。同順位なら拡張子優先順、その後にパス文字列順で決定する
 - 解決後に本文へ保存する URL は `wp_get_attachment_url()` のフィルタ後 URL ではなく、uploads から組み立てた canonical URL を正本とする
-- `featuredImage` も同じ解決ルールを使う
+- `featuredImage` も同じ解決ルールを使う。ただし絶対 URL は、Media Library の既存 attachment URL と一致する場合に通常解決し、FIFU が有効な場合は外部 URL のまま設定できる
 - `featuredImage` が解決できない場合はエラーとする
 - 本文画像が解決できない場合は警告とし、元の Markdown 記法を残す
 - Dry Run では相対パス画像と `featuredImage` の解決結果を表示する
+- 救済オプション有効時に YAML frontmatter の構文エラーが起きた場合は、frontmatter を無視して `title` は最初の H1、`slug` はファイル名から補完し、`postType=post`, `status=draft` として新規作成する。このとき既存投稿更新は行わない
 
 ### 8.6 Frontmatter 例
 ```yaml
@@ -258,6 +260,7 @@ featuredImage: "./hero.jpg"
 - メニューは `ツール > Markdown Upload Importer` とする
 - 画面項目は、ドラッグドロップ領域、メディアライブラリ起動ボタン、既存 Markdown attachment 選択、投稿ステータス選択、既存 slug 更新の有無、`Dry Run` ボタン、`Import` ボタン、実行結果表示領域とする
 - 投稿ステータス選択には `frontmatter の値を使う`, `draft`, `publish` を用意する
+- `Recover invalid frontmatter` オプションを用意し、有効時は YAML frontmatter の構文エラーを warning として扱って本文救済を行う
 - Dry Run は実保存を行わず、作成予定または更新予定、タイトル、slug、投稿タイプ、カテゴリ、タクソノミー、タグ、エラー、警告を表示する
 - 相対パス画像や `featuredImage` を解決した場合は、Dry Run で解決結果も表示する
 - `lang` がある場合は、Dry Run で対象言語と翻訳候補ごとの既存投稿有無を表示する

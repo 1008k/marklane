@@ -245,6 +245,125 @@ final class ImporterTest extends ImporterTestCase
         unlink($createPath);
     }
 
+    public function test_invalid_yaml_still_errors_when_recovery_is_disabled(): void
+    {
+        $createPath = tempnam(sys_get_temp_dir(), 'mui');
+        file_put_contents(
+            $createPath,
+            <<<MD
+            ---
+            title: Broken
+            slug: [oops
+            ---
+            # Recovered Title
+
+            Body
+            MD
+        );
+
+        $result = $this->createImporter()->process(
+            array(
+                'name' => 'broken.md',
+                'tmp_name' => $createPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => true,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertFalse($result['success']);
+        self::assertSame('error', $result['action']);
+        self::assertSame('Invalid YAML syntax.', $result['logs'][0]['message']);
+
+        unlink($createPath);
+    }
+
+    public function test_it_can_recover_from_invalid_yaml_and_preview_a_new_draft_import(): void
+    {
+        $createPath = tempnam(sys_get_temp_dir(), 'mui');
+        file_put_contents(
+            $createPath,
+            <<<MD
+            ---
+            title: Broken
+            slug: [oops
+            ---
+            # Recovered Title
+
+            Body
+            MD
+        );
+
+        $result = $this->createImporter()->process(
+            array(
+                'name' => 'broken.md',
+                'tmp_name' => $createPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => true,
+                'allow_update' => true,
+                'status_mode' => 'publish',
+                'recover_invalid_frontmatter' => true,
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame('create', $result['action']);
+        self::assertSame('Recovered Title', $result['preview']['title']);
+        self::assertSame('broken', $result['preview']['slug']);
+        self::assertSame('draft', $result['preview']['post_status']);
+        self::assertSame('warning', $result['logs'][0]['level']);
+        self::assertSame(
+            'Invalid frontmatter was ignored. The Markdown body will be imported as a new draft using the filename and first H1.',
+            $result['logs'][0]['message']
+        );
+
+        unlink($createPath);
+    }
+
+    public function test_recovery_mode_creates_a_new_post_instead_of_updating_an_existing_slug(): void
+    {
+        $createPath = tempnam(sys_get_temp_dir(), 'mui');
+        file_put_contents(
+            $createPath,
+            <<<MD
+            ---
+            title: Broken
+            slug: [oops
+            ---
+            # Recovered Title
+
+            Body
+            MD
+        );
+
+        $result = $this->createImporter()->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $createPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => false,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+                'recover_invalid_frontmatter' => true,
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame('create', $result['action']);
+        self::assertNotSame(21, $result['post_id']);
+        self::assertSame('sample-post', $GLOBALS['mui_test_posts'][$result['post_id']]->post_name);
+        self::assertSame('draft', $GLOBALS['mui_test_posts'][$result['post_id']]->post_status);
+
+        unlink($createPath);
+    }
+
     public function test_dry_run_preview_includes_meta_from_injected_validator(): void
     {
         file_put_contents(

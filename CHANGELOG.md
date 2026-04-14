@@ -4,6 +4,9 @@
 形式は Keep a Changelog、バージョニングは Semantic Versioning を前提にします。公開向けの changelog は、配布物の動作に関わる機能追加、挙動変更、不具合修正、互換性更新だけを短く記録します。内部保守、文書調整、実装詳細、ローカル運用の変更は、利用者向け挙動に直接関わらない限り commit や PR に記録します。
 
 ## [Unreleased]
+### Added
+- FIFU が有効な場合、frontmatter の `featuredImage` に外部 URL を指定できるようにした
+- `Recover invalid frontmatter` オプションで、YAML frontmatter が壊れていても本文を新規 draft として取り込めるようにした
 
 ## [1.3.1] - 2026-04-14
 ### Fixed

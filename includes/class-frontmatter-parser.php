@@ -10,9 +10,9 @@ use Symfony\Component\Yaml\Yaml;
 final class MUI_Frontmatter_Parser
 {
     /**
-     * @return array{frontmatter: array<string, mixed>, markdown: string, normalized_source: string}
+     * @return array{frontmatter: array<string, mixed>, markdown: string, normalized_source: string, frontmatter_recovery: bool}
      */
-    public function parse_file(string $file_path): array
+    public function parse_file(string $file_path, bool $allow_invalid_frontmatter_fallback = false): array
     {
         if (!is_readable($file_path)) {
             throw new RuntimeException(__('Could not read the uploaded file.', 'markdown-upload-importer'));
@@ -23,13 +23,13 @@ final class MUI_Frontmatter_Parser
             throw new RuntimeException(__('Failed to read the uploaded file.', 'markdown-upload-importer'));
         }
 
-        return $this->parse_string($contents);
+        return $this->parse_string($contents, $allow_invalid_frontmatter_fallback);
     }
 
     /**
-     * @return array{frontmatter: array<string, mixed>, markdown: string, normalized_source: string}
+     * @return array{frontmatter: array<string, mixed>, markdown: string, normalized_source: string, frontmatter_recovery: bool}
      */
-    public function parse_string(string $contents): array
+    public function parse_string(string $contents, bool $allow_invalid_frontmatter_fallback = false): array
     {
         $contents = $this->strip_utf8_bom($contents);
 
@@ -41,6 +41,7 @@ final class MUI_Frontmatter_Parser
 
         $frontmatter = array();
         $markdown = $normalized;
+        $frontmatter_recovery = false;
 
         if (preg_match('/\A---\n(.*?)\n---\n?(.*)\z/s', $normalized, $matches)) {
             if (!class_exists(Yaml::class)) {
@@ -52,15 +53,29 @@ final class MUI_Frontmatter_Parser
             try {
                 $frontmatter = Yaml::parse($normalized_frontmatter);
             } catch (Throwable $throwable) {
-                // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The previous throwable is chained for internal error handling.
-                throw new RuntimeException(__('Invalid YAML syntax.', 'markdown-upload-importer'), 0, $throwable);
+                if ($allow_invalid_frontmatter_fallback) {
+                    $frontmatter = array();
+                    $markdown = ltrim($matches[2], "\n");
+                    $frontmatter_recovery = true;
+                } else {
+                    // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The previous throwable is chained for internal error handling.
+                    throw new RuntimeException(__('Invalid YAML syntax.', 'markdown-upload-importer'), 0, $throwable);
+                }
             }
 
-            if (!is_array($frontmatter)) {
-                throw new RuntimeException(__('Frontmatter must parse to an associative array.', 'markdown-upload-importer'));
+            if (!$frontmatter_recovery && !is_array($frontmatter)) {
+                if ($allow_invalid_frontmatter_fallback) {
+                    $frontmatter = array();
+                    $markdown = ltrim($matches[2], "\n");
+                    $frontmatter_recovery = true;
+                } else {
+                    throw new RuntimeException(__('Frontmatter must parse to an associative array.', 'markdown-upload-importer'));
+                }
             }
 
-            $markdown = ltrim($matches[2], "\n");
+            if (!$frontmatter_recovery) {
+                $markdown = ltrim($matches[2], "\n");
+            }
         }
 
         if (trim($markdown) === '') {
@@ -71,6 +86,7 @@ final class MUI_Frontmatter_Parser
             'frontmatter' => $frontmatter,
             'markdown' => $markdown,
             'normalized_source' => $normalized,
+            'frontmatter_recovery' => $frontmatter_recovery,
         );
     }
 

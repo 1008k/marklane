@@ -42,6 +42,7 @@ final class AdminRequestTest extends TestCase
                 'mui_status_mode' => 'invalid-mode',
                 'mui_date_mode' => 'invalid-date-mode',
                 'mui_allow_update' => '1',
+                'mui_recover_invalid_frontmatter' => '1',
                 'mui_execution_mode' => 'dry_run',
                 'mui_attachment_id' => '42abc',
                 'mui_attachment_ids' => '42abc,7,42',
@@ -55,6 +56,7 @@ final class AdminRequestTest extends TestCase
         self::assertSame('frontmatter', $request->get_status_mode());
         self::assertSame('frontmatter', $request->get_date_mode());
         self::assertTrue($request->allow_update());
+        self::assertTrue($request->recover_invalid_frontmatter());
         self::assertTrue($request->dry_run());
         self::assertSame(42, $request->get_attachment_id());
         self::assertSame(array(42, 7), $request->get_attachment_ids());

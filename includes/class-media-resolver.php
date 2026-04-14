@@ -148,7 +148,11 @@ final class MUI_Media_Resolver
         }
 
         if (!$is_relative) {
-            throw new RuntimeException(__('`featuredImage` must reference an existing Media Library image attachment.', 'markdown-upload-importer'));
+            if ($this->is_fifu_available() && $this->is_supported_remote_media_url($featured_image)) {
+                throw new RuntimeException(__('`featuredImage` could not be delegated to FIFU.', 'markdown-upload-importer'));
+            }
+
+            throw new RuntimeException(__('`featuredImage` must reference an existing Media Library image attachment, or an external URL when FIFU is active.', 'markdown-upload-importer'));
         }
 
         if (($resolution['status'] ?? '') === 'source_unavailable') {
@@ -178,7 +182,7 @@ final class MUI_Media_Resolver
             )
         );
 
-        throw new RuntimeException(__('`featuredImage` must reference an existing Media Library image attachment.', 'markdown-upload-importer'));
+        throw new RuntimeException(__('`featuredImage` must reference an existing Media Library image attachment, or an external URL when FIFU is active.', 'markdown-upload-importer'));
     }
 
     /**
@@ -238,6 +242,17 @@ final class MUI_Media_Resolver
         if (!$this->is_relative_media_reference($reference)) {
             $attachment_id = $this->find_attachment_by_url($reference);
             if ($attachment_id <= 0) {
+                if ($this->is_fifu_available() && $this->is_supported_remote_media_url($reference)) {
+                    return array(
+                        'reference' => $reference,
+                        'status' => 'resolved',
+                        'mode' => 'external',
+                        'provider' => 'fifu',
+                        'external_url' => $reference,
+                        'url' => $reference,
+                    );
+                }
+
                 return array(
                     'reference' => $reference,
                     'status' => 'unregistered',
@@ -356,6 +371,24 @@ final class MUI_Media_Resolver
         return preg_match('#^(?:https?:)?//#i', $reference) !== 1
             && !str_starts_with($reference, 'data:')
             && !str_starts_with($reference, '#');
+    }
+
+    private function is_fifu_available(): bool
+    {
+        if (array_key_exists('mui_test_fifu_available', $GLOBALS)) {
+            return $GLOBALS['mui_test_fifu_available'] === true;
+        }
+
+        return function_exists('fifu_dev_set_image');
+    }
+
+    private function is_supported_remote_media_url(string $reference): bool
+    {
+        if (preg_match('#^https?://#i', $reference) !== 1) {
+            return false;
+        }
+
+        return filter_var($reference, FILTER_VALIDATE_URL) !== false;
     }
 
     private function find_attachment_by_path(string $path): int

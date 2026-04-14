@@ -303,6 +303,15 @@ if (!function_exists('update_post_meta')) {
     }
 }
 
+if (!function_exists('delete_post_meta')) {
+    function delete_post_meta(int $post_id, string $key): bool
+    {
+        unset($GLOBALS['mui_test_post_meta'][$post_id][$key]);
+
+        return true;
+    }
+}
+
 if (!function_exists('wp_insert_post')) {
     function wp_insert_post(array $postarr, bool $wp_error = false, bool $fire_after_hooks = true)
     {
@@ -447,6 +456,13 @@ if (!function_exists('set_post_thumbnail')) {
         $GLOBALS['mui_test_post_meta'][$post_id]['_thumbnail_id'] = $attachment_id;
 
         return true;
+    }
+}
+
+if (!function_exists('fifu_dev_set_image')) {
+    function fifu_dev_set_image(int $post_id, string $image_url): void
+    {
+        $GLOBALS['mui_test_post_meta'][$post_id]['fifu_image_url'] = $image_url;
     }
 }
 

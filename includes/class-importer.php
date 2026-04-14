@@ -60,7 +60,7 @@ final class MUI_Importer
 
     /**
      * @param array<string, mixed> $uploaded_file
-     * @param array{dry_run?: bool, allow_update?: bool, status_mode?: string, date_mode?: string} $options
+     * @param array{dry_run?: bool, allow_update?: bool, status_mode?: string, date_mode?: string, recover_invalid_frontmatter?: bool} $options
      * @return array<string, mixed>
      */
     public function process(array $uploaded_file, array $options): array
@@ -70,6 +70,7 @@ final class MUI_Importer
         $allow_update = !empty($options['allow_update']);
         $status_mode = isset($options['status_mode']) ? (string) $options['status_mode'] : 'frontmatter';
         $date_mode = isset($options['date_mode']) ? (string) $options['date_mode'] : 'frontmatter';
+        $recover_invalid_frontmatter = !empty($options['recover_invalid_frontmatter']);
         $attachment_id = 0;
         $created_attachment = false;
         $replaced_attachment_id = 0;
@@ -77,11 +78,22 @@ final class MUI_Importer
         $new_post_id = 0;
         $existing_post = null;
         $preview = array();
+        $frontmatter_recovery = false;
 
         try {
             $this->assert_uploaded_file($uploaded_file);
 
-            $parsed = $this->parser->parse_file((string) $uploaded_file['tmp_name']);
+            $parsed = $this->parser->parse_file((string) $uploaded_file['tmp_name'], $recover_invalid_frontmatter);
+            $frontmatter_recovery = !empty($parsed['frontmatter_recovery']);
+            if ($frontmatter_recovery) {
+                $allow_update = false;
+                $status_mode = 'frontmatter';
+                $date_mode = 'frontmatter';
+                $logger->warning(
+                    __('Invalid frontmatter was ignored. The Markdown body will be imported as a new draft using the filename and first H1.', 'markdown-upload-importer')
+                );
+            }
+
             $parsed['frontmatter'] = $this->apply_frontmatter_defaults(
                 $parsed['frontmatter'],
                 $parsed['markdown'],
@@ -90,7 +102,7 @@ final class MUI_Importer
             $source_hash = hash('sha256', $parsed['normalized_source']);
             $frontmatter = $this->validator->validate($parsed['frontmatter'], $this->whitelist, $logger);
             $date_context_post = null;
-            if ($date_mode === 'keep_existing') {
+            if (!$frontmatter_recovery && $date_mode === 'keep_existing') {
                 try {
                     $date_context_post = $this->find_existing_post(
                         (string) $frontmatter['slug'],
@@ -117,11 +129,13 @@ final class MUI_Importer
                 $frontmatter['translations'],
                 $logger
             );
-            $existing_post = $this->find_existing_post(
-                $mapping['post']['post_name'],
-                $mapping['post']['post_type'],
-                (string) $frontmatter['lang']
-            );
+            if (!$frontmatter_recovery) {
+                $existing_post = $this->find_existing_post(
+                    $mapping['post']['post_name'],
+                    $mapping['post']['post_type'],
+                    (string) $frontmatter['lang']
+                );
+            }
             if ($existing_post instanceof WP_Post && !$allow_update) {
                 $initial_preview = $this->build_preview(
                     $mapping,
@@ -755,6 +769,11 @@ final class MUI_Importer
 
         if (!empty($mapping['featured_image']['attachment_id'])) {
             set_post_thumbnail($post_id, (int) $mapping['featured_image']['attachment_id']);
+        } elseif (
+            isset($mapping['featured_image']['mode'], $mapping['featured_image']['external_url'])
+            && $mapping['featured_image']['mode'] === 'external'
+        ) {
+            $this->set_external_featured_image($post_id, (string) $mapping['featured_image']['external_url']);
         }
 
         $this->meta_persister->persist((int) $post_id, isset($mapping['meta']) && is_array($mapping['meta']) ? $mapping['meta'] : array());
@@ -765,6 +784,19 @@ final class MUI_Importer
         update_post_meta($post_id, '_mui_markdown_imported_at', $imported_at);
 
         return (int) $post_id;
+    }
+
+    private function set_external_featured_image(int $post_id, string $image_url): void
+    {
+        if ($image_url === '' || !function_exists('fifu_dev_set_image')) {
+            throw new RuntimeException(__('Failed to set the external featured image via FIFU.', 'markdown-upload-importer'));
+        }
+
+        if (function_exists('delete_post_meta')) {
+            delete_post_meta($post_id, '_thumbnail_id');
+        }
+
+        fifu_dev_set_image($post_id, $image_url);
     }
 
     /**

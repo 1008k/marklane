@@ -15,6 +15,7 @@ Upload Markdown files to WordPress and import them as posts with or without YAML
 Markdown Upload Importer is a WordPress plugin for editors who want to write locally in Markdown but publish through WordPress.
 
 It lets you upload a single `.md` file, import it from the WordPress admin, and map YAML frontmatter into post fields and taxonomies. When frontmatter is omitted, it can derive a draft title and slug from the first H1 and filename.
+If you enable `Recover invalid frontmatter`, YAML syntax errors are ignored and the Markdown body is imported as a new draft using the filename and first H1.
 
 Plugin page: [English](https://happas.jp/en/markdown-upload-importer/) | [Japanese](https://happas.jp/markdown-upload-importer/)
 
@@ -100,7 +101,7 @@ Dry Run shows the planned action before saving anything, including:
 
 Relative image paths are resolved against Media Library images in the same directory as the selected Markdown attachment.
 
-The `featuredImage` frontmatter field follows the same rule and sets the post thumbnail when the target image is already registered in the Media Library.
+The `featuredImage` frontmatter field follows the same rule and sets the post thumbnail when the target image is already registered in the Media Library. If [FIFU](https://wordpress.org/plugins/featured-image-from-url/) is active, `featuredImage` can also point to an external URL.
 
 For more predictable results, use fully unique filenames and, if possible, disable WordPress's year/month based upload folders before uploading the Markdown file and related images.
 

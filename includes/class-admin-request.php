@@ -77,6 +77,11 @@ final class MUI_Admin_Request
         return !empty($this->post['mui_allow_update']);
     }
 
+    public function recover_invalid_frontmatter(): bool
+    {
+        return !empty($this->post['mui_recover_invalid_frontmatter']);
+    }
+
     public function dry_run(): bool
     {
         if (isset($this->post['mui_execution_mode'])) {
