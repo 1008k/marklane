@@ -52,12 +52,14 @@ class MUI_Pro_Meta_Validator extends MUI_Meta_Validator
 
         if (!is_array($raw_value)) {
             throw new RuntimeException(
+                /* translators: %s: sanitized custom field key from frontmatter meta. */
                 sprintf(__('`meta.%s` has an unsupported value type.', 'markdown-upload-importer'), $meta_key)
             );
         }
 
         if (!$this->is_list_array($raw_value)) {
             throw new RuntimeException(
+                /* translators: %s: sanitized custom field key from frontmatter meta. */
                 sprintf(__('`meta.%s` must be a list of strings.', 'markdown-upload-importer'), $meta_key)
             );
         }
@@ -66,6 +68,7 @@ class MUI_Pro_Meta_Validator extends MUI_Meta_Validator
         foreach ($raw_value as $item) {
             if (!is_string($item)) {
                 throw new RuntimeException(
+                    /* translators: %s: sanitized custom field key from frontmatter meta. */
                     sprintf(__('Each item in `meta.%s` must be a string.', 'markdown-upload-importer'), $meta_key)
                 );
             }
@@ -73,6 +76,7 @@ class MUI_Pro_Meta_Validator extends MUI_Meta_Validator
             $normalized_item = sanitize_text_field($item);
             if ($normalized_item === '') {
                 throw new RuntimeException(
+                    /* translators: %s: sanitized custom field key from frontmatter meta. */
                     sprintf(__('`meta.%s` contains an empty value.', 'markdown-upload-importer'), $meta_key)
                 );
             }

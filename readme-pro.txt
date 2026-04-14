@@ -1,4 +1,4 @@
-=== Markdown Upload Importer Pro ===
+=== Markdown Upload Importer ===
 Contributors: cck23
 Tags: markdown, import, importer, yaml, frontmatter
 Requires at least: 5.6
