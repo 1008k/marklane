@@ -130,6 +130,7 @@
 - 絶対 URL の画像はそのまま `post_content` に残す
 - 相対パス画像は、インポート対象の Markdown attachment の保存ディレクトリを基準に解決する
 - 相対パス画像は、対応する実ファイルが存在し、かつ WordPress の Media Library attachment として登録済みである必要がある
+- 管理画面で Markdown と補助画像を同時アップロードする場合、補助画像は Media Library へフラットに保存し、アップロード時にディレクトリ構造は保持しない
 - WordPress の `Settings > Media` にある `Organize my uploads into month- and year-based folders` はオフ運用を推奨する
 - ただし年月フォルダ運用がオンでも、uploads 配下に同 basename の画像 attachment が一意に存在する場合は、その画像をフォールバック解決の候補に含める
 - 画像ファイル名は記事単位で衝突しにくい一意な命名を推奨する。同名ファイルが複数あると、意図しない画像を解決してしまうおそれがある
@@ -260,7 +261,7 @@ featuredImage: "./hero.jpg"
 - メニューは `ツール > Markdown Upload Importer` とする
 - 画面項目は、ドラッグドロップ領域、メディアライブラリ起動ボタン、既存 Markdown attachment 選択、投稿ステータス選択、既存 slug 更新の有無、`Dry Run` ボタン、`Import` ボタン、実行結果表示領域とする
 - 投稿ステータス選択には `frontmatter の値を使う`, `draft`, `publish` を用意する
-- `Recover invalid frontmatter` オプションを用意し、有効時は YAML frontmatter の構文エラーを warning として扱って本文救済を行う
+- `Ignore invalid frontmatter` オプションを用意し、有効時は YAML frontmatter の構文エラーを warning として扱って本文救済を行う
 - Dry Run は実保存を行わず、作成予定または更新予定、タイトル、slug、投稿タイプ、カテゴリ、タクソノミー、タグ、エラー、警告を表示する
 - 相対パス画像や `featuredImage` を解決した場合は、Dry Run で解決結果も表示する
 - `lang` がある場合は、Dry Run で対象言語と翻訳候補ごとの既存投稿有無を表示する

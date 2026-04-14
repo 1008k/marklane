@@ -41,7 +41,7 @@ Markdown Upload Importer allows you to upload Markdown files directly to WordPre
 3.  **Dry Run**: Run `Dry Run` to review the transformation results, warnings, and image resolution status.
 4.  **Save**: If everything looks correct, run `Import` to create or update the post.
 
-If you enable `Recover invalid frontmatter`, YAML syntax errors in the frontmatter are ignored and the Markdown body is imported as a new `draft` using the filename and first H1.
+If you enable `Ignore invalid frontmatter`, YAML syntax errors in the frontmatter are ignored and the Markdown body is imported as a new `draft` using the filename and first H1.
 
 ### Frontmatter Example
 
@@ -94,10 +94,13 @@ A: Body image paths are resolved and linked to existing Media Library attachment
 A: Yes, if [FIFU](https://wordpress.org/plugins/featured-image-from-url/) is active. Without FIFU, `featuredImage` must resolve to an existing Media Library attachment.
 
 **Q: Can I still import a file when the YAML frontmatter is broken?**  
-A: Yes. Enable `Recover invalid frontmatter` and the plugin will ignore invalid YAML, then import the Markdown body as a new draft using the filename and first H1.
+A: Yes. Enable `Ignore invalid frontmatter` and the plugin will ignore invalid YAML, then import the Markdown body as a new draft using the filename and first H1.
 
 **Q: Image path resolution (replacement) is failing.**  
 A: This plugin searches for images located in the **same directory as the uploaded Markdown file**. Ensure that your images and the Markdown file are uploaded together and reside in the same folder.
+
+**Q: Can I upload `markdown.md` together with an `images/` subfolder and keep paths like `images/foo.jpg`?**  
+A: Not through the drag-and-drop uploader. Supporting images uploaded together are flattened into Media Library files, so folder structures are not preserved. Relative paths work best when the Markdown file and images end up in the same directory, or when the target structure already exists in uploads.
 
 **Q: Does it support custom fields (ACF etc.)?**  
 A: The current release focuses on standard post fields and taxonomies. Custom field support is not available at this time.
@@ -116,6 +119,7 @@ To ensure the most reliable operation, we recommend the following:
 
 *   **Unique Filenames**: Use unique filenames (basenames) for your images and Markdown files to prevent ambiguity during resolution.
 *   **Media Library Settings**: We strongly recommend **disabling** the "Organize my uploads into month- and year-based folders" option in WordPress **Settings > Media**. This ensures that your Markdown file and images are placed in the same directory, which is required for correct relative path resolution.
+*   **No Folder Preservation on Upload**: Dragging Markdown and supporting images together is supported for convenience, but uploaded images are stored as flat Media Library files. Nested folder paths such as `images/foo.jpg` are not recreated automatically.
 
 ---
 

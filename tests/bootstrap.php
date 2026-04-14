@@ -21,6 +21,8 @@ if (!class_exists('WP_Post')) {
         public string $post_title;
         public string $post_status;
         public string $post_content;
+        public string $post_date;
+        public string $post_date_gmt;
 
         public function __construct(int $id, string $post_name, string $post_type, string $post_title = '', string $post_status = 'draft', string $post_content = '')
         {
@@ -30,6 +32,8 @@ if (!class_exists('WP_Post')) {
             $this->post_title = $post_title;
             $this->post_status = $post_status;
             $this->post_content = $post_content;
+            $this->post_date = '';
+            $this->post_date_gmt = '';
         }
     }
 }

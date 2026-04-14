@@ -6,7 +6,7 @@
 ## [Unreleased]
 ### Added
 - FIFU が有効な場合、frontmatter の `featuredImage` に外部 URL を指定できるようにした
-- `Recover invalid frontmatter` オプションで、YAML frontmatter が壊れていても本文を新規 draft として取り込めるようにした
+- `Ignore invalid frontmatter` オプションで、YAML frontmatter が壊れていても本文を新規 draft として取り込めるようにした
 
 ## [1.3.1] - 2026-04-14
 ### Fixed

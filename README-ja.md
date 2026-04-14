@@ -40,7 +40,7 @@
 3.  **Dry Run**: まずはDry Runを実行し、画像解決やタクソノミーの設定に問題がないか確認します。
 4.  **保存**: 結果が問題なければ、`Import` を実行して投稿を作成または更新します。
 
-`Recover invalid frontmatter` を有効にすると、YAML frontmatter の構文エラー時でも frontmatter を無視して、ファイル名と最初の H1 を使った `draft` として本文を取り込めます。
+`Ignore invalid frontmatter` を有効にすると、YAML frontmatter の構文エラー時でも frontmatter を無視して、ファイル名と最初の H1 を使った `draft` として本文を取り込めます。
 
 ### Frontmatter設定例
 
@@ -93,13 +93,16 @@ A: 本文内の画像パスが解決され、メディアライブラリの既�
 A: [FIFU](https://wordpress.org/plugins/featured-image-from-url/) が有効なら使えます。FIFU が無効な場合、`featuredImage` は既存の Media Library attachment に解決できる必要があります。
 
 **Q: YAML frontmatter が壊れていても取り込めますか？**  
-A: はい。`Recover invalid frontmatter` を有効にすると、frontmatter を無視して本文だけを新規 `draft` として取り込みます。タイトルは最初の H1、slug はファイル名から補完します。
+A: はい。`Ignore invalid frontmatter` を有効にすると、frontmatter を無視して本文だけを新規 `draft` として取り込みます。タイトルは最初の H1、slug はファイル名から補完します。
 
 **Q: frontmatter がない Markdown でも取り込めますか？**  
 A: はい。frontmatter がない場合でも、最初の H1 をタイトルに使い、スラッグはファイル名から補完して `draft` として取り込めます。
 
 **Q: 画像の解決（本文内のパス置換）がうまくいきません。**  
 A: 本プラグインは、**インポート対象のMarkdownファイルと同じディレクトリ**にある画像を探索します。原稿と画像を同じタイミングでアップロードし、かつ同一階層に配置されているか確認してください。
+
+**Q: `markdown.md` と `images/` フォルダを一緒にアップロードして、`images/foo.jpg` のような相対パスも維持できますか？**  
+A: ドラッグアンドドロップ経由では維持されません。同時アップロードした補助画像は Media Library 上でフラットなファイルとして扱われるため、フォルダ構造は再現されません。相対パスは、Markdown と画像が同じディレクトリに配置される運用か、既に uploads 側に目的の構造がある場合に向いています。
 
 **Q: カスタムフィールド（ACF等）には対応していますか？**  
 A: 現在のバージョンでは標準投稿項目とタクソノミーに特化しており、カスタムフィールドの保存には対応していません。
@@ -118,6 +121,7 @@ A: はい、YAML frontmatterの `status` を `draft` に設定したまま、`sl
 
 *   **一意なファイル名**: 画像やMarkdownファイルには、重複を避けるために一意な（basenameが被らない）ファイル名を使ってください。
 *   **Media Libraryの設定**: 安定した相対画像解決のため、WordPressの `設定 > メディア` > `アップロードしたファイルを年月ベースのフォルダーに整理する` を **オフ** にして運用することを強く推奨します。これにより、インポート対象のMarkdownと参照画像が同じディレクトリに配置されるようになります。
+*   **フォルダ構造は保持しない**: Markdown と補助画像の同時ドラッグは利便性機能ですが、アップロード時に `images/foo.jpg` のようなネストしたフォルダ構造は再現しません。
 
 ---
 
