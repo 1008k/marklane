@@ -5,6 +5,11 @@
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-04-14
+### Fixed
+- WordPress 5.6 環境で Markdown を Media Library から読み込む際のアップロードエラーを修正した
+- インポート時の warning / success ログを管理画面で読みやすい notice 表示に揃えた
+
 ## [1.2.0] - 2026-04-12
 ### Added
 - frontmatter がない Markdown でも、ファイル名と最初の H1 から下書き投稿を作成できるようにした

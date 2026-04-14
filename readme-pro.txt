@@ -4,7 +4,7 @@ Tags: markdown, import, importer, yaml, frontmatter
 Requires at least: 5.6
 Tested up to: 6.9
 Requires PHP: 8.0
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,6 +76,10 @@ These value types are supported:
 Nested arrays and object-like structures are not supported in the current release.
 
 == Changelog ==
+
+= 1.3.1 =
+
+* Fix Markdown upload in the Media Library flow, continue import with a warning when Polylang is inactive, and render logs more clearly.
 
 = 1.3.0 =
 

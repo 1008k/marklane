@@ -6,6 +6,10 @@
 
 ## [Unreleased]
 
+## [1.3.1-pro] - 2026-04-14
+### Fixed
+- Markdown の Media Library アップロードを修正し、Polylang 未導入時は warning を出してインポートを継続するようにした
+
 ## [1.3.0-pro] - 2026-04-13
 ### Changed
 - Pro 版の custom field 取り込みで、`meta` の任意 key 保存と Dry Run preview 表示に対応した

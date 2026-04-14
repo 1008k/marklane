@@ -4,7 +4,7 @@ Tags: markdown, import, importer, yaml, frontmatter
 Requires at least: 5.6
 Tested up to: 6.9
 Requires PHP: 8.0
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -128,6 +128,10 @@ This plugin is intentionally focused on importing a single Markdown file at a ti
 2. Dry Run preview showing the planned action, taxonomy mapping, image resolution, and execution log.
 
 == Changelog ==
+
+= 1.3.1 =
+
+* Fix Markdown upload in the Media Library flow on WordPress 5.6 and render import warnings more clearly.
 
 = 1.3.0 =
 
