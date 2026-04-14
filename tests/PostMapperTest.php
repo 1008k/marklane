@@ -104,4 +104,60 @@ final class PostMapperTest extends TestCase
         self::assertSame('./hero.jpg', $mapping['featured_image']);
         self::assertArrayNotHasKey('category', $mapping['taxonomy_slugs']);
     }
+
+    public function test_it_can_override_post_date_with_current_time(): void
+    {
+        $mapper = new MUI_Post_Mapper();
+
+        $mapping = $mapper->map(
+            array(
+                'title' => 'Sample Post',
+                'slug' => 'sample-post',
+                'excerpt' => '',
+                'postType' => 'post',
+                'status' => 'draft',
+                'category' => array(),
+                'tags' => array(),
+                'tags_defined' => false,
+                'taxonomies' => array(),
+                'date' => array(
+                    'post_date' => '2026-03-24 12:30:00',
+                    'post_date_gmt' => '2026-03-24 03:30:00',
+                ),
+            ),
+            'frontmatter',
+            'current'
+        );
+
+        self::assertSame(current_time('mysql'), $mapping['post']['post_date']);
+        self::assertSame(current_time('mysql', true), $mapping['post']['post_date_gmt']);
+    }
+
+    public function test_it_can_keep_existing_post_date_on_update(): void
+    {
+        $mapper = new MUI_Post_Mapper();
+        $existing_post = new WP_Post(21, 'sample-post', 'post', 'Sample Post', 'draft');
+        $existing_post->post_date = '2025-01-02 03:04:05';
+        $existing_post->post_date_gmt = '2025-01-01 18:04:05';
+
+        $mapping = $mapper->map(
+            array(
+                'title' => 'Sample Post',
+                'slug' => 'sample-post',
+                'excerpt' => '',
+                'postType' => 'post',
+                'status' => 'draft',
+                'category' => array(),
+                'tags' => array(),
+                'tags_defined' => false,
+                'taxonomies' => array(),
+            ),
+            'frontmatter',
+            'keep_existing',
+            $existing_post
+        );
+
+        self::assertSame('2025-01-02 03:04:05', $mapping['post']['post_date']);
+        self::assertSame('2025-01-01 18:04:05', $mapping['post']['post_date_gmt']);
+    }
 }

@@ -60,7 +60,7 @@ final class MUI_Importer
 
     /**
      * @param array<string, mixed> $uploaded_file
-     * @param array{dry_run?: bool, allow_update?: bool, status_mode?: string} $options
+     * @param array{dry_run?: bool, allow_update?: bool, status_mode?: string, date_mode?: string} $options
      * @return array<string, mixed>
      */
     public function process(array $uploaded_file, array $options): array
@@ -69,6 +69,7 @@ final class MUI_Importer
         $dry_run = !empty($options['dry_run']);
         $allow_update = !empty($options['allow_update']);
         $status_mode = isset($options['status_mode']) ? (string) $options['status_mode'] : 'frontmatter';
+        $date_mode = isset($options['date_mode']) ? (string) $options['date_mode'] : 'frontmatter';
         $attachment_id = 0;
         $created_attachment = false;
         $replaced_attachment_id = 0;
@@ -88,7 +89,12 @@ final class MUI_Importer
             );
             $source_hash = hash('sha256', $parsed['normalized_source']);
             $frontmatter = $this->validator->validate($parsed['frontmatter'], $this->whitelist, $logger);
-            $mapping = $this->mapper->map($frontmatter, $status_mode);
+            $existing_post = $this->find_existing_post(
+                (string) $frontmatter['slug'],
+                (string) $frontmatter['postType'],
+                (string) $frontmatter['lang']
+            );
+            $mapping = $this->mapper->map($frontmatter, $status_mode, $date_mode, $existing_post);
 
             if (!post_type_exists($mapping['post']['post_type'])) {
                 throw new RuntimeException(
@@ -103,12 +109,6 @@ final class MUI_Importer
                 $frontmatter['translations'],
                 $logger
             );
-            $existing_post = $this->find_existing_post(
-                $mapping['post']['post_name'],
-                $mapping['post']['post_type'],
-                (string) $frontmatter['lang']
-            );
-
             if ($existing_post instanceof WP_Post && !$allow_update) {
                 $initial_preview = $this->build_preview(
                     $mapping,
@@ -127,10 +127,11 @@ final class MUI_Importer
                     array(),
                     array(),
                     array(),
-                    $mapping['meta']
+                    $mapping['meta'],
+                    $date_mode
                 );
                 if ($dry_run) {
-                    $logger->warning(__('An existing post with the same slug was found. Enable the update option to run the update.', 'markdown-upload-importer'));
+                    $logger->warning(__('An existing post with the same slug was found. Enable overwrite to update it.', 'markdown-upload-importer'));
 
                     return array(
                         'success' => true,
@@ -143,7 +144,7 @@ final class MUI_Importer
                     );
                 }
 
-                throw new RuntimeException(__('An existing post with the same slug was found. Enable the update option to overwrite it.', 'markdown-upload-importer'));
+                throw new RuntimeException(__('An existing post with the same slug was found. Enable overwrite to replace it.', 'markdown-upload-importer'));
             }
 
             if ($existing_post instanceof WP_Post) {
@@ -211,7 +212,8 @@ final class MUI_Importer
                     $converted_markdown['resolved_images'],
                     $mapping['featured_image'],
                     array(),
-                    $mapping['meta']
+                    $mapping['meta'],
+                    $date_mode
                 );
                 $logger->info(__('Dry run only. No content was saved.', 'markdown-upload-importer'));
 
@@ -283,7 +285,8 @@ final class MUI_Importer
                 $converted_markdown['resolved_images'],
                 $mapping['featured_image'],
                 array(),
-                $mapping['meta']
+                $mapping['meta'],
+                $date_mode
             );
 
             $new_post_id = $this->save_post($mapping, $resolved_terms, $attachment_id, $source_hash, $existing_post);
@@ -772,14 +775,17 @@ final class MUI_Importer
         array $resolved_images,
         array $featured_image,
         array $image_warnings,
-        array $meta
+        array $meta,
+        string $date_mode
     ): array
     {
         return array(
             'mode' => $existing_post instanceof WP_Post ? 'update' : 'create',
             'mode_label' => $existing_post instanceof WP_Post
-                ? __('Update existing post', 'markdown-upload-importer')
+                ? __('Overwrite existing post', 'markdown-upload-importer')
                 : __('Create new post', 'markdown-upload-importer'),
+            'date_mode' => $date_mode,
+            'post_date' => isset($mapping['post']['post_date']) ? (string) $mapping['post']['post_date'] : '',
             'lang' => $language,
             'title' => $mapping['post']['post_title'],
             'slug' => $mapping['post']['post_name'],

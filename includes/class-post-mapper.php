@@ -11,7 +11,7 @@ final class MUI_Post_Mapper
      * @param array<string, mixed> $frontmatter
      * @return array{post: array<string, mixed>, taxonomy_slugs: array<string, array<int, string>>, featured_image: string, meta: array<string, mixed>}
      */
-    public function map(array $frontmatter, string $status_mode): array
+    public function map(array $frontmatter, string $status_mode, string $date_mode = 'frontmatter', ?WP_Post $existing_post = null): array
     {
         $post_status = $this->resolve_status($frontmatter, $status_mode);
         $post = array(
@@ -22,9 +22,10 @@ final class MUI_Post_Mapper
             'post_type' => $frontmatter['postType'],
         );
 
-        if (!empty($frontmatter['date']) && is_array($frontmatter['date'])) {
-            $post['post_date'] = $frontmatter['date']['post_date'];
-            $post['post_date_gmt'] = $frontmatter['date']['post_date_gmt'];
+        $post_date = $this->resolve_post_date($frontmatter, $date_mode, $existing_post);
+        if (!empty($post_date)) {
+            $post['post_date'] = $post_date['post_date'];
+            $post['post_date_gmt'] = $post_date['post_date_gmt'];
         }
 
         return array(
@@ -45,6 +46,40 @@ final class MUI_Post_Mapper
         }
 
         return isset($frontmatter['status']) ? (string) $frontmatter['status'] : 'draft';
+    }
+
+    /**
+     * @param array<string, mixed> $frontmatter
+     * @return array{post_date: string, post_date_gmt: string}|null
+     */
+    private function resolve_post_date(array $frontmatter, string $date_mode, ?WP_Post $existing_post): ?array
+    {
+        if ($date_mode === 'current') {
+            return array(
+                'post_date' => current_time('mysql'),
+                'post_date_gmt' => current_time('mysql', true),
+            );
+        }
+
+        if ($date_mode === 'keep_existing') {
+            if ($existing_post instanceof WP_Post) {
+                return array(
+                    'post_date' => (string) $existing_post->post_date,
+                    'post_date_gmt' => (string) $existing_post->post_date_gmt,
+                );
+            }
+
+            return array(
+                'post_date' => current_time('mysql'),
+                'post_date_gmt' => current_time('mysql', true),
+            );
+        }
+
+        if (!empty($frontmatter['date']) && is_array($frontmatter['date'])) {
+            return $frontmatter['date'];
+        }
+
+        return null;
     }
 
     /**

@@ -47,6 +47,7 @@ final class MUI_Admin_Page
         $result = null;
         $preferences = $this->get_form_preferences();
         $status_mode = $preferences['status_mode'];
+        $date_mode = $preferences['date_mode'];
         $allow_update = $preferences['allow_update'];
         $cached_upload = $this->get_cached_upload();
         $selected_attachments = array();
@@ -56,6 +57,7 @@ final class MUI_Admin_Page
             $result = $this->process_import_request($request);
             $preferences = $this->get_form_preferences();
             $status_mode = $preferences['status_mode'];
+            $date_mode = $preferences['date_mode'];
             $allow_update = $preferences['allow_update'];
             $cached_upload = $this->get_cached_upload();
             $selected_attachments = $this->get_requested_attachments($request->get_attachment_ids());
@@ -206,11 +208,21 @@ final class MUI_Admin_Page
                             </td>
                         </tr>
                         <tr>
-                            <th scope="row"><?php echo esc_html__('Update existing post', 'markdown-upload-importer'); ?></th>
+                            <th scope="row"><label for="mui_date_mode"><?php echo esc_html__('Post date', 'markdown-upload-importer'); ?></label></th>
+                            <td>
+                                <select id="mui_date_mode" name="mui_date_mode">
+                                    <option value="frontmatter" <?php selected($date_mode, 'frontmatter'); ?>><?php echo esc_html__('Use value from frontmatter', 'markdown-upload-importer'); ?></option>
+                                    <option value="current" <?php selected($date_mode, 'current'); ?>><?php echo esc_html__('Use current time', 'markdown-upload-importer'); ?></option>
+                                    <option value="keep_existing" <?php selected($date_mode, 'keep_existing'); ?>><?php echo esc_html__('Keep existing date on update', 'markdown-upload-importer'); ?></option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><?php echo esc_html__('Overwrite existing post', 'markdown-upload-importer'); ?></th>
                             <td>
                                 <label>
                                     <input type="checkbox" name="mui_allow_update" value="1" <?php checked($allow_update); ?>>
-                                    <?php echo esc_html__('Update when an existing slug is found', 'markdown-upload-importer'); ?>
+                                    <?php echo esc_html__('Allow overwrite when an existing slug is found', 'markdown-upload-importer'); ?>
                                 </label>
                             </td>
                         </tr>
@@ -564,6 +576,12 @@ final class MUI_Admin_Page
                                 <th><?php echo esc_html__('Post status', 'markdown-upload-importer'); ?></th>
                                 <td><?php echo esc_html((string) ($preview['post_status'] ?? '')); ?></td>
                             </tr>
+                            <?php if (!empty($preview['post_date'])) : ?>
+                                <tr>
+                                    <th><?php echo esc_html__('Post date', 'markdown-upload-importer'); ?></th>
+                                    <td><?php echo esc_html((string) $preview['post_date']); ?></td>
+                                </tr>
+                            <?php endif; ?>
                             <?php if ($language !== '') : ?>
                                 <tr>
                                     <th><?php echo esc_html__('Language', 'markdown-upload-importer'); ?></th>
@@ -724,12 +742,15 @@ final class MUI_Admin_Page
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in the caller before request values are read.
         $status_mode = $request->get_status_mode();
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in the caller before request values are read.
+        $date_mode = $request->get_date_mode();
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in the caller before request values are read.
         $allow_update = $request->allow_update();
         $dry_run = $request->dry_run();
 
         $this->save_form_preferences(
             array(
                 'status_mode' => $status_mode,
+                'date_mode' => $date_mode,
                 'allow_update' => $allow_update,
             )
         );
@@ -741,6 +762,7 @@ final class MUI_Admin_Page
             'dry_run' => $dry_run,
             'allow_update' => $allow_update,
             'status_mode' => $status_mode,
+            'date_mode' => $date_mode,
         );
 
         if (count($uploaded_files) === 1 && $this->has_uploaded_file($uploaded_files[0])) {
@@ -798,13 +820,23 @@ final class MUI_Admin_Page
         return $status_mode;
     }
 
+    private function sanitize_date_mode(string $date_mode): string
+    {
+        if (!in_array($date_mode, array('frontmatter', 'current', 'keep_existing'), true)) {
+            return 'frontmatter';
+        }
+
+        return $date_mode;
+    }
+
     /**
-     * @return array{status_mode: string, allow_update: bool}
+     * @return array{status_mode: string, date_mode: string, allow_update: bool}
      */
     private function get_form_preferences(): array
     {
         $defaults = array(
             'status_mode' => 'frontmatter',
+            'date_mode' => 'frontmatter',
             'allow_update' => false,
         );
 
@@ -815,12 +847,13 @@ final class MUI_Admin_Page
 
         return array(
             'status_mode' => $this->sanitize_status_mode(isset($preferences['status_mode']) ? (string) $preferences['status_mode'] : $defaults['status_mode']),
+            'date_mode' => $this->sanitize_date_mode(isset($preferences['date_mode']) ? (string) $preferences['date_mode'] : $defaults['date_mode']),
             'allow_update' => !empty($preferences['allow_update']),
         );
     }
 
     /**
-     * @param array{status_mode: string, allow_update: bool} $preferences
+     * @param array{status_mode: string, date_mode: string, allow_update: bool} $preferences
      */
     private function save_form_preferences(array $preferences): void
     {
@@ -829,6 +862,7 @@ final class MUI_Admin_Page
             'mui_form_preferences',
             array(
                 'status_mode' => $this->sanitize_status_mode($preferences['status_mode']),
+                'date_mode' => $this->sanitize_date_mode($preferences['date_mode']),
                 'allow_update' => !empty($preferences['allow_update']),
             )
         );
@@ -861,7 +895,7 @@ final class MUI_Admin_Page
     {
         if (!empty($result['dry_run'])) {
             if (($result['action'] ?? '') === 'update_blocked') {
-                return esc_html__('Dry run found an existing post with the same slug. Enable the update option to apply changes.', 'markdown-upload-importer');
+                return esc_html__('Dry run found an existing post with the same slug. Enable overwrite to apply changes.', 'markdown-upload-importer');
             }
 
             return esc_html__('Showing dry run results.', 'markdown-upload-importer');

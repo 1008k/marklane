@@ -59,6 +59,19 @@ final class MUI_Admin_Request
         return $status_mode;
     }
 
+    public function get_date_mode(): string
+    {
+        $date_mode = isset($this->post['mui_date_mode'])
+            ? sanitize_key(wp_unslash((string) $this->post['mui_date_mode']))
+            : 'frontmatter';
+
+        if (!in_array($date_mode, array('frontmatter', 'current', 'keep_existing'), true)) {
+            return 'frontmatter';
+        }
+
+        return $date_mode;
+    }
+
     public function allow_update(): bool
     {
         return !empty($this->post['mui_allow_update']);
