@@ -531,6 +531,30 @@ final class ImporterTest extends ImporterTestCase
         self::assertSame(array('A-1', 'B-2'), $GLOBALS['mui_test_post_meta'][21]['related_codes']);
     }
 
+    public function test_save_post_persists_import_metadata(): void
+    {
+        $result = $this->createImporter()->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => false,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame(501, $GLOBALS['mui_test_post_meta'][21]['_mui_markdown_attachment_id']);
+        self::assertSame('2026-03-24 00:00:00', $GLOBALS['mui_test_post_meta'][21]['_mui_markdown_imported_at']);
+        self::assertSame(
+            hash('sha256', (string) file_get_contents($this->markdownPath)),
+            $GLOBALS['mui_test_post_meta'][21]['_mui_markdown_source_hash']
+        );
+    }
+
     public function test_save_post_uses_pro_meta_persister(): void
     {
         file_put_contents(

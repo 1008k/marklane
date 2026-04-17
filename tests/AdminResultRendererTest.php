@@ -1,0 +1,106 @@
+<?php
+
+use PHPUnit\Framework\TestCase;
+
+final class AdminResultRendererTest extends TestCase
+{
+    private MUI_Admin_Result_Renderer $renderer;
+
+    protected function setUp(): void
+    {
+        $this->renderer = new MUI_Admin_Result_Renderer();
+    }
+
+    public function testRenderResultsMarkupForDryRunIncludesPreviewAndLogs(): void
+    {
+        $html = $this->renderer->render_results_markup(
+            array(
+                'success' => true,
+                'action' => 'update',
+                'dry_run' => true,
+                'post_id' => 21,
+                'preview' => array(
+                    'mode' => 'update',
+                    'mode_label' => 'Overwrite existing post',
+                    'title' => 'Sample Post',
+                    'slug' => 'sample-post',
+                    'post_type' => 'post',
+                    'post_status' => 'draft',
+                    'post_date' => '2026-03-24 00:00:00',
+                    'lang' => 'ja',
+                    'update_enabled' => true,
+                    'existing_post_id' => 21,
+                    'existing_post_title' => 'Japanese Post',
+                    'existing_post_status' => 'draft',
+                    'existing_post_edit_link' => 'https://example.com/wp-admin/post.php?post=21',
+                    'translation_targets' => array(
+                        'ja' => array(
+                            'slug' => 'sample-post',
+                            'post_id' => 21,
+                            'status' => 'matched_current',
+                        ),
+                    ),
+                    'taxonomy_slugs' => array('category' => array('plugin')),
+                    'resolved_terms' => array('category' => array(10)),
+                    'resolved_images' => array(),
+                    'featured_image' => array(),
+                    'meta' => array('key' => 'value'),
+                ),
+                'logs' => array(
+                    array(
+                        'level' => 'info',
+                        'message' => 'Dry run only. No content was saved.',
+                    ),
+                ),
+            )
+        );
+
+        self::assertStringContainsString('Results', $html);
+        self::assertStringContainsString('Showing dry run results.', $html);
+        self::assertStringContainsString('Sample Post', $html);
+        self::assertStringContainsString('Execution log', $html);
+    }
+
+    public function testRenderResultsMarkupForBatchIncludesSummaryAndRows(): void
+    {
+        $html = $this->renderer->render_results_markup(
+            array(
+                'success' => false,
+                'processed_count' => 2,
+                'success_count' => 1,
+                'error_count' => 1,
+                'warning_count' => 0,
+                'results' => array(
+                    array(
+                        'success' => true,
+                        'source_name' => 'first.md',
+                        'action' => 'create',
+                        'slug' => 'first',
+                        'post_type' => 'post',
+                        'attachment_id' => 501,
+                    ),
+                    array(
+                        'success' => false,
+                        'source_name' => 'second.md',
+                        'action' => 'error',
+                        'slug' => 'second',
+                        'post_type' => 'post',
+                        'attachment_id' => 0,
+                    ),
+                ),
+            )
+        );
+
+        self::assertStringContainsString('Batch results', $html);
+        self::assertStringContainsString('Batch processed 2 items. Success: 1, Errors: 1, Warnings: 0.', $html);
+        self::assertStringContainsString('first.md', $html);
+        self::assertStringContainsString('second.md', $html);
+    }
+
+    public function testBuildUnexpectedOutputMessageSanitizesMarkup(): void
+    {
+        $message = $this->renderer->build_unexpected_output_message("<b>Warning</b>\n\nextra");
+
+        self::assertSame('The server returned unexpected output during import: Warning extra', $message);
+    }
+}

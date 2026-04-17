@@ -1,0 +1,321 @@
+<?php
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+final class MUI_Admin_Upload_Helper
+{
+    /**
+     * @param array<string, mixed> $uploaded_file
+     */
+    public function has_uploaded_file(array $uploaded_file): bool
+    {
+        return isset($uploaded_file['tmp_name'], $uploaded_file['name'])
+            && is_string($uploaded_file['tmp_name'])
+            && $uploaded_file['tmp_name'] !== ''
+            && empty($uploaded_file['is_cached'])
+            && ((int) ($uploaded_file['error'] ?? UPLOAD_ERR_NO_FILE)) === UPLOAD_ERR_OK;
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function get_cached_uploads(): array
+    {
+        $cached_uploads = get_user_meta(get_current_user_id(), 'mui_cached_uploads', true);
+        if (is_array($cached_uploads) && isset($cached_uploads['files']) && is_array($cached_uploads['files'])) {
+            $valid_files = array();
+            foreach ($cached_uploads['files'] as $cached_upload) {
+                if (
+                    is_array($cached_upload)
+                    && !empty($cached_upload['path'])
+                    && is_string($cached_upload['path'])
+                    && file_exists($cached_upload['path'])
+                ) {
+                    $valid_files[] = $cached_upload;
+                }
+            }
+
+            if (!empty($valid_files)) {
+                return $valid_files;
+            }
+
+            delete_user_meta(get_current_user_id(), 'mui_cached_uploads');
+            return array();
+        }
+
+        $legacy_cached_upload = get_user_meta(get_current_user_id(), 'mui_cached_upload', true);
+        if (!is_array($legacy_cached_upload)) {
+            return array();
+        }
+
+        if (empty($legacy_cached_upload['path']) || !is_string($legacy_cached_upload['path']) || !file_exists($legacy_cached_upload['path'])) {
+            delete_user_meta(get_current_user_id(), 'mui_cached_upload');
+            return array();
+        }
+
+        return array($legacy_cached_upload);
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $cached_uploads
+     * @return array<string, mixed>
+     */
+    public function get_cached_markdown_upload(array $cached_uploads): array
+    {
+        foreach ($cached_uploads as $cached_upload) {
+            if (
+                is_array($cached_upload)
+                && !empty($cached_upload['name'])
+                && is_string($cached_upload['name'])
+                && $this->is_markdown_filename($cached_upload['name'])
+            ) {
+                return $cached_upload;
+            }
+        }
+
+        return array();
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $uploaded_files
+     */
+    public function cache_uploaded_files(array $uploaded_files): void
+    {
+        $files_to_cache = array();
+        foreach ($uploaded_files as $uploaded_file) {
+            if ($this->has_uploaded_file($uploaded_file)) {
+                $files_to_cache[] = $uploaded_file;
+            }
+        }
+
+        if (empty($files_to_cache)) {
+            return;
+        }
+
+        $upload_dir = wp_upload_dir();
+        if (!empty($upload_dir['error'])) {
+            return;
+        }
+
+        $cache_dir = trailingslashit($upload_dir['basedir']) . 'mui-pending/' . wp_generate_password(12, false, false);
+        if (!wp_mkdir_p($cache_dir)) {
+            return;
+        }
+
+        $cached_files = array();
+        foreach ($files_to_cache as $uploaded_file) {
+            $filename = isset($uploaded_file['name']) ? sanitize_file_name((string) $uploaded_file['name']) : 'upload.bin';
+            $cached_path = wp_normalize_path($cache_dir . '/' . wp_unique_filename($cache_dir, $filename));
+
+            if (!file_exists((string) $uploaded_file['tmp_name']) || !is_readable((string) $uploaded_file['tmp_name'])) {
+                continue;
+            }
+
+            if (!copy((string) $uploaded_file['tmp_name'], $cached_path)) {
+                continue;
+            }
+
+            $cached_files[] = array(
+                'name' => isset($uploaded_file['name']) ? (string) $uploaded_file['name'] : basename($cached_path),
+                'type' => isset($uploaded_file['type']) ? (string) $uploaded_file['type'] : '',
+                'tmp_name' => $cached_path,
+                'path' => $cached_path,
+                'error' => UPLOAD_ERR_OK,
+                'size' => (int) filesize($cached_path),
+                'is_cached' => true,
+                'attachment_id' => isset($uploaded_file['attachment_id']) ? (int) $uploaded_file['attachment_id'] : 0,
+                'is_existing_attachment' => !empty($uploaded_file['attachment_id']),
+            );
+        }
+
+        if (empty($cached_files)) {
+            return;
+        }
+
+        $this->clear_cached_uploads();
+
+        update_user_meta(
+            get_current_user_id(),
+            'mui_cached_uploads',
+            array(
+                'files' => $cached_files,
+                'updated_at' => current_time('mysql', true),
+            )
+        );
+    }
+
+    public function clear_cached_uploads(): void
+    {
+        $cached_uploads = array();
+        $raw_cached_uploads = get_user_meta(get_current_user_id(), 'mui_cached_uploads', true);
+        if (is_array($raw_cached_uploads) && isset($raw_cached_uploads['files']) && is_array($raw_cached_uploads['files'])) {
+            $cached_uploads = $raw_cached_uploads['files'];
+        } else {
+            $legacy_cached_upload = get_user_meta(get_current_user_id(), 'mui_cached_upload', true);
+            if (is_array($legacy_cached_upload)) {
+                $cached_uploads = array($legacy_cached_upload);
+            }
+        }
+
+        foreach ($cached_uploads as $cached_upload) {
+            if (is_array($cached_upload) && !empty($cached_upload['path']) && is_string($cached_upload['path']) && file_exists($cached_upload['path'])) {
+                wp_delete_file($cached_upload['path']);
+            }
+        }
+
+        delete_user_meta(get_current_user_id(), 'mui_cached_uploads');
+        delete_user_meta(get_current_user_id(), 'mui_cached_upload');
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $uploaded_files
+     * @return array{markdown_files: array<int, array<string, mixed>>, asset_files: array<int, array<string, mixed>>}
+     */
+    public function split_uploaded_files_by_role(array $uploaded_files): array
+    {
+        $markdown_files = array();
+        $asset_files = array();
+
+        foreach ($uploaded_files as $uploaded_file) {
+            $name = isset($uploaded_file['name']) ? (string) $uploaded_file['name'] : '';
+            if ($name === '') {
+                continue;
+            }
+
+            if ($this->is_markdown_filename($name)) {
+                $markdown_files[] = $uploaded_file;
+                continue;
+            }
+
+            if ($this->is_supporting_asset_filename($name)) {
+                $asset_files[] = $uploaded_file;
+            }
+        }
+
+        return array(
+            'markdown_files' => $markdown_files,
+            'asset_files' => $asset_files,
+        );
+    }
+
+    public function is_markdown_filename(string $filename): bool
+    {
+        return strtolower((string) pathinfo($filename, PATHINFO_EXTENSION)) === 'md';
+    }
+
+    public function count_supporting_assets(array $uploads): int
+    {
+        $count = 0;
+        foreach ($uploads as $upload) {
+            if (
+                is_array($upload)
+                && !empty($upload['name'])
+                && is_string($upload['name'])
+                && !$this->is_markdown_filename($upload['name'])
+            ) {
+                ++$count;
+            }
+        }
+
+        return $count;
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $asset_files
+     * @return array<int, int>
+     */
+    public function stage_supporting_assets(array $asset_files): array
+    {
+        $attachment_ids = array();
+
+        foreach ($asset_files as $asset_file) {
+            $attachment_id = $this->store_supporting_asset($asset_file);
+            if ($attachment_id > 0) {
+                $attachment_ids[] = $attachment_id;
+            }
+        }
+
+        return $attachment_ids;
+    }
+
+    /**
+     * @param array<int, int> $attachment_ids
+     */
+    public function cleanup_staged_supporting_assets(array $attachment_ids): void
+    {
+        foreach ($attachment_ids as $attachment_id) {
+            if ($attachment_id > 0) {
+                wp_delete_attachment($attachment_id, true);
+            }
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $asset_file
+     */
+    private function store_supporting_asset(array $asset_file): int
+    {
+        $tmp_name = isset($asset_file['tmp_name']) ? (string) $asset_file['tmp_name'] : '';
+        $name = isset($asset_file['name']) ? (string) $asset_file['name'] : '';
+        if ($tmp_name === '' || $name === '' || !$this->is_supporting_asset_filename($name)) {
+            return 0;
+        }
+
+        if (!file_exists($tmp_name) || !is_readable($tmp_name)) {
+            return 0;
+        }
+
+        require_once ABSPATH . 'wp-admin/includes/file.php';
+
+        $upload_handler = !empty($asset_file['is_cached']) ? 'wp_handle_sideload' : 'wp_handle_upload';
+        $upload = $upload_handler(
+            $asset_file,
+            array(
+                'test_form' => false,
+                'test_type' => false,
+            )
+        );
+
+        if (!is_array($upload) || isset($upload['error']) || empty($upload['file'])) {
+            return 0;
+        }
+
+        $attachment_id = wp_insert_attachment(
+            array(
+                'post_mime_type' => isset($upload['type']) ? (string) $upload['type'] : '',
+                'post_title' => sanitize_text_field(pathinfo($name, PATHINFO_FILENAME)),
+                'post_status' => 'inherit',
+            ),
+            (string) $upload['file']
+        );
+
+        if (is_wp_error($attachment_id) || !$attachment_id) {
+            return 0;
+        }
+
+        if (function_exists('update_attached_file')) {
+            update_attached_file((int) $attachment_id, (string) $upload['file']);
+        }
+
+        if (function_exists('wp_generate_attachment_metadata') && function_exists('wp_update_attachment_metadata')) {
+            require_once ABSPATH . 'wp-admin/includes/image.php';
+            $metadata = wp_generate_attachment_metadata((int) $attachment_id, (string) $upload['file']);
+            if (!is_wp_error($metadata) && is_array($metadata)) {
+                wp_update_attachment_metadata((int) $attachment_id, $metadata);
+            }
+        }
+
+        return (int) $attachment_id;
+    }
+
+    private function is_supporting_asset_filename(string $filename): bool
+    {
+        return in_array(
+            strtolower((string) pathinfo($filename, PATHINFO_EXTENSION)),
+            array('jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'svg'),
+            true
+        );
+    }
+}

@@ -77,6 +77,27 @@ if (!function_exists('esc_html__')) {
     }
 }
 
+if (!function_exists('esc_html')) {
+    function esc_html(string $text): string
+    {
+        return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+    }
+}
+
+if (!function_exists('esc_attr')) {
+    function esc_attr(string $text): string
+    {
+        return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+    }
+}
+
+if (!function_exists('esc_url')) {
+    function esc_url(string $url): string
+    {
+        return $url;
+    }
+}
+
 if (!function_exists('mui_translate')) {
     function mui_translate(string $text): string
     {
@@ -175,6 +196,13 @@ if (!function_exists('wp_kses_post')) {
     function wp_kses_post(string $text): string
     {
         return $text;
+    }
+}
+
+if (!function_exists('wp_json_encode')) {
+    function wp_json_encode($value, int $flags = 0, int $depth = 512): string|false
+    {
+        return json_encode($value, $flags, $depth);
     }
 }
 
@@ -299,6 +327,40 @@ if (!function_exists('get_post_meta')) {
     }
 }
 
+if (!function_exists('get_current_user_id')) {
+    function get_current_user_id(): int
+    {
+        return $GLOBALS['mui_test_current_user_id'] ?? 1;
+    }
+}
+
+if (!function_exists('get_user_meta')) {
+    function get_user_meta(int $user_id, string $key, bool $single = false)
+    {
+        $meta = $GLOBALS['mui_test_user_meta'][$user_id][$key] ?? null;
+
+        return $single ? $meta : array($meta);
+    }
+}
+
+if (!function_exists('update_user_meta')) {
+    function update_user_meta(int $user_id, string $key, $value): bool
+    {
+        $GLOBALS['mui_test_user_meta'][$user_id][$key] = $value;
+
+        return true;
+    }
+}
+
+if (!function_exists('delete_user_meta')) {
+    function delete_user_meta(int $user_id, string $key): bool
+    {
+        unset($GLOBALS['mui_test_user_meta'][$user_id][$key]);
+
+        return true;
+    }
+}
+
 if (!function_exists('update_post_meta')) {
     function update_post_meta(int $post_id, string $key, $value): bool
     {
@@ -363,6 +425,48 @@ if (!function_exists('current_time')) {
     }
 }
 
+if (!function_exists('wp_generate_password')) {
+    function wp_generate_password(int $length = 12, bool $special_chars = true, bool $extra_special_chars = false): string
+    {
+        return str_repeat('a', max(1, $length));
+    }
+}
+
+if (!function_exists('wp_mkdir_p')) {
+    function wp_mkdir_p(string $target): bool
+    {
+        return is_dir($target) || mkdir($target, 0777, true);
+    }
+}
+
+if (!function_exists('wp_unique_filename')) {
+    function wp_unique_filename(string $dir, string $filename): string
+    {
+        if (!file_exists(trailingslashit($dir) . $filename)) {
+            return $filename;
+        }
+
+        $info = pathinfo($filename);
+        $name = $info['filename'] ?? 'file';
+        $extension = isset($info['extension']) ? '.' . $info['extension'] : '';
+        $index = 1;
+
+        do {
+            $candidate = $name . '-' . $index . $extension;
+            ++$index;
+        } while (file_exists(trailingslashit($dir) . $candidate));
+
+        return $candidate;
+    }
+}
+
+if (!function_exists('wp_normalize_path')) {
+    function wp_normalize_path(string $path): string
+    {
+        return str_replace('\\', '/', $path);
+    }
+}
+
 if (!function_exists('wp_timezone')) {
     function wp_timezone(): DateTimeZone
     {
@@ -388,6 +492,44 @@ if (!function_exists('wp_delete_post')) {
 if (!function_exists('wp_delete_attachment')) {
     function wp_delete_attachment(int $post_id, bool $force_delete = false): bool
     {
+        return true;
+    }
+}
+
+if (!function_exists('wp_insert_attachment')) {
+    function wp_insert_attachment(array $attachment, string $file)
+    {
+        $GLOBALS['mui_test_next_attachment_id'] = ($GLOBALS['mui_test_next_attachment_id'] ?? 500) + 1;
+        $attachment_id = $GLOBALS['mui_test_next_attachment_id'];
+        $GLOBALS['mui_test_attachment_paths'][$attachment_id] = $file;
+
+        return $attachment_id;
+    }
+}
+
+if (!function_exists('update_attached_file')) {
+    function update_attached_file(int $attachment_id, string $file): bool
+    {
+        $GLOBALS['mui_test_attachment_paths'][$attachment_id] = $file;
+
+        return true;
+    }
+}
+
+if (!function_exists('wp_generate_attachment_metadata')) {
+    function wp_generate_attachment_metadata(int $attachment_id, string $file): array
+    {
+        return array(
+            'file' => basename($file),
+        );
+    }
+}
+
+if (!function_exists('wp_update_attachment_metadata')) {
+    function wp_update_attachment_metadata(int $attachment_id, array $metadata): bool
+    {
+        $GLOBALS['mui_test_attachment_metadata'][$attachment_id] = $metadata;
+
         return true;
     }
 }
@@ -420,6 +562,29 @@ if (!function_exists('wp_upload_dir')) {
             'baseurl' => $base_url,
             'error' => false,
         );
+    }
+}
+
+if (!function_exists('wp_handle_upload')) {
+    function wp_handle_upload(array $file, array $overrides = array()): array
+    {
+        $target_dir = trailingslashit((string) wp_upload_dir()['basedir']);
+        wp_mkdir_p($target_dir);
+        $target_file = $target_dir . wp_unique_filename($target_dir, sanitize_file_name((string) ($file['name'] ?? 'upload.bin')));
+        copy((string) ($file['tmp_name'] ?? ''), $target_file);
+
+        return array(
+            'file' => $target_file,
+            'type' => (string) ($file['type'] ?? ''),
+            'url' => trailingslashit((string) wp_upload_dir()['baseurl']) . basename($target_file),
+        );
+    }
+}
+
+if (!function_exists('wp_handle_sideload')) {
+    function wp_handle_sideload(array $file, array $overrides = array()): array
+    {
+        return wp_handle_upload($file, $overrides);
     }
 }
 
@@ -520,6 +685,8 @@ if (!function_exists('pll_save_post_translations')) {
 
 require_once dirname(__DIR__) . '/includes/class-frontmatter-parser.php';
 require_once dirname(__DIR__) . '/includes/class-admin-request.php';
+require_once dirname(__DIR__) . '/includes/class-admin-upload-helper.php';
+require_once dirname(__DIR__) . '/includes/class-admin-result-renderer.php';
 require_once dirname(__DIR__) . '/includes/class-logger.php';
 require_once dirname(__DIR__) . '/includes/class-markdown-converter.php';
 require_once dirname(__DIR__) . '/includes/class-meta-validator.php';

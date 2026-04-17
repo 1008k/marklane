@@ -7,6 +7,8 @@ if (!defined('ABSPATH')) {
 final class MUI_Admin_Page
 {
     private MUI_Importer $importer;
+    private MUI_Admin_Upload_Helper $upload_helper;
+    private MUI_Admin_Result_Renderer $result_renderer;
     /**
      * @var object|null
      */
@@ -16,6 +18,8 @@ final class MUI_Admin_Page
     {
         $this->importer = $importer;
         $this->batch_importer = $batch_importer;
+        $this->upload_helper = new MUI_Admin_Upload_Helper();
+        $this->result_renderer = new MUI_Admin_Result_Renderer();
     }
 
     public function register(): void
@@ -50,8 +54,8 @@ final class MUI_Admin_Page
         $date_mode = $preferences['date_mode'];
         $allow_update = $preferences['allow_update'];
         $recover_invalid_frontmatter = $preferences['recover_invalid_frontmatter'];
-        $cached_uploads = $this->get_cached_uploads();
-        $cached_upload = $this->get_cached_markdown_upload($cached_uploads);
+        $cached_uploads = $this->upload_helper->get_cached_uploads();
+        $cached_upload = $this->upload_helper->get_cached_markdown_upload($cached_uploads);
         $selected_attachments = array();
 
         if ($request->is_import_submission()) {
@@ -62,8 +66,8 @@ final class MUI_Admin_Page
             $date_mode = $preferences['date_mode'];
             $allow_update = $preferences['allow_update'];
             $recover_invalid_frontmatter = $preferences['recover_invalid_frontmatter'];
-            $cached_uploads = $this->get_cached_uploads();
-            $cached_upload = $this->get_cached_markdown_upload($cached_uploads);
+            $cached_uploads = $this->upload_helper->get_cached_uploads();
+            $cached_upload = $this->upload_helper->get_cached_markdown_upload($cached_uploads);
             $selected_attachments = $this->get_requested_attachments($request->get_attachment_ids());
         }
 
@@ -151,6 +155,78 @@ final class MUI_Admin_Page
                 .mui-accordion__body .notice.inline + .notice.inline {
                     margin-top: 12px;
                 }
+
+                .mui-label-with-help {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                }
+
+                .mui-help-tip {
+                    position: relative;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    width: 18px;
+                    height: 18px;
+                    padding: 0;
+                    border: 0;
+                    background: transparent;
+                    color: #646970;
+                    cursor: help;
+                    vertical-align: middle;
+                }
+
+                .mui-help-tip:hover,
+                .mui-help-tip:focus-visible {
+                    color: #2271b1;
+                    outline: none;
+                }
+
+                .mui-help-tip .dashicons {
+                    width: 18px;
+                    height: 18px;
+                    font-size: 18px;
+                }
+
+                .mui-help-tip::after {
+                    content: attr(data-tooltip);
+                    position: absolute;
+                    left: 50%;
+                    bottom: calc(100% + 8px);
+                    transform: translateX(-50%);
+                    z-index: 20;
+                    display: none;
+                    min-width: 220px;
+                    max-width: 320px;
+                    padding: 8px 10px;
+                    border-radius: 4px;
+                    background: #1d2327;
+                    color: #fff;
+                    font-size: 12px;
+                    line-height: 1.5;
+                    text-align: left;
+                    white-space: normal;
+                    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+                }
+
+                .mui-help-tip::before {
+                    content: "";
+                    position: absolute;
+                    left: 50%;
+                    bottom: 100%;
+                    transform: translateX(-50%);
+                    display: none;
+                    border: 6px solid transparent;
+                    border-top-color: #1d2327;
+                }
+
+                .mui-help-tip:hover::after,
+                .mui-help-tip:hover::before,
+                .mui-help-tip:focus-visible::after,
+                .mui-help-tip:focus-visible::before {
+                    display: block;
+                }
             </style>
 
             <?php if (!empty($missing_dependencies)) : ?>
@@ -169,7 +245,16 @@ final class MUI_Admin_Page
                 <table class="form-table" role="presentation">
                     <tbody>
                         <tr>
-                            <th scope="row"><label for="mui_markdown_file"><?php echo esc_html__('Markdown and images', 'markdown-upload-importer'); ?></label></th>
+                            <th scope="row">
+                                <span class="mui-label-with-help">
+                                    <label for="mui_markdown_file"><?php echo esc_html__('Markdown and images', 'markdown-upload-importer'); ?></label>
+                                    <?php
+                                    echo $this->render_help_tip(
+                                        __('Drag and drop one or more Markdown files together with related images. Supporting images are uploaded to Media Library as flat files, so folder paths such as images/foo.jpg are not preserved.', 'markdown-upload-importer')
+                                    ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
+                                    ?>
+                                </span>
+                            </th>
                             <td>
                                 <div id="mui-dropzone" style="border:2px dashed #8c8f94; border-radius:8px; padding:24px; text-align:center; background:#fff; max-width:640px;">
                                     <p style="margin:0 0 8px; font-weight:600;"><?php echo esc_html__('Drag and drop Markdown and image files here', 'markdown-upload-importer'); ?></p>
@@ -198,8 +283,6 @@ final class MUI_Admin_Page
                                             ? __('Select existing Markdown files from the Media Library or drag and drop Markdown with related images.', 'markdown-upload-importer')
                                             : __('Select an existing Markdown file from the Media Library or drag and drop one Markdown file with related images.', 'markdown-upload-importer')); ?>
                                     <?php endif; ?>
-                                    <br>
-                                    <?php echo esc_html__('Uploaded supporting images are handled as flat files in Media Library. Folder structures such as `images/foo.jpg` are not preserved during drag and drop.', 'markdown-upload-importer'); ?>
                                 </p>
                             </td>
                         </tr>
@@ -226,18 +309,28 @@ final class MUI_Admin_Page
                         <tr>
                             <th scope="row"><?php echo esc_html__('Overwrite existing post', 'markdown-upload-importer'); ?></th>
                             <td>
-                                <label>
+                                <label class="mui-label-with-help">
                                     <input type="checkbox" name="mui_allow_update" value="1" <?php checked($allow_update); ?>>
-                                    <?php echo esc_html__('Allow overwrite when an existing slug is found', 'markdown-upload-importer'); ?>
+                                    <span><?php echo esc_html__('Enable overwrite', 'markdown-upload-importer'); ?></span>
+                                    <?php
+                                    echo $this->render_help_tip(
+                                        __('If a post with the same slug is found, update that post instead of stopping with an error.', 'markdown-upload-importer')
+                                    ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
+                                    ?>
                                 </label>
                             </td>
                         </tr>
                         <tr>
                             <th scope="row"><?php echo esc_html__('Ignore invalid frontmatter', 'markdown-upload-importer'); ?></th>
                             <td>
-                                <label>
+                                <label class="mui-label-with-help">
                                     <input type="checkbox" name="mui_recover_invalid_frontmatter" value="1" <?php checked($recover_invalid_frontmatter); ?>>
-                                    <?php echo esc_html__('If YAML frontmatter is invalid, ignore it and import the Markdown body as a new draft.', 'markdown-upload-importer'); ?>
+                                    <span><?php echo esc_html__('Import body as new draft', 'markdown-upload-importer'); ?></span>
+                                    <?php
+                                    echo $this->render_help_tip(
+                                        __('If YAML frontmatter is invalid, ignore it and import only the Markdown body as a new draft using the filename and first H1.', 'markdown-upload-importer')
+                                    ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
+                                    ?>
                                 </label>
                             </td>
                         </tr>
@@ -254,7 +347,7 @@ final class MUI_Admin_Page
             <div id="mui-results-container" aria-live="polite">
                 <?php
                 if (is_array($result)) {
-                    echo $this->render_results_markup($result); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup is escaped in render_results_markup().
+                    echo $this->result_renderer->render_results_markup($result); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup is escaped in render_results_markup().
                 }
                 ?>
             </div>
@@ -497,11 +590,11 @@ final class MUI_Admin_Page
             check_ajax_referer('mui_import_markdown', 'mui_nonce');
 
             $result = $this->process_import_request($request);
-            $html = $this->render_results_markup($result);
+            $html = $this->result_renderer->render_results_markup($result);
             $unexpected_output = trim((string) ob_get_clean());
 
             if ($unexpected_output !== '') {
-                $html = $this->render_results_markup(
+                $html = $this->result_renderer->render_results_markup(
                     array(
                         'success' => false,
                         'action' => 'error',
@@ -512,7 +605,7 @@ final class MUI_Admin_Page
                         'logs' => array(
                             array(
                                 'level' => 'error',
-                                'message' => $this->build_unexpected_output_message($unexpected_output),
+                                'message' => $this->result_renderer->build_unexpected_output_message($unexpected_output),
                             ),
                         ),
                     )
@@ -533,220 +626,6 @@ final class MUI_Admin_Page
                 500
             );
         }
-    }
-
-    /**
-     * @param array<string, mixed> $result
-     */
-    private function render_result(array $result): void
-    {
-        if (isset($result['results']) && is_array($result['results'])) {
-            $this->render_batch_result($result);
-            return;
-        }
-
-        $preview = isset($result['preview']) && is_array($result['preview']) ? $result['preview'] : array();
-        $summary_type = $this->resolve_summary_notice_type($result);
-        $summary_message = $this->build_summary_message($result);
-        $existing_post_id = isset($preview['existing_post_id']) ? (int) $preview['existing_post_id'] : 0;
-        $existing_post_edit_link = isset($preview['existing_post_edit_link']) ? (string) $preview['existing_post_edit_link'] : '';
-        $language = isset($preview['lang']) ? (string) $preview['lang'] : '';
-        $translation_targets = isset($preview['translation_targets']) && is_array($preview['translation_targets'])
-            ? $preview['translation_targets']
-            : array();
-        $resolved_images = isset($preview['resolved_images']) && is_array($preview['resolved_images'])
-            ? $preview['resolved_images']
-            : array();
-        $featured_image = isset($preview['featured_image']) && is_array($preview['featured_image'])
-            ? $preview['featured_image']
-            : array();
-        $meta = isset($preview['meta']) && is_array($preview['meta'])
-            ? $preview['meta']
-            : array();
-        $this->render_admin_notice($summary_message, $summary_type);
-        ?>
-        <?php if (!empty($preview)) : ?>
-            <details class="mui-accordion" open>
-                <summary><?php echo esc_html__('Preview', 'markdown-upload-importer'); ?></summary>
-                <div class="mui-accordion__body">
-                    <table class="widefat striped">
-                        <tbody>
-                            <tr>
-                                <th><?php echo esc_html__('Planned action', 'markdown-upload-importer'); ?></th>
-                                <td><?php echo esc_html((string) ($preview['mode_label'] ?? $preview['mode'] ?? '')); ?></td>
-                            </tr>
-                            <tr>
-                                <th><?php echo esc_html__('Title', 'markdown-upload-importer'); ?></th>
-                                <td><?php echo esc_html((string) ($preview['title'] ?? '')); ?></td>
-                            </tr>
-                            <tr>
-                                <th>slug</th>
-                                <td><?php echo esc_html((string) ($preview['slug'] ?? '')); ?></td>
-                            </tr>
-                            <tr>
-                                <th><?php echo esc_html__('Post type', 'markdown-upload-importer'); ?></th>
-                                <td><?php echo esc_html((string) ($preview['post_type'] ?? '')); ?></td>
-                            </tr>
-                            <tr>
-                                <th><?php echo esc_html__('Post status', 'markdown-upload-importer'); ?></th>
-                                <td><?php echo esc_html((string) ($preview['post_status'] ?? '')); ?></td>
-                            </tr>
-                            <?php if (!empty($preview['post_date'])) : ?>
-                                <tr>
-                                    <th><?php echo esc_html__('Post date', 'markdown-upload-importer'); ?></th>
-                                    <td><?php echo esc_html((string) $preview['post_date']); ?></td>
-                                </tr>
-                            <?php endif; ?>
-                            <?php if ($language !== '') : ?>
-                                <tr>
-                                    <th><?php echo esc_html__('Language', 'markdown-upload-importer'); ?></th>
-                                    <td><?php echo esc_html($language); ?></td>
-                                </tr>
-                            <?php endif; ?>
-                            <?php if ($existing_post_id > 0) : ?>
-                                <tr>
-                                    <th><?php echo esc_html__('Matched existing post', 'markdown-upload-importer'); ?></th>
-                                    <td>
-                                        <?php echo esc_html(sprintf('#%d %s', $existing_post_id, (string) ($preview['existing_post_title'] ?? ''))); ?>
-                                        <?php if (!empty($preview['existing_post_status'])) : ?>
-                                            <span>(<?php echo esc_html((string) $preview['existing_post_status']); ?>)</span>
-                                        <?php endif; ?>
-                                        <?php if ($existing_post_edit_link !== '') : ?>
-                                            <a href="<?php echo esc_url($existing_post_edit_link); ?>"><?php echo esc_html__('Open post', 'markdown-upload-importer'); ?></a>
-                                        <?php endif; ?>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th><?php echo esc_html__('Update option', 'markdown-upload-importer'); ?></th>
-                                    <td><?php echo !empty($preview['update_enabled']) ? esc_html__('Enabled', 'markdown-upload-importer') : esc_html__('Disabled', 'markdown-upload-importer'); ?></td>
-                                </tr>
-                            <?php endif; ?>
-                            <?php if (!empty($translation_targets)) : ?>
-                                <tr>
-                                    <th><?php echo esc_html__('Translation targets', 'markdown-upload-importer'); ?></th>
-                                    <td><pre><?php echo esc_html($this->format_translation_targets($translation_targets)); ?></pre></td>
-                                </tr>
-                            <?php endif; ?>
-                            <tr>
-                                <th><?php echo esc_html__('Categories / Taxonomies', 'markdown-upload-importer'); ?></th>
-                                <td><pre><?php echo esc_html(wp_json_encode($preview['taxonomy_slugs'] ?? array(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre></td>
-                            </tr>
-                            <tr>
-                                <th><?php echo esc_html__('Resolved term IDs', 'markdown-upload-importer'); ?></th>
-                                <td><pre><?php echo esc_html(wp_json_encode($preview['resolved_terms'] ?? array(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre></td>
-                            </tr>
-                            <?php if (!empty($resolved_images)) : ?>
-                                <tr>
-                                    <th><?php echo esc_html__('Resolved images', 'markdown-upload-importer'); ?></th>
-                                    <td><pre><?php echo esc_html(wp_json_encode($resolved_images, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre></td>
-                                </tr>
-                            <?php endif; ?>
-                            <?php if (!empty($featured_image)) : ?>
-                                <tr>
-                                    <th><?php echo esc_html__('Featured image', 'markdown-upload-importer'); ?></th>
-                                    <td><pre><?php echo esc_html(wp_json_encode($featured_image, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre></td>
-                                </tr>
-                            <?php endif; ?>
-                            <?php if (!empty($meta)) : ?>
-                                <tr>
-                                    <th><?php echo esc_html__('Custom fields', 'markdown-upload-importer'); ?></th>
-                                    <td><pre><?php echo esc_html(wp_json_encode($meta, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre></td>
-                                </tr>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
-                </div>
-            </details>
-        <?php endif; ?>
-
-        <?php if (!empty($result['logs']) && is_array($result['logs'])) : ?>
-            <h2><?php echo esc_html__('Execution log', 'markdown-upload-importer'); ?></h2>
-            <?php $this->render_log_entries($result['logs']); ?>
-        <?php endif; ?>
-        <?php
-    }
-
-    /**
-     * @param array<string, mixed> $result
-     */
-    private function render_batch_result(array $result): void
-    {
-        $summary_type = !empty($result['success']) ? 'success' : (!empty($result['error_count']) ? 'warning' : 'info');
-        $summary_message = sprintf(
-            /* translators: 1: processed item count, 2: success count, 3: error count, 4: warning count. */
-            __('Batch processed %1$d items. Success: %2$d, Errors: %3$d, Warnings: %4$d.', 'markdown-upload-importer'),
-            (int) ($result['processed_count'] ?? 0),
-            (int) ($result['success_count'] ?? 0),
-            (int) ($result['error_count'] ?? 0),
-            (int) ($result['warning_count'] ?? 0)
-        );
-
-        if (!empty($result['stopped_on_error'])) {
-            $summary_message .= ' ' . esc_html__('Processing stopped after the first error.', 'markdown-upload-importer');
-        }
-
-        $this->render_admin_notice($summary_message, $summary_type);
-        ?>
-        <details class="mui-accordion" open>
-            <summary><?php echo esc_html__('Batch results', 'markdown-upload-importer'); ?></summary>
-            <div class="mui-accordion__body">
-                <table class="widefat striped">
-                    <thead>
-                        <tr>
-                            <th><?php echo esc_html__('Source', 'markdown-upload-importer'); ?></th>
-                            <th><?php echo esc_html__('Result', 'markdown-upload-importer'); ?></th>
-                            <th><?php echo esc_html__('Action', 'markdown-upload-importer'); ?></th>
-                            <th>slug</th>
-                            <th><?php echo esc_html__('Post type', 'markdown-upload-importer'); ?></th>
-                            <th><?php echo esc_html__('Attachment ID', 'markdown-upload-importer'); ?></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($result['results'] as $entry) : ?>
-                            <?php
-                            if (!is_array($entry)) {
-                                continue;
-                            }
-                            $row_type = !empty($entry['success']) ? 'success' : 'error';
-                            ?>
-                            <tr>
-                                <td><?php echo esc_html((string) ($entry['source_name'] ?? '')); ?></td>
-                                <td><?php echo esc_html($row_type === 'success' ? __('Success', 'markdown-upload-importer') : __('Error', 'markdown-upload-importer')); ?></td>
-                                <td><?php echo esc_html((string) ($entry['action'] ?? '')); ?></td>
-                                <td><?php echo esc_html((string) ($entry['slug'] ?? '')); ?></td>
-                                <td><?php echo esc_html((string) ($entry['post_type'] ?? '')); ?></td>
-                                <td><?php echo esc_html((string) ($entry['attachment_id'] ?? 0)); ?></td>
-                            </tr>
-                            <?php if (!empty($entry['logs']) && is_array($entry['logs'])) : ?>
-                                <tr>
-                                    <td colspan="6">
-                                        <?php $this->render_log_entries($entry['logs']); ?>
-                                    </td>
-                                </tr>
-                            <?php endif; ?>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        </details>
-        <?php
-    }
-
-    /**
-     * @param array<string, mixed> $result
-     */
-    private function render_results_markup(array $result): string
-    {
-        ob_start();
-        ?>
-        <hr style="margin:24px 0;">
-        <section aria-labelledby="mui-results-heading">
-            <h2 id="mui-results-heading"><?php echo esc_html__('Results', 'markdown-upload-importer'); ?></h2>
-            <?php $this->render_result($result); ?>
-        </section>
-        <?php
-
-        return (string) ob_get_clean();
     }
 
     /**
@@ -772,17 +651,17 @@ final class MUI_Admin_Page
             )
         );
 
-        $cached_uploads = $this->get_cached_uploads();
+        $cached_uploads = $this->upload_helper->get_cached_uploads();
         $selected_attachments = $this->get_requested_attachments($request->get_attachment_ids());
         $request_files = $request->get_uploaded_files();
 
         if (!empty($request_files)) {
-            $this->cache_uploaded_files($request_files);
-            $cached_uploads = $this->get_cached_uploads();
+            $this->upload_helper->cache_uploaded_files($request_files);
+            $cached_uploads = $this->upload_helper->get_cached_uploads();
         }
 
         $uploaded_files = $this->resolve_uploaded_files($request_files, $cached_uploads, $selected_attachments);
-        $split_files = $this->split_uploaded_files_by_role($uploaded_files);
+        $split_files = $this->upload_helper->split_uploaded_files_by_role($uploaded_files);
         $markdown_files = $split_files['markdown_files'];
         $asset_files = $split_files['asset_files'];
         $options = array(
@@ -800,7 +679,7 @@ final class MUI_Admin_Page
             }
 
             if (!empty($asset_files)) {
-                $temporary_asset_attachments = $this->stage_supporting_assets($asset_files);
+                $temporary_asset_attachments = $this->upload_helper->stage_supporting_assets($asset_files);
             }
 
             if (count($markdown_files) <= 1) {
@@ -810,7 +689,7 @@ final class MUI_Admin_Page
                 );
 
                 if (!empty($result['success']) && empty($result['dry_run'])) {
-                    $this->clear_cached_uploads();
+                    $this->upload_helper->clear_cached_uploads();
                 }
 
                 return $result;
@@ -827,13 +706,13 @@ final class MUI_Admin_Page
 
             $result = $this->batch_importer->process($markdown_files, $options);
             if (!empty($result['success']) && empty($dry_run)) {
-                $this->clear_cached_uploads();
+                $this->upload_helper->clear_cached_uploads();
             }
 
             return $result;
         } finally {
             if ($dry_run && !empty($temporary_asset_attachments)) {
-                $this->cleanup_staged_supporting_assets($temporary_asset_attachments);
+                $this->upload_helper->cleanup_staged_supporting_assets($temporary_asset_attachments);
             }
         }
     }
@@ -908,139 +787,13 @@ final class MUI_Admin_Page
         );
     }
 
-    /**
-     * @param array<string, mixed> $result
-     */
-    private function resolve_summary_notice_type(array $result): string
+    private function render_help_tip(string $text): string
     {
-        if (!empty($result['dry_run'])) {
-            if (($result['action'] ?? '') === 'update_blocked') {
-                return 'warning';
-            }
-
-            return 'info';
-        }
-
-        if (($result['action'] ?? '') === 'no_change') {
-            return 'warning';
-        }
-
-        return !empty($result['success']) ? 'success' : 'error';
-    }
-
-    /**
-     * @param array<string, mixed> $result
-     */
-    private function build_summary_message(array $result): string
-    {
-        if (!empty($result['dry_run'])) {
-            if (($result['action'] ?? '') === 'update_blocked') {
-                return esc_html__('Dry run found an existing post with the same slug. Enable overwrite to apply changes.', 'markdown-upload-importer');
-            }
-
-            return esc_html__('Showing dry run results.', 'markdown-upload-importer');
-        }
-
-        if (($result['action'] ?? '') === 'update') {
-            $message = esc_html__('Post updated.', 'markdown-upload-importer');
-        } elseif (($result['action'] ?? '') === 'create') {
-            $message = esc_html__('New post created.', 'markdown-upload-importer');
-        } elseif (($result['action'] ?? '') === 'no_change') {
-            $message = esc_html__('Skipped saving because there were no changes.', 'markdown-upload-importer');
-        } else {
-            $message = esc_html__('An error occurred while processing.', 'markdown-upload-importer');
-        }
-
-        if (empty($result['post_id'])) {
-            return $message;
-        }
-
-        $edit_link = get_edit_post_link((int) $result['post_id'], '');
-        if (!is_string($edit_link) || $edit_link === '') {
-            return $message;
-        }
+        $safe_text = esc_attr($text);
 
         return sprintf(
-            '%s <a href="%s">%s</a>',
-            $message,
-            esc_url($edit_link),
-            esc_html__('Open post', 'markdown-upload-importer')
-        );
-    }
-
-    private function map_log_level_to_notice_type(string $level): string
-    {
-        if ($level === 'error') {
-            return 'error';
-        }
-
-        if ($level === 'warning') {
-            return 'warning';
-        }
-
-        if ($level === 'success') {
-            return 'success';
-        }
-
-        return 'info';
-    }
-
-    /**
-     * @param array<int, array<string, mixed>> $entries
-     */
-    private function render_log_entries(array $entries): void
-    {
-        foreach ($entries as $entry) {
-            if (!is_array($entry)) {
-                continue;
-            }
-
-            $level = isset($entry['level']) ? (string) $entry['level'] : 'info';
-            $message = isset($entry['message']) ? (string) $entry['message'] : '';
-            if ($message === '') {
-                continue;
-            }
-
-            $label = ucfirst($level);
-            $this->render_admin_notice(
-                sprintf('<strong>%s:</strong> %s', esc_html($label), esc_html($message)),
-                $this->map_log_level_to_notice_type($level),
-                array(
-                    'additional_classes' => array('inline', 'notice-alt'),
-                    'paragraph_wrap' => true,
-                )
-            );
-        }
-    }
-
-    /**
-     * @param array{additional_classes?: array<int, string>, dismissible?: bool, id?: string, paragraph_wrap?: bool} $args
-     */
-    private function render_admin_notice(string $message, string $type, array $args = array()): void
-    {
-        $notice_args = array_merge(
-            array(
-                'type' => $type,
-                'dismissible' => false,
-                'paragraph_wrap' => true,
-                'additional_classes' => array('inline'),
-            ),
-            $args
-        );
-
-        $classes = array_merge(
-            array('notice', 'notice-' . $type),
-            isset($notice_args['additional_classes']) && is_array($notice_args['additional_classes']) ? $notice_args['additional_classes'] : array()
-        );
-
-        if (!empty($notice_args['dismissible'])) {
-            $classes[] = 'is-dismissible';
-        }
-
-        printf(
-            '<div class="%s">%s</div>',
-            esc_attr(implode(' ', array_unique($classes))),
-            !empty($notice_args['paragraph_wrap']) ? '<p>' . wp_kses_post($message) . '</p>' : wp_kses_post($message)
+            '<button type="button" class="mui-help-tip" aria-label="%1$s" data-tooltip="%1$s"><span class="dashicons dashicons-editor-help" aria-hidden="true"></span></button>',
+            $safe_text
         );
     }
 
@@ -1067,9 +820,9 @@ final class MUI_Admin_Page
             );
         }
 
-        $cached_upload = $this->get_cached_markdown_upload($cached_uploads);
+        $cached_upload = $this->upload_helper->get_cached_markdown_upload($cached_uploads);
         if (empty($cached_upload['path']) || !is_string($cached_upload['path']) || !file_exists($cached_upload['path'])) {
-            $this->clear_cached_uploads();
+            $this->upload_helper->clear_cached_uploads();
             return array();
         }
 
@@ -1131,11 +884,7 @@ final class MUI_Admin_Page
      */
     private function has_uploaded_file(array $uploaded_file): bool
     {
-        return isset($uploaded_file['tmp_name'], $uploaded_file['name'])
-            && is_string($uploaded_file['tmp_name'])
-            && $uploaded_file['tmp_name'] !== ''
-            && empty($uploaded_file['is_cached'])
-            && ((int) ($uploaded_file['error'] ?? UPLOAD_ERR_NO_FILE)) === UPLOAD_ERR_OK;
+        return $this->upload_helper->has_uploaded_file($uploaded_file);
     }
 
     /**
@@ -1143,39 +892,7 @@ final class MUI_Admin_Page
      */
     private function get_cached_uploads(): array
     {
-        $cached_uploads = get_user_meta(get_current_user_id(), 'mui_cached_uploads', true);
-        if (is_array($cached_uploads) && isset($cached_uploads['files']) && is_array($cached_uploads['files'])) {
-            $valid_files = array();
-            foreach ($cached_uploads['files'] as $cached_upload) {
-                if (
-                    is_array($cached_upload)
-                    && !empty($cached_upload['path'])
-                    && is_string($cached_upload['path'])
-                    && file_exists($cached_upload['path'])
-                ) {
-                    $valid_files[] = $cached_upload;
-                }
-            }
-
-            if (!empty($valid_files)) {
-                return $valid_files;
-            }
-
-            delete_user_meta(get_current_user_id(), 'mui_cached_uploads');
-            return array();
-        }
-
-        $legacy_cached_upload = get_user_meta(get_current_user_id(), 'mui_cached_upload', true);
-        if (!is_array($legacy_cached_upload)) {
-            return array();
-        }
-
-        if (empty($legacy_cached_upload['path']) || !is_string($legacy_cached_upload['path']) || !file_exists($legacy_cached_upload['path'])) {
-            delete_user_meta(get_current_user_id(), 'mui_cached_upload');
-            return array();
-        }
-
-        return array($legacy_cached_upload);
+        return $this->upload_helper->get_cached_uploads();
     }
 
     /**
@@ -1184,18 +901,7 @@ final class MUI_Admin_Page
      */
     private function get_cached_markdown_upload(array $cached_uploads): array
     {
-        foreach ($cached_uploads as $cached_upload) {
-            if (
-                is_array($cached_upload)
-                && !empty($cached_upload['name'])
-                && is_string($cached_upload['name'])
-                && $this->is_markdown_filename($cached_upload['name'])
-            ) {
-                return $cached_upload;
-            }
-        }
-
-        return array();
+        return $this->upload_helper->get_cached_markdown_upload($cached_uploads);
     }
 
     /**
@@ -1203,90 +909,12 @@ final class MUI_Admin_Page
      */
     private function cache_uploaded_files(array $uploaded_files): void
     {
-        $files_to_cache = array();
-        foreach ($uploaded_files as $uploaded_file) {
-            if ($this->has_uploaded_file($uploaded_file)) {
-                $files_to_cache[] = $uploaded_file;
-            }
-        }
-
-        if (empty($files_to_cache)) {
-            return;
-        }
-
-        $upload_dir = wp_upload_dir();
-        if (!empty($upload_dir['error'])) {
-            return;
-        }
-
-        $cache_dir = trailingslashit($upload_dir['basedir']) . 'mui-pending/' . wp_generate_password(12, false, false);
-        if (!wp_mkdir_p($cache_dir)) {
-            return;
-        }
-
-        $cached_files = array();
-        foreach ($files_to_cache as $uploaded_file) {
-            $filename = isset($uploaded_file['name']) ? sanitize_file_name((string) $uploaded_file['name']) : 'upload.bin';
-            $cached_path = wp_normalize_path($cache_dir . '/' . wp_unique_filename($cache_dir, $filename));
-
-            if (!file_exists((string) $uploaded_file['tmp_name']) || !is_readable((string) $uploaded_file['tmp_name'])) {
-                continue;
-            }
-
-            if (!copy((string) $uploaded_file['tmp_name'], $cached_path)) {
-                continue;
-            }
-
-            $cached_files[] = array(
-                'name' => isset($uploaded_file['name']) ? (string) $uploaded_file['name'] : basename($cached_path),
-                'type' => isset($uploaded_file['type']) ? (string) $uploaded_file['type'] : '',
-                'tmp_name' => $cached_path,
-                'path' => $cached_path,
-                'error' => UPLOAD_ERR_OK,
-                'size' => (int) filesize($cached_path),
-                'is_cached' => true,
-                'attachment_id' => isset($uploaded_file['attachment_id']) ? (int) $uploaded_file['attachment_id'] : 0,
-                'is_existing_attachment' => !empty($uploaded_file['attachment_id']),
-            );
-        }
-
-        if (empty($cached_files)) {
-            return;
-        }
-
-        $this->clear_cached_uploads();
-
-        update_user_meta(
-            get_current_user_id(),
-            'mui_cached_uploads',
-            array(
-                'files' => $cached_files,
-                'updated_at' => current_time('mysql', true),
-            )
-        );
+        $this->upload_helper->cache_uploaded_files($uploaded_files);
     }
 
     private function clear_cached_uploads(): void
     {
-        $cached_uploads = array();
-        $raw_cached_uploads = get_user_meta(get_current_user_id(), 'mui_cached_uploads', true);
-        if (is_array($raw_cached_uploads) && isset($raw_cached_uploads['files']) && is_array($raw_cached_uploads['files'])) {
-            $cached_uploads = $raw_cached_uploads['files'];
-        } else {
-            $legacy_cached_upload = get_user_meta(get_current_user_id(), 'mui_cached_upload', true);
-            if (is_array($legacy_cached_upload)) {
-                $cached_uploads = array($legacy_cached_upload);
-            }
-        }
-
-        foreach ($cached_uploads as $cached_upload) {
-            if (is_array($cached_upload) && !empty($cached_upload['path']) && is_string($cached_upload['path']) && file_exists($cached_upload['path'])) {
-                wp_delete_file($cached_upload['path']);
-            }
-        }
-
-        delete_user_meta(get_current_user_id(), 'mui_cached_uploads');
-        delete_user_meta(get_current_user_id(), 'mui_cached_upload');
+        $this->upload_helper->clear_cached_uploads();
     }
 
     /**
@@ -1295,43 +923,12 @@ final class MUI_Admin_Page
      */
     private function split_uploaded_files_by_role(array $uploaded_files): array
     {
-        $markdown_files = array();
-        $asset_files = array();
-
-        foreach ($uploaded_files as $uploaded_file) {
-            $name = isset($uploaded_file['name']) ? (string) $uploaded_file['name'] : '';
-            if ($name === '') {
-                continue;
-            }
-
-            if ($this->is_markdown_filename($name)) {
-                $markdown_files[] = $uploaded_file;
-                continue;
-            }
-
-            if ($this->is_supporting_asset_filename($name)) {
-                $asset_files[] = $uploaded_file;
-            }
-        }
-
-        return array(
-            'markdown_files' => $markdown_files,
-            'asset_files' => $asset_files,
-        );
+        return $this->upload_helper->split_uploaded_files_by_role($uploaded_files);
     }
 
     private function is_markdown_filename(string $filename): bool
     {
-        return strtolower((string) pathinfo($filename, PATHINFO_EXTENSION)) === 'md';
-    }
-
-    private function is_supporting_asset_filename(string $filename): bool
-    {
-        return in_array(
-            strtolower((string) pathinfo($filename, PATHINFO_EXTENSION)),
-            array('jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'svg'),
-            true
-        );
+        return $this->upload_helper->is_markdown_filename($filename);
     }
 
     /**
@@ -1340,71 +937,7 @@ final class MUI_Admin_Page
      */
     private function stage_supporting_assets(array $asset_files): array
     {
-        $attachment_ids = array();
-
-        foreach ($asset_files as $asset_file) {
-            $attachment_id = $this->store_supporting_asset($asset_file);
-            if ($attachment_id > 0) {
-                $attachment_ids[] = $attachment_id;
-            }
-        }
-
-        return $attachment_ids;
-    }
-
-    private function store_supporting_asset(array $asset_file): int
-    {
-        $tmp_name = isset($asset_file['tmp_name']) ? (string) $asset_file['tmp_name'] : '';
-        $name = isset($asset_file['name']) ? (string) $asset_file['name'] : '';
-        if ($tmp_name === '' || $name === '' || !$this->is_supporting_asset_filename($name)) {
-            return 0;
-        }
-
-        if (!file_exists($tmp_name) || !is_readable($tmp_name)) {
-            return 0;
-        }
-
-        require_once ABSPATH . 'wp-admin/includes/file.php';
-
-        $upload_handler = !empty($asset_file['is_cached']) ? 'wp_handle_sideload' : 'wp_handle_upload';
-        $upload = $upload_handler(
-            $asset_file,
-            array(
-                'test_form' => false,
-                'test_type' => false,
-            )
-        );
-
-        if (!is_array($upload) || isset($upload['error']) || empty($upload['file'])) {
-            return 0;
-        }
-
-        $attachment_id = wp_insert_attachment(
-            array(
-                'post_mime_type' => isset($upload['type']) ? (string) $upload['type'] : '',
-                'post_title' => sanitize_text_field(pathinfo($name, PATHINFO_FILENAME)),
-                'post_status' => 'inherit',
-            ),
-            (string) $upload['file']
-        );
-
-        if (is_wp_error($attachment_id) || !$attachment_id) {
-            return 0;
-        }
-
-        if (function_exists('update_attached_file')) {
-            update_attached_file((int) $attachment_id, (string) $upload['file']);
-        }
-
-        if (function_exists('wp_generate_attachment_metadata') && function_exists('wp_update_attachment_metadata')) {
-            require_once ABSPATH . 'wp-admin/includes/image.php';
-            $metadata = wp_generate_attachment_metadata((int) $attachment_id, (string) $upload['file']);
-            if (!is_wp_error($metadata) && is_array($metadata)) {
-                wp_update_attachment_metadata((int) $attachment_id, $metadata);
-            }
-        }
-
-        return (int) $attachment_id;
+        return $this->upload_helper->stage_supporting_assets($asset_files);
     }
 
     /**
@@ -1412,11 +945,7 @@ final class MUI_Admin_Page
      */
     private function cleanup_staged_supporting_assets(array $attachment_ids): void
     {
-        foreach ($attachment_ids as $attachment_id) {
-            if ($attachment_id > 0) {
-                wp_delete_attachment($attachment_id, true);
-            }
-        }
+        $this->upload_helper->cleanup_staged_supporting_assets($attachment_ids);
     }
 
     /**
@@ -1479,15 +1008,7 @@ final class MUI_Admin_Page
 
         if ($cached_filename !== '') {
             $asset_count = 0;
-            foreach ($cached_uploads as $cached_upload) {
-                if (!is_array($cached_upload) || empty($cached_upload['name']) || !is_string($cached_upload['name'])) {
-                    continue;
-                }
-
-                if (!$this->is_markdown_filename((string) $cached_upload['name'])) {
-                    ++$asset_count;
-                }
-            }
+            $asset_count = $this->upload_helper->count_supporting_assets($cached_uploads);
 
             if ($asset_count > 0) {
                 /* translators: 1: cached Markdown filename, 2: number of cached image files. */
@@ -1533,53 +1054,4 @@ final class MUI_Admin_Page
         return $names;
     }
 
-    /**
-     * @param array<string, array{slug?: string, post_id?: int, status?: string}> $translation_targets
-     */
-    private function format_translation_targets(array $translation_targets): string
-    {
-        $lines = array();
-
-        foreach ($translation_targets as $language => $target) {
-            $slug = isset($target['slug']) ? (string) $target['slug'] : '';
-            $post_id = isset($target['post_id']) ? (int) $target['post_id'] : 0;
-            $status = isset($target['status']) ? (string) $target['status'] : '';
-
-            if ($status === 'matched_current' && $post_id > 0) {
-                /* translators: %d: existing WordPress post ID for the current language. */
-                $status_label = sprintf(__('Current language matches existing post #%d', 'markdown-upload-importer'), $post_id);
-            } elseif ($status === 'current_pending') {
-                $status_label = esc_html__('Current language will be linked after save', 'markdown-upload-importer');
-            } elseif ($status === 'matched' && $post_id > 0) {
-                /* translators: %d: existing WordPress post ID for a translation target. */
-                $status_label = sprintf(__('Existing translation found: post #%d', 'markdown-upload-importer'), $post_id);
-            } else {
-                $status_label = esc_html__('No matching translation was found yet', 'markdown-upload-importer');
-            }
-
-            $lines[] = sprintf('%1$s: %2$s (%3$s)', sanitize_key((string) $language), $slug, $status_label);
-        }
-
-        return implode("\n", $lines);
-    }
-
-    private function build_unexpected_output_message(string $unexpected_output): string
-    {
-        $normalized = wp_strip_all_tags($unexpected_output);
-        $normalized = preg_replace('/\s+/', ' ', $normalized);
-        $normalized = is_string($normalized) ? trim($normalized) : '';
-
-        if ($normalized === '') {
-            return __('The server returned unexpected output during import.', 'markdown-upload-importer');
-        }
-
-        if (function_exists('mb_substr')) {
-            $normalized = mb_substr($normalized, 0, 300);
-        } else {
-            $normalized = substr($normalized, 0, 300);
-        }
-
-        /* translators: %s: sanitized unexpected server output snippet. */
-        return sprintf(__('The server returned unexpected output during import: %s', 'markdown-upload-importer'), $normalized);
-    }
 }

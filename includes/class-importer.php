@@ -66,11 +66,8 @@ final class MUI_Importer
     public function process(array $uploaded_file, array $options): array
     {
         $logger = new MUI_Logger();
-        $dry_run = !empty($options['dry_run']);
-        $allow_update = !empty($options['allow_update']);
-        $status_mode = isset($options['status_mode']) ? (string) $options['status_mode'] : 'frontmatter';
-        $date_mode = isset($options['date_mode']) ? (string) $options['date_mode'] : 'frontmatter';
-        $recover_invalid_frontmatter = !empty($options['recover_invalid_frontmatter']);
+        $settings = $this->normalize_process_options($options);
+        $dry_run = $settings['dry_run'];
         $attachment_id = 0;
         $created_attachment = false;
         $replaced_attachment_id = 0;
@@ -78,247 +75,114 @@ final class MUI_Importer
         $new_post_id = 0;
         $existing_post = null;
         $preview = array();
-        $frontmatter_recovery = false;
 
         try {
-            $this->assert_uploaded_file($uploaded_file);
+            $context = $this->prepare_import_context($uploaded_file, $settings, $logger);
+            $settings = $context['settings'];
+            $dry_run = $settings['dry_run'];
+            $existing_post = $context['existing_post'];
 
-            $parsed = $this->parser->parse_file((string) $uploaded_file['tmp_name'], $recover_invalid_frontmatter);
-            $frontmatter_recovery = !empty($parsed['frontmatter_recovery']);
-            if ($frontmatter_recovery) {
-                $allow_update = false;
-                $status_mode = 'frontmatter';
-                $date_mode = 'frontmatter';
-                $logger->warning(
-                    __('Invalid frontmatter was ignored. The Markdown body will be imported as a new draft using the filename and first H1.', 'markdown-upload-importer')
-                );
-            }
-
-            $parsed['frontmatter'] = $this->apply_frontmatter_defaults(
-                $parsed['frontmatter'],
-                $parsed['markdown'],
-                isset($uploaded_file['name']) ? (string) $uploaded_file['name'] : ''
-            );
-            $source_hash = hash('sha256', $parsed['normalized_source']);
-            $frontmatter = $this->validator->validate($parsed['frontmatter'], $this->whitelist, $logger);
-            $date_context_post = null;
-            if (!$frontmatter_recovery && $date_mode === 'keep_existing') {
-                try {
-                    $date_context_post = $this->find_existing_post(
-                        (string) $frontmatter['slug'],
-                        (string) $frontmatter['postType'],
-                        (string) $frontmatter['lang']
-                    );
-                } catch (RuntimeException $exception) {
-                    $date_context_post = null;
-                }
-            }
-
-            $mapping = $this->mapper->map($frontmatter, $status_mode, $date_mode, $date_context_post);
-
-            if (!post_type_exists($mapping['post']['post_type'])) {
-                throw new RuntimeException(
-                    /* translators: %s: requested WordPress post type slug. */
-                    sprintf(__('Post type `%s` does not exist.', 'markdown-upload-importer'), sanitize_key((string) $mapping['post']['post_type']))
-                );
-            }
-
-            $polylang_available = $this->assert_polylang_configuration(
-                (string) $mapping['post']['post_type'],
-                (string) $frontmatter['lang'],
-                $frontmatter['translations'],
-                $logger
-            );
-            if (!$frontmatter_recovery) {
-                $existing_post = $this->find_existing_post(
-                    $mapping['post']['post_name'],
-                    $mapping['post']['post_type'],
-                    (string) $frontmatter['lang']
-                );
-            }
-            if ($existing_post instanceof WP_Post && !$allow_update) {
-                $initial_preview = $this->build_preview(
-                    $mapping,
-                    array(),
-                    $existing_post,
-                    $allow_update,
-                    (string) $frontmatter['lang'],
-                    $frontmatter['translations'],
-                    $this->resolve_translation_targets(
-                        $mapping['post']['post_name'],
-                        $mapping['post']['post_type'],
-                        (string) $frontmatter['lang'],
-                        $frontmatter['translations'],
-                        $existing_post
-                    ),
-                    array(),
-                    array(),
-                    array(),
-                    $mapping['meta'],
-                    $date_mode
-                );
+            if ($existing_post instanceof WP_Post && !$settings['allow_update']) {
+                $initial_preview = $this->build_initial_preview($context);
                 if ($dry_run) {
                     $logger->warning(__('An existing post with the same slug was found. Enable overwrite to update it.', 'markdown-upload-importer'));
 
-                    return array(
-                        'success' => true,
-                        'action' => 'update_blocked',
-                        'dry_run' => true,
-                        'post_id' => (int) $existing_post->ID,
-                        'attachment_id' => 0,
-                        'preview' => $initial_preview,
-                        'logs' => $logger->all(),
+                    return $this->build_process_result(
+                        true,
+                        'update_blocked',
+                        true,
+                        (int) $existing_post->ID,
+                        0,
+                        $initial_preview,
+                        $logger
                     );
                 }
 
                 throw new RuntimeException(__('An existing post with the same slug was found. Enable overwrite to replace it.', 'markdown-upload-importer'));
             }
 
-            if ($existing_post instanceof WP_Post) {
-                $previous_hash = (string) get_post_meta($existing_post->ID, '_mui_markdown_source_hash', true);
-                if ($previous_hash !== '' && hash_equals($previous_hash, $source_hash)) {
-                    $logger->warning(__('`source_hash` matches the previous import. Saving was skipped.', 'markdown-upload-importer'));
+            if ($existing_post instanceof WP_Post && $this->has_same_source_hash($existing_post, $context['source_hash'])) {
+                $logger->warning(__('`source_hash` matches the previous import. Saving was skipped.', 'markdown-upload-importer'));
 
-                    return array(
-                        'success' => true,
-                        'action' => 'no_change',
-                        'dry_run' => $dry_run,
-                        'post_id' => (int) $existing_post->ID,
-                        'attachment_id' => 0,
-                        'preview' => $preview,
-                        'logs' => $logger->all(),
-                    );
-                }
-            }
-
-            $source_context_path = $this->media_resolver->guess_markdown_source_path($uploaded_file, $existing_post);
-            $featured_image_reference = $mapping['featured_image'];
-            $media_context = $this->media_resolver->resolve_media_context(
-                $parsed['markdown'],
-                $featured_image_reference
-            );
-            $converted_markdown = $this->media_resolver->resolve_markdown_image_references(
-                $parsed['markdown'],
-                $source_context_path,
-                $logger,
-                $media_context['has_relative_images']
-            );
-            $conversion = $this->converter->convert($converted_markdown['markdown']);
-            foreach ($conversion['warnings'] as $warning) {
-                $logger->warning($warning);
-            }
-
-            $mapping['post']['post_content'] = $conversion['html'];
-            $mapping['featured_image'] = array();
-            if ($source_context_path !== '' || !$media_context['featured_is_relative'] || $dry_run) {
-                $mapping['featured_image'] = $this->media_resolver->resolve_featured_image(
-                    $featured_image_reference,
-                    $source_context_path,
-                    $logger,
-                    $media_context['featured_is_relative']
+                return $this->build_process_result(
+                    true,
+                    'no_change',
+                    $dry_run,
+                    (int) $existing_post->ID,
+                    0,
+                    $preview,
+                    $logger
                 );
             }
-            $resolved_terms = $this->mapper->resolve_terms($mapping['taxonomy_slugs'], $mapping['post']['post_type'], !$dry_run, $logger);
-            $translation_targets = $this->resolve_translation_targets(
-                $mapping['post']['post_name'],
-                $mapping['post']['post_type'],
-                (string) $frontmatter['lang'],
-                $frontmatter['translations'],
-                $existing_post
+
+            $content_context = $this->prepare_content_context($uploaded_file, $context, $logger);
+            $preview = $this->build_preview(
+                $content_context['mapping'],
+                $content_context['resolved_terms'],
+                $existing_post,
+                $settings['allow_update'],
+                (string) $context['frontmatter']['lang'],
+                $context['frontmatter']['translations'],
+                $content_context['translation_targets'],
+                $content_context['converted_markdown']['resolved_images'],
+                $content_context['mapping']['featured_image'],
+                array(),
+                $content_context['mapping']['meta'],
+                $settings['date_mode']
             );
 
             if ($dry_run) {
-                $preview = $this->build_preview(
-                    $mapping,
-                    $resolved_terms,
-                    $existing_post,
-                    $allow_update,
-                    (string) $frontmatter['lang'],
-                    $frontmatter['translations'],
-                    $translation_targets,
-                    $converted_markdown['resolved_images'],
-                    $mapping['featured_image'],
-                    array(),
-                    $mapping['meta'],
-                    $date_mode
-                );
                 $logger->info(__('Dry run only. No content was saved.', 'markdown-upload-importer'));
 
-                return array(
-                    'success' => true,
-                    'action' => $existing_post instanceof WP_Post ? 'update' : 'create',
-                    'dry_run' => true,
-                    'post_id' => $existing_post instanceof WP_Post ? (int) $existing_post->ID : 0,
-                    'attachment_id' => 0,
-                    'preview' => $preview,
-                    'logs' => $logger->all(),
+                return $this->build_process_result(
+                    true,
+                    $existing_post instanceof WP_Post ? 'update' : 'create',
+                    true,
+                    $existing_post instanceof WP_Post ? (int) $existing_post->ID : 0,
+                    0,
+                    $preview,
+                    $logger
                 );
             }
 
-            if ($this->is_existing_attachment_payload($uploaded_file)) {
-                $attachment_id = (int) $uploaded_file['attachment_id'];
-            } else {
-                $reused_attachment = $this->maybe_replace_existing_attachment($uploaded_file, $existing_post);
-                if (empty($reused_attachment['attachment_id'])) {
-                    $reused_attachment = $this->maybe_replace_same_named_attachment($uploaded_file);
-                }
-                if (!empty($reused_attachment['attachment_id'])) {
-                    $attachment_id = (int) $reused_attachment['attachment_id'];
-                    $replaced_attachment_id = $attachment_id;
-                    $replaced_attachment_backup_path = isset($reused_attachment['backup_path']) ? (string) $reused_attachment['backup_path'] : '';
-                    $logger->info(__('Existing Markdown attachment was updated in place.', 'markdown-upload-importer'));
-                } else {
-                    $matching_attachment_id = $this->find_matching_attachment($uploaded_file);
-                    if ($matching_attachment_id > 0) {
-                        $attachment_id = $matching_attachment_id;
-                        $logger->info(__('Matching Markdown attachment was reused from the Media Library.', 'markdown-upload-importer'));
-                    } else {
-                        $attachment_id = $this->store_attachment($uploaded_file);
-                        $created_attachment = true;
-                    }
-                }
-            }
+            $attachment_context = $this->resolve_attachment_context($uploaded_file, $existing_post, $logger);
+            $attachment_id = $attachment_context['attachment_id'];
+            $created_attachment = $attachment_context['created_attachment'];
+            $replaced_attachment_id = $attachment_context['replaced_attachment_id'];
+            $replaced_attachment_backup_path = $attachment_context['replaced_attachment_backup_path'];
 
-            if ($source_context_path === '' && ($media_context['has_relative_images'] || $media_context['featured_is_relative'])) {
-                $source_context_path = (string) get_attached_file($attachment_id);
-                $converted_markdown = $this->media_resolver->resolve_markdown_image_references(
-                    $parsed['markdown'],
-                    $source_context_path,
-                    $logger,
-                    $media_context['has_relative_images']
-                );
-                $conversion = $this->converter->convert($converted_markdown['markdown']);
-                foreach ($conversion['warnings'] as $warning) {
-                    $logger->warning($warning);
-                }
-
-                $mapping['post']['post_content'] = $conversion['html'];
-                $mapping['featured_image'] = $this->media_resolver->resolve_featured_image(
-                    $featured_image_reference,
-                    $source_context_path,
-                    $logger,
-                    $media_context['featured_is_relative']
+            if ($content_context['should_refresh_from_attachment']) {
+                $content_context = $this->refresh_content_context_from_attachment(
+                    $content_context,
+                    $attachment_id,
+                    $context['parsed']['markdown'],
+                    $logger
                 );
             }
-
             $preview = $this->build_preview(
-                $mapping,
-                $resolved_terms,
+                $content_context['mapping'],
+                $content_context['resolved_terms'],
                 $existing_post,
-                $allow_update,
-                (string) $frontmatter['lang'],
-                $frontmatter['translations'],
-                $translation_targets,
-                $converted_markdown['resolved_images'],
-                $mapping['featured_image'],
+                $settings['allow_update'],
+                (string) $context['frontmatter']['lang'],
+                $context['frontmatter']['translations'],
+                $content_context['translation_targets'],
+                $content_context['converted_markdown']['resolved_images'],
+                $content_context['mapping']['featured_image'],
                 array(),
-                $mapping['meta'],
-                $date_mode
+                $content_context['mapping']['meta'],
+                $settings['date_mode']
             );
 
-            $new_post_id = $this->save_post($mapping, $resolved_terms, $attachment_id, $source_hash, $existing_post);
-            if ($polylang_available) {
-                $this->sync_polylang_translations($new_post_id, $mapping['post']['post_type'], $frontmatter, $logger);
+            $new_post_id = $this->save_post(
+                $content_context['mapping'],
+                $content_context['resolved_terms'],
+                $attachment_id,
+                $context['source_hash'],
+                $existing_post
+            );
+            if ($context['polylang_available']) {
+                $this->sync_polylang_translations($new_post_id, $content_context['mapping']['post']['post_type'], $context['frontmatter'], $logger);
             }
 
             $logger->success($existing_post instanceof WP_Post
@@ -327,14 +191,14 @@ final class MUI_Importer
 
             $this->cleanup_attachment_backup($replaced_attachment_backup_path);
 
-            return array(
-                'success' => true,
-                'action' => $existing_post instanceof WP_Post ? 'update' : 'create',
-                'dry_run' => false,
-                'post_id' => $new_post_id,
-                'attachment_id' => $attachment_id,
-                'preview' => $preview,
-                'logs' => $logger->all(),
+            return $this->build_process_result(
+                true,
+                $existing_post instanceof WP_Post ? 'update' : 'create',
+                false,
+                $new_post_id,
+                $attachment_id,
+                $preview,
+                $logger
             );
         } catch (Throwable $throwable) {
             if ($new_post_id > 0 && !($existing_post instanceof WP_Post)) {
@@ -351,16 +215,320 @@ final class MUI_Importer
 
             $logger->error($throwable->getMessage());
 
-            return array(
-                'success' => false,
-                'action' => 'error',
-                'dry_run' => $dry_run,
-                'post_id' => $existing_post instanceof WP_Post ? (int) $existing_post->ID : 0,
-                'attachment_id' => 0,
-                'preview' => $preview,
-                'logs' => $logger->all(),
+            return $this->build_process_result(
+                false,
+                'error',
+                $dry_run,
+                $existing_post instanceof WP_Post ? (int) $existing_post->ID : 0,
+                0,
+                $preview,
+                $logger
             );
         }
+    }
+
+    /**
+     * @param array{dry_run?: bool, allow_update?: bool, status_mode?: string, date_mode?: string, recover_invalid_frontmatter?: bool} $options
+     * @return array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}
+     */
+    private function normalize_process_options(array $options): array
+    {
+        return array(
+            'dry_run' => !empty($options['dry_run']),
+            'allow_update' => !empty($options['allow_update']),
+            'status_mode' => isset($options['status_mode']) ? (string) $options['status_mode'] : 'frontmatter',
+            'date_mode' => isset($options['date_mode']) ? (string) $options['date_mode'] : 'frontmatter',
+            'recover_invalid_frontmatter' => !empty($options['recover_invalid_frontmatter']),
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $uploaded_file
+     * @param array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool} $settings
+     * @return array{settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, parsed: array<string, mixed>, frontmatter: array<string, mixed>, source_hash: string, mapping: array<string, mixed>, polylang_available: bool, existing_post: ?WP_Post}
+     */
+    private function prepare_import_context(array $uploaded_file, array $settings, MUI_Logger $logger): array
+    {
+        $this->assert_uploaded_file($uploaded_file);
+
+        $parsed = $this->parser->parse_file((string) $uploaded_file['tmp_name'], $settings['recover_invalid_frontmatter']);
+        $frontmatter_recovery = !empty($parsed['frontmatter_recovery']);
+        if ($frontmatter_recovery) {
+            $settings['allow_update'] = false;
+            $settings['status_mode'] = 'frontmatter';
+            $settings['date_mode'] = 'frontmatter';
+            $logger->warning(
+                __('Invalid frontmatter was ignored. The Markdown body will be imported as a new draft using the filename and first H1.', 'markdown-upload-importer')
+            );
+        }
+
+        $parsed['frontmatter'] = $this->apply_frontmatter_defaults(
+            $parsed['frontmatter'],
+            $parsed['markdown'],
+            isset($uploaded_file['name']) ? (string) $uploaded_file['name'] : ''
+        );
+        $source_hash = hash('sha256', $parsed['normalized_source']);
+        $frontmatter = $this->validator->validate($parsed['frontmatter'], $this->whitelist, $logger);
+        $mapping = $this->build_mapping($frontmatter, $settings['status_mode'], $settings['date_mode'], $frontmatter_recovery);
+        $this->assert_post_type_exists((string) $mapping['post']['post_type']);
+        $polylang_available = $this->assert_polylang_configuration(
+            (string) $mapping['post']['post_type'],
+            (string) $frontmatter['lang'],
+            $frontmatter['translations'],
+            $logger
+        );
+        $existing_post = null;
+        if (!$frontmatter_recovery) {
+            $existing_post = $this->find_existing_post(
+                $mapping['post']['post_name'],
+                $mapping['post']['post_type'],
+                (string) $frontmatter['lang']
+            );
+        }
+
+        return array(
+            'settings' => $settings,
+            'parsed' => $parsed,
+            'frontmatter' => $frontmatter,
+            'source_hash' => $source_hash,
+            'mapping' => $mapping,
+            'polylang_available' => $polylang_available,
+            'existing_post' => $existing_post,
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $frontmatter
+     * @return array<string, mixed>
+     */
+    private function build_mapping(array $frontmatter, string $status_mode, string $date_mode, bool $frontmatter_recovery): array
+    {
+        $date_context_post = null;
+        if (!$frontmatter_recovery && $date_mode === 'keep_existing') {
+            try {
+                $date_context_post = $this->find_existing_post(
+                    (string) $frontmatter['slug'],
+                    (string) $frontmatter['postType'],
+                    (string) $frontmatter['lang']
+                );
+            } catch (RuntimeException $exception) {
+                $date_context_post = null;
+            }
+        }
+
+        return $this->mapper->map($frontmatter, $status_mode, $date_mode, $date_context_post);
+    }
+
+    private function assert_post_type_exists(string $post_type): void
+    {
+        if (post_type_exists($post_type)) {
+            return;
+        }
+
+        throw new RuntimeException(
+            sprintf(__('Post type `%s` does not exist.', 'markdown-upload-importer'), sanitize_key($post_type))
+        );
+    }
+
+    /**
+     * @param array{settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, frontmatter: array<string, mixed>, mapping: array<string, mixed>, existing_post: ?WP_Post} $context
+     * @return array<string, mixed>
+     */
+    private function build_initial_preview(array $context): array
+    {
+        return $this->build_preview(
+            $context['mapping'],
+            array(),
+            $context['existing_post'],
+            $context['settings']['allow_update'],
+            (string) $context['frontmatter']['lang'],
+            $context['frontmatter']['translations'],
+            $this->resolve_translation_targets(
+                $context['mapping']['post']['post_name'],
+                $context['mapping']['post']['post_type'],
+                (string) $context['frontmatter']['lang'],
+                $context['frontmatter']['translations'],
+                $context['existing_post']
+            ),
+            array(),
+            array(),
+            array(),
+            $context['mapping']['meta'],
+            $context['settings']['date_mode']
+        );
+    }
+
+    private function has_same_source_hash(WP_Post $existing_post, string $source_hash): bool
+    {
+        $previous_hash = (string) get_post_meta($existing_post->ID, '_mui_markdown_source_hash', true);
+
+        return $previous_hash !== '' && hash_equals($previous_hash, $source_hash);
+    }
+
+    /**
+     * @param array<string, mixed> $uploaded_file
+     * @param array{parsed: array<string, mixed>, frontmatter: array<string, mixed>, mapping: array<string, mixed>, existing_post: ?WP_Post, settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}} $context
+     * @return array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool}
+     */
+    private function prepare_content_context(array $uploaded_file, array $context, MUI_Logger $logger): array
+    {
+        $mapping = $context['mapping'];
+        $source_context_path = $this->media_resolver->guess_markdown_source_path($uploaded_file, $context['existing_post']);
+        $featured_image_reference = $mapping['featured_image'];
+        $media_context = $this->media_resolver->resolve_media_context(
+            $context['parsed']['markdown'],
+            $featured_image_reference
+        );
+        $converted_markdown = $this->media_resolver->resolve_markdown_image_references(
+            $context['parsed']['markdown'],
+            $source_context_path,
+            $logger,
+            $media_context['has_relative_images']
+        );
+        $conversion = $this->converter->convert($converted_markdown['markdown']);
+        foreach ($conversion['warnings'] as $warning) {
+            $logger->warning($warning);
+        }
+
+        $mapping['post']['post_content'] = $conversion['html'];
+        $mapping['featured_image'] = array();
+        if ($source_context_path !== '' || !$media_context['featured_is_relative'] || $context['settings']['dry_run']) {
+            $mapping['featured_image'] = $this->media_resolver->resolve_featured_image(
+                $featured_image_reference,
+                $source_context_path,
+                $logger,
+                $media_context['featured_is_relative']
+            );
+        }
+
+        return array(
+            'mapping' => $mapping,
+            'resolved_terms' => $this->mapper->resolve_terms(
+                $mapping['taxonomy_slugs'],
+                $mapping['post']['post_type'],
+                !$context['settings']['dry_run'],
+                $logger
+            ),
+            'translation_targets' => $this->resolve_translation_targets(
+                $mapping['post']['post_name'],
+                $mapping['post']['post_type'],
+                (string) $context['frontmatter']['lang'],
+                $context['frontmatter']['translations'],
+                $context['existing_post']
+            ),
+            'converted_markdown' => $converted_markdown,
+            'source_context_path' => $source_context_path,
+            'featured_image_reference' => $featured_image_reference,
+            'media_context' => $media_context,
+            'should_refresh_from_attachment' => $source_context_path === '' && ($media_context['has_relative_images'] || $media_context['featured_is_relative']),
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $uploaded_file
+     * @return array{attachment_id: int, created_attachment: bool, replaced_attachment_id: int, replaced_attachment_backup_path: string}
+     */
+    private function resolve_attachment_context(array $uploaded_file, ?WP_Post $existing_post, MUI_Logger $logger): array
+    {
+        if ($this->is_existing_attachment_payload($uploaded_file)) {
+            return array(
+                'attachment_id' => (int) $uploaded_file['attachment_id'],
+                'created_attachment' => false,
+                'replaced_attachment_id' => 0,
+                'replaced_attachment_backup_path' => '',
+            );
+        }
+
+        $reused_attachment = $this->maybe_replace_existing_attachment($uploaded_file, $existing_post);
+        if (empty($reused_attachment['attachment_id'])) {
+            $reused_attachment = $this->maybe_replace_same_named_attachment($uploaded_file);
+        }
+        if (!empty($reused_attachment['attachment_id'])) {
+            $attachment_id = (int) $reused_attachment['attachment_id'];
+            $logger->info(__('Existing Markdown attachment was updated in place.', 'markdown-upload-importer'));
+
+            return array(
+                'attachment_id' => $attachment_id,
+                'created_attachment' => false,
+                'replaced_attachment_id' => $attachment_id,
+                'replaced_attachment_backup_path' => isset($reused_attachment['backup_path']) ? (string) $reused_attachment['backup_path'] : '',
+            );
+        }
+
+        $matching_attachment_id = $this->find_matching_attachment($uploaded_file);
+        if ($matching_attachment_id > 0) {
+            $logger->info(__('Matching Markdown attachment was reused from the Media Library.', 'markdown-upload-importer'));
+
+            return array(
+                'attachment_id' => $matching_attachment_id,
+                'created_attachment' => false,
+                'replaced_attachment_id' => 0,
+                'replaced_attachment_backup_path' => '',
+            );
+        }
+
+        return array(
+            'attachment_id' => $this->store_attachment($uploaded_file),
+            'created_attachment' => true,
+            'replaced_attachment_id' => 0,
+            'replaced_attachment_backup_path' => '',
+        );
+    }
+
+    /**
+     * @param array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool} $content_context
+     * @return array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool}
+     */
+    private function refresh_content_context_from_attachment(array $content_context, int $attachment_id, string $markdown, MUI_Logger $logger): array
+    {
+        $source_context_path = (string) get_attached_file($attachment_id);
+        $converted_markdown = $this->media_resolver->resolve_markdown_image_references(
+            $markdown,
+            $source_context_path,
+            $logger,
+            $content_context['media_context']['has_relative_images']
+        );
+        $conversion = $this->converter->convert($converted_markdown['markdown']);
+        foreach ($conversion['warnings'] as $warning) {
+            $logger->warning($warning);
+        }
+
+        $content_context['source_context_path'] = $source_context_path;
+        $content_context['converted_markdown'] = $converted_markdown;
+        $content_context['mapping']['post']['post_content'] = $conversion['html'];
+        $content_context['mapping']['featured_image'] = $this->media_resolver->resolve_featured_image(
+            $content_context['featured_image_reference'],
+            $source_context_path,
+            $logger,
+            $content_context['media_context']['featured_is_relative']
+        );
+        $content_context['should_refresh_from_attachment'] = false;
+
+        return $content_context;
+    }
+
+    /**
+     * @param array<string, mixed> $preview
+     * @return array<string, mixed>
+     */
+    private function build_process_result(
+        bool $success,
+        string $action,
+        bool $dry_run,
+        int $post_id,
+        int $attachment_id,
+        array $preview,
+        MUI_Logger $logger
+    ): array {
+        return array(
+            'success' => $success,
+            'action' => $action,
+            'dry_run' => $dry_run,
+            'post_id' => $post_id,
+            'attachment_id' => $attachment_id,
+            'preview' => $preview,
+            'logs' => $logger->all(),
+        );
     }
 
     /**
@@ -503,38 +671,7 @@ final class MUI_Importer
             return array();
         }
 
-        $existing_path = get_attached_file($attachment_id);
-        $uploaded_tmp_name = isset($uploaded_file['tmp_name']) ? (string) $uploaded_file['tmp_name'] : '';
-        if ($uploaded_tmp_name === '' || !file_exists($uploaded_tmp_name) || !is_string($existing_path) || $existing_path === '') {
-            return array();
-        }
-
-        $existing_dir = dirname($existing_path);
-        if (!is_dir($existing_dir) || !wp_is_writable($existing_dir)) {
-            return array();
-        }
-
-        if (file_exists($existing_path) && !wp_is_writable($existing_path)) {
-            return array();
-        }
-
-        $backup_path = '';
-        if (file_exists($existing_path)) {
-            $backup_path = $existing_path . '.mui-backup-' . uniqid('', true);
-            if (!copy($existing_path, $backup_path)) {
-                return array();
-            }
-        }
-
-        if (!copy($uploaded_tmp_name, $existing_path)) {
-            $this->restore_attachment_backup($attachment_id, $backup_path);
-            return array();
-        }
-
-        return array(
-            'attachment_id' => $attachment_id,
-            'backup_path' => $backup_path,
-        );
+        return $this->replace_attachment_file($attachment_id, $uploaded_file);
     }
 
     /**
@@ -745,7 +882,24 @@ final class MUI_Importer
      */
     private function save_post(array $mapping, array $resolved_terms, int $attachment_id, string $source_hash, ?WP_Post $existing_post): int
     {
-        $post_data = $mapping['post'];
+        $post_id = $this->persist_post_record($mapping['post'], $existing_post);
+        $this->persist_resolved_terms($post_id, $resolved_terms);
+        $this->apply_featured_image_mapping($post_id, isset($mapping['featured_image']) && is_array($mapping['featured_image']) ? $mapping['featured_image'] : array());
+        $this->persist_import_meta(
+            $post_id,
+            $attachment_id,
+            $source_hash,
+            isset($mapping['meta']) && is_array($mapping['meta']) ? $mapping['meta'] : array()
+        );
+
+        return $post_id;
+    }
+
+    /**
+     * @param array<string, mixed> $post_data
+     */
+    private function persist_post_record(array $post_data, ?WP_Post $existing_post): int
+    {
         if ($existing_post instanceof WP_Post) {
             $post_data['ID'] = (int) $existing_post->ID;
         }
@@ -755,35 +909,56 @@ final class MUI_Importer
             throw new RuntimeException(__('Failed to save the post.', 'markdown-upload-importer'));
         }
 
+        return (int) $post_id;
+    }
+
+    /**
+     * @param array<string, array<int, int>> $resolved_terms
+     */
+    private function persist_resolved_terms(int $post_id, array $resolved_terms): void
+    {
         foreach ($resolved_terms as $taxonomy => $term_ids) {
             $result = wp_set_object_terms($post_id, $term_ids, $taxonomy, false);
-            if (is_wp_error($result)) {
-                $safe_taxonomy = sanitize_key($taxonomy);
-                /* translators: %s: taxonomy slug that failed to save. */
-                throw new RuntimeException(
-                    /* translators: %s: taxonomy slug that failed to save. */
-                    sprintf(__('Failed to save taxonomy `%s`.', 'markdown-upload-importer'), $safe_taxonomy)
-                );
+            if (!is_wp_error($result)) {
+                continue;
             }
+
+            $safe_taxonomy = sanitize_key($taxonomy);
+            throw new RuntimeException(
+                sprintf(__('Failed to save taxonomy `%s`.', 'markdown-upload-importer'), $safe_taxonomy)
+            );
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $featured_image
+     */
+    private function apply_featured_image_mapping(int $post_id, array $featured_image): void
+    {
+        if (!empty($featured_image['attachment_id'])) {
+            set_post_thumbnail($post_id, (int) $featured_image['attachment_id']);
+            return;
         }
 
-        if (!empty($mapping['featured_image']['attachment_id'])) {
-            set_post_thumbnail($post_id, (int) $mapping['featured_image']['attachment_id']);
-        } elseif (
-            isset($mapping['featured_image']['mode'], $mapping['featured_image']['external_url'])
-            && $mapping['featured_image']['mode'] === 'external'
+        if (
+            isset($featured_image['mode'], $featured_image['external_url'])
+            && $featured_image['mode'] === 'external'
         ) {
-            $this->set_external_featured_image($post_id, (string) $mapping['featured_image']['external_url']);
+            $this->set_external_featured_image($post_id, (string) $featured_image['external_url']);
         }
+    }
 
-        $this->meta_persister->persist((int) $post_id, isset($mapping['meta']) && is_array($mapping['meta']) ? $mapping['meta'] : array());
+    /**
+     * @param array<string, mixed> $meta
+     */
+    private function persist_import_meta(int $post_id, int $attachment_id, string $source_hash, array $meta): void
+    {
+        $this->meta_persister->persist($post_id, $meta);
 
         $imported_at = current_time('mysql', true);
         update_post_meta($post_id, '_mui_markdown_attachment_id', $attachment_id);
         update_post_meta($post_id, '_mui_markdown_source_hash', $source_hash);
         update_post_meta($post_id, '_mui_markdown_imported_at', $imported_at);
-
-        return (int) $post_id;
     }
 
     private function set_external_featured_image(int $post_id, string $image_url): void
