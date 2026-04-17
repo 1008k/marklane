@@ -26,9 +26,10 @@ final class MUI_Validator
         foreach (self::REQUIRED_FIELDS as $field) {
             if (!isset($frontmatter[$field]) || !is_string($frontmatter[$field]) || trim($frontmatter[$field]) === '') {
                 /* translators: %s: required frontmatter field name. */
-                throw new RuntimeException(
+                throw new MUI_Frontmatter_Exception(
                     /* translators: %s: required frontmatter field name. */
-                    sprintf(__('Required frontmatter field `%s` is missing.', 'markdown-upload-importer'), sanitize_key($field))
+                    sprintf(__('Required frontmatter field `%s` is missing.', 'markdown-upload-importer'), sanitize_key($field)),
+                    array($field)
                 );
             }
         }
@@ -41,21 +42,22 @@ final class MUI_Validator
         );
 
         if ($normalized['slug'] === '') {
-            throw new RuntimeException(__('The `slug` value is invalid.', 'markdown-upload-importer'));
+            throw new MUI_Frontmatter_Exception(__('The `slug` value is invalid.', 'markdown-upload-importer'), array('slug'));
         }
 
         if (!in_array($normalized['postType'], $whitelist['post_types'], true)) {
             /* translators: %s: requested post type slug. */
-            throw new RuntimeException(
+            throw new MUI_Frontmatter_Exception(
                 /* translators: %s: requested post type slug. */
-                sprintf(__('`postType` `%s` is not allowed.', 'markdown-upload-importer'), sanitize_key($normalized['postType']))
+                sprintf(__('`postType` `%s` is not allowed.', 'markdown-upload-importer'), sanitize_key($normalized['postType'])),
+                array('postType')
             );
         }
 
         $normalized['category'] = $this->validate_categories($frontmatter, $logger);
         $status = array_key_exists('status', $frontmatter) ? sanitize_key((string) $frontmatter['status']) : 'draft';
         if (!in_array($status, self::ALLOWED_STATUSES, true)) {
-            throw new RuntimeException(__('`status` must be either `draft` or `publish`.', 'markdown-upload-importer'));
+            throw new MUI_Frontmatter_Exception(__('`status` must be either `draft` or `publish`.', 'markdown-upload-importer'), array('status'));
         }
 
         $normalized['status'] = $status;
@@ -89,29 +91,29 @@ final class MUI_Validator
         }
 
         if (!is_array($raw_categories)) {
-            throw new RuntimeException(__('`category` must be an array of strings.', 'markdown-upload-importer'));
+            throw new MUI_Frontmatter_Exception(__('`category` must be an array of strings.', 'markdown-upload-importer'), array('category'));
         }
 
         foreach ($raw_categories as $category) {
             if (!is_string($category)) {
-                throw new RuntimeException(__('Each item in `category` must be a string.', 'markdown-upload-importer'));
+                throw new MUI_Frontmatter_Exception(__('Each item in `category` must be a string.', 'markdown-upload-importer'), array('category'));
             }
 
             $normalized = $this->normalize_term_reference($category);
             if ($normalized === '') {
-                throw new RuntimeException(__('`category` contains an empty value.', 'markdown-upload-importer'));
+                throw new MUI_Frontmatter_Exception(__('`category` contains an empty value.', 'markdown-upload-importer'), array('category'));
             }
 
             $categories[] = $normalized;
         }
 
         if (array_key_exists('subCategory', $frontmatter)) {
-            throw new RuntimeException(__('`subCategory` is no longer supported. Use `category` instead.', 'markdown-upload-importer'));
+            throw new MUI_Frontmatter_Exception(__('`subCategory` is no longer supported. Use `category` instead.', 'markdown-upload-importer'), array('category'));
         }
 
         $categories = array_values(array_unique($categories));
         if (empty($categories)) {
-            throw new RuntimeException(__('`category` must contain at least one value.', 'markdown-upload-importer'));
+            throw new MUI_Frontmatter_Exception(__('`category` must contain at least one value.', 'markdown-upload-importer'), array('category'));
         }
 
         return $categories;
@@ -128,12 +130,12 @@ final class MUI_Validator
         }
 
         if (!is_scalar($frontmatter['date'])) {
-            throw new RuntimeException(__('`date` must be a string.', 'markdown-upload-importer'));
+            throw new MUI_Frontmatter_Exception(__('`date` must be a string.', 'markdown-upload-importer'), array('date'));
         }
 
         $raw_date = trim((string) $frontmatter['date']);
         if ($raw_date === '') {
-            throw new RuntimeException(__('`date` is invalid.', 'markdown-upload-importer'));
+            throw new MUI_Frontmatter_Exception(__('`date` is invalid.', 'markdown-upload-importer'), array('date'));
         }
 
         $site_timezone = function_exists('wp_timezone')
@@ -141,7 +143,7 @@ final class MUI_Validator
             : new DateTimeZone(date_default_timezone_get());
         $date = date_create_immutable($raw_date, $site_timezone);
         if (!$date instanceof DateTimeImmutable) {
-            throw new RuntimeException(__('`date` is invalid.', 'markdown-upload-importer'));
+            throw new MUI_Frontmatter_Exception(__('`date` is invalid.', 'markdown-upload-importer'), array('date'));
         }
 
         return array(
@@ -161,18 +163,18 @@ final class MUI_Validator
         }
 
         if (!is_array($frontmatter['tags'])) {
-            throw new RuntimeException(__('`tags` must be an array.', 'markdown-upload-importer'));
+            throw new MUI_Frontmatter_Exception(__('`tags` must be an array.', 'markdown-upload-importer'), array('tags'));
         }
 
         $tags = array();
         foreach ($frontmatter['tags'] as $tag) {
             if (!is_string($tag)) {
-                throw new RuntimeException(__('Each item in `tags` must be a string.', 'markdown-upload-importer'));
+                throw new MUI_Frontmatter_Exception(__('Each item in `tags` must be a string.', 'markdown-upload-importer'), array('tags'));
             }
 
             $normalized = $this->normalize_term_reference($tag);
             if ($normalized === '') {
-                throw new RuntimeException(__('`tags` contains an empty value.', 'markdown-upload-importer'));
+                throw new MUI_Frontmatter_Exception(__('`tags` contains an empty value.', 'markdown-upload-importer'), array('tags'));
             }
 
             $tags[] = $normalized;
@@ -191,12 +193,12 @@ final class MUI_Validator
         }
 
         if (!is_string($frontmatter['lang'])) {
-            throw new RuntimeException(__('`lang` must be a string.', 'markdown-upload-importer'));
+            throw new MUI_Frontmatter_Exception(__('`lang` must be a string.', 'markdown-upload-importer'), array('lang', 'translations'));
         }
 
         $language = sanitize_key((string) $frontmatter['lang']);
         if ($language === '') {
-            throw new RuntimeException(__('`lang` is invalid.', 'markdown-upload-importer'));
+            throw new MUI_Frontmatter_Exception(__('`lang` is invalid.', 'markdown-upload-importer'), array('lang', 'translations'));
         }
 
         return $language;
@@ -212,12 +214,12 @@ final class MUI_Validator
         }
 
         if (!is_scalar($frontmatter['featuredImage'])) {
-            throw new RuntimeException(__('`featuredImage` must be a string.', 'markdown-upload-importer'));
+            throw new MUI_Frontmatter_Exception(__('`featuredImage` must be a string.', 'markdown-upload-importer'), array('featuredImage'));
         }
 
         $featured_image = trim((string) $frontmatter['featuredImage']);
         if ($featured_image === '') {
-            throw new RuntimeException(__('`featuredImage` is invalid.', 'markdown-upload-importer'));
+            throw new MUI_Frontmatter_Exception(__('`featuredImage` is invalid.', 'markdown-upload-importer'), array('featuredImage'));
         }
 
         return $featured_image;
@@ -234,39 +236,41 @@ final class MUI_Validator
         }
 
         if ($language === '') {
-            throw new RuntimeException(__('`translations` requires `lang` to be set.', 'markdown-upload-importer'));
+            throw new MUI_Frontmatter_Exception(__('`translations` requires `lang` to be set.', 'markdown-upload-importer'), array('translations'));
         }
 
         if (!is_array($frontmatter['translations'])) {
-            throw new RuntimeException(__('`translations` must be an associative array.', 'markdown-upload-importer'));
+            throw new MUI_Frontmatter_Exception(__('`translations` must be an associative array.', 'markdown-upload-importer'), array('translations'));
         }
 
         $translations = array();
         foreach ($frontmatter['translations'] as $translation_language => $translation_slug) {
             $normalized_language = sanitize_key((string) $translation_language);
             if ($normalized_language === '') {
-                throw new RuntimeException(__('`translations` contains an invalid language key.', 'markdown-upload-importer'));
+                throw new MUI_Frontmatter_Exception(__('`translations` contains an invalid language key.', 'markdown-upload-importer'), array('translations'));
             }
 
             if (!is_string($translation_slug)) {
                 /* translators: %s: translation language slug. */
-                throw new RuntimeException(
+                throw new MUI_Frontmatter_Exception(
                     /* translators: %s: translation language slug. */
-                    sprintf(__('`translations.%s` must be a string.', 'markdown-upload-importer'), sanitize_key($normalized_language))
+                    sprintf(__('`translations.%s` must be a string.', 'markdown-upload-importer'), sanitize_key($normalized_language)),
+                    array('translations')
                 );
             }
 
             $normalized_slug = sanitize_title($translation_slug);
             if ($normalized_slug === '') {
                 /* translators: %s: translation language slug. */
-                throw new RuntimeException(
+                throw new MUI_Frontmatter_Exception(
                     /* translators: %s: translation language slug. */
-                    sprintf(__('`translations.%s` has an invalid slug.', 'markdown-upload-importer'), sanitize_key($normalized_language))
+                    sprintf(__('`translations.%s` has an invalid slug.', 'markdown-upload-importer'), sanitize_key($normalized_language)),
+                    array('translations')
                 );
             }
 
             if ($normalized_language === $language && $normalized_slug !== $slug) {
-                throw new RuntimeException(__('`translations` for the current `lang` must match `slug`.', 'markdown-upload-importer'));
+                throw new MUI_Frontmatter_Exception(__('`translations` for the current `lang` must match `slug`.', 'markdown-upload-importer'), array('translations'));
             }
 
             $translations[$normalized_language] = $normalized_slug;
@@ -287,22 +291,22 @@ final class MUI_Validator
         }
 
         if (!is_array($frontmatter['taxonomies'])) {
-            throw new RuntimeException(__('`taxonomies` must be an associative array.', 'markdown-upload-importer'));
+            throw new MUI_Frontmatter_Exception(__('`taxonomies` must be an associative array.', 'markdown-upload-importer'), array('taxonomies'));
         }
 
         $taxonomies = array();
         foreach ($frontmatter['taxonomies'] as $taxonomy => $terms) {
             $taxonomy_key = sanitize_key((string) $taxonomy);
             if ($taxonomy_key === '') {
-                throw new RuntimeException(__('`taxonomies` contains an invalid key.', 'markdown-upload-importer'));
+                throw new MUI_Frontmatter_Exception(__('`taxonomies` contains an invalid key.', 'markdown-upload-importer'), array('taxonomies'));
             }
 
             if ($taxonomy_key === 'category') {
-                throw new RuntimeException(__('Use `category` instead of `taxonomies.category`.', 'markdown-upload-importer'));
+                throw new MUI_Frontmatter_Exception(__('Use `category` instead of `taxonomies.category`.', 'markdown-upload-importer'), array('category'));
             }
 
             if ($taxonomy_key === 'post_tag') {
-                throw new RuntimeException(__('Use `tags` instead of `taxonomies.post_tag`.', 'markdown-upload-importer'));
+                throw new MUI_Frontmatter_Exception(__('Use `tags` instead of `taxonomies.post_tag`.', 'markdown-upload-importer'), array('tags'));
             }
 
             if (!in_array($taxonomy_key, $whitelist['taxonomies'], true)) {
@@ -316,9 +320,10 @@ final class MUI_Validator
 
             if (!is_array($terms)) {
                 /* translators: %s: taxonomy slug. */
-                throw new RuntimeException(
+                throw new MUI_Frontmatter_Exception(
                     /* translators: %s: taxonomy slug. */
-                    sprintf(__('`taxonomies.%s` must be an array.', 'markdown-upload-importer'), sanitize_key($taxonomy_key))
+                    sprintf(__('`taxonomies.%s` must be an array.', 'markdown-upload-importer'), sanitize_key($taxonomy_key)),
+                    array('taxonomies.' . $taxonomy_key)
                 );
             }
 
@@ -326,18 +331,20 @@ final class MUI_Validator
             foreach ($terms as $term) {
                 if (!is_string($term)) {
                     /* translators: %s: taxonomy slug. */
-                    throw new RuntimeException(
+                    throw new MUI_Frontmatter_Exception(
                         /* translators: %s: taxonomy slug. */
-                        sprintf(__('Each item in `taxonomies.%s` must be a string.', 'markdown-upload-importer'), sanitize_key($taxonomy_key))
+                        sprintf(__('Each item in `taxonomies.%s` must be a string.', 'markdown-upload-importer'), sanitize_key($taxonomy_key)),
+                        array('taxonomies.' . $taxonomy_key)
                     );
                 }
 
                 $term_reference = $this->normalize_term_reference($term);
                 if ($term_reference === '') {
                     /* translators: %s: taxonomy slug. */
-                    throw new RuntimeException(
+                    throw new MUI_Frontmatter_Exception(
                         /* translators: %s: taxonomy slug. */
-                        sprintf(__('`taxonomies.%s` contains an empty value.', 'markdown-upload-importer'), sanitize_key($taxonomy_key))
+                        sprintf(__('`taxonomies.%s` contains an empty value.', 'markdown-upload-importer'), sanitize_key($taxonomy_key)),
+                        array('taxonomies.' . $taxonomy_key)
                     );
                 }
 

@@ -281,7 +281,7 @@ final class ImporterTest extends ImporterTestCase
         unlink($createPath);
     }
 
-    public function test_it_can_recover_from_invalid_yaml_and_preview_a_new_draft_import(): void
+    public function test_it_can_recover_from_invalid_yaml_and_keep_selected_status_mode(): void
     {
         $createPath = tempnam(sys_get_temp_dir(), 'mui');
         file_put_contents(
@@ -315,10 +315,10 @@ final class ImporterTest extends ImporterTestCase
         self::assertSame('create', $result['action']);
         self::assertSame('Recovered Title', $result['preview']['title']);
         self::assertSame('broken', $result['preview']['slug']);
-        self::assertSame('draft', $result['preview']['post_status']);
+        self::assertSame('publish', $result['preview']['post_status']);
         self::assertSame('warning', $result['logs'][0]['level']);
         self::assertSame(
-            'Invalid frontmatter was ignored. The Markdown body will be imported as a new draft using the filename and first H1.',
+            'Invalid frontmatter was ignored. The Markdown body will be imported using the filename and first H1 while keeping the selected post status and date options.',
             $result['logs'][0]['message']
         );
 
@@ -360,6 +360,52 @@ final class ImporterTest extends ImporterTestCase
         self::assertNotSame(21, $result['post_id']);
         self::assertSame('sample-post', $GLOBALS['mui_test_posts'][$result['post_id']]->post_name);
         self::assertSame('draft', $GLOBALS['mui_test_posts'][$result['post_id']]->post_status);
+
+        unlink($createPath);
+    }
+
+    public function test_recovery_mode_ignores_invalid_post_type_and_keeps_other_frontmatter_values(): void
+    {
+        $createPath = tempnam(sys_get_temp_dir(), 'mui');
+        file_put_contents(
+            $createPath,
+            <<<MD
+            ---
+            title: Invalid Post Type
+            slug: sample-post
+            postType: page
+            ---
+            # Recovered Title
+
+            Body
+            MD
+        );
+
+        $result = $this->createImporter()->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $createPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => true,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+                'recover_invalid_frontmatter' => true,
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame('create', $result['action']);
+        self::assertSame('Invalid Post Type', $result['preview']['title']);
+        self::assertSame('sample-post', $result['preview']['slug']);
+        self::assertSame('post', $result['preview']['post_type']);
+        self::assertSame('draft', $result['preview']['post_status']);
+        self::assertSame('warning', $result['logs'][0]['level']);
+        self::assertSame(
+            'Invalid frontmatter fields were ignored: `postType`. Other valid frontmatter values will still be used. Existing post updates were disabled for this import.',
+            $result['logs'][0]['message']
+        );
 
         unlink($createPath);
     }

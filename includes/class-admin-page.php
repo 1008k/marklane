@@ -329,10 +329,10 @@ final class MUI_Admin_Page
                             <td>
                                 <label class="mui-label-with-help">
                                     <input type="checkbox" name="mui_recover_invalid_frontmatter" value="1" <?php checked($recover_invalid_frontmatter); ?>>
-                                    <span><?php echo esc_html__('Import body as new draft', 'markdown-upload-importer'); ?></span>
+                                    <span><?php echo esc_html__('Ignore invalid frontmatter values', 'markdown-upload-importer'); ?></span>
                                     <?php
                                     $recover_frontmatter_help_tip = $this->render_help_tip(
-                                        __('If YAML frontmatter is invalid, ignore it and import only the Markdown body as a new draft using the filename and first H1.', 'markdown-upload-importer')
+                                        __('If some frontmatter values are invalid, ignore only those keys and keep the valid ones. If the YAML block itself is invalid, import the Markdown body using the filename and first H1. Post status and date follow the selected import options.', 'markdown-upload-importer')
                                     );
                                     // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
                                     echo $recover_frontmatter_help_tip;

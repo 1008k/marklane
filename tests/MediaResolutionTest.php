@@ -193,6 +193,55 @@ final class MediaResolutionTest extends ImporterTestCase
         self::assertArrayNotHasKey('_thumbnail_id', $GLOBALS['mui_test_post_meta'][21]);
     }
 
+    public function test_recovery_mode_ignores_invalid_featured_image_and_keeps_other_frontmatter_values(): void
+    {
+        file_put_contents(
+            $this->existingAttachmentPath,
+            <<<MD
+            ---
+            title: Broken Featured Image
+            slug: sample-post
+            lang: ja
+            category:
+              - plugin
+            postType: post
+            featuredImage: ./missing-hero.jpg
+            ---
+            # Recovered Title
+
+            Body
+            MD
+        );
+
+        $result = $this->createImporter()->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->existingAttachmentPath,
+                'error' => UPLOAD_ERR_OK,
+                'attachment_id' => 501,
+                'is_existing_attachment' => true,
+            ),
+            array(
+                'dry_run' => false,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+                'recover_invalid_frontmatter' => true,
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame('create', $result['action']);
+        self::assertSame('Broken Featured Image', $GLOBALS['mui_test_posts'][$result['post_id']]->post_title);
+        self::assertSame('draft', $GLOBALS['mui_test_posts'][$result['post_id']]->post_status);
+        self::assertArrayNotHasKey('_thumbnail_id', $GLOBALS['mui_test_post_meta'][$result['post_id']] ?? array());
+        self::assertSame('ja', $GLOBALS['mui_test_post_languages'][$result['post_id']] ?? '');
+        self::assertSame('warning', $result['logs'][0]['level']);
+        self::assertSame(
+            'Invalid frontmatter fields were ignored: `featuredImage`. Other valid frontmatter values will still be used. Existing post updates were disabled for this import.',
+            $result['logs'][0]['message']
+        );
+    }
+
     public function test_dry_run_prefers_attachment_path_over_cached_tmp_file_for_relative_images(): void
     {
         file_put_contents(

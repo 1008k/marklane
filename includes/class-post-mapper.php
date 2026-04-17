@@ -120,21 +120,23 @@ final class MUI_Post_Mapper
         foreach ($taxonomy_slugs as $taxonomy => $slugs) {
             if (!taxonomy_exists($taxonomy)) {
                 /* translators: %s: taxonomy slug. */
-                throw new RuntimeException(
+                throw new MUI_Frontmatter_Exception(
                     /* translators: %s: taxonomy slug. */
-                    sprintf(__('Taxonomy `%s` does not exist.', 'markdown-upload-importer'), sanitize_key($taxonomy))
+                    sprintf(__('Taxonomy `%s` does not exist.', 'markdown-upload-importer'), sanitize_key($taxonomy)),
+                    array($this->frontmatter_field_for_taxonomy($taxonomy))
                 );
             }
 
             if (!is_object_in_taxonomy($post_type, $taxonomy)) {
-                throw new RuntimeException(
+                throw new MUI_Frontmatter_Exception(
                     /* translators: 1: post type slug, 2: taxonomy slug. */
                     sprintf(
                         /* translators: 1: WordPress post type slug, 2: taxonomy slug. */
                         __('Post type `%1$s` does not support taxonomy `%2$s`.', 'markdown-upload-importer'),
                         sanitize_key($post_type),
                         sanitize_key($taxonomy)
-                    )
+                    ),
+                    array($this->frontmatter_field_for_taxonomy($taxonomy))
                 );
             }
 
@@ -156,9 +158,10 @@ final class MUI_Post_Mapper
                     } else {
                         $safe_reference = sanitize_text_field($reference);
                         $safe_taxonomy = sanitize_key($taxonomy);
-                        throw new RuntimeException(
+                        throw new MUI_Frontmatter_Exception(
                             /* translators: 1: term reference, 2: taxonomy slug. */
-                            sprintf(__('Term `%1$s` does not exist in taxonomy `%2$s`.', 'markdown-upload-importer'), $safe_reference, $safe_taxonomy)
+                            sprintf(__('Term `%1$s` does not exist in taxonomy `%2$s`.', 'markdown-upload-importer'), $safe_reference, $safe_taxonomy),
+                            array($this->frontmatter_field_for_taxonomy($taxonomy))
                         );
                     }
                 }
@@ -166,9 +169,10 @@ final class MUI_Post_Mapper
                 if (!$term || is_wp_error($term)) {
                     $safe_reference = sanitize_text_field($reference);
                     /* translators: %s: term reference. */
-                    throw new RuntimeException(
+                    throw new MUI_Frontmatter_Exception(
                         /* translators: %s: term reference. */
-                        sprintf(__('Failed to resolve term `%s`.', 'markdown-upload-importer'), $safe_reference)
+                        sprintf(__('Failed to resolve term `%s`.', 'markdown-upload-importer'), $safe_reference),
+                        array($this->frontmatter_field_for_taxonomy($taxonomy))
                     );
                 }
 
@@ -184,6 +188,19 @@ final class MUI_Post_Mapper
     private function can_create_terms(string $taxonomy): bool
     {
         return in_array($taxonomy, array('category', 'post_tag'), true);
+    }
+
+    private function frontmatter_field_for_taxonomy(string $taxonomy): string
+    {
+        if ($taxonomy === 'category') {
+            return 'category';
+        }
+
+        if ($taxonomy === 'post_tag') {
+            return 'tags';
+        }
+
+        return 'taxonomies.' . sanitize_key($taxonomy);
     }
 
     /**
@@ -222,9 +239,10 @@ final class MUI_Post_Mapper
         if ($name === '' || $slug === '') {
             $safe_reference = sanitize_text_field($reference);
             /* translators: %s: term reference. */
-            throw new RuntimeException(
+            throw new MUI_Frontmatter_Exception(
                 /* translators: %s: term reference. */
-                sprintf(__('Invalid term value `%s`.', 'markdown-upload-importer'), $safe_reference)
+                sprintf(__('Invalid term value `%s`.', 'markdown-upload-importer'), $safe_reference),
+                array($this->frontmatter_field_for_taxonomy($taxonomy))
             );
         }
 

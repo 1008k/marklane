@@ -684,6 +684,7 @@ if (!function_exists('pll_save_post_translations')) {
 }
 
 require_once dirname(__DIR__) . '/includes/class-frontmatter-parser.php';
+require_once dirname(__DIR__) . '/includes/class-frontmatter-exception.php';
 require_once dirname(__DIR__) . '/includes/class-admin-request.php';
 require_once dirname(__DIR__) . '/includes/class-admin-upload-helper.php';
 require_once dirname(__DIR__) . '/includes/class-admin-result-renderer.php';

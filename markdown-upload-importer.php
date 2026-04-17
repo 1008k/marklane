@@ -32,6 +32,7 @@ if (file_exists($mui_autoload)) {
 }
 
 require_once MUI_PLUGIN_PATH . 'includes/class-logger.php';
+require_once MUI_PLUGIN_PATH . 'includes/class-frontmatter-exception.php';
 require_once MUI_PLUGIN_PATH . 'includes/class-frontmatter-parser.php';
 require_once MUI_PLUGIN_PATH . 'includes/class-markdown-converter.php';
 require_once MUI_PLUGIN_PATH . 'includes/class-meta-validator.php';

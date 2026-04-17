@@ -77,7 +77,8 @@ final class MUI_Importer
         $preview = array();
 
         try {
-            $context = $this->prepare_import_context($uploaded_file, $settings, $logger);
+            $parsed = $this->parse_uploaded_markdown($uploaded_file, $settings);
+            $context = $this->prepare_import_context_with_recovery($uploaded_file, $settings, $parsed, $logger);
             $settings = $context['settings'];
             $dry_run = $settings['dry_run'];
             $existing_post = $context['existing_post'];
@@ -115,7 +116,11 @@ final class MUI_Importer
                 );
             }
 
-            $content_context = $this->prepare_content_context($uploaded_file, $context, $logger);
+            $content_resolution = $this->prepare_content_context_with_recovery($uploaded_file, $context, $logger);
+            $context = $content_resolution['context'];
+            $settings = $context['settings'];
+            $existing_post = $context['existing_post'];
+            $content_context = $content_resolution['content_context'];
             $preview = $this->build_preview(
                 $content_context['mapping'],
                 $content_context['resolved_terms'],
@@ -245,23 +250,73 @@ final class MUI_Importer
     /**
      * @param array<string, mixed> $uploaded_file
      * @param array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool} $settings
-     * @return array{settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, parsed: array<string, mixed>, frontmatter: array<string, mixed>, source_hash: string, mapping: array<string, mixed>, polylang_available: bool, existing_post: ?WP_Post}
+     * @return array{frontmatter: array<string, mixed>, markdown: string, normalized_source: string, frontmatter_recovery: bool}
      */
-    private function prepare_import_context(array $uploaded_file, array $settings, MUI_Logger $logger): array
+    private function parse_uploaded_markdown(array $uploaded_file, array $settings): array
     {
         $this->assert_uploaded_file($uploaded_file);
 
-        $parsed = $this->parser->parse_file((string) $uploaded_file['tmp_name'], $settings['recover_invalid_frontmatter']);
-        $frontmatter_recovery = !empty($parsed['frontmatter_recovery']);
-        if ($frontmatter_recovery) {
-            $settings['allow_update'] = false;
-            $settings['status_mode'] = 'frontmatter';
-            $settings['date_mode'] = 'frontmatter';
-            $logger->warning(
-                __('Invalid frontmatter was ignored. The Markdown body will be imported as a new draft using the filename and first H1.', 'markdown-upload-importer')
-            );
+        return $this->parser->parse_file((string) $uploaded_file['tmp_name'], $settings['recover_invalid_frontmatter']);
+    }
+
+    /**
+     * @param array<string, mixed> $uploaded_file
+     * @param array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool} $settings
+     * @param array{frontmatter: array<string, mixed>, markdown: string, normalized_source: string, frontmatter_recovery: bool} $parsed
+     * @return array{settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, parsed: array<string, mixed>, frontmatter: array<string, mixed>, source_hash: string, mapping: array<string, mixed>, polylang_available: bool, existing_post: ?WP_Post, frontmatter_recovery: bool}
+     */
+    private function prepare_import_context_with_recovery(array $uploaded_file, array $settings, array $parsed, MUI_Logger $logger): array
+    {
+        if (!empty($parsed['frontmatter_recovery'])) {
+            return $this->create_frontmatter_recovery_context($uploaded_file, $settings, $parsed, $logger);
         }
 
+        if ($settings['recover_invalid_frontmatter']) {
+            return $this->prepare_import_context_with_partial_recovery($uploaded_file, $settings, $parsed, $logger);
+        }
+
+        return $this->prepare_import_context($uploaded_file, $settings, $parsed, $logger, false);
+    }
+
+    /**
+     * @param array<string, mixed> $uploaded_file
+     * @param array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool} $settings
+     * @param array{frontmatter: array<string, mixed>, markdown: string, normalized_source: string, frontmatter_recovery: bool} $parsed
+     * @return array{settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, parsed: array<string, mixed>, frontmatter: array<string, mixed>, source_hash: string, mapping: array<string, mixed>, polylang_available: bool, existing_post: ?WP_Post, frontmatter_recovery: bool}
+     */
+    private function prepare_import_context_with_partial_recovery(array $uploaded_file, array $settings, array $parsed, MUI_Logger $logger): array
+    {
+        $working_parsed = $parsed;
+        $partial_recovery = false;
+
+        while (true) {
+            try {
+                return $this->prepare_import_context($uploaded_file, $settings, $working_parsed, $logger, $partial_recovery);
+            } catch (MUI_Frontmatter_Exception $exception) {
+                $removed_fields = $this->remove_recoverable_frontmatter_fields(
+                    $working_parsed['frontmatter'],
+                    $exception->get_fields()
+                );
+
+                if (empty($removed_fields)) {
+                    throw $exception;
+                }
+
+                $settings['allow_update'] = false;
+                $partial_recovery = true;
+                $this->log_partial_frontmatter_recovery($logger, $removed_fields);
+            }
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $uploaded_file
+     * @param array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool} $settings
+     * @param array{frontmatter: array<string, mixed>, markdown: string, normalized_source: string, frontmatter_recovery: bool} $parsed
+     * @return array{settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, parsed: array<string, mixed>, frontmatter: array<string, mixed>, source_hash: string, mapping: array<string, mixed>, polylang_available: bool, existing_post: ?WP_Post, frontmatter_recovery: bool}
+     */
+    private function prepare_import_context(array $uploaded_file, array $settings, array $parsed, MUI_Logger $logger, bool $frontmatter_recovery): array
+    {
         $parsed['frontmatter'] = $this->apply_frontmatter_defaults(
             $parsed['frontmatter'],
             $parsed['markdown'],
@@ -294,7 +349,25 @@ final class MUI_Importer
             'mapping' => $mapping,
             'polylang_available' => $polylang_available,
             'existing_post' => $existing_post,
+            'frontmatter_recovery' => $frontmatter_recovery,
         );
+    }
+
+    /**
+     * @param array<string, mixed> $uploaded_file
+     * @param array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool} $settings
+     * @param array{frontmatter: array<string, mixed>, markdown: string, normalized_source: string, frontmatter_recovery: bool} $parsed
+     * @return array{settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, parsed: array<string, mixed>, frontmatter: array<string, mixed>, source_hash: string, mapping: array<string, mixed>, polylang_available: bool, existing_post: ?WP_Post, frontmatter_recovery: bool}
+     */
+    private function create_frontmatter_recovery_context(array $uploaded_file, array $settings, array $parsed, MUI_Logger $logger): array
+    {
+        $settings['allow_update'] = false;
+        $parsed['frontmatter'] = array();
+        $logger->warning(
+            __('Invalid frontmatter was ignored. The Markdown body will be imported using the filename and first H1 while keeping the selected post status and date options.', 'markdown-upload-importer')
+        );
+
+        return $this->prepare_import_context($uploaded_file, $settings, $parsed, $logger, true);
     }
 
     /**
@@ -325,9 +398,10 @@ final class MUI_Importer
             return;
         }
 
-        throw new RuntimeException(
+        throw new MUI_Frontmatter_Exception(
             /* translators: %s: requested WordPress post type slug. */
-            sprintf(__('Post type `%s` does not exist.', 'markdown-upload-importer'), sanitize_key($post_type))
+            sprintf(__('Post type `%s` does not exist.', 'markdown-upload-importer'), sanitize_key($post_type)),
+            array('postType')
         );
     }
 
@@ -368,7 +442,54 @@ final class MUI_Importer
 
     /**
      * @param array<string, mixed> $uploaded_file
-     * @param array{parsed: array<string, mixed>, frontmatter: array<string, mixed>, mapping: array<string, mixed>, existing_post: ?WP_Post, settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}} $context
+     * @param array{parsed: array<string, mixed>, frontmatter: array<string, mixed>, mapping: array<string, mixed>, existing_post: ?WP_Post, settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, source_hash: string, polylang_available: bool, frontmatter_recovery: bool} $context
+     * @return array{context: array{settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, parsed: array<string, mixed>, frontmatter: array<string, mixed>, source_hash: string, mapping: array<string, mixed>, polylang_available: bool, existing_post: ?WP_Post, frontmatter_recovery: bool}, content_context: array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool}}
+     */
+    private function prepare_content_context_with_recovery(array $uploaded_file, array $context, MUI_Logger $logger): array
+    {
+        while (true) {
+            try {
+                return array(
+                    'context' => $context,
+                    'content_context' => $this->prepare_content_context($uploaded_file, $context, $logger),
+                );
+            } catch (RuntimeException $exception) {
+                if (
+                    !$context['settings']['recover_invalid_frontmatter']
+                    || !($exception instanceof MUI_Frontmatter_Exception)
+                    || !empty($context['parsed']['frontmatter_recovery'])
+                ) {
+                    throw $exception;
+                }
+
+                $recovered_parsed = $context['parsed'];
+                $removed_fields = $this->remove_recoverable_frontmatter_fields(
+                    $recovered_parsed['frontmatter'],
+                    $exception->get_fields()
+                );
+
+                if (empty($removed_fields)) {
+                    throw $exception;
+                }
+
+                $recovered_settings = $context['settings'];
+                $recovered_settings['allow_update'] = false;
+                $this->log_partial_frontmatter_recovery($logger, $removed_fields);
+
+                $context = $this->prepare_import_context(
+                    $uploaded_file,
+                    $recovered_settings,
+                    $recovered_parsed,
+                    $logger,
+                    true
+                );
+            }
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $uploaded_file
+     * @param array{parsed: array<string, mixed>, frontmatter: array<string, mixed>, mapping: array<string, mixed>, existing_post: ?WP_Post, settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, source_hash: string, polylang_available: bool, frontmatter_recovery: bool} $context
      * @return array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool}
      */
     private function prepare_content_context(array $uploaded_file, array $context, MUI_Logger $logger): array
@@ -1046,9 +1167,10 @@ final class MUI_Importer
 
         if (function_exists('pll_is_translated_post_type') && !pll_is_translated_post_type($post_type)) {
             /* translators: %s: WordPress post type slug. */
-            throw new RuntimeException(
+            throw new MUI_Frontmatter_Exception(
                 /* translators: %s: WordPress post type slug. */
-                sprintf(__('Polylang does not manage post type `%s`.', 'markdown-upload-importer'), sanitize_key($post_type))
+                sprintf(__('Polylang does not manage post type `%s`.', 'markdown-upload-importer'), sanitize_key($post_type)),
+                array('lang', 'translations')
             );
         }
 
@@ -1063,18 +1185,20 @@ final class MUI_Importer
 
         if ($language !== '' && !in_array($language, $languages, true)) {
             /* translators: %s: Polylang language slug. */
-            throw new RuntimeException(
+            throw new MUI_Frontmatter_Exception(
                 /* translators: %s: Polylang language slug. */
-                sprintf(__('Polylang language `%s` does not exist.', 'markdown-upload-importer'), sanitize_key($language))
+                sprintf(__('Polylang language `%s` does not exist.', 'markdown-upload-importer'), sanitize_key($language)),
+                array('lang', 'translations')
             );
         }
 
         foreach (array_keys($translations) as $translation_language) {
             if (!in_array($translation_language, $languages, true)) {
                 /* translators: %s: Polylang language slug. */
-                throw new RuntimeException(
+                throw new MUI_Frontmatter_Exception(
                     /* translators: %s: Polylang language slug. */
-                    sprintf(__('Polylang language `%s` does not exist.', 'markdown-upload-importer'), sanitize_key($translation_language))
+                    sprintf(__('Polylang language `%s` does not exist.', 'markdown-upload-importer'), sanitize_key($translation_language)),
+                    array('translations')
                 );
             }
         }
@@ -1206,6 +1330,95 @@ final class MUI_Importer
         $logger->info(
             /* translators: %s: comma-separated Polylang language slugs. */
             sprintf(__('Linked translations for languages: %s', 'markdown-upload-importer'), implode(', ', array_keys($translation_map)))
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $frontmatter
+     * @param array<int, string> $fields
+     * @return array<int, string>
+     */
+    private function remove_recoverable_frontmatter_fields(array &$frontmatter, array $fields): array
+    {
+        $removed_fields = array();
+
+        foreach ($fields as $field) {
+            if (!is_string($field) || $field === '') {
+                continue;
+            }
+
+            if ($field === 'lang') {
+                if (array_key_exists('lang', $frontmatter)) {
+                    unset($frontmatter['lang']);
+                    $removed_fields[] = 'lang';
+                }
+
+                if (array_key_exists('translations', $frontmatter)) {
+                    unset($frontmatter['translations']);
+                    $removed_fields[] = 'translations';
+                }
+
+                continue;
+            }
+
+            if ($field === 'translations') {
+                if (array_key_exists('translations', $frontmatter)) {
+                    unset($frontmatter['translations']);
+                    $removed_fields[] = 'translations';
+                }
+
+                continue;
+            }
+
+            if (str_starts_with($field, 'taxonomies.')) {
+                $taxonomy = sanitize_key(substr($field, strlen('taxonomies.')));
+                if (
+                    $taxonomy !== ''
+                    && isset($frontmatter['taxonomies'])
+                    && is_array($frontmatter['taxonomies'])
+                    && array_key_exists($taxonomy, $frontmatter['taxonomies'])
+                ) {
+                    unset($frontmatter['taxonomies'][$taxonomy]);
+                    if ($frontmatter['taxonomies'] === array()) {
+                        unset($frontmatter['taxonomies']);
+                    }
+                    $removed_fields[] = 'taxonomies.' . $taxonomy;
+                }
+
+                continue;
+            }
+
+            if (array_key_exists($field, $frontmatter)) {
+                unset($frontmatter[$field]);
+                $removed_fields[] = $field;
+            }
+        }
+
+        return array_values(array_unique($removed_fields));
+    }
+
+    /**
+     * @param array<int, string> $removed_fields
+     */
+    private function log_partial_frontmatter_recovery(MUI_Logger $logger, array $removed_fields): void
+    {
+        if (empty($removed_fields)) {
+            return;
+        }
+
+        $formatted_fields = array_map(
+            static function (string $field): string {
+                return '`' . sanitize_text_field($field) . '`';
+            },
+            $removed_fields
+        );
+
+        $logger->warning(
+            sprintf(
+                /* translators: %s: comma-separated frontmatter keys ignored during recovery. */
+                __('Invalid frontmatter fields were ignored: %s. Other valid frontmatter values will still be used. Existing post updates were disabled for this import.', 'markdown-upload-importer'),
+                implode(', ', $formatted_fields)
+            )
         );
     }
 

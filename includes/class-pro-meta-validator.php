@@ -19,7 +19,7 @@ class MUI_Pro_Meta_Validator extends MUI_Meta_Validator
         }
 
         if (!is_array($frontmatter['meta'])) {
-            throw new RuntimeException(__('`meta` must be an associative array.', 'markdown-upload-importer'));
+            throw new MUI_Frontmatter_Exception(__('`meta` must be an associative array.', 'markdown-upload-importer'), array('meta'));
         }
 
         $normalized = array();
@@ -27,7 +27,7 @@ class MUI_Pro_Meta_Validator extends MUI_Meta_Validator
         foreach ($frontmatter['meta'] as $raw_key => $raw_value) {
             $meta_key = sanitize_key((string) $raw_key);
             if ($meta_key === '') {
-                throw new RuntimeException(__('`meta` contains an invalid key.', 'markdown-upload-importer'));
+                throw new MUI_Frontmatter_Exception(__('`meta` contains an invalid key.', 'markdown-upload-importer'), array('meta'));
             }
 
             $normalized[$meta_key] = $this->normalize_meta_value($meta_key, $raw_value);
@@ -51,33 +51,37 @@ class MUI_Pro_Meta_Validator extends MUI_Meta_Validator
         }
 
         if (!is_array($raw_value)) {
-            throw new RuntimeException(
+            throw new MUI_Frontmatter_Exception(
                 /* translators: %s: sanitized custom field key from frontmatter meta. */
-                sprintf(__('`meta.%s` has an unsupported value type.', 'markdown-upload-importer'), $meta_key)
+                sprintf(__('`meta.%s` has an unsupported value type.', 'markdown-upload-importer'), $meta_key),
+                array('meta')
             );
         }
 
         if (!$this->is_list_array($raw_value)) {
-            throw new RuntimeException(
+            throw new MUI_Frontmatter_Exception(
                 /* translators: %s: sanitized custom field key from frontmatter meta. */
-                sprintf(__('`meta.%s` must be a list of strings.', 'markdown-upload-importer'), $meta_key)
+                sprintf(__('`meta.%s` must be a list of strings.', 'markdown-upload-importer'), $meta_key),
+                array('meta')
             );
         }
 
         $normalized_values = array();
         foreach ($raw_value as $item) {
             if (!is_string($item)) {
-                throw new RuntimeException(
+                throw new MUI_Frontmatter_Exception(
                     /* translators: %s: sanitized custom field key from frontmatter meta. */
-                    sprintf(__('Each item in `meta.%s` must be a string.', 'markdown-upload-importer'), $meta_key)
+                    sprintf(__('Each item in `meta.%s` must be a string.', 'markdown-upload-importer'), $meta_key),
+                    array('meta')
                 );
             }
 
             $normalized_item = sanitize_text_field($item);
             if ($normalized_item === '') {
-                throw new RuntimeException(
+                throw new MUI_Frontmatter_Exception(
                     /* translators: %s: sanitized custom field key from frontmatter meta. */
-                    sprintf(__('`meta.%s` contains an empty value.', 'markdown-upload-importer'), $meta_key)
+                    sprintf(__('`meta.%s` contains an empty value.', 'markdown-upload-importer'), $meta_key),
+                    array('meta')
                 );
             }
 

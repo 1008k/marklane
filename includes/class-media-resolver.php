@@ -149,28 +149,30 @@ final class MUI_Media_Resolver
 
         if (!$is_relative) {
             if ($this->is_fifu_available() && $this->is_supported_remote_media_url($featured_image)) {
-                throw new RuntimeException(__('`featuredImage` could not be delegated to FIFU.', 'markdown-upload-importer'));
+                throw new MUI_Frontmatter_Exception(__('`featuredImage` could not be delegated to FIFU.', 'markdown-upload-importer'), array('featuredImage'));
             }
 
-            throw new RuntimeException(__('`featuredImage` must reference an existing Media Library image attachment, or an external URL when FIFU is active.', 'markdown-upload-importer'));
+            throw new MUI_Frontmatter_Exception(__('`featuredImage` must reference an existing Media Library image attachment, or an external URL when FIFU is active.', 'markdown-upload-importer'), array('featuredImage'));
         }
 
         if (($resolution['status'] ?? '') === 'source_unavailable') {
-            throw new RuntimeException(
+            throw new MUI_Frontmatter_Exception(
                 __(
                     '`featuredImage` could not be resolved because the Markdown source path in uploads was unavailable. Select a Markdown attachment from the Media Library, or keep the Markdown file and images in the same uploads directory.',
                     'markdown-upload-importer'
-                )
+                ),
+                array('featuredImage')
             );
         }
 
         if (($resolution['status'] ?? '') === 'missing') {
-            throw new RuntimeException(
+            throw new MUI_Frontmatter_Exception(
                 sprintf(
                     /* translators: %s: unresolved featured image path from frontmatter. */
                     __('`featuredImage` `%s` was not found in the Markdown directory, optimized variant candidates, or matching Media Library entries.', 'markdown-upload-importer'),
                     sanitize_text_field($featured_image)
-                )
+                ),
+                array('featuredImage')
             );
         }
 
@@ -182,7 +184,7 @@ final class MUI_Media_Resolver
             )
         );
 
-        throw new RuntimeException(__('`featuredImage` must reference an existing Media Library image attachment, or an external URL when FIFU is active.', 'markdown-upload-importer'));
+        throw new MUI_Frontmatter_Exception(__('`featuredImage` must reference an existing Media Library image attachment, or an external URL when FIFU is active.', 'markdown-upload-importer'), array('featuredImage'));
     }
 
     /**

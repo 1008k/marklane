@@ -40,7 +40,7 @@
 3.  **Dry Run**: まずはDry Runを実行し、画像解決やタクソノミーの設定に問題がないか確認します。
 4.  **保存**: 結果が問題なければ、`Import` を実行して投稿を作成または更新します。
 
-`Ignore invalid frontmatter` を有効にすると、YAML frontmatter の構文エラー時でも frontmatter を無視して、ファイル名と最初の H1 を使った `draft` として本文を取り込めます。
+`Ignore invalid frontmatter` を有効にすると、壊れている frontmatter のキーだけを無視して、正常な値はそのまま使います。YAML ブロック全体が壊れている場合は、ファイル名と最初の H1 を使って、選択中の投稿ステータスと日付オプションを維持したまま取り込みます。
 
 ### Frontmatter設定例
 
@@ -100,7 +100,7 @@ A: 本文内の画像パスが解決され、メディアライブラリの既�
 A: [FIFU](https://wordpress.org/plugins/featured-image-from-url/) が有効なら使えます。FIFU が無効な場合、`featuredImage` は既存の Media Library attachment に解決できる必要があります。
 
 **Q: YAML frontmatter が壊れていても取り込めますか？**  
-A: はい。`Ignore invalid frontmatter` を有効にすると、frontmatter を無視して本文だけを新規 `draft` として取り込みます。タイトルは最初の H1、slug はファイル名から補完します。
+A: はい。`Ignore invalid frontmatter` を有効にすると、可能な場合は壊れたキーだけを無視して正常な frontmatter を使います。YAML ブロック全体が壊れている場合は、タイトルを最初の H1、slug をファイル名から補完し、選択中の投稿ステータスと日付オプションを維持したまま取り込みます。
 
 **Q: frontmatter がない Markdown でも取り込めますか？**  
 A: はい。frontmatter がない場合でも、最初の H1 をタイトルに使い、スラッグはファイル名から補完して `draft` として取り込めます。

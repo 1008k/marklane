@@ -143,7 +143,10 @@
 - `featuredImage` が解決できない場合はエラーとする
 - 本文画像が解決できない場合は警告とし、元の Markdown 記法を残す
 - Dry Run では相対パス画像と `featuredImage` の解決結果を表示する
-- 救済オプション有効時に YAML frontmatter の構文エラーが起きた場合は、frontmatter を無視して `title` は最初の H1、`slug` はファイル名から補完し、`postType=post`, `status=draft` として新規作成する。このとき既存投稿更新は行わない
+- 救済オプション有効時は、frontmatter 起因のエラーが出ても壊れたキーだけを無視し、正常な frontmatter の値は維持する
+- YAML frontmatter の構文自体が壊れている場合は frontmatter 全体を無視し、`title` は最初の H1、`slug` はファイル名から補完する
+- 救済オプションで部分救済または全体救済が発動した場合でも、投稿ステータスと日付は管理画面で選択されたオプションに従う
+- 救済オプションが発動した場合は既存投稿更新を行わず、新規作成へ切り替える
 
 ### 8.6 Frontmatter 例
 ```yaml
@@ -261,7 +264,7 @@ featuredImage: "./hero.jpg"
 - メニューは `ツール > Markdown Upload Importer` とする
 - 画面項目は、ドラッグドロップ領域、メディアライブラリ起動ボタン、既存 Markdown attachment 選択、投稿ステータス選択、既存 slug 更新の有無、`Dry Run` ボタン、`Import` ボタン、実行結果表示領域とする
 - 投稿ステータス選択には `frontmatter の値を使う`, `draft`, `publish` を用意する
-- `Ignore invalid frontmatter` オプションを用意し、有効時は YAML frontmatter の構文エラーを warning として扱って本文救済を行う
+- `Ignore invalid frontmatter` オプションを用意し、有効時は frontmatter 起因のエラーで壊れたキーだけを warning として無視する。YAML 構文自体が壊れている場合は frontmatter 全体を無視して本文救済を行う
 - Dry Run は実保存を行わず、作成予定または更新予定、タイトル、slug、投稿タイプ、カテゴリ、タクソノミー、タグ、エラー、警告を表示する
 - 相対パス画像や `featuredImage` を解決した場合は、Dry Run で解決結果も表示する
 - `lang` がある場合は、Dry Run で対象言語と翻訳候補ごとの既存投稿有無を表示する
@@ -272,6 +275,7 @@ featuredImage: "./hero.jpg"
 ## 14. エラー・警告仕様
 
 ### 14.1 エラー条件
+- 次の条件は、`Ignore invalid frontmatter` が無効な場合、または救済対象外の失敗に当たる場合にエラーとする
 - `.md` ファイルでない
 - UTF-8 として読めない
 - YAML 構文が不正
@@ -294,6 +298,7 @@ featuredImage: "./hero.jpg"
 ### 14.2 警告条件
 - 許可されていないタクソノミー
 - 相対パス画像を解決できなかった
+- 救済オプション有効時に、壊れた frontmatter キーを無視して継続した
 - `source_hash` が前回と同一で、保存をスキップした
 - `category` または `post_tag` のタームを新規作成した
 - `translations` に指定された他言語投稿がまだ存在しない

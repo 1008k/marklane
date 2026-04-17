@@ -4,7 +4,7 @@
 
 ## [1.4.0-pro]
 - FIFUが有効な場合、frontmatterの`featuredImage`に外部URLを指定できるようにした
-- 壊れたfrontmatterを無視して本文を新規draftとして取り込めるようにした
+- 壊れたfrontmatterを無視して本文を取り込めるようにした
 - Markdownと補助画像を管理画面から一緒にアップロードできるようにした
 - 管理画面の結果表示とインポート処理の安定性を改善した
 
