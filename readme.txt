@@ -4,7 +4,7 @@ Tags: markdown, import, importer, yaml, frontmatter
 Requires at least: 5.6
 Tested up to: 6.9
 Requires PHP: 8.0
-Stable tag: 1.3.1
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -131,52 +131,58 @@ This plugin is intentionally focused on importing a single Markdown file at a ti
 
 == Changelog ==
 
+= 1.4.0 =
+
+* Allow uploading Markdown files together with supporting images.
+* Support external `featuredImage` URLs.
+* Allow importing a new draft even when YAML frontmatter is invalid.
+
 = 1.3.1 =
 
-* Fix Markdown upload in the Media Library flow on WordPress 5.6 and render import warnings more clearly.
+* Fix Media Library Markdown uploads on WordPress 5.6 and improve import log display.
 
 = 1.3.0 =
 
 * Split free and Pro distribution readmes so package metadata stays edition-specific.
 
 = 1.2.0 =
-* Allow importing Markdown files without YAML frontmatter by deriving defaults from the filename and first H1
-* Reuse an existing same-named Markdown attachment instead of creating another duplicate upload when re-importing
+* Allow importing Markdown files without YAML frontmatter by deriving defaults from the filename and first H1.
+* Reuse an existing same-named Markdown attachment instead of creating duplicate uploads.
 
 = 1.1.0 =
-* Changed Dry Run from a checkbox option to a dedicated action button
+* Change Dry Run from a checkbox option to a dedicated action button.
 
 = 1.0.2 =
 
-* Improve Plugin Check compatibility and initialize translation support
+* Improve Plugin Check compatibility and initialize translation support.
 
 = 1.0.1 =
 
-* Improve Plugin Check compatibility for WordPress.org submission
+* Improve Plugin Check compatibility for WordPress.org submission.
 
 = 1.0.0 =
 
-* First WordPress.org release with Markdown import, Dry Run, and Polylang support
+* First WordPress.org release with Markdown import, Dry Run, and Polylang support.
 
 = 0.1.6 =
 
-* Improve relative image and `featuredImage` resolution
+* Improve relative image and `featuredImage` resolution.
 
 = 0.1.5 =
 
-* Improve existing post update handling for Markdown attachments
+* Improve existing post update handling for Markdown attachments.
 
 = 0.1.4 =
 
-* Improve `date` handling for ISO 8601 values
+* Improve `date` handling for ISO 8601 values.
 
 = 0.1.2 =
 
-* Simplify frontmatter fields and improve preview behavior
+* Simplify frontmatter fields and improve preview behavior.
 
 = 0.1.1 =
 
-* Improve import preview clarity
+* Improve import preview clarity.
 
 = 0.1.0 =
 

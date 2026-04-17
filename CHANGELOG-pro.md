@@ -2,22 +2,28 @@
 
 ## [Unreleased]
 
-## [1.3.1-pro] - 2026-04-14
-### Fixed
-- Markdown の Media Library アップロードを修正し、Polylang 未導入時は warning を出してインポートを継続するようにした
+## [1.4.0-pro]
+### Added
+- FIFUが有効な場合、frontmatterの`featuredImage`に外部URLを指定できるようにした
+- `Ignore invalid frontmatter`オプションで、YAML frontmatterが壊れていても本文を新規draftとして取り込めるようにした
+- Markdownと補助画像を管理画面から一緒にアップロードできるようにした
 
-## [1.3.0-pro] - 2026-04-13
+## [1.3.1-pro]
+### Fixed
+- MarkdownのMedia Libraryアップロードを修正し、Polylang未導入時はwarningを出してインポートを継続するようにした
+
+## [1.3.0-pro]
 ### Changed
-- Pro 版の custom field 取り込みで、`meta` の任意 key 保存と Dry Run preview 表示に対応した
+- Pro版のcustom field取り込みで、`meta`の任意key保存とDry Run preview表示に対応した
 
-## [1.2.0-pro] - 2026-04-12
+## [1.2.0-pro]
 ### Added
-- frontmatter がない Markdown でも、ファイル名と最初の H1 から下書き投稿を作成できるようにした
+- frontmatterがないMarkdownでも、ファイル名と最初のH1から下書き投稿を作成できるようにした
 
 ### Fixed
-- 同名の Markdown を再アップロードした際に、既存 attachment を再利用して重複ファイルが増えにくいよう改善した
+- 同名のMarkdownを再アップロードした際に、既存attachmentを再利用して重複ファイルが増えにくいよう改善した
 
-## [1.1.0-pro] - 2026-04-10
+## [1.1.0-pro]
 ### Added
-- 管理画面から複数の Markdown を順番に処理できるバッチ実行の基盤を追加した
-- Pro 版向けの `meta` 検証・保存拡張ポイントと、許可制の custom field 取り込み基盤を追加した
+- 管理画面から複数のMarkdownを順番に処理できるバッチ実行の基盤を追加した
+- Pro版向けの`meta`検証・保存拡張ポイントと、許可制のcustom field取り込み基盤を追加した

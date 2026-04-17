@@ -4,7 +4,7 @@ Tags: markdown, import, importer, yaml, frontmatter
 Requires at least: 5.6
 Tested up to: 6.9
 Requires PHP: 8.0
-Stable tag: 1.3.1
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -77,13 +77,21 @@ Nested arrays and object-like structures are not supported in the current releas
 
 == Changelog ==
 
+= 1.4.0 =
+
+* Allow uploading Markdown files together with supporting images.
+* Support external `featuredImage` URLs.
+* Allow importing a new draft even when YAML frontmatter is invalid.
+
 = 1.3.1 =
 
-* Fix Markdown upload in the Media Library flow, continue import with a warning when Polylang is inactive, and render logs more clearly.
+* Fix Media Library Markdown uploads and improve log display.
+* Continue import with a warning when Polylang is inactive.
 
 = 1.3.0 =
 
-* Accept arbitrary sanitizable meta keys in Pro custom field import and show custom fields in Dry Run preview.
+* Accept arbitrary sanitizable meta keys in Pro custom field import.
+* Show custom fields in Dry Run preview.
 
 = 1.2.0 =
 

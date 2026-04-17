@@ -32,6 +32,14 @@ function run_sync_plugin_meta(array $argv): int
             ),
             $check_only
         ),
+        update_file(
+            $root . DIRECTORY_SEPARATOR . 'readme-pro.txt',
+            sync_wporg_readme(
+                read_file($root . DIRECTORY_SEPARATOR . 'readme-pro.txt'),
+                $meta
+            ),
+            $check_only
+        ),
     );
 
     $changed_files = array_values(array_filter($updates));
@@ -85,6 +93,7 @@ function load_plugin_meta(string $file_path): array
         'testedUpTo',
         'requiresPhp',
         'author',
+        'authorUri',
         'license',
         'licenseUri',
         'wporgContributor',
@@ -136,6 +145,12 @@ function sync_plugin_header(string $contents, array $meta): string
         $meta['pluginUri'],
         'Plugin Name'
     );
+    $contents = ensure_plugin_header_line(
+        $contents,
+        'Author URI',
+        $meta['authorUri'],
+        'Author'
+    );
 
     $replacements = array(
         'Plugin Name' => $meta['pluginName'],
@@ -145,6 +160,7 @@ function sync_plugin_header(string $contents, array $meta): string
         'Requires at least' => $meta['requiresAtLeast'],
         'Requires PHP' => $meta['requiresPhp'],
         'Author' => $meta['author'],
+        'Author URI' => $meta['authorUri'],
         'License' => $meta['license'],
         'License URI' => $meta['licenseUri'],
         'Text Domain' => $meta['textDomain'],
