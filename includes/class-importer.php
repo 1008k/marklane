@@ -1418,9 +1418,13 @@ final class MUI_Importer
             $removed_fields
         );
 
-        $message = $updates_disabled
-            ? __('Invalid frontmatter fields were ignored: %s. Other valid frontmatter values will still be used. Existing post updates were disabled for this import.', 'markdown-upload-importer')
-            : __('Invalid frontmatter fields were ignored: %s. Other valid frontmatter values will still be used.', 'markdown-upload-importer');
+        if ($updates_disabled) {
+            /* translators: %s: comma-separated frontmatter keys ignored during recovery. */
+            $message = __('Invalid frontmatter fields were ignored: %s. Other valid frontmatter values will still be used. Existing post updates were disabled for this import.', 'markdown-upload-importer');
+        } else {
+            /* translators: %s: comma-separated frontmatter keys ignored during recovery. */
+            $message = __('Invalid frontmatter fields were ignored: %s. Other valid frontmatter values will still be used.', 'markdown-upload-importer');
+        }
 
         $logger->warning(
             sprintf(
