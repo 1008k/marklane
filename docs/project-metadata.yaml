@@ -1,0 +1,37 @@
+version: 1
+
+project:
+  name: Markdown Upload Importer
+  category: wordpress-plugin
+  summary: Import Markdown files into WordPress posts from the admin screen.
+  goal: Safely create or update posts from Markdown and YAML frontmatter.
+  target_users_and_scope: Site operators and editors using a single-site WordPress admin workflow.
+
+status:
+  metadata_state: reviewed
+  brief_source: docs/initial-brief.md
+  implementation_stage: implemented
+
+conventions:
+  language_for_keys: english
+  keep_values_short: true
+  rationale_belongs_in: docs/project-spec.md
+
+runtime:
+  wordpress_min: 5.6
+  php_min: 8.0
+  multisite_support: false
+
+dependencies:
+  package_manager: composer
+  parser:
+    - league/commonmark
+    - symfony/yaml
+
+defaults:
+  execution_surface: wordpress-admin-importer
+  whitelist_source: code-default-with-filter-overrides
+  command_source: CONTRIBUTING.md
+  build_variant_default: pro
+  single_site_only: true
+  whitelist_override_via_filter: true

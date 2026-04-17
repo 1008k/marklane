@@ -66,6 +66,13 @@ translations:
 
 ---
 
+## For Developers
+
+For repository rules and implementation guidance, start with `docs/policy-index.yaml`.
+Implementation decisions live in `docs/rules-coding.md`, writing conventions live in `docs/rules-writing.md`, and development commands live in `CONTRIBUTING.md`.
+
+---
+
 ## Frontmatter Specifications
 
 | Key | Required | Description | Notes |

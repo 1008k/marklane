@@ -1,7 +1,7 @@
 # Contributing
 
 このリポジトリへの変更提案時の基本方針です。
-実装判断やコーディングルールは `docs/coding-rules.md` を参照してください。README は英語正本が `README.md`、日本語版が `README-ja.md` です。
+参照順と優先順位は `docs/policy-index.yaml`、実装判断は `docs/rules-coding.md`、文書表記は `docs/rules-writing.md` を参照してください。README は英語正本が `README.md`、日本語版が `README-ja.md` です。
 
 ## Pull Requests
 - 変更理由を明記する
@@ -36,14 +36,13 @@
 - 不要な生成物や機密情報が含まれていないことを確認する
 - Git 管理対象が、プロジェクトの再現性や共有運用に必要なものに収まっていることを確認する
 - 必要なら `CHANGELOG.md` を更新する
-- `CHANGELOG.md` は配布物の動作に関わる変更だけを短く記録し、内部向けの詳細は commit や PR に寄せる
+- `CHANGELOG.md` は配布物の動作に関わる利用者向け変更だけを 1 行で簡潔に記録し、理由や実装詳細は commit や PR に寄せる
 - Pro 専用機能の公開変更は `CHANGELOG-pro.md` に記録する
 
-## Related Files
-- 使い方: `README.md` / `README-ja.md`
-- 初回要件整理: `docs/initial-brief.md`
+## References
+- 参照順と優先順位: `docs/policy-index.yaml`
+- 実装ルール: `docs/rules-coding.md`
+- 文書表記: `docs/rules-writing.md`
 - 無料版仕様: `docs/project-spec.md`
-- Pro 版検討メモ: `docs/pro-spec.md`
-- 変更履歴: `CHANGELOG.md` / `CHANGELOG-pro.md`
-- 実装ルール: `docs/coding-rules.md`
-- エージェント向け入口: `AGENTS.md`
+- 実装構造: `ARCHITECTURE.md`
+- 設計判断記録: `docs/adr/`

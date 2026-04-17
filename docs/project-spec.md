@@ -1,11 +1,11 @@
 # プロジェクト仕様書
 
-この文書は `Markdown Upload Importer` 無料版の正本仕様です。日々の実装判断は `docs/coding-rules.md`、セットアップと運用は `README.md` を参照してください。将来の Pro 版検討メモは `docs/pro-spec.md` を参照してください。
+この文書は `Markdown Upload Importer` 無料版の正本仕様です。日々の実装判断は `docs/rules-coding.md`、セットアップと運用は `README.md` を参照してください。将来の Pro 版検討メモは `docs/pro-spec.md` を参照してください。
 
 ## この文書の位置づけ
 - この文書は無料版として「何を作るか」「どこまでを対象にするか」「何を満たせばよいか」を定義する
-- 実装ルールやコーディングスタイルは `docs/coding-rules.md` で管理する
-- 実装と衝突した場合は、この文書と `docs/coding-rules.md` を見直し、必要なら両方を更新する
+- 実装ルールやコーディングスタイルは `docs/rules-coding.md` で管理する
+- 実装と衝突した場合は、この文書と `docs/rules-coding.md` を見直し、必要なら両方を更新する
 - 実装や文書更新の前に、完了条件と確認方法を明確にする
 - Pro 版で追加検討する機能は、この文書へ直接混在させず `docs/pro-spec.md` で整理する
 
