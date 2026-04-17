@@ -180,6 +180,7 @@ final class MUI_Admin_Result_Renderer
     private function render_batch_result(array $result): void
     {
         $summary_type = !empty($result['success']) ? 'success' : (!empty($result['error_count']) ? 'warning' : 'info');
+        /* translators: 1: processed item count, 2: success count, 3: error count, 4: warning count. */
         $summary_message = sprintf(
             __('Batch processed %1$d items. Success: %2$d, Errors: %3$d, Warnings: %4$d.', 'markdown-upload-importer'),
             (int) ($result['processed_count'] ?? 0),
@@ -388,10 +389,12 @@ final class MUI_Admin_Result_Renderer
             $status = isset($target['status']) ? (string) $target['status'] : '';
 
             if ($status === 'matched_current' && $post_id > 0) {
+                /* translators: %d: existing WordPress post ID for the current language. */
                 $status_label = sprintf(__('Current language matches existing post #%d', 'markdown-upload-importer'), $post_id);
             } elseif ($status === 'current_pending') {
                 $status_label = esc_html__('Current language will be linked after save', 'markdown-upload-importer');
             } elseif ($status === 'matched' && $post_id > 0) {
+                /* translators: %d: existing WordPress post ID for a translation target. */
                 $status_label = sprintf(__('Existing translation found: post #%d', 'markdown-upload-importer'), $post_id);
             } else {
                 $status_label = esc_html__('No matching translation was found yet', 'markdown-upload-importer');

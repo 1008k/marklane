@@ -249,9 +249,11 @@ final class MUI_Admin_Page
                                 <span class="mui-label-with-help">
                                     <label for="mui_markdown_file"><?php echo esc_html__('Markdown and images', 'markdown-upload-importer'); ?></label>
                                     <?php
-                                    echo $this->render_help_tip(
+                                    $markdown_images_help_tip = $this->render_help_tip(
                                         __('Drag and drop one or more Markdown files together with related images. Supporting images are uploaded to Media Library as flat files, so folder paths such as images/foo.jpg are not preserved.', 'markdown-upload-importer')
-                                    ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
+                                    );
+                                    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
+                                    echo $markdown_images_help_tip;
                                     ?>
                                 </span>
                             </th>
@@ -313,9 +315,11 @@ final class MUI_Admin_Page
                                     <input type="checkbox" name="mui_allow_update" value="1" <?php checked($allow_update); ?>>
                                     <span><?php echo esc_html__('Enable overwrite', 'markdown-upload-importer'); ?></span>
                                     <?php
-                                    echo $this->render_help_tip(
+                                    $allow_update_help_tip = $this->render_help_tip(
                                         __('If a post with the same slug is found, update that post instead of stopping with an error.', 'markdown-upload-importer')
-                                    ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
+                                    );
+                                    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
+                                    echo $allow_update_help_tip;
                                     ?>
                                 </label>
                             </td>
@@ -327,9 +331,11 @@ final class MUI_Admin_Page
                                     <input type="checkbox" name="mui_recover_invalid_frontmatter" value="1" <?php checked($recover_invalid_frontmatter); ?>>
                                     <span><?php echo esc_html__('Import body as new draft', 'markdown-upload-importer'); ?></span>
                                     <?php
-                                    echo $this->render_help_tip(
+                                    $recover_frontmatter_help_tip = $this->render_help_tip(
                                         __('If YAML frontmatter is invalid, ignore it and import only the Markdown body as a new draft using the filename and first H1.', 'markdown-upload-importer')
-                                    ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
+                                    );
+                                    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
+                                    echo $recover_frontmatter_help_tip;
                                     ?>
                                 </label>
                             </td>

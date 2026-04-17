@@ -82,6 +82,8 @@ Nested arrays and object-like structures are not supported in the current releas
 * Allow uploading Markdown files together with supporting images.
 * Support external `featuredImage` URLs.
 * Allow importing a new draft even when YAML frontmatter is invalid.
+* Improve admin result display and import stability.
+* Improve admin result display and import stability.
 
 = 1.3.1 =
 

@@ -326,6 +326,7 @@ final class MUI_Importer
         }
 
         throw new RuntimeException(
+            /* translators: %s: requested WordPress post type slug. */
             sprintf(__('Post type `%s` does not exist.', 'markdown-upload-importer'), sanitize_key($post_type))
         );
     }
@@ -925,6 +926,7 @@ final class MUI_Importer
 
             $safe_taxonomy = sanitize_key($taxonomy);
             throw new RuntimeException(
+                /* translators: %s: taxonomy slug that failed to save. */
                 sprintf(__('Failed to save taxonomy `%s`.', 'markdown-upload-importer'), $safe_taxonomy)
             );
         }
