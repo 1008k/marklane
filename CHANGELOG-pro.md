@@ -1,9 +1,5 @@
 # Changelog Pro
 
-この文書は `Markdown Upload Importer Pro` 向けの公開変更を記録します。
-無料版向けの変更は `CHANGELOG.md` を参照してください。
-形式は Keep a Changelog、バージョニングは Semantic Versioning を前提にします。
-
 ## [Unreleased]
 
 ## [1.3.1-pro] - 2026-04-14
