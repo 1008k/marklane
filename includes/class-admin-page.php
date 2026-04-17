@@ -30,9 +30,11 @@ final class MUI_Admin_Page
 
     public function register_page(): void
     {
+        $page_title = $this->get_page_title();
+
         add_management_page(
-            'Markdown Upload Importer',
-            'Markdown Upload Importer',
+            $page_title,
+            $page_title,
             'edit_others_posts',
             'mui-markdown-upload-importer',
             array($this, 'render_page')
@@ -91,7 +93,7 @@ final class MUI_Admin_Page
         );
         ?>
         <div class="wrap">
-            <h1>Markdown Upload Importer</h1>
+            <h1><?php echo esc_html($this->get_page_title()); ?></h1>
             <p><?php echo esc_html__('Import Markdown and YAML frontmatter into existing WordPress posts.', 'markdown-upload-importer'); ?></p>
             <style>
                 .mui-accordion {
@@ -434,7 +436,7 @@ final class MUI_Admin_Page
                         button: {
                             text: i18n.mediaButton,
                         },
-                        multiple: batchImportEnabled,
+                        multiple: batchImportEnabled ? 'add' : false,
                         library: {
                             type: ['text/plain', 'text/markdown', 'text/x-markdown'],
                         },
@@ -731,6 +733,13 @@ final class MUI_Admin_Page
     private function current_user_can_import(): bool
     {
         return current_user_can('edit_others_posts') && current_user_can('upload_files');
+    }
+
+    private function get_page_title(): string
+    {
+        return function_exists('mui_is_pro_build') && mui_is_pro_build()
+            ? 'Markdown Upload Importer Pro'
+            : 'Markdown Upload Importer';
     }
 
     private function sanitize_status_mode(string $status_mode): string
