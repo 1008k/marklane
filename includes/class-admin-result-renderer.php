@@ -180,8 +180,8 @@ final class MUI_Admin_Result_Renderer
     private function render_batch_result(array $result): void
     {
         $summary_type = !empty($result['success']) ? 'success' : (!empty($result['error_count']) ? 'warning' : 'info');
-        /* translators: 1: processed item count, 2: success count, 3: error count, 4: warning count. */
         $summary_message = sprintf(
+            /* translators: 1: processed item count, 2: success count, 3: error count, 4: warning count. */
             __('Batch processed %1$d items. Success: %2$d, Errors: %3$d, Warnings: %4$d.', 'markdown-upload-importer'),
             (int) ($result['processed_count'] ?? 0),
             (int) ($result['success_count'] ?? 0),
