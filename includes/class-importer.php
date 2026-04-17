@@ -287,11 +287,11 @@ final class MUI_Importer
     private function prepare_import_context_with_partial_recovery(array $uploaded_file, array $settings, array $parsed, MUI_Logger $logger): array
     {
         $working_parsed = $parsed;
-        $partial_recovery = false;
+        $requires_new_post = false;
 
         while (true) {
             try {
-                return $this->prepare_import_context($uploaded_file, $settings, $working_parsed, $logger, $partial_recovery);
+                return $this->prepare_import_context($uploaded_file, $settings, $working_parsed, $logger, $requires_new_post);
             } catch (MUI_Frontmatter_Exception $exception) {
                 $removed_fields = $this->remove_recoverable_frontmatter_fields(
                     $working_parsed['frontmatter'],
@@ -302,9 +302,11 @@ final class MUI_Importer
                     throw $exception;
                 }
 
-                $settings['allow_update'] = false;
-                $partial_recovery = true;
-                $this->log_partial_frontmatter_recovery($logger, $removed_fields);
+                $requires_new_post = $requires_new_post || $this->removed_fields_require_new_post($removed_fields);
+                if ($requires_new_post) {
+                    $settings['allow_update'] = false;
+                }
+                $this->log_partial_frontmatter_recovery($logger, $removed_fields, $requires_new_post);
             }
         }
     }
@@ -473,15 +475,18 @@ final class MUI_Importer
                 }
 
                 $recovered_settings = $context['settings'];
-                $recovered_settings['allow_update'] = false;
-                $this->log_partial_frontmatter_recovery($logger, $removed_fields);
+                $requires_new_post = $this->removed_fields_require_new_post($removed_fields);
+                if ($requires_new_post) {
+                    $recovered_settings['allow_update'] = false;
+                }
+                $this->log_partial_frontmatter_recovery($logger, $removed_fields, $requires_new_post);
 
                 $context = $this->prepare_import_context(
                     $uploaded_file,
                     $recovered_settings,
                     $recovered_parsed,
                     $logger,
-                    true
+                    $requires_new_post
                 );
             }
         }
@@ -1400,7 +1405,7 @@ final class MUI_Importer
     /**
      * @param array<int, string> $removed_fields
      */
-    private function log_partial_frontmatter_recovery(MUI_Logger $logger, array $removed_fields): void
+    private function log_partial_frontmatter_recovery(MUI_Logger $logger, array $removed_fields, bool $updates_disabled): void
     {
         if (empty($removed_fields)) {
             return;
@@ -1413,13 +1418,31 @@ final class MUI_Importer
             $removed_fields
         );
 
+        $message = $updates_disabled
+            ? __('Invalid frontmatter fields were ignored: %s. Other valid frontmatter values will still be used. Existing post updates were disabled for this import.', 'markdown-upload-importer')
+            : __('Invalid frontmatter fields were ignored: %s. Other valid frontmatter values will still be used.', 'markdown-upload-importer');
+
         $logger->warning(
             sprintf(
                 /* translators: %s: comma-separated frontmatter keys ignored during recovery. */
-                __('Invalid frontmatter fields were ignored: %s. Other valid frontmatter values will still be used. Existing post updates were disabled for this import.', 'markdown-upload-importer'),
+                $message,
                 implode(', ', $formatted_fields)
             )
         );
+    }
+
+    /**
+     * @param array<int, string> $removed_fields
+     */
+    private function removed_fields_require_new_post(array $removed_fields): bool
+    {
+        foreach ($removed_fields as $field) {
+            if (in_array($field, array('slug', 'postType', 'lang'), true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
 }

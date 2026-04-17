@@ -193,7 +193,7 @@ final class MediaResolutionTest extends ImporterTestCase
         self::assertArrayNotHasKey('_thumbnail_id', $GLOBALS['mui_test_post_meta'][21]);
     }
 
-    public function test_recovery_mode_ignores_invalid_featured_image_and_keeps_other_frontmatter_values(): void
+    public function test_recovery_mode_ignores_invalid_featured_image_and_still_updates_existing_post(): void
     {
         file_put_contents(
             $this->existingAttachmentPath,
@@ -230,14 +230,15 @@ final class MediaResolutionTest extends ImporterTestCase
         );
 
         self::assertTrue($result['success']);
-        self::assertSame('create', $result['action']);
-        self::assertSame('Broken Featured Image', $GLOBALS['mui_test_posts'][$result['post_id']]->post_title);
-        self::assertSame('draft', $GLOBALS['mui_test_posts'][$result['post_id']]->post_status);
-        self::assertArrayNotHasKey('_thumbnail_id', $GLOBALS['mui_test_post_meta'][$result['post_id']] ?? array());
-        self::assertSame('ja', $GLOBALS['mui_test_post_languages'][$result['post_id']] ?? '');
+        self::assertSame('update', $result['action']);
+        self::assertSame(21, $result['post_id']);
+        self::assertSame('Broken Featured Image', $GLOBALS['mui_test_posts'][21]->post_title);
+        self::assertSame('draft', $GLOBALS['mui_test_posts'][21]->post_status);
+        self::assertArrayNotHasKey('_thumbnail_id', $GLOBALS['mui_test_post_meta'][21] ?? array());
+        self::assertSame('ja', $GLOBALS['mui_test_post_languages'][21] ?? '');
         self::assertSame('warning', $result['logs'][0]['level']);
         self::assertSame(
-            'Invalid frontmatter fields were ignored: `featuredImage`. Other valid frontmatter values will still be used. Existing post updates were disabled for this import.',
+            'Invalid frontmatter fields were ignored: `featuredImage`. Other valid frontmatter values will still be used.',
             $result['logs'][0]['message']
         );
     }
