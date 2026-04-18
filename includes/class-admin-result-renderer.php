@@ -262,6 +262,7 @@ final class MUI_Admin_Result_Renderer
                 'language_filter: %s',
                 !empty($lookup_debug['uses_language_filter']) ? 'enabled' : 'disabled'
             ),
+            sprintf('matched_via: %s', (string) ($lookup_debug['matched_via'] ?? 'none')),
         );
 
         $matched_post_id = isset($lookup_debug['matched_post_id']) ? (int) $lookup_debug['matched_post_id'] : 0;
@@ -283,11 +284,13 @@ final class MUI_Admin_Result_Renderer
             }
 
             $lines[] = sprintf(
-                '- #%d %s [%s] lang=%s match=%s',
+                '- #%d slug=%s %s [%s] lang=%s name_query=%s match=%s',
                 (int) ($candidate['post_id'] ?? 0),
+                (string) ($candidate['slug'] ?? ''),
                 (string) ($candidate['title'] ?? ''),
                 (string) ($candidate['status'] ?? ''),
                 (string) ($candidate['lang'] ?? ''),
+                !empty($candidate['returned_by_name_query']) ? 'yes' : 'no',
                 !empty($candidate['matches_lookup']) ? 'yes' : 'no'
             );
         }

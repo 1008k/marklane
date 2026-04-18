@@ -35,6 +35,327 @@ final class ImporterTest extends ImporterTestCase
         self::assertSame('matched_current', $result['preview']['translation_targets']['ja']['status']);
         self::assertSame(31, $result['preview']['translation_targets']['en']['post_id']);
         self::assertSame('matched', $result['preview']['translation_targets']['en']['status']);
+        $messages = array_column($result['logs'], 'message');
+        self::assertContains(
+            'Update lookup debug: slug=sample-post, post_type=post, lang=ja, language_filter=enabled, matched_post_id=21',
+            $messages
+        );
+        self::assertTrue(
+            array_reduce(
+                $messages,
+                static fn (bool $found, string $message): bool => $found || str_contains($message, '#22 slug=sample-post English Post [publish] lang=en name_query=yes match=no'),
+                false
+            )
+        );
+    }
+
+    public function test_lookup_falls_back_to_exact_post_name_scan_when_name_query_returns_wrong_slug(): void
+    {
+        file_put_contents(
+            $this->markdownPath,
+            <<<MD
+            ---
+            title: English Post
+            slug: ahrefs-web-analytics-en
+            category:
+              - plugin
+            postType: post
+            lang: en
+            translations:
+              ja: ahrefs-web-analytics-ja
+            ---
+            # Heading
+            Body
+            MD
+        );
+        $GLOBALS['mui_test_posts'][371] = new WP_Post(371, 'ahrefs-web-analytics-ja', 'post', 'Japanese Article', 'publish');
+        $GLOBALS['mui_test_posts'][372] = new WP_Post(372, 'ahrefs-web-analytics-en', 'post', 'English Article', 'publish');
+        $GLOBALS['mui_test_post_languages'][371] = 'ja';
+        $GLOBALS['mui_test_post_languages'][372] = 'en';
+        $GLOBALS['mui_test_get_posts_override'] = static function (array $args): array {
+            $posts = $GLOBALS['mui_test_posts'] ?? array();
+            if (isset($args['name']) && $args['name'] === 'ahrefs-web-analytics-en') {
+                return array($posts[371]);
+            }
+
+            return array_values(
+                array_filter(
+                    $posts,
+                    static function ($post) use ($args): bool {
+                        if (!$post instanceof WP_Post) {
+                            return false;
+                        }
+
+                        if (isset($args['post_type']) && $post->post_type !== $args['post_type']) {
+                            return false;
+                        }
+
+                        return true;
+                    }
+                )
+            );
+        };
+
+        $result = $this->createImporter()->process(
+            array(
+                'name' => 'ahrefs-web-analytics-en.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => true,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame('update', $result['action']);
+        self::assertSame(372, $result['post_id']);
+        self::assertSame(372, $result['preview']['lookup_debug']['matched_post_id']);
+        self::assertSame('ahrefs-web-analytics-en', $result['preview']['lookup_debug']['candidates'][0]['slug']);
+        self::assertFalse($result['preview']['lookup_debug']['candidates'][0]['returned_by_name_query']);
+
+        $messages = array_column($result['logs'], 'message');
+        self::assertTrue(
+            array_reduce(
+                $messages,
+                static fn (bool $found, string $message): bool => $found || str_contains($message, '#372 slug=ahrefs-web-analytics-en English Article [publish] lang=en name_query=no match=yes'),
+                false
+            )
+        );
+    }
+
+    public function test_lookup_falls_back_to_translation_set_when_direct_slug_search_returns_none(): void
+    {
+        file_put_contents(
+            $this->markdownPath,
+            <<<MD
+            ---
+            title: English Post
+            slug: ahrefs-web-analytics-en
+            category:
+              - plugin
+            postType: post
+            lang: en
+            translations:
+              ja: ahrefs-web-analytics-ja
+            ---
+            # Heading
+            Body
+            MD
+        );
+        $GLOBALS['mui_test_posts'][371] = new WP_Post(371, 'ahrefs-web-analytics-ja', 'post', 'Japanese Article', 'publish');
+        $GLOBALS['mui_test_posts'][372] = new WP_Post(372, 'ahrefs-web-analytics-en', 'post', 'English Article', 'publish');
+        $GLOBALS['mui_test_post_languages'][371] = 'ja';
+        $GLOBALS['mui_test_post_languages'][372] = 'en';
+        $GLOBALS['mui_test_polylang_translations'][] = array(
+            'ja' => 371,
+            'en' => 372,
+        );
+        $GLOBALS['mui_test_get_posts_override'] = static function (array $args): array {
+            $posts = $GLOBALS['mui_test_posts'] ?? array();
+
+            if (isset($args['name']) && $args['name'] === 'ahrefs-web-analytics-en') {
+                return array();
+            }
+
+            if (!isset($args['name']) && isset($args['post_type']) && $args['post_type'] === 'post') {
+                return array($posts[371]);
+            }
+
+            return array_values(
+                array_filter(
+                    $posts,
+                    static function ($post) use ($args): bool {
+                        if (!$post instanceof WP_Post) {
+                            return false;
+                        }
+
+                        if (isset($args['name']) && $post->post_name !== $args['name']) {
+                            return false;
+                        }
+
+                        if (isset($args['post_type']) && $post->post_type !== $args['post_type']) {
+                            return false;
+                        }
+
+                        return true;
+                    }
+                )
+            );
+        };
+
+        $result = $this->createImporter()->process(
+            array(
+                'name' => 'ahrefs-web-analytics-en.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => true,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame('update', $result['action']);
+        self::assertSame(372, $result['post_id']);
+        self::assertSame(372, $result['preview']['lookup_debug']['matched_post_id']);
+        self::assertSame('translation_set', $result['preview']['lookup_debug']['matched_via']);
+    }
+
+    public function test_lookup_queries_disable_polylang_current_language_filter(): void
+    {
+        $seen_lang_args = array();
+        $GLOBALS['mui_test_get_posts_override'] = static function (array $args) use (&$seen_lang_args): array {
+            $seen_lang_args[] = $args['lang'] ?? null;
+            $posts = $GLOBALS['mui_test_posts'] ?? array();
+
+            return array_values(
+                array_filter(
+                    $posts,
+                    static function ($post) use ($args): bool {
+                        if (!$post instanceof WP_Post) {
+                            return false;
+                        }
+
+                        if (isset($args['name']) && $post->post_name !== $args['name']) {
+                            return false;
+                        }
+
+                        if (isset($args['post_type']) && $post->post_type !== $args['post_type']) {
+                            return false;
+                        }
+
+                        return true;
+                    }
+                )
+            );
+        };
+
+        $result = $this->createImporter()->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => true,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertContains('', $seen_lang_args);
+    }
+
+    public function test_lookup_without_lang_updates_existing_post_even_when_polylang_is_active(): void
+    {
+        file_put_contents(
+            $this->markdownPath,
+            <<<MD
+            ---
+            title: Sample Post
+            slug: sample-post
+            category:
+              - plugin
+            postType: post
+            ---
+            # Heading
+            Body
+            MD
+        );
+        unset($GLOBALS['mui_test_posts'][22], $GLOBALS['mui_test_post_languages'][22]);
+
+        $result = $this->createImporter()->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => true,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame('update', $result['action']);
+        self::assertSame(21, $result['post_id']);
+        self::assertSame('', $result['preview']['lang']);
+        self::assertFalse($result['preview']['lookup_debug']['uses_language_filter']);
+        self::assertSame('direct', $result['preview']['lookup_debug']['matched_via']);
+    }
+
+    public function test_lookup_without_lang_still_errors_when_multiple_posts_share_same_slug(): void
+    {
+        file_put_contents(
+            $this->markdownPath,
+            <<<MD
+            ---
+            title: Sample Post
+            slug: sample-post
+            category:
+              - plugin
+            postType: post
+            ---
+            # Heading
+            Body
+            MD
+        );
+
+        $result = $this->createImporter()->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => true,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertFalse($result['success']);
+        self::assertSame('error', $result['action']);
+        self::assertSame(
+            'Multiple posts share the same `slug + post_type`, so the update target cannot be determined.',
+            $result['logs'][0]['message']
+        );
+    }
+
+    public function test_no_change_result_keeps_preview_and_lookup_debug_logs(): void
+    {
+        $GLOBALS['mui_test_post_meta'][21]['_mui_markdown_source_hash'] = hash('sha256', (string) file_get_contents($this->markdownPath));
+
+        $result = $this->createImporter()->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => false,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame('no_change', $result['action']);
+        self::assertSame('sample-post', $result['preview']['slug']);
+        self::assertSame(21, $result['preview']['lookup_debug']['matched_post_id']);
+        $messages = array_column($result['logs'], 'message');
+        self::assertContains(
+            'Update lookup debug: slug=sample-post, post_type=post, lang=ja, language_filter=enabled, matched_post_id=21',
+            $messages
+        );
+        self::assertContains('`source_hash` matches the previous import. Saving was skipped.', $messages);
     }
 
     public function test_update_reuses_existing_markdown_attachment_when_filename_matches(): void

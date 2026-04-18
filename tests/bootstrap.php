@@ -286,6 +286,10 @@ if (!function_exists('is_wp_error')) {
 if (!function_exists('get_posts')) {
     function get_posts(array $args = array()): array
     {
+        if (isset($GLOBALS['mui_test_get_posts_override']) && is_callable($GLOBALS['mui_test_get_posts_override'])) {
+            return (array) call_user_func($GLOBALS['mui_test_get_posts_override'], $args);
+        }
+
         $posts = $GLOBALS['mui_test_posts'] ?? array();
 
         return array_values(

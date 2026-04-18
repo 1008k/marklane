@@ -82,9 +82,10 @@ final class MUI_Importer
             $settings = $context['settings'];
             $dry_run = $settings['dry_run'];
             $existing_post = $context['existing_post'];
+            $initial_preview = $this->build_initial_preview($context);
 
             if ($existing_post instanceof WP_Post && !$settings['allow_update']) {
-                $initial_preview = $this->build_initial_preview($context);
+                $this->append_lookup_debug_logs($logger, $initial_preview);
                 if ($dry_run) {
                     $logger->warning(__('An existing post with the same slug was found. Enable overwrite to update it.', 'markdown-upload-importer'));
 
@@ -103,6 +104,7 @@ final class MUI_Importer
             }
 
             if ($existing_post instanceof WP_Post && $this->has_same_source_hash($existing_post, $context['source_hash'])) {
+                $this->append_lookup_debug_logs($logger, $initial_preview);
                 $logger->warning(__('`source_hash` matches the previous import. Saving was skipped.', 'markdown-upload-importer'));
 
                 return $this->build_process_result(
@@ -111,7 +113,7 @@ final class MUI_Importer
                     $dry_run,
                     (int) $existing_post->ID,
                     0,
-                    $preview,
+                    $initial_preview,
                     $logger
                 );
             }
@@ -141,6 +143,7 @@ final class MUI_Importer
                 $content_context['mapping']['meta'],
                 $settings['date_mode']
             );
+            $this->append_lookup_debug_logs($logger, $preview);
 
             if ($dry_run) {
                 $logger->info(__('Dry run only. No content was saved.', 'markdown-upload-importer'));
@@ -190,6 +193,7 @@ final class MUI_Importer
                 $content_context['mapping']['meta'],
                 $settings['date_mode']
             );
+            $this->append_lookup_debug_logs($logger, $preview);
 
             $new_post_id = $this->save_post(
                 $content_context['mapping'],
@@ -348,10 +352,11 @@ final class MUI_Importer
         );
         $existing_post = null;
         if (!$frontmatter_recovery) {
-            $existing_post = $this->find_existing_post(
-                $mapping['post']['post_name'],
-                $mapping['post']['post_type'],
-                (string) $frontmatter['lang']
+            $existing_post = $this->resolve_existing_post(
+                (string) $mapping['post']['post_name'],
+                (string) $mapping['post']['post_type'],
+                (string) $frontmatter['lang'],
+                isset($frontmatter['translations']) && is_array($frontmatter['translations']) ? $frontmatter['translations'] : array()
             );
         }
 
@@ -747,14 +752,7 @@ final class MUI_Importer
 
     private function find_existing_post(string $slug, string $post_type, string $language = ''): ?WP_Post
     {
-        $posts = get_posts(
-            array(
-                'name' => $slug,
-                'post_type' => $post_type,
-                'post_status' => 'any',
-                'posts_per_page' => -1,
-            )
-        );
+        $posts = $this->collect_lookup_candidates($slug, $post_type);
 
         if ($language === '' || !$this->should_use_polylang_for_post_type($post_type)) {
             if (count($posts) > 1) {
@@ -792,19 +790,81 @@ final class MUI_Importer
     }
 
     /**
+     * @param array<string, string> $translations
+     */
+    private function resolve_existing_post(string $slug, string $post_type, string $language, array $translations): ?WP_Post
+    {
+        $existing_post = $this->find_existing_post($slug, $post_type, $language);
+        if ($existing_post instanceof WP_Post) {
+            return $existing_post;
+        }
+
+        return $this->find_existing_post_via_translation_set($slug, $post_type, $language, $translations);
+    }
+
+    /**
+     * @param array<string, string> $translations
+     */
+    private function find_existing_post_via_translation_set(string $slug, string $post_type, string $language, array $translations): ?WP_Post
+    {
+        if (
+            $language === ''
+            || empty($translations)
+            || !$this->should_use_polylang_for_post_type($post_type)
+            || !function_exists('pll_get_post_translations')
+        ) {
+            return null;
+        }
+
+        foreach ($translations as $reference_language => $reference_slug) {
+            $reference_language = sanitize_key((string) $reference_language);
+            $reference_slug = (string) $reference_slug;
+
+            if ($reference_language === '' || $reference_language === $language || $reference_slug === '') {
+                continue;
+            }
+
+            $reference_post = $this->find_existing_post($reference_slug, $post_type, $reference_language);
+            if (!$reference_post instanceof WP_Post) {
+                continue;
+            }
+
+            $translation_map = pll_get_post_translations($reference_post->ID);
+            if (!is_array($translation_map) || empty($translation_map[$language])) {
+                continue;
+            }
+
+            $candidate_post = get_post((int) $translation_map[$language]);
+            if (!$candidate_post instanceof WP_Post) {
+                continue;
+            }
+
+            if ($candidate_post->post_type !== $post_type) {
+                continue;
+            }
+
+            if ((string) $candidate_post->post_name !== $slug) {
+                continue;
+            }
+
+            return $candidate_post;
+        }
+
+        return null;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function build_lookup_debug(string $slug, string $post_type, string $language, ?WP_Post $existing_post): array
     {
         $uses_language_filter = $language !== '' && $this->should_use_polylang_for_post_type($post_type);
-        $posts = get_posts(
-            array(
-                'name' => $slug,
-                'post_type' => $post_type,
-                'post_status' => 'any',
-                'posts_per_page' => -1,
-            )
+        $query_matches = $this->query_posts_by_slug($slug, $post_type);
+        $query_match_ids = array_map(
+            static fn (WP_Post $post): int => (int) $post->ID,
+            $query_matches
         );
+        $posts = $this->collect_lookup_candidates($slug, $post_type);
         $candidates = array();
 
         foreach ($posts as $post) {
@@ -819,9 +879,11 @@ final class MUI_Importer
 
             $candidates[] = array(
                 'post_id' => (int) $post->ID,
+                'slug' => (string) $post->post_name,
                 'title' => (string) $post->post_title,
                 'status' => (string) $post->post_status,
                 'lang' => $candidate_language,
+                'returned_by_name_query' => in_array((int) $post->ID, $query_match_ids, true),
                 'matches_lookup' => !$uses_language_filter || $candidate_language === $language,
             );
         }
@@ -832,8 +894,162 @@ final class MUI_Importer
             'lang' => $language,
             'uses_language_filter' => $uses_language_filter,
             'matched_post_id' => $existing_post instanceof WP_Post ? (int) $existing_post->ID : 0,
+            'matched_via' => $this->resolve_lookup_match_mode($slug, $post_type, $language, $existing_post),
             'candidates' => $candidates,
         );
+    }
+
+    private function resolve_lookup_match_mode(string $slug, string $post_type, string $language, ?WP_Post $existing_post): string
+    {
+        if (!$existing_post instanceof WP_Post) {
+            return 'none';
+        }
+
+        foreach ($this->collect_lookup_candidates($slug, $post_type) as $candidate) {
+            if ($candidate instanceof WP_Post && $candidate->ID === $existing_post->ID) {
+                return 'direct';
+            }
+        }
+
+        if ($language !== '' && $this->should_use_polylang_for_post_type($post_type)) {
+            return 'translation_set';
+        }
+
+        return 'unknown';
+    }
+
+    /**
+     * @return array<int, WP_Post>
+     */
+    private function collect_lookup_candidates(string $slug, string $post_type): array
+    {
+        $posts = $this->query_posts_by_slug($slug, $post_type);
+        if (!empty($posts)) {
+            return $posts;
+        }
+
+        return $this->scan_posts_by_post_type_for_slug($slug, $post_type);
+    }
+
+    /**
+     * @return array<int, WP_Post>
+     */
+    private function query_posts_by_slug(string $slug, string $post_type): array
+    {
+        $posts = get_posts(
+            array(
+                'name' => $slug,
+                'post_type' => $post_type,
+                'post_status' => 'any',
+                'posts_per_page' => -1,
+                'lang' => '',
+            )
+        );
+
+        return $this->filter_posts_by_exact_slug($posts, $slug, $post_type);
+    }
+
+    /**
+     * @return array<int, WP_Post>
+     */
+    private function scan_posts_by_post_type_for_slug(string $slug, string $post_type): array
+    {
+        $posts = get_posts(
+            array(
+                'post_type' => $post_type,
+                'post_status' => 'any',
+                'posts_per_page' => -1,
+                'lang' => '',
+            )
+        );
+
+        return $this->filter_posts_by_exact_slug($posts, $slug, $post_type);
+    }
+
+    /**
+     * @param array<int, mixed> $posts
+     * @return array<int, WP_Post>
+     */
+    private function filter_posts_by_exact_slug(array $posts, string $slug, string $post_type): array
+    {
+        $matches = array();
+
+        foreach ($posts as $post) {
+            if (!$post instanceof WP_Post) {
+                continue;
+            }
+
+            if ($post->post_type !== $post_type) {
+                continue;
+            }
+
+            if ((string) $post->post_name !== $slug) {
+                continue;
+            }
+
+            $matches[] = $post;
+        }
+
+        return $matches;
+    }
+
+    /**
+     * @param array<string, mixed> $preview
+     */
+    private function append_lookup_debug_logs(MUI_Logger $logger, array $preview): void
+    {
+        $lookup_debug = isset($preview['lookup_debug']) && is_array($preview['lookup_debug'])
+            ? $preview['lookup_debug']
+            : array();
+
+        if (empty($lookup_debug)) {
+            return;
+        }
+
+        $logger->info(
+            sprintf(
+                'Update lookup debug: slug=%1$s, post_type=%2$s, lang=%3$s, language_filter=%4$s, matched_post_id=%5$d',
+                sanitize_title((string) ($lookup_debug['slug'] ?? '')),
+                sanitize_key((string) ($lookup_debug['post_type'] ?? '')),
+                sanitize_key((string) ($lookup_debug['lang'] ?? '')),
+                !empty($lookup_debug['uses_language_filter']) ? 'enabled' : 'disabled',
+                isset($lookup_debug['matched_post_id']) ? (int) $lookup_debug['matched_post_id'] : 0
+            )
+        );
+
+        $candidates = isset($lookup_debug['candidates']) && is_array($lookup_debug['candidates'])
+            ? $lookup_debug['candidates']
+            : array();
+
+        if (empty($candidates)) {
+            $logger->info('Update lookup candidates: none');
+            return;
+        }
+
+        $candidate_summaries = array();
+        foreach ($candidates as $candidate) {
+            if (!is_array($candidate)) {
+                continue;
+            }
+
+            $candidate_summaries[] = sprintf(
+                '#%1$d slug=%2$s %3$s [%4$s] lang=%5$s name_query=%6$s match=%7$s',
+                isset($candidate['post_id']) ? (int) $candidate['post_id'] : 0,
+                sanitize_title((string) ($candidate['slug'] ?? '')),
+                sanitize_text_field((string) ($candidate['title'] ?? '')),
+                sanitize_key((string) ($candidate['status'] ?? '')),
+                sanitize_key((string) ($candidate['lang'] ?? '')),
+                !empty($candidate['returned_by_name_query']) ? 'yes' : 'no',
+                !empty($candidate['matches_lookup']) ? 'yes' : 'no'
+            );
+        }
+
+        if (empty($candidate_summaries)) {
+            $logger->info('Update lookup candidates: none');
+            return;
+        }
+
+        $logger->info('Update lookup candidates: ' . implode('; ', $candidate_summaries));
     }
 
     /**

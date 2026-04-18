@@ -46,19 +46,24 @@ final class AdminResultRendererTest extends TestCase
                         'lang' => 'ja',
                         'uses_language_filter' => true,
                         'matched_post_id' => 21,
+                        'matched_via' => 'direct',
                         'candidates' => array(
                             array(
                                 'post_id' => 21,
+                                'slug' => 'sample-post',
                                 'title' => 'Japanese Post',
                                 'status' => 'draft',
                                 'lang' => 'ja',
+                                'returned_by_name_query' => true,
                                 'matches_lookup' => true,
                             ),
                             array(
                                 'post_id' => 22,
+                                'slug' => 'sample-post',
                                 'title' => 'English Post',
                                 'status' => 'publish',
                                 'lang' => 'en',
+                                'returned_by_name_query' => true,
                                 'matches_lookup' => false,
                             ),
                         ),
@@ -83,7 +88,7 @@ final class AdminResultRendererTest extends TestCase
         self::assertStringContainsString('Sample Post', $html);
         self::assertStringContainsString('Update lookup', $html);
         self::assertStringContainsString('matched_post_id: 21', $html);
-        self::assertStringContainsString('#22 English Post [publish] lang=en match=no', $html);
+        self::assertStringContainsString('#22 slug=sample-post English Post [publish] lang=en name_query=yes match=no', $html);
         self::assertStringContainsString('Execution log', $html);
     }
 
