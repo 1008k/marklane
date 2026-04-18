@@ -21,6 +21,16 @@ final class ImporterTest extends ImporterTestCase
         self::assertSame('update', $result['action']);
         self::assertSame(21, $result['post_id']);
         self::assertSame('ja', $result['preview']['lang']);
+        self::assertSame('sample-post', $result['preview']['lookup_debug']['slug']);
+        self::assertSame('post', $result['preview']['lookup_debug']['post_type']);
+        self::assertSame('ja', $result['preview']['lookup_debug']['lang']);
+        self::assertTrue($result['preview']['lookup_debug']['uses_language_filter']);
+        self::assertSame(21, $result['preview']['lookup_debug']['matched_post_id']);
+        self::assertCount(2, $result['preview']['lookup_debug']['candidates']);
+        self::assertSame(21, $result['preview']['lookup_debug']['candidates'][0]['post_id']);
+        self::assertTrue($result['preview']['lookup_debug']['candidates'][0]['matches_lookup']);
+        self::assertSame(22, $result['preview']['lookup_debug']['candidates'][1]['post_id']);
+        self::assertFalse($result['preview']['lookup_debug']['candidates'][1]['matches_lookup']);
         self::assertSame(21, $result['preview']['translation_targets']['ja']['post_id']);
         self::assertSame('matched_current', $result['preview']['translation_targets']['ja']['status']);
         self::assertSame(31, $result['preview']['translation_targets']['en']['post_id']);

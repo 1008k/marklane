@@ -40,6 +40,29 @@ final class AdminResultRendererTest extends TestCase
                             'status' => 'matched_current',
                         ),
                     ),
+                    'lookup_debug' => array(
+                        'slug' => 'sample-post',
+                        'post_type' => 'post',
+                        'lang' => 'ja',
+                        'uses_language_filter' => true,
+                        'matched_post_id' => 21,
+                        'candidates' => array(
+                            array(
+                                'post_id' => 21,
+                                'title' => 'Japanese Post',
+                                'status' => 'draft',
+                                'lang' => 'ja',
+                                'matches_lookup' => true,
+                            ),
+                            array(
+                                'post_id' => 22,
+                                'title' => 'English Post',
+                                'status' => 'publish',
+                                'lang' => 'en',
+                                'matches_lookup' => false,
+                            ),
+                        ),
+                    ),
                     'taxonomy_slugs' => array('category' => array('plugin')),
                     'resolved_terms' => array('category' => array(10)),
                     'resolved_images' => array(),
@@ -58,6 +81,9 @@ final class AdminResultRendererTest extends TestCase
         self::assertStringContainsString('Results', $html);
         self::assertStringContainsString('Showing dry run results.', $html);
         self::assertStringContainsString('Sample Post', $html);
+        self::assertStringContainsString('Update lookup', $html);
+        self::assertStringContainsString('matched_post_id: 21', $html);
+        self::assertStringContainsString('#22 English Post [publish] lang=en match=no', $html);
         self::assertStringContainsString('Execution log', $html);
     }
 

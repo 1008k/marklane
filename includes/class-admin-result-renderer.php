@@ -62,6 +62,9 @@ final class MUI_Admin_Result_Renderer
         $translation_targets = isset($preview['translation_targets']) && is_array($preview['translation_targets'])
             ? $preview['translation_targets']
             : array();
+        $lookup_debug = isset($preview['lookup_debug']) && is_array($preview['lookup_debug'])
+            ? $preview['lookup_debug']
+            : array();
         $resolved_images = isset($preview['resolved_images']) && is_array($preview['resolved_images'])
             ? $preview['resolved_images']
             : array();
@@ -133,6 +136,12 @@ final class MUI_Admin_Result_Renderer
                                 <tr>
                                     <th><?php echo esc_html__('Translation targets', 'markdown-upload-importer'); ?></th>
                                     <td><pre><?php echo esc_html($this->format_translation_targets($translation_targets)); ?></pre></td>
+                                </tr>
+                            <?php endif; ?>
+                            <?php if (!empty($lookup_debug)) : ?>
+                                <tr>
+                                    <th><?php echo esc_html__('Update lookup', 'markdown-upload-importer'); ?></th>
+                                    <td><pre><?php echo esc_html($this->format_lookup_debug($lookup_debug)); ?></pre></td>
                                 </tr>
                             <?php endif; ?>
                             <tr>
@@ -238,6 +247,52 @@ final class MUI_Admin_Result_Renderer
             </div>
         </details>
         <?php
+    }
+
+    /**
+     * @param array<string, mixed> $lookup_debug
+     */
+    private function format_lookup_debug(array $lookup_debug): string
+    {
+        $lines = array(
+            sprintf('slug: %s', (string) ($lookup_debug['slug'] ?? '')),
+            sprintf('post_type: %s', (string) ($lookup_debug['post_type'] ?? '')),
+            sprintf('lang: %s', (string) ($lookup_debug['lang'] ?? '')),
+            sprintf(
+                'language_filter: %s',
+                !empty($lookup_debug['uses_language_filter']) ? 'enabled' : 'disabled'
+            ),
+        );
+
+        $matched_post_id = isset($lookup_debug['matched_post_id']) ? (int) $lookup_debug['matched_post_id'] : 0;
+        $lines[] = sprintf('matched_post_id: %d', $matched_post_id);
+        $lines[] = 'candidates:';
+
+        $candidates = isset($lookup_debug['candidates']) && is_array($lookup_debug['candidates'])
+            ? $lookup_debug['candidates']
+            : array();
+
+        if (empty($candidates)) {
+            $lines[] = '- none';
+            return implode("\n", $lines);
+        }
+
+        foreach ($candidates as $candidate) {
+            if (!is_array($candidate)) {
+                continue;
+            }
+
+            $lines[] = sprintf(
+                '- #%d %s [%s] lang=%s match=%s',
+                (int) ($candidate['post_id'] ?? 0),
+                (string) ($candidate['title'] ?? ''),
+                (string) ($candidate['status'] ?? ''),
+                (string) ($candidate['lang'] ?? ''),
+                !empty($candidate['matches_lookup']) ? 'yes' : 'no'
+            );
+        }
+
+        return implode("\n", $lines);
     }
 
     /**

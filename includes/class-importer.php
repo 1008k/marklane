@@ -129,6 +129,12 @@ final class MUI_Importer
                 (string) $context['frontmatter']['lang'],
                 $context['frontmatter']['translations'],
                 $content_context['translation_targets'],
+                $this->build_lookup_debug(
+                    (string) $content_context['mapping']['post']['post_name'],
+                    (string) $content_context['mapping']['post']['post_type'],
+                    (string) $context['frontmatter']['lang'],
+                    $existing_post
+                ),
                 $content_context['converted_markdown']['resolved_images'],
                 $content_context['mapping']['featured_image'],
                 array(),
@@ -172,6 +178,12 @@ final class MUI_Importer
                 (string) $context['frontmatter']['lang'],
                 $context['frontmatter']['translations'],
                 $content_context['translation_targets'],
+                $this->build_lookup_debug(
+                    (string) $content_context['mapping']['post']['post_name'],
+                    (string) $content_context['mapping']['post']['post_type'],
+                    (string) $context['frontmatter']['lang'],
+                    $existing_post
+                ),
                 $content_context['converted_markdown']['resolved_images'],
                 $content_context['mapping']['featured_image'],
                 array(),
@@ -413,20 +425,25 @@ final class MUI_Importer
      */
     private function build_initial_preview(array $context): array
     {
+        $slug = (string) $context['mapping']['post']['post_name'];
+        $post_type = (string) $context['mapping']['post']['post_type'];
+        $language = (string) $context['frontmatter']['lang'];
+
         return $this->build_preview(
             $context['mapping'],
             array(),
             $context['existing_post'],
             $context['settings']['allow_update'],
-            (string) $context['frontmatter']['lang'],
+            $language,
             $context['frontmatter']['translations'],
             $this->resolve_translation_targets(
-                $context['mapping']['post']['post_name'],
-                $context['mapping']['post']['post_type'],
-                (string) $context['frontmatter']['lang'],
+                $slug,
+                $post_type,
+                $language,
                 $context['frontmatter']['translations'],
                 $context['existing_post']
             ),
+            $this->build_lookup_debug($slug, $post_type, $language, $context['existing_post']),
             array(),
             array(),
             array(),
@@ -775,6 +792,51 @@ final class MUI_Importer
     }
 
     /**
+     * @return array<string, mixed>
+     */
+    private function build_lookup_debug(string $slug, string $post_type, string $language, ?WP_Post $existing_post): array
+    {
+        $uses_language_filter = $language !== '' && $this->should_use_polylang_for_post_type($post_type);
+        $posts = get_posts(
+            array(
+                'name' => $slug,
+                'post_type' => $post_type,
+                'post_status' => 'any',
+                'posts_per_page' => -1,
+            )
+        );
+        $candidates = array();
+
+        foreach ($posts as $post) {
+            if (!$post instanceof WP_Post) {
+                continue;
+            }
+
+            $candidate_language = '';
+            if ($this->should_use_polylang_for_post_type($post_type) && function_exists('pll_get_post_language')) {
+                $candidate_language = (string) pll_get_post_language($post->ID, 'slug');
+            }
+
+            $candidates[] = array(
+                'post_id' => (int) $post->ID,
+                'title' => (string) $post->post_title,
+                'status' => (string) $post->post_status,
+                'lang' => $candidate_language,
+                'matches_lookup' => !$uses_language_filter || $candidate_language === $language,
+            );
+        }
+
+        return array(
+            'slug' => $slug,
+            'post_type' => $post_type,
+            'lang' => $language,
+            'uses_language_filter' => $uses_language_filter,
+            'matched_post_id' => $existing_post instanceof WP_Post ? (int) $existing_post->ID : 0,
+            'candidates' => $candidates,
+        );
+    }
+
+    /**
      * @param array<string, mixed> $uploaded_file
      */
     private function is_existing_attachment_payload(array $uploaded_file): bool
@@ -1107,6 +1169,7 @@ final class MUI_Importer
      * @param array<string, array<int, int>> $resolved_terms
      * @param array<string, string> $translations
      * @param array<string, array{slug: string, post_id: int, status: string}> $translation_targets
+     * @param array<string, mixed> $lookup_debug
      * @param array<int, array<string, scalar>> $resolved_images
      * @param array<string, scalar> $featured_image
      * @param array<string, mixed> $meta
@@ -1120,6 +1183,7 @@ final class MUI_Importer
         string $language,
         array $translations,
         array $translation_targets,
+        array $lookup_debug,
         array $resolved_images,
         array $featured_image,
         array $image_warnings,
@@ -1146,6 +1210,7 @@ final class MUI_Importer
             'existing_post_edit_link' => $existing_post instanceof WP_Post ? (string) get_edit_post_link($existing_post->ID, '') : '',
             'translations' => $translations,
             'translation_targets' => $translation_targets,
+            'lookup_debug' => $lookup_debug,
             'taxonomy_slugs' => $mapping['taxonomy_slugs'],
             'resolved_terms' => $resolved_terms,
             'resolved_images' => $resolved_images,
