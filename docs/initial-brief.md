@@ -3,7 +3,7 @@
 この文書は、実装前提を短く共有するための初回メモです。詳細仕様は `docs/project-spec.md` を正本とします。
 
 ## 1. 何を作るか
-- プロジェクト名: `Markdown Upload Importer`
+- プロジェクト名: `Marklane`
 - プロジェクト種別: `WordPress plugin / Internal tool`
 - 一言でいうと: Markdown 記事を WordPress 投稿へ取り込む管理画面インポーター
 - 解決したい課題: Markdown 記事を、既存の WordPress 運用ルールを崩さずに再利用したい

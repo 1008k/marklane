@@ -18,7 +18,7 @@ class MUI_Meta_Validator
             return array();
         }
 
-        throw new MUI_Frontmatter_Exception(__('`meta` is no longer supported.', 'markdown-upload-importer'), array('meta'));
+        throw new MUI_Frontmatter_Exception(__('`meta` is no longer supported.', 'marklane'), array('meta'));
     }
 }
 // phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped

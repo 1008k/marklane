@@ -1,0 +1,75 @@
+=== Marklane Pro ===
+Contributors: cck23
+Tags: markdown, import, importer, yaml, frontmatter
+Requires at least: 5.6
+Tested up to: 6.9
+Requires PHP: 8.0
+Stable tag: 1.4.1
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Add batch import and custom field import features to Marklane.
+
+== Description ==
+
+Marklane Pro is an add-on plugin for Marklane.
+
+It keeps the single-file import flow in the free plugin and adds Pro-only extensions through the base plugin's extension hooks.
+
+Features:
+
+* Save custom fields from frontmatter `meta`
+* Run batch imports for multiple Markdown files from the admin UI
+* Reuse the free plugin's Dry Run, import, media resolution, and post update flow
+
+Custom field notes:
+
+* Use `meta` in frontmatter, for example `meta: { lang: "ja" }`
+* Meta keys are normalized with `sanitize_key()`
+* Supported value types are `string`, `int`, `float`, `bool`, and `string[]`
+
+== Installation ==
+
+1. Install and activate the free Marklane plugin.
+2. Upload the Pro plugin folder to `/wp-content/plugins/`.
+3. Activate the Pro add-on from the `Plugins` screen.
+4. Open `Tools > Marklane`.
+5. Use batch import or `meta` frontmatter fields as needed.
+
+== Frequently Asked Questions ==
+
+= Does Pro work without the free plugin? =
+
+No.
+
+The free Marklane plugin must be installed and active first.
+
+= How do I write custom fields in frontmatter? =
+
+Use `meta`:
+
+* `meta: { lang: "ja" }`
+* `meta.subtitle: "Short summary"` expressed in YAML mapping form
+
+= Does Pro support batch import? =
+
+Yes.
+
+Pro can process multiple Markdown files from the admin UI and report success, warnings, failures, and unchanged items per file.
+
+= What value types are allowed in meta? =
+
+These value types are supported:
+
+* `string`
+* `int`
+* `float`
+* `bool`
+* `string[]`
+
+Nested arrays and object-like structures are not supported in the current release.
+
+== Changelog ==
+
+= 1.4.1 =
+* Match the free plugin core after the add-on split.

@@ -1,5 +1,5 @@
 {
-    "name": "happas/markdown-upload-importer",
+    "name": "happas/marklane",
     "description": "WordPress plugin to import Markdown files into posts using YAML frontmatter.",
     "type": "project",
     "license": "GPL-2.0-or-later",

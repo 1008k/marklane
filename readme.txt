@@ -1,4 +1,4 @@
-=== Markdown Upload Importer ===
+=== Marklane ===
 Contributors: cck23
 Tags: markdown, import, importer, yaml, frontmatter
 Requires at least: 5.6
@@ -12,14 +12,12 @@ Upload Markdown files to WordPress and import them as posts with or without YAML
 
 == Description ==
 
-Markdown Upload Importer is a WordPress plugin for editors who want to write locally in Markdown but publish through WordPress.
+Marklane is a Markdown Upload Importer plugin for editors who want to write locally in Markdown but publish through WordPress.
 
 It lets you upload a single `.md` file, import it from the WordPress admin, and map YAML frontmatter into post fields and taxonomies. When frontmatter is omitted, it can derive a draft title and slug from the first H1 and filename.
 If you enable `Ignore invalid frontmatter`, the plugin ignores only the invalid frontmatter keys and keeps the valid ones. If the YAML block itself is broken, it falls back to the filename and first H1 while keeping the selected post status and date options.
 
-Plugin page: [English](https://happas.jp/en/markdown-upload-importer/) | [Japanese](https://happas.jp/markdown-upload-importer/)
-
-Development repository: https://github.com/1008k/markdown-upload-importer
+Plugin page: https://happas.jp/marklane/
 
 Features:
 
@@ -53,9 +51,9 @@ Known limitations:
 == Installation ==
 
 1. In the WordPress admin screen, go to `Plugins > Add New`.
-2. Search for `Markdown Upload Importer`.
+2. Search for `Marklane`.
 3. Click `Install Now`, then activate the plugin.
-4. Open `Tools > Markdown Upload Importer`.
+4. Open `Tools > Marklane`.
 5. Upload a Markdown file or select one from the Media Library.
 6. Run a dry run to preview the result.
 7. Run the import to create or update the post.
@@ -112,12 +110,6 @@ Yes.
 
 When Polylang is active, you can use `lang` and `translations` in frontmatter to connect translated posts.
 
-= Does it support custom fields? =
-
-No.
-
-Custom field import is intentionally out of scope for the current release.
-
 = Does it import multiple files at once? =
 
 No.
@@ -146,7 +138,7 @@ This plugin is intentionally focused on importing a single Markdown file at a ti
 * Fix Media Library Markdown uploads on WordPress 5.6 and improve import log display.
 
 = 1.3.0 =
-* Split free and Pro distribution readmes so package metadata stays edition-specific.
+* Improve package metadata handling for distribution builds.
 
 = 1.2.0 =
 * Allow importing Markdown files without YAML frontmatter by deriving defaults from the filename and first H1.

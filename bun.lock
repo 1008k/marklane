@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "markdown-upload-importer",
+      "name": "marklane",
       "devDependencies": {
         "@wordpress/env": "^10.35.0",
       },

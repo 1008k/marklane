@@ -44,7 +44,7 @@ final class MUI_Admin_Page
     public function render_page(): void
     {
         if (!$this->current_user_can_import()) {
-            wp_die(esc_html__('You do not have permission to access this page.', 'markdown-upload-importer'));
+            wp_die(esc_html__('You do not have permission to access this page.', 'marklane'));
         }
 
         wp_enqueue_media();
@@ -80,21 +80,21 @@ final class MUI_Admin_Page
         $dropzone_message = $this->build_selector_message($selected_attachment_names, $cached_filename, $cached_uploads);
         $batch_import_enabled = $this->supports_batch_import();
         $script_i18n = array(
-            'selectPrompt' => __('Open Media Library or drag and drop Markdown and image files here', 'markdown-upload-importer'),
-            'selectedLabel' => __('Selected:', 'markdown-upload-importer'),
-            'selectedMediaLabel' => __('Selected from Media Library:', 'markdown-upload-importer'),
-            'mediaTitle' => __('Select Markdown and images', 'markdown-upload-importer'),
-            'mediaButton' => $batch_import_enabled ? __('Use selected files', 'markdown-upload-importer') : __('Use selected file', 'markdown-upload-importer'),
-            'invalidFileAlert' => __('Please include at least one `.md` file.', 'markdown-upload-importer'),
-            'processing' => __('Processing import...', 'markdown-upload-importer'),
-            'processingHint' => __('The preview and execution log will appear below when the import finishes.', 'markdown-upload-importer'),
-            'requestFailed' => __('The import request failed. Please try again.', 'markdown-upload-importer'),
-            'resultsHeading' => __('Results', 'markdown-upload-importer'),
+            'selectPrompt' => __('Open Media Library or drag and drop Markdown and image files here', 'marklane'),
+            'selectedLabel' => __('Selected:', 'marklane'),
+            'selectedMediaLabel' => __('Selected from Media Library:', 'marklane'),
+            'mediaTitle' => __('Select Markdown and images', 'marklane'),
+            'mediaButton' => $batch_import_enabled ? __('Use selected files', 'marklane') : __('Use selected file', 'marklane'),
+            'invalidFileAlert' => __('Please include at least one `.md` file.', 'marklane'),
+            'processing' => __('Processing import...', 'marklane'),
+            'processingHint' => __('The preview and execution log will appear below when the import finishes.', 'marklane'),
+            'requestFailed' => __('The import request failed. Please try again.', 'marklane'),
+            'resultsHeading' => __('Results', 'marklane'),
         );
         ?>
         <div class="wrap">
             <h1><?php echo esc_html($this->get_page_title()); ?></h1>
-            <p><?php echo esc_html__('Import Markdown and YAML frontmatter into existing WordPress posts.', 'markdown-upload-importer'); ?></p>
+            <p><?php echo esc_html__('Import Markdown and YAML frontmatter into existing WordPress posts.', 'marklane'); ?></p>
             <style>
                 .mui-accordion {
                     margin-top: 16px;
@@ -236,7 +236,7 @@ final class MUI_Admin_Page
                     <p>
                         <?php
                         /* translators: %s: comma-separated missing PHP dependency list. */
-                        echo esc_html(sprintf(__('Missing dependencies: %s. Run `composer install` in the plugin directory.', 'markdown-upload-importer'), implode(', ', $missing_dependencies)));
+                        echo esc_html(sprintf(__('Missing dependencies: %s. Run `composer install` in the plugin directory.', 'marklane'), implode(', ', $missing_dependencies)));
                         ?>
                     </p>
                 </div>
@@ -249,10 +249,10 @@ final class MUI_Admin_Page
                         <tr>
                             <th scope="row">
                                 <span class="mui-label-with-help">
-                                    <label for="mui_markdown_file"><?php echo esc_html__('Markdown and images', 'markdown-upload-importer'); ?></label>
+                                    <label for="mui_markdown_file"><?php echo esc_html__('Markdown and images', 'marklane'); ?></label>
                                     <?php
                                     $markdown_images_help_tip = $this->render_help_tip(
-                                        __('Drag and drop one or more Markdown files together with related images. Supporting images are uploaded to Media Library as flat files, so folder paths such as images/foo.jpg are not preserved.', 'markdown-upload-importer')
+                                        __('Drag and drop one or more Markdown files together with related images. Supporting images are uploaded to Media Library as flat files, so folder paths such as images/foo.jpg are not preserved.', 'marklane')
                                     );
                                     // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
                                     echo $markdown_images_help_tip;
@@ -261,9 +261,9 @@ final class MUI_Admin_Page
                             </th>
                             <td>
                                 <div id="mui-dropzone" style="border:2px dashed #8c8f94; border-radius:8px; padding:24px; text-align:center; background:#fff; max-width:640px;">
-                                    <p style="margin:0 0 8px; font-weight:600;"><?php echo esc_html__('Drag and drop Markdown and image files here', 'markdown-upload-importer'); ?></p>
+                                    <p style="margin:0 0 8px; font-weight:600;"><?php echo esc_html__('Drag and drop Markdown and image files here', 'marklane'); ?></p>
                                     <p id="mui-dropzone-filename" data-default-message="<?php echo esc_attr($dropzone_message); ?>" style="margin:0 0 12px; color:#50575e;"><?php echo esc_html($dropzone_message); ?></p>
-                                    <button type="button" class="button" id="mui-select-file"><?php echo esc_html__('Open Media Library', 'markdown-upload-importer'); ?></button>
+                                    <button type="button" class="button" id="mui-select-file"><?php echo esc_html__('Open Media Library', 'marklane'); ?></button>
                                     <input type="hidden" id="mui_attachment_ids" name="mui_attachment_ids" value="<?php echo esc_attr(implode(',', array_map('strval', $selected_attachment_ids))); ?>">
                                     <input type="hidden" id="mui_execution_mode" name="mui_execution_mode" value="import">
                                     <input
@@ -278,47 +278,47 @@ final class MUI_Admin_Page
                                 <p class="description" style="max-width:640px;">
                                     <?php if (!empty($selected_attachment_names)) : ?>
                                         <?php echo esc_html($batch_import_enabled
-                                            ? __('Using the Markdown files selected from the Media Library. To switch files, click the button again or drag and drop new files.', 'markdown-upload-importer')
-                                            : __('Using the Markdown file selected from the Media Library. To switch files, click the button again or drag and drop a new file.', 'markdown-upload-importer')); ?>
+                                            ? __('Using the Markdown files selected from the Media Library. To switch files, click the button again or drag and drop new files.', 'marklane')
+                                            : __('Using the Markdown file selected from the Media Library. To switch files, click the button again or drag and drop a new file.', 'marklane')); ?>
                                     <?php elseif ($cached_filename !== '') : ?>
-                                        <?php echo esc_html__('You can reuse these files after a dry run. To switch files, drag and drop new files or choose another file.', 'markdown-upload-importer'); ?>
+                                        <?php echo esc_html__('You can reuse these files after a dry run. To switch files, drag and drop new files or choose another file.', 'marklane'); ?>
                                     <?php else : ?>
                                         <?php echo esc_html($batch_import_enabled
-                                            ? __('Select existing Markdown files from the Media Library or drag and drop Markdown with related images.', 'markdown-upload-importer')
-                                            : __('Select an existing Markdown file from the Media Library or drag and drop one Markdown file with related images.', 'markdown-upload-importer')); ?>
+                                            ? __('Select existing Markdown files from the Media Library or drag and drop Markdown with related images.', 'marklane')
+                                            : __('Select an existing Markdown file from the Media Library or drag and drop one Markdown file with related images.', 'marklane')); ?>
                                     <?php endif; ?>
                                 </p>
                             </td>
                         </tr>
                         <tr>
-                            <th scope="row"><label for="mui_status_mode"><?php echo esc_html__('Post status', 'markdown-upload-importer'); ?></label></th>
+                            <th scope="row"><label for="mui_status_mode"><?php echo esc_html__('Post status', 'marklane'); ?></label></th>
                             <td>
                                 <select id="mui_status_mode" name="mui_status_mode">
-                                    <option value="frontmatter" <?php selected($status_mode, 'frontmatter'); ?>><?php echo esc_html__('Use value from frontmatter', 'markdown-upload-importer'); ?></option>
+                                    <option value="frontmatter" <?php selected($status_mode, 'frontmatter'); ?>><?php echo esc_html__('Use value from frontmatter', 'marklane'); ?></option>
                                     <option value="draft" <?php selected($status_mode, 'draft'); ?>>draft</option>
                                     <option value="publish" <?php selected($status_mode, 'publish'); ?>>publish</option>
                                 </select>
                             </td>
                         </tr>
                         <tr>
-                            <th scope="row"><label for="mui_date_mode"><?php echo esc_html__('Post date', 'markdown-upload-importer'); ?></label></th>
+                            <th scope="row"><label for="mui_date_mode"><?php echo esc_html__('Post date', 'marklane'); ?></label></th>
                             <td>
                                 <select id="mui_date_mode" name="mui_date_mode">
-                                    <option value="frontmatter" <?php selected($date_mode, 'frontmatter'); ?>><?php echo esc_html__('Use value from frontmatter', 'markdown-upload-importer'); ?></option>
-                                    <option value="current" <?php selected($date_mode, 'current'); ?>><?php echo esc_html__('Use current time', 'markdown-upload-importer'); ?></option>
-                                    <option value="keep_existing" <?php selected($date_mode, 'keep_existing'); ?>><?php echo esc_html__('Keep existing date on update', 'markdown-upload-importer'); ?></option>
+                                    <option value="frontmatter" <?php selected($date_mode, 'frontmatter'); ?>><?php echo esc_html__('Use value from frontmatter', 'marklane'); ?></option>
+                                    <option value="current" <?php selected($date_mode, 'current'); ?>><?php echo esc_html__('Use current time', 'marklane'); ?></option>
+                                    <option value="keep_existing" <?php selected($date_mode, 'keep_existing'); ?>><?php echo esc_html__('Keep existing date on update', 'marklane'); ?></option>
                                 </select>
                             </td>
                         </tr>
                         <tr>
-                            <th scope="row"><?php echo esc_html__('Overwrite existing post', 'markdown-upload-importer'); ?></th>
+                            <th scope="row"><?php echo esc_html__('Overwrite existing post', 'marklane'); ?></th>
                             <td>
                                 <label class="mui-label-with-help">
                                     <input type="checkbox" name="mui_allow_update" value="1" <?php checked($allow_update); ?>>
-                                    <span><?php echo esc_html__('Enable overwrite', 'markdown-upload-importer'); ?></span>
+                                    <span><?php echo esc_html__('Enable overwrite', 'marklane'); ?></span>
                                     <?php
                                     $allow_update_help_tip = $this->render_help_tip(
-                                        __('If a post with the same slug is found, update that post instead of stopping with an error.', 'markdown-upload-importer')
+                                        __('If a post with the same slug is found, update that post instead of stopping with an error.', 'marklane')
                                     );
                                     // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
                                     echo $allow_update_help_tip;
@@ -327,14 +327,14 @@ final class MUI_Admin_Page
                             </td>
                         </tr>
                         <tr>
-                            <th scope="row"><?php echo esc_html__('Ignore invalid frontmatter', 'markdown-upload-importer'); ?></th>
+                            <th scope="row"><?php echo esc_html__('Ignore invalid frontmatter', 'marklane'); ?></th>
                             <td>
                                 <label class="mui-label-with-help">
                                     <input type="checkbox" name="mui_recover_invalid_frontmatter" value="1" <?php checked($recover_invalid_frontmatter); ?>>
-                                    <span><?php echo esc_html__('Ignore invalid frontmatter values', 'markdown-upload-importer'); ?></span>
+                                    <span><?php echo esc_html__('Ignore invalid frontmatter values', 'marklane'); ?></span>
                                     <?php
                                     $recover_frontmatter_help_tip = $this->render_help_tip(
-                                        __('If some frontmatter values are invalid, ignore only those keys and keep the valid ones. If the YAML block itself is invalid, import the Markdown body using the filename and first H1. Post status and date follow the selected import options.', 'markdown-upload-importer')
+                                        __('If some frontmatter values are invalid, ignore only those keys and keep the valid ones. If the YAML block itself is invalid, import the Markdown body using the filename and first H1. Post status and date follow the selected import options.', 'marklane')
                                     );
                                     // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
                                     echo $recover_frontmatter_help_tip;
@@ -345,8 +345,8 @@ final class MUI_Admin_Page
                     </tbody>
                 </table>
                 <div style="display:flex; align-items:center; gap:12px;">
-                    <?php submit_button(__('Dry Run', 'markdown-upload-importer'), 'secondary', 'mui_submit_dry_run', false); ?>
-                    <?php submit_button(__('Import', 'markdown-upload-importer'), 'primary', 'mui_submit_import', false); ?>
+                    <?php submit_button(__('Dry Run', 'marklane'), 'secondary', 'mui_submit_dry_run', false); ?>
+                    <?php submit_button(__('Import', 'marklane'), 'primary', 'mui_submit_import', false); ?>
                     <span id="mui-submit-spinner" class="spinner" aria-hidden="true"></span>
                     <span id="mui-submit-status" style="color:#50575e;"></span>
                 </div>
@@ -577,7 +577,7 @@ final class MUI_Admin_Page
             ob_end_clean();
             wp_send_json_error(
                 array(
-                    'message' => __('You do not have permission to run the import.', 'markdown-upload-importer'),
+                    'message' => __('You do not have permission to run the import.', 'marklane'),
                 ),
                 403
             );
@@ -588,7 +588,7 @@ final class MUI_Admin_Page
             ob_end_clean();
             wp_send_json_error(
                 array(
-                    'message' => __('Invalid import request.', 'markdown-upload-importer'),
+                    'message' => __('Invalid import request.', 'marklane'),
                 ),
                 400
             );
@@ -737,9 +737,7 @@ final class MUI_Admin_Page
 
     private function get_page_title(): string
     {
-        return function_exists('mui_is_pro_build') && mui_is_pro_build()
-            ? 'Markdown Upload Importer Pro'
-            : 'Markdown Upload Importer';
+        return 'Marklane';
     }
 
     private function sanitize_status_mode(string $status_mode): string
@@ -1021,7 +1019,7 @@ final class MUI_Admin_Page
     {
         if (!empty($selected_attachment_names)) {
             /* translators: %s: selected attachment filenames from Media Library. */
-            return sprintf(__('Selected from Media Library: %s', 'markdown-upload-importer'), implode(', ', $selected_attachment_names));
+            return sprintf(__('Selected from Media Library: %s', 'marklane'), implode(', ', $selected_attachment_names));
         }
 
         if ($cached_filename !== '') {
@@ -1030,14 +1028,14 @@ final class MUI_Admin_Page
 
             if ($asset_count > 0) {
                 /* translators: 1: cached Markdown filename, 2: number of cached image files. */
-                return sprintf(__('Previously loaded: %1$s (+%2$d images)', 'markdown-upload-importer'), $cached_filename, $asset_count);
+                return sprintf(__('Previously loaded: %1$s (+%2$d images)', 'marklane'), $cached_filename, $asset_count);
             }
 
             /* translators: %s: previously uploaded Markdown filename cached for reuse. */
-            return sprintf(__('Previously loaded: %s', 'markdown-upload-importer'), $cached_filename);
+            return sprintf(__('Previously loaded: %s', 'marklane'), $cached_filename);
         }
 
-        return esc_html__('Open Media Library or drag and drop Markdown and image files here', 'markdown-upload-importer');
+        return esc_html__('Open Media Library or drag and drop Markdown and image files here', 'marklane');
     }
 
     /**

@@ -1,5 +1,5 @@
 {
-    "name": "markdown-upload-importer",
+    "name": "marklane",
     "private": true,
     "packageManager": "bun@1.3.11",
     "devDependencies": {

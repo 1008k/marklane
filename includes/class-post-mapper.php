@@ -122,7 +122,7 @@ final class MUI_Post_Mapper
                 /* translators: %s: taxonomy slug. */
                 throw new MUI_Frontmatter_Exception(
                     /* translators: %s: taxonomy slug. */
-                    sprintf(__('Taxonomy `%s` does not exist.', 'markdown-upload-importer'), sanitize_key($taxonomy)),
+                    sprintf(__('Taxonomy `%s` does not exist.', 'marklane'), sanitize_key($taxonomy)),
                     array($this->frontmatter_field_for_taxonomy($taxonomy))
                 );
             }
@@ -132,7 +132,7 @@ final class MUI_Post_Mapper
                     /* translators: 1: post type slug, 2: taxonomy slug. */
                     sprintf(
                         /* translators: 1: WordPress post type slug, 2: taxonomy slug. */
-                        __('Post type `%1$s` does not support taxonomy `%2$s`.', 'markdown-upload-importer'),
+                        __('Post type `%1$s` does not support taxonomy `%2$s`.', 'marklane'),
                         sanitize_key($post_type),
                         sanitize_key($taxonomy)
                     ),
@@ -149,7 +149,7 @@ final class MUI_Post_Mapper
                             /* translators: 1: term reference, 2: taxonomy slug. */
                             $logger->warning(
                                 /* translators: 1: term reference, 2: taxonomy slug. */
-                                sprintf(__('Term `%1$s` will be created in taxonomy `%2$s`.', 'markdown-upload-importer'), $reference, $taxonomy)
+                                sprintf(__('Term `%1$s` will be created in taxonomy `%2$s`.', 'marklane'), $reference, $taxonomy)
                             );
                             continue;
                         }
@@ -160,7 +160,7 @@ final class MUI_Post_Mapper
                         $safe_taxonomy = sanitize_key($taxonomy);
                         throw new MUI_Frontmatter_Exception(
                             /* translators: 1: term reference, 2: taxonomy slug. */
-                            sprintf(__('Term `%1$s` does not exist in taxonomy `%2$s`.', 'markdown-upload-importer'), $safe_reference, $safe_taxonomy),
+                            sprintf(__('Term `%1$s` does not exist in taxonomy `%2$s`.', 'marklane'), $safe_reference, $safe_taxonomy),
                             array($this->frontmatter_field_for_taxonomy($taxonomy))
                         );
                     }
@@ -171,7 +171,7 @@ final class MUI_Post_Mapper
                     /* translators: %s: term reference. */
                     throw new MUI_Frontmatter_Exception(
                         /* translators: %s: term reference. */
-                        sprintf(__('Failed to resolve term `%s`.', 'markdown-upload-importer'), $safe_reference),
+                        sprintf(__('Failed to resolve term `%s`.', 'marklane'), $safe_reference),
                         array($this->frontmatter_field_for_taxonomy($taxonomy))
                     );
                 }
@@ -241,19 +241,19 @@ final class MUI_Post_Mapper
             /* translators: %s: term reference. */
             throw new MUI_Frontmatter_Exception(
                 /* translators: %s: term reference. */
-                sprintf(__('Invalid term value `%s`.', 'markdown-upload-importer'), $safe_reference),
+                sprintf(__('Invalid term value `%s`.', 'marklane'), $safe_reference),
                 array($this->frontmatter_field_for_taxonomy($taxonomy))
             );
         }
 
         $result = wp_insert_term($name, $taxonomy, array('slug' => $slug));
         if (is_wp_error($result)) {
-            $message = method_exists($result, 'get_error_message') ? $result->get_error_message() : __('Unknown error', 'markdown-upload-importer');
+            $message = method_exists($result, 'get_error_message') ? $result->get_error_message() : __('Unknown error', 'marklane');
             $safe_reference = sanitize_text_field($reference);
             $safe_message = sanitize_text_field($message);
             throw new RuntimeException(
                 /* translators: 1: term reference, 2: WordPress error message. */
-                sprintf(__('Failed to create term `%1$s`. %2$s', 'markdown-upload-importer'), $safe_reference, $safe_message)
+                sprintf(__('Failed to create term `%1$s`. %2$s', 'marklane'), $safe_reference, $safe_message)
             );
         }
 
@@ -264,14 +264,14 @@ final class MUI_Post_Mapper
             /* translators: %s: term reference. */
             throw new RuntimeException(
                 /* translators: %s: term reference. */
-                sprintf(__('Could not load the created term `%s`.', 'markdown-upload-importer'), $safe_reference)
+                sprintf(__('Could not load the created term `%s`.', 'marklane'), $safe_reference)
             );
         }
 
         /* translators: 1: term name, 2: taxonomy slug. */
         $logger->warning(
             /* translators: 1: term name, 2: taxonomy slug. */
-            sprintf(__('Created term `%1$s` in taxonomy `%2$s`.', 'markdown-upload-importer'), $name, $taxonomy)
+            sprintf(__('Created term `%1$s` in taxonomy `%2$s`.', 'marklane'), $name, $taxonomy)
         );
 
         return $term;

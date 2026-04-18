@@ -76,7 +76,7 @@ final class MUI_Pro_Batch_Importer
                 'logs' => array(
                     array(
                         'level' => 'error',
-                        'message' => __('Invalid batch item. Each item must include `name` and `tmp_name`.', 'markdown-upload-importer'),
+                        'message' => __('Invalid batch item. Each item must include `name` and `tmp_name`.', 'marklane'),
                     ),
                 ),
             );

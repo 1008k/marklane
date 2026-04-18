@@ -31,7 +31,7 @@
 
 ## Before Merging
 - 文書間の矛盾がないことを確認する
-- `plugin-meta.json` を更新した場合は `composer sync-meta` を実行して配布メタデータを同期する
+- `plugin-meta.json` または `pro/plugin-meta.json` を更新した場合は `composer sync-meta` を実行して配布メタデータを同期する
 - 配布確認が必要な変更では `composer build-dist` で成果物を作り直す
 - 不要な生成物や機密情報が含まれていないことを確認する
 - Git 管理対象が、プロジェクトの再現性や共有運用に必要なものに収まっていることを確認する

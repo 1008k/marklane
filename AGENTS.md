@@ -14,7 +14,7 @@
 - 9. `README-ja.md`（必要な場合）
 
 ## プロジェクト要約
-- このリポジトリは `Markdown Upload Importer` という WordPress プラグインの実装と文書を管理します。
+- このリポジトリは `Marklane` という WordPress プラグインの実装と文書を管理します。
 - 無料版の仕様判断は `docs/project-spec.md` を正本とし、Pro 版の検討事項は `docs/pro-spec.md` を参照します。実装判断は `docs/rules-coding.md`、文書表記は `docs/rules-writing.md` を参照します。
 - 対象ユーザー/対象範囲とセットアップは `README.md` を正本とします。日本語参照が必要な場合は `README-ja.md` を見ます。
 

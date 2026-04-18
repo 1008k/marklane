@@ -15,7 +15,7 @@ final class MUI_Admin_Result_Renderer
         ?>
         <hr style="margin:24px 0;">
         <section aria-labelledby="mui-results-heading">
-            <h2 id="mui-results-heading"><?php echo esc_html__('Results', 'markdown-upload-importer'); ?></h2>
+            <h2 id="mui-results-heading"><?php echo esc_html__('Results', 'marklane'); ?></h2>
             <?php $this->render_result($result); ?>
         </section>
         <?php
@@ -30,7 +30,7 @@ final class MUI_Admin_Result_Renderer
         $normalized = is_string($normalized) ? trim($normalized) : '';
 
         if ($normalized === '') {
-            return __('The server returned unexpected output during import.', 'markdown-upload-importer');
+            return __('The server returned unexpected output during import.', 'marklane');
         }
 
         if (function_exists('mb_substr')) {
@@ -40,7 +40,7 @@ final class MUI_Admin_Result_Renderer
         }
 
         /* translators: %s: sanitized unexpected server output snippet. */
-        return sprintf(__('The server returned unexpected output during import: %s', 'markdown-upload-importer'), $normalized);
+        return sprintf(__('The server returned unexpected output during import: %s', 'marklane'), $normalized);
     }
 
     /**
@@ -78,16 +78,16 @@ final class MUI_Admin_Result_Renderer
         ?>
         <?php if (!empty($preview)) : ?>
             <details class="mui-accordion" open>
-                <summary><?php echo esc_html__('Preview', 'markdown-upload-importer'); ?></summary>
+                <summary><?php echo esc_html__('Preview', 'marklane'); ?></summary>
                 <div class="mui-accordion__body">
                     <table class="widefat striped">
                         <tbody>
                             <tr>
-                                <th><?php echo esc_html__('Planned action', 'markdown-upload-importer'); ?></th>
+                                <th><?php echo esc_html__('Planned action', 'marklane'); ?></th>
                                 <td><?php echo esc_html((string) ($preview['mode_label'] ?? $preview['mode'] ?? '')); ?></td>
                             </tr>
                             <tr>
-                                <th><?php echo esc_html__('Title', 'markdown-upload-importer'); ?></th>
+                                <th><?php echo esc_html__('Title', 'marklane'); ?></th>
                                 <td><?php echo esc_html((string) ($preview['title'] ?? '')); ?></td>
                             </tr>
                             <tr>
@@ -95,78 +95,78 @@ final class MUI_Admin_Result_Renderer
                                 <td><?php echo esc_html((string) ($preview['slug'] ?? '')); ?></td>
                             </tr>
                             <tr>
-                                <th><?php echo esc_html__('Post type', 'markdown-upload-importer'); ?></th>
+                                <th><?php echo esc_html__('Post type', 'marklane'); ?></th>
                                 <td><?php echo esc_html((string) ($preview['post_type'] ?? '')); ?></td>
                             </tr>
                             <tr>
-                                <th><?php echo esc_html__('Post status', 'markdown-upload-importer'); ?></th>
+                                <th><?php echo esc_html__('Post status', 'marklane'); ?></th>
                                 <td><?php echo esc_html((string) ($preview['post_status'] ?? '')); ?></td>
                             </tr>
                             <?php if (!empty($preview['post_date'])) : ?>
                                 <tr>
-                                    <th><?php echo esc_html__('Post date', 'markdown-upload-importer'); ?></th>
+                                    <th><?php echo esc_html__('Post date', 'marklane'); ?></th>
                                     <td><?php echo esc_html((string) $preview['post_date']); ?></td>
                                 </tr>
                             <?php endif; ?>
                             <?php if ($language !== '') : ?>
                                 <tr>
-                                    <th><?php echo esc_html__('Language', 'markdown-upload-importer'); ?></th>
+                                    <th><?php echo esc_html__('Language', 'marklane'); ?></th>
                                     <td><?php echo esc_html($language); ?></td>
                                 </tr>
                             <?php endif; ?>
                             <?php if ($existing_post_id > 0) : ?>
                                 <tr>
-                                    <th><?php echo esc_html__('Matched existing post', 'markdown-upload-importer'); ?></th>
+                                    <th><?php echo esc_html__('Matched existing post', 'marklane'); ?></th>
                                     <td>
                                         <?php echo esc_html(sprintf('#%d %s', $existing_post_id, (string) ($preview['existing_post_title'] ?? ''))); ?>
                                         <?php if (!empty($preview['existing_post_status'])) : ?>
                                             <span>(<?php echo esc_html((string) $preview['existing_post_status']); ?>)</span>
                                         <?php endif; ?>
                                         <?php if ($existing_post_edit_link !== '') : ?>
-                                            <a href="<?php echo esc_url($existing_post_edit_link); ?>"><?php echo esc_html__('Open post', 'markdown-upload-importer'); ?></a>
+                                            <a href="<?php echo esc_url($existing_post_edit_link); ?>"><?php echo esc_html__('Open post', 'marklane'); ?></a>
                                         <?php endif; ?>
                                     </td>
                                 </tr>
                                 <tr>
-                                    <th><?php echo esc_html__('Update option', 'markdown-upload-importer'); ?></th>
-                                    <td><?php echo !empty($preview['update_enabled']) ? esc_html__('Enabled', 'markdown-upload-importer') : esc_html__('Disabled', 'markdown-upload-importer'); ?></td>
+                                    <th><?php echo esc_html__('Update option', 'marklane'); ?></th>
+                                    <td><?php echo !empty($preview['update_enabled']) ? esc_html__('Enabled', 'marklane') : esc_html__('Disabled', 'marklane'); ?></td>
                                 </tr>
                             <?php endif; ?>
                             <?php if (!empty($translation_targets)) : ?>
                                 <tr>
-                                    <th><?php echo esc_html__('Translation targets', 'markdown-upload-importer'); ?></th>
+                                    <th><?php echo esc_html__('Translation targets', 'marklane'); ?></th>
                                     <td><pre><?php echo esc_html($this->format_translation_targets($translation_targets)); ?></pre></td>
                                 </tr>
                             <?php endif; ?>
                             <?php if (!empty($lookup_debug)) : ?>
                                 <tr>
-                                    <th><?php echo esc_html__('Update lookup', 'markdown-upload-importer'); ?></th>
+                                    <th><?php echo esc_html__('Update lookup', 'marklane'); ?></th>
                                     <td><pre><?php echo esc_html($this->format_lookup_debug($lookup_debug)); ?></pre></td>
                                 </tr>
                             <?php endif; ?>
                             <tr>
-                                <th><?php echo esc_html__('Categories / Taxonomies', 'markdown-upload-importer'); ?></th>
+                                <th><?php echo esc_html__('Categories / Taxonomies', 'marklane'); ?></th>
                                 <td><pre><?php echo esc_html(wp_json_encode($preview['taxonomy_slugs'] ?? array(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre></td>
                             </tr>
                             <tr>
-                                <th><?php echo esc_html__('Resolved term IDs', 'markdown-upload-importer'); ?></th>
+                                <th><?php echo esc_html__('Resolved term IDs', 'marklane'); ?></th>
                                 <td><pre><?php echo esc_html(wp_json_encode($preview['resolved_terms'] ?? array(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre></td>
                             </tr>
                             <?php if (!empty($resolved_images)) : ?>
                                 <tr>
-                                    <th><?php echo esc_html__('Resolved images', 'markdown-upload-importer'); ?></th>
+                                    <th><?php echo esc_html__('Resolved images', 'marklane'); ?></th>
                                     <td><pre><?php echo esc_html(wp_json_encode($resolved_images, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre></td>
                                 </tr>
                             <?php endif; ?>
                             <?php if (!empty($featured_image)) : ?>
                                 <tr>
-                                    <th><?php echo esc_html__('Featured image', 'markdown-upload-importer'); ?></th>
+                                    <th><?php echo esc_html__('Featured image', 'marklane'); ?></th>
                                     <td><pre><?php echo esc_html(wp_json_encode($featured_image, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre></td>
                                 </tr>
                             <?php endif; ?>
                             <?php if (!empty($meta)) : ?>
                                 <tr>
-                                    <th><?php echo esc_html__('Custom fields', 'markdown-upload-importer'); ?></th>
+                                    <th><?php echo esc_html__('Custom fields', 'marklane'); ?></th>
                                     <td><pre><?php echo esc_html(wp_json_encode($meta, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre></td>
                                 </tr>
                             <?php endif; ?>
@@ -177,7 +177,7 @@ final class MUI_Admin_Result_Renderer
         <?php endif; ?>
 
         <?php if (!empty($result['logs']) && is_array($result['logs'])) : ?>
-            <h2><?php echo esc_html__('Execution log', 'markdown-upload-importer'); ?></h2>
+            <h2><?php echo esc_html__('Execution log', 'marklane'); ?></h2>
             <?php $this->render_log_entries($result['logs']); ?>
         <?php endif; ?>
         <?php
@@ -191,7 +191,7 @@ final class MUI_Admin_Result_Renderer
         $summary_type = !empty($result['success']) ? 'success' : (!empty($result['error_count']) ? 'warning' : 'info');
         $summary_message = sprintf(
             /* translators: 1: processed item count, 2: success count, 3: error count, 4: warning count. */
-            __('Batch processed %1$d items. Success: %2$d, Errors: %3$d, Warnings: %4$d.', 'markdown-upload-importer'),
+            __('Batch processed %1$d items. Success: %2$d, Errors: %3$d, Warnings: %4$d.', 'marklane'),
             (int) ($result['processed_count'] ?? 0),
             (int) ($result['success_count'] ?? 0),
             (int) ($result['error_count'] ?? 0),
@@ -199,23 +199,23 @@ final class MUI_Admin_Result_Renderer
         );
 
         if (!empty($result['stopped_on_error'])) {
-            $summary_message .= ' ' . esc_html__('Processing stopped after the first error.', 'markdown-upload-importer');
+            $summary_message .= ' ' . esc_html__('Processing stopped after the first error.', 'marklane');
         }
 
         $this->render_admin_notice($summary_message, $summary_type);
         ?>
         <details class="mui-accordion" open>
-            <summary><?php echo esc_html__('Batch results', 'markdown-upload-importer'); ?></summary>
+            <summary><?php echo esc_html__('Batch results', 'marklane'); ?></summary>
             <div class="mui-accordion__body">
                 <table class="widefat striped">
                     <thead>
                         <tr>
-                            <th><?php echo esc_html__('Source', 'markdown-upload-importer'); ?></th>
-                            <th><?php echo esc_html__('Result', 'markdown-upload-importer'); ?></th>
-                            <th><?php echo esc_html__('Action', 'markdown-upload-importer'); ?></th>
+                            <th><?php echo esc_html__('Source', 'marklane'); ?></th>
+                            <th><?php echo esc_html__('Result', 'marklane'); ?></th>
+                            <th><?php echo esc_html__('Action', 'marklane'); ?></th>
                             <th>slug</th>
-                            <th><?php echo esc_html__('Post type', 'markdown-upload-importer'); ?></th>
-                            <th><?php echo esc_html__('Attachment ID', 'markdown-upload-importer'); ?></th>
+                            <th><?php echo esc_html__('Post type', 'marklane'); ?></th>
+                            <th><?php echo esc_html__('Attachment ID', 'marklane'); ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -228,7 +228,7 @@ final class MUI_Admin_Result_Renderer
                             ?>
                             <tr>
                                 <td><?php echo esc_html((string) ($entry['source_name'] ?? '')); ?></td>
-                                <td><?php echo esc_html($row_type === 'success' ? __('Success', 'markdown-upload-importer') : __('Error', 'markdown-upload-importer')); ?></td>
+                                <td><?php echo esc_html($row_type === 'success' ? __('Success', 'marklane') : __('Error', 'marklane')); ?></td>
                                 <td><?php echo esc_html((string) ($entry['action'] ?? '')); ?></td>
                                 <td><?php echo esc_html((string) ($entry['slug'] ?? '')); ?></td>
                                 <td><?php echo esc_html((string) ($entry['post_type'] ?? '')); ?></td>
@@ -325,20 +325,20 @@ final class MUI_Admin_Result_Renderer
     {
         if (!empty($result['dry_run'])) {
             if (($result['action'] ?? '') === 'update_blocked') {
-                return esc_html__('Dry run found an existing post with the same slug. Enable overwrite to apply changes.', 'markdown-upload-importer');
+                return esc_html__('Dry run found an existing post with the same slug. Enable overwrite to apply changes.', 'marklane');
             }
 
-            return esc_html__('Showing dry run results.', 'markdown-upload-importer');
+            return esc_html__('Showing dry run results.', 'marklane');
         }
 
         if (($result['action'] ?? '') === 'update') {
-            $message = esc_html__('Post updated.', 'markdown-upload-importer');
+            $message = esc_html__('Post updated.', 'marklane');
         } elseif (($result['action'] ?? '') === 'create') {
-            $message = esc_html__('New post created.', 'markdown-upload-importer');
+            $message = esc_html__('New post created.', 'marklane');
         } elseif (($result['action'] ?? '') === 'no_change') {
-            $message = esc_html__('Skipped saving because there were no changes.', 'markdown-upload-importer');
+            $message = esc_html__('Skipped saving because there were no changes.', 'marklane');
         } else {
-            $message = esc_html__('An error occurred while processing.', 'markdown-upload-importer');
+            $message = esc_html__('An error occurred while processing.', 'marklane');
         }
 
         if (empty($result['post_id'])) {
@@ -354,7 +354,7 @@ final class MUI_Admin_Result_Renderer
             '%s <a href="%s">%s</a>',
             $message,
             esc_url($edit_link),
-            esc_html__('Open post', 'markdown-upload-importer')
+            esc_html__('Open post', 'marklane')
         );
     }
 
@@ -448,14 +448,14 @@ final class MUI_Admin_Result_Renderer
 
             if ($status === 'matched_current' && $post_id > 0) {
                 /* translators: %d: existing WordPress post ID for the current language. */
-                $status_label = sprintf(__('Current language matches existing post #%d', 'markdown-upload-importer'), $post_id);
+                $status_label = sprintf(__('Current language matches existing post #%d', 'marklane'), $post_id);
             } elseif ($status === 'current_pending') {
-                $status_label = esc_html__('Current language will be linked after save', 'markdown-upload-importer');
+                $status_label = esc_html__('Current language will be linked after save', 'marklane');
             } elseif ($status === 'matched' && $post_id > 0) {
                 /* translators: %d: existing WordPress post ID for a translation target. */
-                $status_label = sprintf(__('Existing translation found: post #%d', 'markdown-upload-importer'), $post_id);
+                $status_label = sprintf(__('Existing translation found: post #%d', 'marklane'), $post_id);
             } else {
-                $status_label = esc_html__('No matching translation was found yet', 'markdown-upload-importer');
+                $status_label = esc_html__('No matching translation was found yet', 'marklane');
             }
 
             $lines[] = sprintf('%1$s: %2$s (%3$s)', sanitize_key((string) $language), $slug, $status_label);

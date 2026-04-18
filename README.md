@@ -1,4 +1,4 @@
-# Markdown Upload Importer
+# Marklane
 
 ![Banner](assets/banner.png)
 
@@ -14,7 +14,9 @@
 
 Writing articles in Markdown is a joy, but manually transferring content and configuring images in WordPress can be a chore. Skip the tedious work and focus on writing.
 
-Markdown Upload Importer allows you to upload Markdown files directly to WordPress and uses YAML frontmatter to create or update posts automatically. If frontmatter is omitted, it can still create a draft post using the filename and the first H1 heading.
+Marklane is a Markdown Upload Importer for WordPress. It lets you upload Markdown files directly to WordPress and uses YAML frontmatter to create or update posts automatically. If frontmatter is omitted, it can still create a draft post using the filename and the first H1 heading.
+
+Official site: <https://happas.jp/marklane/>
 
 ---
 
@@ -37,7 +39,7 @@ Markdown Upload Importer allows you to upload Markdown files directly to WordPre
 ## Getting Started
 
 1.  **Draft Your Content**: Create a Markdown file with YAML frontmatter, or write plain Markdown and let the plugin derive defaults from the filename and first H1.
-2.  **Upload**: Navigate to `Tools > Markdown Upload Importer` and upload your Markdown file (or select one from the Media Library).
+2.  **Upload**: Navigate to `Tools > Marklane` and upload your Markdown file (or select one from the Media Library).
 3.  **Dry Run**: Run `Dry Run` to review the transformation results, warnings, and image resolution status.
 4.  **Save**: If everything looks correct, run `Import` to create or update the post.
 
@@ -70,6 +72,7 @@ translations:
 
 For repository rules and implementation guidance, start with `docs/policy-index.yaml`.
 Implementation decisions live in `docs/rules-coding.md`, writing conventions live in `docs/rules-writing.md`, and development commands live in `CONTRIBUTING.md`.
+This repository keeps the free plugin as the shared core and places the Pro add-on under `pro/`, so WordPress.org builds do not ship Pro code.
 
 ---
 
@@ -111,9 +114,6 @@ A: Not through the drag-and-drop uploader. Supporting images uploaded together a
 
 **Q: Does it support custom fields (ACF etc.)?**  
 A: The current release focuses on standard post fields and taxonomies. Custom field support is not available at this time.
-
-**Q: How do I write a custom field like `lang=ja` in Pro?**  
-A: In Pro, use the `meta` object in frontmatter, for example `meta: { lang: "ja" }`. Pro currently accepts any sanitizable meta key, while value types are limited to `string`, `int`, `float`, `bool`, and `string[]`.
 
 **Q: Can I repeatedly update a post while keeping it as a draft?**  
 A: Yes. Keep the `status` as `draft` in your YAML frontmatter, and you can re-import and update the content as many times as you like before publishing.

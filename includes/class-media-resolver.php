@@ -94,7 +94,7 @@ final class MUI_Media_Resolver
                         $logger->warning(
                             sprintf(
                                 /* translators: %s: unresolved relative image path from Markdown content. */
-                                __('Relative image `%s` could not be resolved because the Markdown source path in uploads was unavailable. Select a Markdown attachment from the Media Library, or keep the Markdown file and images in the same uploads directory.', 'markdown-upload-importer'),
+                                __('Relative image `%s` could not be resolved because the Markdown source path in uploads was unavailable. Select a Markdown attachment from the Media Library, or keep the Markdown file and images in the same uploads directory.', 'marklane'),
                                 sanitize_text_field($destination)
                             )
                         );
@@ -102,7 +102,7 @@ final class MUI_Media_Resolver
                         $logger->warning(
                             sprintf(
                                 /* translators: %s: unresolved relative image path from Markdown content. */
-                                __('Relative image `%s` was not found in the Markdown directory, optimized variant candidates, or matching Media Library entries.', 'markdown-upload-importer'),
+                                __('Relative image `%s` was not found in the Markdown directory, optimized variant candidates, or matching Media Library entries.', 'marklane'),
                                 sanitize_text_field($destination)
                             )
                         );
@@ -110,7 +110,7 @@ final class MUI_Media_Resolver
                         $logger->warning(
                             sprintf(
                                 /* translators: %s: relative image path from Markdown content. */
-                                __('Relative image `%s` matched a file in uploads, but no Media Library attachment was registered for the resolved file.', 'markdown-upload-importer'),
+                                __('Relative image `%s` matched a file in uploads, but no Media Library attachment was registered for the resolved file.', 'marklane'),
                                 sanitize_text_field($destination)
                             )
                         );
@@ -149,17 +149,17 @@ final class MUI_Media_Resolver
 
         if (!$is_relative) {
             if ($this->is_fifu_available() && $this->is_supported_remote_media_url($featured_image)) {
-                throw new MUI_Frontmatter_Exception(__('`featuredImage` could not be delegated to FIFU.', 'markdown-upload-importer'), array('featuredImage'));
+                throw new MUI_Frontmatter_Exception(__('`featuredImage` could not be delegated to FIFU.', 'marklane'), array('featuredImage'));
             }
 
-            throw new MUI_Frontmatter_Exception(__('`featuredImage` must reference an existing Media Library image attachment, or an external URL when FIFU is active.', 'markdown-upload-importer'), array('featuredImage'));
+            throw new MUI_Frontmatter_Exception(__('`featuredImage` must reference an existing Media Library image attachment, or an external URL when FIFU is active.', 'marklane'), array('featuredImage'));
         }
 
         if (($resolution['status'] ?? '') === 'source_unavailable') {
             throw new MUI_Frontmatter_Exception(
                 __(
                     '`featuredImage` could not be resolved because the Markdown source path in uploads was unavailable. Select a Markdown attachment from the Media Library, or keep the Markdown file and images in the same uploads directory.',
-                    'markdown-upload-importer'
+                    'marklane'
                 ),
                 array('featuredImage')
             );
@@ -169,7 +169,7 @@ final class MUI_Media_Resolver
             throw new MUI_Frontmatter_Exception(
                 sprintf(
                     /* translators: %s: unresolved featured image path from frontmatter. */
-                    __('`featuredImage` `%s` was not found in the Markdown directory, optimized variant candidates, or matching Media Library entries.', 'markdown-upload-importer'),
+                    __('`featuredImage` `%s` was not found in the Markdown directory, optimized variant candidates, or matching Media Library entries.', 'marklane'),
                     sanitize_text_field($featured_image)
                 ),
                 array('featuredImage')
@@ -179,12 +179,12 @@ final class MUI_Media_Resolver
         $logger->warning(
             sprintf(
                 /* translators: %s: featured image path from frontmatter. */
-                __('`featuredImage` `%s` matched a file in uploads, but no Media Library attachment was registered for the resolved file.', 'markdown-upload-importer'),
+                __('`featuredImage` `%s` matched a file in uploads, but no Media Library attachment was registered for the resolved file.', 'marklane'),
                 sanitize_text_field($featured_image)
             )
         );
 
-        throw new MUI_Frontmatter_Exception(__('`featuredImage` must reference an existing Media Library image attachment, or an external URL when FIFU is active.', 'markdown-upload-importer'), array('featuredImage'));
+        throw new MUI_Frontmatter_Exception(__('`featuredImage` must reference an existing Media Library image attachment, or an external URL when FIFU is active.', 'marklane'), array('featuredImage'));
     }
 
     /**

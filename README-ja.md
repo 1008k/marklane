@@ -1,4 +1,4 @@
-# Markdown Upload Importer
+# Marklane
 
 ![Banner](assets/banner.png)
 
@@ -12,8 +12,11 @@
 
 </div>
 
+`Marklane` は、WordPress向けのMarkdown Upload Importerです。
 「文章はMarkdownで心地よく書きたい、でもWordPressへの投稿作業は省きたい」——そんな編集担当者のためのインポーターです。
 手元の原稿と画像をそのままアップロードするだけで、面倒なコピペや画像設定の手間を最小限に抑えられます。
+
+公式サイト: <https://happas.jp/marklane/>
 
 ---
 
@@ -36,7 +39,7 @@
 ## 使いかた
 
 1.  **原稿作成**: お手元のエディタでYAML frontmatter付きのMarkdownを作成します。frontmatter を省略した場合でも、ファイル名と最初の H1 から下書き投稿を作成できます。
-2.  **アップロード**: `ツール > Markdown Upload Importer`を開き、ファイルをアップロード（またはメディアライブラリから選択）します。
+2.  **アップロード**: `ツール > Marklane`を開き、ファイルをアップロード（またはメディアライブラリから選択）します。
 3.  **Dry Run**: まずはDry Runを実行し、画像解決やタクソノミーの設定に問題がないか確認します。
 4.  **保存**: 結果が問題なければ、`Import` を実行して投稿を作成または更新します。
 
@@ -69,6 +72,7 @@ translations:
 
 リポジトリ運用ルールと参照順は `docs/policy-index.yaml` を起点に確認してください。
 実装判断は `docs/rules-coding.md`、文書表記は `docs/rules-writing.md`、開発コマンドは `CONTRIBUTING.md` を参照します。
+このリポジトリでは無料版本体を共有コアとして扱い、Proアドオンは `pro/` 配下で別プラグインとして管理します。
 
 ---
 
@@ -113,9 +117,6 @@ A: ドラッグアンドドロップ経由では維持されません。同時�
 
 **Q: カスタムフィールド（ACF等）には対応していますか？**  
 A: 現在のバージョンでは標準投稿項目とタクソノミーに特化しており、カスタムフィールドの保存には対応していません。
-
-**Q: Pro版で `lang=ja` のようなカスタムフィールドはどう書きますか？**  
-A: Pro版では frontmatter の `meta` を使います。たとえば `meta: { lang: "ja" }` の形式です。現在の Pro では、`sanitize_key()` で正規化できる meta key を自由に使えます。値の型は `string`, `int`, `float`, `bool`, `string[]` に制限しています。
 
 **Q: 下書き状態のまま、内容だけを繰り返し更新することは可能ですか？**  
 A: はい、YAML frontmatterの `status` を `draft` に設定したまま、`slug` をキーにして内容のみを繰り返しインポートして更新いただけます。
