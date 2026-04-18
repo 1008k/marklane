@@ -1,0 +1,20 @@
+{
+    "pluginName": "Marklane Pro",
+    "projectName": "Marklane Pro",
+    "description": "Add batch import and custom field import features to Marklane.",
+    "pluginUri": "https://happas.jp/marklane/",
+    "bootstrapFile": "marklane-pro.php",
+    "slug": "marklane-pro",
+    "textDomain": "marklane",
+    "version": "1.4.1",
+    "requiresAtLeast": "5.6",
+    "testedUpTo": "6.9",
+    "requiresPhp": "8.0",
+    "author": "Kodo",
+    "authorUri": "https://happas.jp/en/",
+    "license": "GPL-2.0-or-later",
+    "licenseUri": "https://www.gnu.org/licenses/gpl-2.0.html",
+    "wporgContributor": "cck23",
+    "lastTranslator": "Kodo",
+    "domainPath": "/languages"
+}

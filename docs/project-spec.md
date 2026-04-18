@@ -1,6 +1,6 @@
 # プロジェクト仕様書
 
-この文書は `Markdown Upload Importer` 無料版の正本仕様です。日々の実装判断は `docs/rules-coding.md`、セットアップと運用は `README.md` を参照してください。将来の Pro 版検討メモは `docs/pro-spec.md` を参照してください。
+この文書は `Marklane` 無料版の正本仕様です。日々の実装判断は `docs/rules-coding.md`、セットアップと運用は `README.md` を参照してください。将来の Pro 版検討メモは `docs/pro-spec.md` を参照してください。
 
 ## この文書の位置づけ
 - この文書は無料版として「何を作るか」「どこまでを対象にするか」「何を満たせばよいか」を定義する
@@ -10,7 +10,7 @@
 - Pro 版で追加検討する機能は、この文書へ直接混在させず `docs/pro-spec.md` で整理する
 
 ## 1. プロジェクト概要
-- プロジェクト名: `Markdown Upload Importer`
+- プロジェクト名: `Marklane`
 - 想定カテゴリ: `WordPress plugin`
 - 目的: Markdown 記事を WordPress へ安全に取り込み、frontmatter をもとに既存投稿を新規作成または更新できるようにする
 - 主な対象ユーザー: サイト運用者、WordPress の編集担当者
@@ -261,7 +261,7 @@ featuredImage: "./hero.jpg"
 - 新規投稿作成後に後続処理で失敗した場合は、可能な範囲で作成直後の投稿削除を試み、削除に失敗した場合もその事実をログへ残す
 
 ## 13. 管理画面仕様
-- メニューは `ツール > Markdown Upload Importer` とする
+- メニューは `ツール > Marklane` とする
 - 画面項目は、ドラッグドロップ領域、メディアライブラリ起動ボタン、既存 Markdown attachment 選択、投稿ステータス選択、既存 slug 更新の有無、`Dry Run` ボタン、`Import` ボタン、実行結果表示領域とする
 - 投稿ステータス選択には `frontmatter の値を使う`, `draft`, `publish` を用意する
 - `Ignore invalid frontmatter` オプションを用意し、有効時は frontmatter 起因のエラーで壊れたキーだけを warning として無視する。YAML 構文自体が壊れている場合は frontmatter 全体を無視して本文救済を行う
@@ -315,8 +315,8 @@ featuredImage: "./hero.jpg"
 
 ### 16.1 ディレクトリ構成
 ```text
-markdown-upload-importer/
-|- markdown-upload-importer.php
+marklane/
+|- marklane.php
 |- composer.json
 |- includes/
 |  |- class-admin-page.php
@@ -326,6 +326,9 @@ markdown-upload-importer/
 |  |- class-post-mapper.php
 |  |- class-validator.php
 |  `- class-logger.php
+|- pro/
+|  |- marklane-pro.php
+|  `- includes/
 `- assets/
 ```
 
@@ -338,6 +341,7 @@ markdown-upload-importer/
 - `MUI_Post_Mapper`: frontmatter と WordPress 投稿データのマッピング、カテゴリ、タグ、タクソノミーの反映
 - `MUI_Validator`: 必須項目チェック、ホワイトリスト判定、整合性検証
 - `MUI_Logger`: エラー、警告、成功メッセージの管理
+- Pro拡張は無料版本体へ直接混ぜず、`pro/` 配下の別プラグインとして追加する
 
 ## 17. 非機能要件
 - 保守しやすい責務分離になっていること

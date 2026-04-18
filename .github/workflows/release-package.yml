@@ -30,7 +30,7 @@ jobs:
         run: |
           set -euo pipefail
           php tools/build-dist.php
-          SLUG="markdown-upload-importer"
+          SLUG="$(php -r 'echo json_decode(file_get_contents("plugin-meta.json"), true)["slug"];')"
           TAG_NAME="${{ github.event.release.tag_name }}"
           ZIP_NAME="${SLUG}-${TAG_NAME}.zip"
           cp "dist/${SLUG}.zip" "dist/${ZIP_NAME}"

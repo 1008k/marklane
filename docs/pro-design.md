@@ -8,6 +8,7 @@
 - `meta` は taxonomy や post 本体とは別責務として扱う
 - Dry Run と本実行で同じ `meta` 検証結果を使う
 - 無料版から Pro 実装へ直接依存しない
+- WordPress.org 向け無料版配布物に Pro コードを含めない
 
 ## 2. 現状の責務整理
 
@@ -29,21 +30,22 @@
 ## 3. 目標構成
 
 ```text
-markdown-upload-importer.php
+marklane.php       # 無料版本体
 includes/
   class-validator.php
   class-post-mapper.php
   class-importer.php
-  class-meta-validator.php         # 新規: 共有拡張ポイント
-  class-meta-persister.php         # 新規: 共有拡張ポイント
+  class-meta-validator.php         # 共有拡張ポイント
+  class-meta-persister.php         # 共有拡張ポイント
 pro/
+  marklane-pro.php # Proアドオンの起点
   includes/
-    class-pro-meta-validator.php   # 新規: Proのmeta検証
-    class-pro-meta-persister.php   # 新規: Proのmeta保存
-    class-batch-importer.php       # 新規: 複数件オーケストレーター
+    class-pro-meta-validator.php
+    class-pro-meta-persister.php
+    class-pro-batch-importer.php
 ```
 
-共有側に「拡張ポイントの受け口」を置き、実際の Pro ロジックは `pro/` 配下へ置く構成を第一候補とします。
+無料版本体は Pro クラスを読み込まず、共有側に置いた拡張ポイントへ Pro アドオンが filter で差し込む構成を採用します。
 
 ## 4. `meta` の責務分割
 
@@ -198,6 +200,9 @@ array(
 - 各記事結果を集約する
 - 既定では 1 件失敗しても継続する
 
+配置:
+- `pro/marklane-pro.php` が add-on bootstrap として `MUI_Pro_Batch_Importer` を filter 経由で注入する
+
 設計方針:
 - 単体処理は再利用し、batch 用に別の保存ロジックを持たない
 - 戻り値は単体結果の配列をまとめた構造にする
@@ -229,7 +234,7 @@ preview 追加例:
 4. `MUI_Meta_Persister` と無料版 no-op 実装を追加する
 5. `MUI_Importer` へ `meta_persister` 注入と preview 反映を追加する
 6. `pro/` 側に `MUI_Pro_Meta_Validator` と `MUI_Pro_Meta_Persister` を追加する
-7. その後に `MUI_Pro_Batch_Importer` を追加する
+7. `pro/` 側に `MUI_Pro_Batch_Importer` と Pro アドオン bootstrap を追加する
 
 `meta` を先に入れてから batch を載せる理由は、単体 import のデータ契約を先に固定した方が batch 側の集約設計がぶれないためです。
 

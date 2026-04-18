@@ -12,15 +12,16 @@ if (isset($_SERVER['SCRIPT_FILENAME']) && realpath((string) $_SERVER['SCRIPT_FIL
 function run_sync_plugin_meta(array $argv): int
 {
     $root = dirname(__DIR__);
-    $meta = load_plugin_meta($root . DIRECTORY_SEPARATOR . 'plugin-meta.json');
+    $free_meta = load_plugin_meta($root . DIRECTORY_SEPARATOR . 'plugin-meta.json');
+    $pro_meta = load_plugin_meta($root . DIRECTORY_SEPARATOR . 'pro' . DIRECTORY_SEPARATOR . 'plugin-meta.json');
     $check_only = in_array('--check', $argv, true);
 
     $updates = array(
         update_file(
-            $root . DIRECTORY_SEPARATOR . 'markdown-upload-importer.php',
+            $root . DIRECTORY_SEPARATOR . $free_meta['bootstrapFile'],
             sync_plugin_header(
-                read_file($root . DIRECTORY_SEPARATOR . 'markdown-upload-importer.php'),
-                $meta
+                read_file($root . DIRECTORY_SEPARATOR . $free_meta['bootstrapFile']),
+                $free_meta
             ),
             $check_only
         ),
@@ -28,15 +29,23 @@ function run_sync_plugin_meta(array $argv): int
             $root . DIRECTORY_SEPARATOR . 'readme.txt',
             sync_wporg_readme(
                 read_file($root . DIRECTORY_SEPARATOR . 'readme.txt'),
-                $meta
+                $free_meta
             ),
             $check_only
         ),
         update_file(
-            $root . DIRECTORY_SEPARATOR . 'readme-pro.txt',
+            $root . DIRECTORY_SEPARATOR . 'pro' . DIRECTORY_SEPARATOR . $pro_meta['bootstrapFile'],
+            sync_plugin_header(
+                read_file($root . DIRECTORY_SEPARATOR . 'pro' . DIRECTORY_SEPARATOR . $pro_meta['bootstrapFile']),
+                $pro_meta
+            ),
+            $check_only
+        ),
+        update_file(
+            $root . DIRECTORY_SEPARATOR . 'pro' . DIRECTORY_SEPARATOR . 'readme.txt',
             sync_wporg_readme(
-                read_file($root . DIRECTORY_SEPARATOR . 'readme-pro.txt'),
-                $meta
+                read_file($root . DIRECTORY_SEPARATOR . 'pro' . DIRECTORY_SEPARATOR . 'readme.txt'),
+                $pro_meta
             ),
             $check_only
         ),
@@ -86,6 +95,7 @@ function load_plugin_meta(string $file_path): array
         'projectName',
         'description',
         'pluginUri',
+        'bootstrapFile',
         'slug',
         'textDomain',
         'version',

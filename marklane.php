@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: Markdown Upload Importer
- * Plugin URI: https://happas.jp/en/markdown-upload-importer/
- * Description: Import Markdown files into WordPress posts using YAML frontmatter.
+ * Plugin Name: Marklane
+ * Plugin URI: https://happas.jp/marklane/
+ * Description: Markdown Upload Importer for WordPress posts using YAML frontmatter.
  * Version: 1.4.1
  * Requires at least: 5.6
  * Requires PHP: 8.0
@@ -10,7 +10,7 @@
  * Author URI: https://happas.jp/en/
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain: markdown-upload-importer
+ * Text Domain: marklane
  * Domain Path: /languages
  */
 
@@ -21,10 +21,6 @@ if (!defined('ABSPATH')) {
 define('MUI_PLUGIN_FILE', __FILE__);
 define('MUI_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('MUI_PLUGIN_URL', plugin_dir_url(__FILE__));
-
-if (!defined('MUI_BUILD_VARIANT')) {
-    define('MUI_BUILD_VARIANT', 'pro');
-}
 
 $mui_autoload = MUI_PLUGIN_PATH . 'vendor/autoload.php';
 if (file_exists($mui_autoload)) {
@@ -45,17 +41,6 @@ require_once MUI_PLUGIN_PATH . 'includes/class-admin-request.php';
 require_once MUI_PLUGIN_PATH . 'includes/class-admin-upload-helper.php';
 require_once MUI_PLUGIN_PATH . 'includes/class-admin-result-renderer.php';
 require_once MUI_PLUGIN_PATH . 'includes/class-admin-page.php';
-
-if (mui_is_pro_build()) {
-    require_once MUI_PLUGIN_PATH . 'includes/class-pro-meta-validator.php';
-    require_once MUI_PLUGIN_PATH . 'includes/class-pro-meta-persister.php';
-    require_once MUI_PLUGIN_PATH . 'includes/class-pro-batch-importer.php';
-}
-
-function mui_is_pro_build(): bool
-{
-    return MUI_BUILD_VARIANT === 'pro';
-}
 
 function mui_get_whitelist(): array
 {
@@ -119,12 +104,16 @@ function mui_register_upload_hooks(): void
 
 function mui_create_meta_validator(): MUI_Meta_Validator
 {
-    return mui_is_pro_build() ? new MUI_Pro_Meta_Validator() : new MUI_Meta_Validator();
+    $validator = apply_filters('mui_meta_validator', new MUI_Meta_Validator());
+
+    return $validator instanceof MUI_Meta_Validator ? $validator : new MUI_Meta_Validator();
 }
 
 function mui_create_meta_persister(): MUI_Meta_Persister
 {
-    return mui_is_pro_build() ? new MUI_Pro_Meta_Persister() : new MUI_Meta_Persister();
+    $persister = apply_filters('mui_meta_persister', new MUI_Meta_Persister());
+
+    return $persister instanceof MUI_Meta_Persister ? $persister : new MUI_Meta_Persister();
 }
 
 function mui_create_importer(): MUI_Importer
@@ -145,7 +134,11 @@ function mui_create_importer(): MUI_Importer
  */
 function mui_create_batch_importer(MUI_Importer $importer)
 {
-    return mui_is_pro_build() ? new MUI_Pro_Batch_Importer($importer) : null;
+    $batch_importer = apply_filters('mui_batch_importer', null, $importer);
+
+    return is_object($batch_importer) && method_exists($batch_importer, 'process')
+        ? $batch_importer
+        : null;
 }
 
 function mui_register_admin_page(): void

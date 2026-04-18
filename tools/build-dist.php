@@ -3,10 +3,8 @@
 declare(strict_types=1);
 
 $root = dirname(__DIR__);
-$meta = load_build_meta($root . DIRECTORY_SEPARATOR . 'plugin-meta.json');
-$slug = $meta['slug'];
 $dist_root = $root . DIRECTORY_SEPARATOR . 'dist';
-$variants = resolve_build_variants($argv, $slug, $dist_root);
+$variants = resolve_build_variants($argv, $root, $dist_root);
 
 require_once $root . DIRECTORY_SEPARATOR . 'tools' . DIRECTORY_SEPARATOR . 'sync-plugin-meta.php';
 if (run_sync_plugin_meta(array('sync-plugin-meta.php')) !== 0) {
@@ -14,7 +12,7 @@ if (run_sync_plugin_meta(array('sync-plugin-meta.php')) !== 0) {
 }
 
 foreach ($variants as $variant) {
-    build_distribution_variant($root, $slug, $variant);
+    build_distribution_variant($root, $variant);
 }
 
 if (class_exists(ZipArchive::class)) {
@@ -35,8 +33,10 @@ function load_build_meta(string $file_path): array
         throw new RuntimeException('Failed to parse plugin-meta.json.');
     }
 
-    if (!isset($decoded['slug']) || !is_string($decoded['slug']) || $decoded['slug'] === '') {
-        throw new RuntimeException('Missing plugin metadata key: slug');
+    foreach (array('slug', 'bootstrapFile') as $required_key) {
+        if (!isset($decoded[$required_key]) || !is_string($decoded[$required_key]) || $decoded[$required_key] === '') {
+            throw new RuntimeException('Missing plugin metadata key: ' . $required_key);
+        }
     }
 
     /** @var array<string, string> $decoded */
@@ -250,11 +250,13 @@ function create_zip_archive(string $source_directory, string $zip_path, string $
 }
 
 /**
- * @return array<int, array{name: string, build_variant: string, dist_dir: string, zip_path: string, skip_prefixes: array<int, string>}>
+ * @return array<int, array{name: string, plugin_slug: string, source_dir: string, dist_dir: string, zip_path: string, skip_prefixes: array<int, string>, files_to_copy: array<int, string>, directories_to_copy: array<int, string>, readme_source: string}>
  */
-function resolve_build_variants(array $argv, string $slug, string $dist_root): array
+function resolve_build_variants(array $argv, string $root, string $dist_root): array
 {
     $requested = 'all';
+    $free_meta = load_build_meta($root . DIRECTORY_SEPARATOR . 'plugin-meta.json');
+    $pro_meta = load_build_meta($root . DIRECTORY_SEPARATOR . 'pro' . DIRECTORY_SEPARATOR . 'plugin-meta.json');
 
     foreach ($argv as $argument) {
         if (str_starts_with($argument, '--variant=')) {
@@ -265,19 +267,41 @@ function resolve_build_variants(array $argv, string $slug, string $dist_root): a
     $variants = array(
         'free' => array(
             'name' => 'free',
-            'build_variant' => 'free',
-            'dist_dir' => $dist_root . DIRECTORY_SEPARATOR . $slug,
-            'zip_path' => $dist_root . DIRECTORY_SEPARATOR . $slug . '.zip',
+            'plugin_slug' => $free_meta['slug'],
+            'source_dir' => $root,
+            'dist_dir' => $dist_root . DIRECTORY_SEPARATOR . $free_meta['slug'],
+            'zip_path' => $dist_root . DIRECTORY_SEPARATOR . $free_meta['slug'] . '.zip',
             'skip_prefixes' => array(
-                'includes/class-pro-',
+                'pro/',
             ),
+            'files_to_copy' => array(
+                'LICENSE',
+                $free_meta['bootstrapFile'],
+                'composer.json',
+                'composer.lock',
+            ),
+            'directories_to_copy' => array(
+                'includes',
+                'languages',
+                'vendor',
+            ),
+            'readme_source' => 'readme.txt',
         ),
         'pro' => array(
             'name' => 'pro',
-            'build_variant' => 'pro',
-            'dist_dir' => $dist_root . DIRECTORY_SEPARATOR . 'pro' . DIRECTORY_SEPARATOR . $slug,
-            'zip_path' => $dist_root . DIRECTORY_SEPARATOR . $slug . '-pro.zip',
+            'plugin_slug' => $pro_meta['slug'],
+            'source_dir' => $root . DIRECTORY_SEPARATOR . 'pro',
+            'dist_dir' => $dist_root . DIRECTORY_SEPARATOR . 'pro' . DIRECTORY_SEPARATOR . $pro_meta['slug'],
+            'zip_path' => $dist_root . DIRECTORY_SEPARATOR . 'pro' . DIRECTORY_SEPARATOR . $pro_meta['slug'] . '.zip',
             'skip_prefixes' => array(),
+            'files_to_copy' => array(
+                'LICENSE',
+                $pro_meta['bootstrapFile'],
+            ),
+            'directories_to_copy' => array(
+                'includes',
+            ),
+            'readme_source' => 'readme.txt',
         ),
     );
 
@@ -293,9 +317,9 @@ function resolve_build_variants(array $argv, string $slug, string $dist_root): a
 }
 
 /**
- * @param array{name: string, build_variant: string, dist_dir: string, zip_path: string, skip_prefixes: array<int, string>} $variant
+ * @param array{name: string, plugin_slug: string, source_dir: string, dist_dir: string, zip_path: string, skip_prefixes: array<int, string>, files_to_copy: array<int, string>, directories_to_copy: array<int, string>, readme_source: string} $variant
  */
-function build_distribution_variant(string $root, string $slug, array $variant): void
+function build_distribution_variant(string $root, array $variant): void
 {
     recreate_directory($variant['dist_dir']);
     delete_file_if_exists($variant['zip_path']);
@@ -304,63 +328,45 @@ function build_distribution_variant(string $root, string $slug, array $variant):
         load_distribution_dev_skip_prefixes($root . DIRECTORY_SEPARATOR . 'vendor')
     );
 
-    $files_to_copy = array(
-        'LICENSE',
-        'markdown-upload-importer.php',
-        'composer.json',
-        'composer.lock',
-    );
-
-    $variant_readme = $variant['name'] === 'pro' ? 'readme-pro.txt' : 'readme.txt';
-
-    $directories_to_copy = array(
-        'includes',
-        'languages',
-        'vendor',
-    );
-
-    foreach ($files_to_copy as $relative_path) {
+    foreach ($variant['files_to_copy'] as $relative_path) {
         copy_file(
-            $root . DIRECTORY_SEPARATOR . $relative_path,
+            $variant['source_dir'] . DIRECTORY_SEPARATOR . $relative_path,
             $variant['dist_dir'] . DIRECTORY_SEPARATOR . $relative_path
         );
     }
 
     copy_file(
-        $root . DIRECTORY_SEPARATOR . $variant_readme,
+        $variant['source_dir'] . DIRECTORY_SEPARATOR . $variant['readme_source'],
         $variant['dist_dir'] . DIRECTORY_SEPARATOR . 'readme.txt'
     );
 
-    foreach ($directories_to_copy as $relative_path) {
-        if (!is_dir($root . DIRECTORY_SEPARATOR . $relative_path)) {
+    foreach ($variant['directories_to_copy'] as $relative_path) {
+        if (!is_dir($variant['source_dir'] . DIRECTORY_SEPARATOR . $relative_path)) {
             continue;
         }
 
         copy_directory(
-            $root . DIRECTORY_SEPARATOR . $relative_path,
+            $variant['source_dir'] . DIRECTORY_SEPARATOR . $relative_path,
             $variant['dist_dir'] . DIRECTORY_SEPARATOR . $relative_path,
             $relative_path,
             $distribution_skip_prefixes
         );
     }
 
-    rewrite_distribution_plugin_bootstrap(
-        $variant['dist_dir'] . DIRECTORY_SEPARATOR . 'markdown-upload-importer.php',
-        $variant['build_variant']
-    );
+    if (in_array('vendor', $variant['directories_to_copy'], true)) {
+        rewrite_distribution_autoloader(
+            $root . DIRECTORY_SEPARATOR . 'vendor',
+            $variant['dist_dir'] . DIRECTORY_SEPARATOR . 'vendor'
+        );
 
-    rewrite_distribution_autoloader(
-        $root . DIRECTORY_SEPARATOR . 'vendor',
-        $variant['dist_dir'] . DIRECTORY_SEPARATOR . 'vendor'
-    );
-
-    prune_distribution_dev_packages(
-        $root . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'composer' . DIRECTORY_SEPARATOR . 'installed.php',
-        $variant['dist_dir'] . DIRECTORY_SEPARATOR . 'vendor'
-    );
+        prune_distribution_dev_packages(
+            $root . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'composer' . DIRECTORY_SEPARATOR . 'installed.php',
+            $variant['dist_dir'] . DIRECTORY_SEPARATOR . 'vendor'
+        );
+    }
 
     if (class_exists(ZipArchive::class)) {
-        create_zip_archive($variant['dist_dir'], $variant['zip_path'], $slug);
+        create_zip_archive($variant['dist_dir'], $variant['zip_path'], $variant['plugin_slug']);
         fwrite(STDOUT, sprintf("Built %s dist directory and ZIP archive.\n", strtoupper($variant['name'])));
         fwrite(STDOUT, " - Directory: " . $variant['dist_dir'] . "\n");
         fwrite(STDOUT, " - ZIP: " . $variant['zip_path'] . "\n");
@@ -421,24 +427,6 @@ function rewrite_distribution_autoloader(string $source_vendor_dir, string $dist
     delete_file_if_exists($dist_composer_dir . DIRECTORY_SEPARATOR . 'autoload_static.php');
 
     rewrite_distribution_installed_metadata($source_composer_dir, $dist_vendor_dir);
-}
-
-function rewrite_distribution_plugin_bootstrap(string $file_path, string $build_variant): void
-{
-    $contents = build_read_file($file_path);
-    $updated = preg_replace(
-        "/define\\('MUI_BUILD_VARIANT', '(free|pro)'\\);/",
-        "define('MUI_BUILD_VARIANT', '" . $build_variant . "');",
-        $contents,
-        1,
-        $replacements
-    );
-
-    if (!is_string($updated) || $replacements !== 1) {
-        throw new RuntimeException('Failed to rewrite plugin bootstrap variant: ' . $file_path);
-    }
-
-    write_php_file($file_path, $updated);
 }
 
 /**
