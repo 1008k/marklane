@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.4.1-pro]
+- Polylang利用時の既存投稿更新判定を改善した
+- インポート結果に既存投稿探索のデバッグ情報を表示するようにした
+- Media LibraryからMarkdownと補助画像を一緒に選択できるようにした
+- ドラッグ＆ドロップで複数Markdownを選んだ際のバッチ実行を修正した
+
 ## [1.4.0-pro]
 - FIFUが有効な場合、frontmatterの`featuredImage`に外部URLを指定できるようにした
 - 壊れたfrontmatterを無視して本文を取り込めるようにした

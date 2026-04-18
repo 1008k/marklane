@@ -88,6 +88,29 @@ final class AdminUploadHelperTest extends TestCase
         $this->assertSame(3, $count);
     }
 
+    public function testStageSupportingAssetsSkipsExistingMediaLibraryAttachments(): void
+    {
+        $imagePath = $this->createSourceFile('hero.jpg', 'image-bytes');
+        $GLOBALS['mui_test_next_attachment_id'] = 800;
+
+        $attachmentIds = $this->helper->stage_supporting_assets(
+            array(
+                array(
+                    'name' => 'hero.jpg',
+                    'tmp_name' => $imagePath,
+                    'type' => 'image/jpeg',
+                    'error' => UPLOAD_ERR_OK,
+                    'size' => filesize($imagePath),
+                    'attachment_id' => 701,
+                    'is_existing_attachment' => true,
+                ),
+            )
+        );
+
+        $this->assertSame(array(), $attachmentIds);
+        $this->assertSame(800, $GLOBALS['mui_test_next_attachment_id']);
+    }
+
     private function createSourceFile(string $filename, string $contents): string
     {
         $path = $this->sourceDir . '/' . $filename;

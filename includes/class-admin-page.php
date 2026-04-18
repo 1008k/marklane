@@ -83,8 +83,8 @@ final class MUI_Admin_Page
             'selectPrompt' => __('Open Media Library or drag and drop Markdown and image files here', 'markdown-upload-importer'),
             'selectedLabel' => __('Selected:', 'markdown-upload-importer'),
             'selectedMediaLabel' => __('Selected from Media Library:', 'markdown-upload-importer'),
-            'mediaTitle' => __('Select Markdown', 'markdown-upload-importer'),
-            'mediaButton' => $batch_import_enabled ? __('Use selected Markdown files', 'markdown-upload-importer') : __('Use selected Markdown file', 'markdown-upload-importer'),
+            'mediaTitle' => __('Select Markdown and images', 'markdown-upload-importer'),
+            'mediaButton' => $batch_import_enabled ? __('Use selected files', 'markdown-upload-importer') : __('Use selected file', 'markdown-upload-importer'),
             'invalidFileAlert' => __('Please include at least one `.md` file.', 'markdown-upload-importer'),
             'processing' => __('Processing import...', 'markdown-upload-importer'),
             'processingHint' => __('The preview and execution log will appear below when the import finishes.', 'markdown-upload-importer'),
@@ -269,7 +269,7 @@ final class MUI_Admin_Page
                                     <input
                                         type="file"
                                         id="mui_markdown_file"
-                                        name="mui_markdown_file"
+                                        name="mui_markdown_file[]"
                                         accept=".md,text/markdown,text/plain,image/*,.avif,.webp,.svg"
                                         multiple
                                         style="position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;"
@@ -438,7 +438,7 @@ final class MUI_Admin_Page
                         },
                         multiple: batchImportEnabled ? 'add' : false,
                         library: {
-                            type: ['text/plain', 'text/markdown', 'text/x-markdown'],
+                            type: ['text/plain', 'text/markdown', 'text/x-markdown', 'image'],
                         },
                     });
 
@@ -449,7 +449,7 @@ final class MUI_Admin_Page
                                 id: attachment.id,
                                 name: attachment.filename || attachment.title || '',
                             }))
-                            .filter((attachment) => attachment.name && /\.md$/i.test(attachment.name));
+                            .filter((attachment) => attachment.name && /\.(md|jpe?g|png|gif|webp|avif|svg)$/i.test(attachment.name));
 
                         if (!batchImportEnabled && attachments.length > 1) {
                             attachments.splice(1);
@@ -983,7 +983,10 @@ final class MUI_Admin_Page
         }
 
         $name = basename($path);
-        if (strtolower((string) pathinfo($name, PATHINFO_EXTENSION)) !== 'md') {
+        if (
+            !$this->upload_helper->is_markdown_filename($name)
+            && !$this->upload_helper->is_supporting_asset_filename($name)
+        ) {
             return array();
         }
 
@@ -1017,7 +1020,7 @@ final class MUI_Admin_Page
     private function build_selector_message(array $selected_attachment_names, string $cached_filename, array $cached_uploads = array()): string
     {
         if (!empty($selected_attachment_names)) {
-            /* translators: %s: selected Markdown attachment filenames. */
+            /* translators: %s: selected attachment filenames from Media Library. */
             return sprintf(__('Selected from Media Library: %s', 'markdown-upload-importer'), implode(', ', $selected_attachment_names));
         }
 

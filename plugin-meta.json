@@ -5,7 +5,7 @@
     "pluginUri": "https://happas.jp/en/markdown-upload-importer/",
     "slug": "markdown-upload-importer",
     "textDomain": "markdown-upload-importer",
-    "version": "1.4.0",
+    "version": "1.4.1",
     "requiresAtLeast": "5.6",
     "testedUpTo": "6.9",
     "requiresPhp": "8.0",

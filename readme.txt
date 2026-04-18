@@ -4,7 +4,7 @@ Tags: markdown, import, importer, yaml, frontmatter
 Requires at least: 5.6
 Tested up to: 6.9
 Requires PHP: 8.0
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -131,19 +131,21 @@ This plugin is intentionally focused on importing a single Markdown file at a ti
 
 == Changelog ==
 
-= 1.4.0 =
+= 1.4.1 =
+* Improve existing-post lookup when Polylang is active.
+* Show update lookup debug details in import results.
+* Allow selecting Markdown and supporting images together from Media Library.
 
+= 1.4.0 =
 * Allow uploading Markdown files together with supporting images.
 * Support external `featuredImage` URLs.
 * Allow importing Markdown even when YAML frontmatter is invalid.
 * Improve admin result display and import stability.
 
 = 1.3.1 =
-
 * Fix Media Library Markdown uploads on WordPress 5.6 and improve import log display.
 
 = 1.3.0 =
-
 * Split free and Pro distribution readmes so package metadata stays edition-specific.
 
 = 1.2.0 =
@@ -154,37 +156,28 @@ This plugin is intentionally focused on importing a single Markdown file at a ti
 * Change Dry Run from a checkbox option to a dedicated action button.
 
 = 1.0.2 =
-
 * Improve Plugin Check compatibility and initialize translation support.
 
 = 1.0.1 =
-
 * Improve Plugin Check compatibility for WordPress.org submission.
 
 = 1.0.0 =
-
 * First WordPress.org release with Markdown import, Dry Run, and Polylang support.
 
 = 0.1.6 =
-
 * Improve relative image and `featuredImage` resolution.
 
 = 0.1.5 =
-
 * Improve existing post update handling for Markdown attachments.
 
 = 0.1.4 =
-
 * Improve `date` handling for ISO 8601 values.
 
 = 0.1.2 =
-
 * Simplify frontmatter fields and improve preview behavior.
 
 = 0.1.1 =
-
 * Improve import preview clarity.
 
 = 0.1.0 =
-
 * Initial release

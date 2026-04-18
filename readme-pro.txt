@@ -4,7 +4,7 @@ Tags: markdown, import, importer, yaml, frontmatter
 Requires at least: 5.6
 Tested up to: 6.9
 Requires PHP: 8.0
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,6 +76,12 @@ These value types are supported:
 Nested arrays and object-like structures are not supported in the current release.
 
 == Changelog ==
+
+= 1.4.1 =
+* Improve existing-post lookup when Polylang is active.
+* Show update lookup debug details in import results.
+* Allow selecting Markdown and supporting images together from Media Library.
+* Fix drag-and-drop multi-Markdown uploads for batch import.
 
 = 1.4.0 =
 

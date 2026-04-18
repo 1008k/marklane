@@ -231,6 +231,10 @@ final class MUI_Admin_Upload_Helper
         $attachment_ids = array();
 
         foreach ($asset_files as $asset_file) {
+            if (!empty($asset_file['is_existing_attachment']) && !empty($asset_file['attachment_id'])) {
+                continue;
+            }
+
             $attachment_id = $this->store_supporting_asset($asset_file);
             if ($attachment_id > 0) {
                 $attachment_ids[] = $attachment_id;
@@ -310,7 +314,7 @@ final class MUI_Admin_Upload_Helper
         return (int) $attachment_id;
     }
 
-    private function is_supporting_asset_filename(string $filename): bool
+    public function is_supporting_asset_filename(string $filename): bool
     {
         return in_array(
             strtolower((string) pathinfo($filename, PATHINFO_EXTENSION)),
