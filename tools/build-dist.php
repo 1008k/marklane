@@ -278,10 +278,10 @@ function resolve_build_variants(array $argv, string $root, string $dist_root): a
                 'LICENSE',
                 $free_meta['bootstrapFile'],
                 'composer.json',
-                'composer.lock',
+                'assets/admin-page.css',
+                'assets/admin-page.js',
             ),
             'directories_to_copy' => array(
-                'assets',
                 'includes',
                 'languages',
                 'vendor',
@@ -705,46 +705,7 @@ function rewrite_distribution_installed_metadata(string $source_composer_dir, st
         $dist_installed_php
     );
 
-    $source_installed_json = json_decode(
-        build_read_file($source_composer_dir . DIRECTORY_SEPARATOR . 'installed.json'),
-        true
-    );
-
-    if (!is_array($source_installed_json) || !isset($source_installed_json['packages']) || !is_array($source_installed_json['packages'])) {
-        throw new RuntimeException('Failed to load Composer installed.json metadata.');
-    }
-
-    $source_packages = $source_installed_json['packages'];
-    $filtered_packages = array();
-
-    foreach ($source_packages as $package) {
-        if (!is_array($package)) {
-            continue;
-        }
-
-        if (!empty($package['dev_requirement'])) {
-            continue;
-        }
-
-        $install_path = $package['install-path'] ?? null;
-        if (!is_string($install_path)) {
-            continue;
-        }
-
-        $package_path = realpath($source_composer_dir . DIRECTORY_SEPARATOR . $install_path);
-        if ($package_path === false || !is_dir($package_path)) {
-            continue;
-        }
-
-        $filtered_packages[] = $package;
-    }
-
-    $source_installed_json['packages'] = $filtered_packages;
-
-    write_php_file(
-        $dist_vendor_dir . DIRECTORY_SEPARATOR . 'composer' . DIRECTORY_SEPARATOR . 'installed.json',
-        json_encode($source_installed_json, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n"
-    );
+    delete_file_if_exists($dist_vendor_dir . DIRECTORY_SEPARATOR . 'composer' . DIRECTORY_SEPARATOR . 'installed.json');
 }
 
 /**
