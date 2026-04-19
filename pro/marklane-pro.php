@@ -22,13 +22,16 @@ define('MUI_PRO_PLUGIN_FILE', __FILE__);
 define('MUI_PRO_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('MUI_PRO_PLUGIN_URL', plugin_dir_url(__FILE__));
 
-require_once MUI_PRO_PLUGIN_PATH . 'includes/class-pro-meta-validator.php';
-require_once MUI_PRO_PLUGIN_PATH . 'includes/class-pro-meta-persister.php';
-require_once MUI_PRO_PLUGIN_PATH . 'includes/class-pro-batch-importer.php';
-
 function marklane_pro_is_core_available(): bool
 {
     return class_exists('MUI_Importer') && class_exists('MUI_Meta_Validator') && class_exists('MUI_Meta_Persister');
+}
+
+function marklane_pro_load_classes(): void
+{
+    require_once MUI_PRO_PLUGIN_PATH . 'includes/class-pro-meta-validator.php';
+    require_once MUI_PRO_PLUGIN_PATH . 'includes/class-pro-meta-persister.php';
+    require_once MUI_PRO_PLUGIN_PATH . 'includes/class-pro-batch-importer.php';
 }
 
 function marklane_pro_register_extensions(): void
@@ -36,6 +39,8 @@ function marklane_pro_register_extensions(): void
     if (!marklane_pro_is_core_available()) {
         return;
     }
+
+    marklane_pro_load_classes();
 
     add_filter(
         'marklane_meta_validator',
