@@ -281,6 +281,7 @@ function resolve_build_variants(array $argv, string $root, string $dist_root): a
                 'composer.lock',
             ),
             'directories_to_copy' => array(
+                'assets',
                 'includes',
                 'languages',
                 'vendor',
@@ -291,8 +292,8 @@ function resolve_build_variants(array $argv, string $root, string $dist_root): a
             'name' => 'pro',
             'plugin_slug' => $pro_meta['slug'],
             'source_dir' => $root . DIRECTORY_SEPARATOR . 'pro',
-            'dist_dir' => $dist_root . DIRECTORY_SEPARATOR . 'pro' . DIRECTORY_SEPARATOR . $pro_meta['slug'],
-            'zip_path' => $dist_root . DIRECTORY_SEPARATOR . 'pro' . DIRECTORY_SEPARATOR . $pro_meta['slug'] . '.zip',
+            'dist_dir' => $dist_root . DIRECTORY_SEPARATOR . $pro_meta['slug'],
+            'zip_path' => $dist_root . DIRECTORY_SEPARATOR . $pro_meta['slug'] . '.zip',
             'skip_prefixes' => array(),
             'files_to_copy' => array(
                 'LICENSE',

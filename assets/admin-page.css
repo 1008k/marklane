@@ -1,0 +1,133 @@
+.mui-accordion {
+    margin-top: 16px;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    background: #fff;
+    border-left: 4px solid #72aee6;
+}
+
+.mui-accordion > summary {
+    display: block;
+    margin: 0;
+    padding: 12px 16px;
+    cursor: pointer;
+    font-weight: 600;
+    color: #1d2327;
+    background: #fff;
+}
+
+.mui-accordion > summary:hover {
+    background: #f6f7f7;
+}
+
+.mui-accordion > summary:focus {
+    outline: 2px solid #2271b1;
+    outline-offset: -2px;
+}
+
+.mui-accordion > summary::-webkit-details-marker {
+    display: none;
+}
+
+.mui-accordion > summary::before {
+    content: "\25B6";
+    display: inline-block;
+    margin-right: 8px;
+    font-size: 11px;
+    line-height: 1;
+    transition: transform 0.15s ease;
+}
+
+.mui-accordion[open] > summary::before {
+    transform: rotate(90deg);
+}
+
+.mui-accordion__body {
+    border-top: 1px solid #dcdcde;
+}
+
+.mui-accordion__body .widefat,
+.mui-accordion__body .notice.inline {
+    margin: 0;
+}
+
+.mui-accordion__body .widefat {
+    border: 0;
+    box-shadow: none;
+}
+
+.mui-accordion__body .notice.inline + .notice.inline {
+    margin-top: 12px;
+}
+
+.mui-label-with-help {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.mui-help-tip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #646970;
+    cursor: help;
+    vertical-align: middle;
+}
+
+.mui-help-tip:hover,
+.mui-help-tip:focus-visible {
+    color: #2271b1;
+    outline: none;
+}
+
+.mui-help-tip .dashicons {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+}
+
+.mui-help-tip::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 8px);
+    transform: translateX(-50%);
+    z-index: 20;
+    display: none;
+    min-width: 220px;
+    max-width: 320px;
+    padding: 8px 10px;
+    border-radius: 4px;
+    background: #1d2327;
+    color: #fff;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: left;
+    white-space: normal;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+}
+
+.mui-help-tip::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    transform: translateX(-50%);
+    display: none;
+    border: 6px solid transparent;
+    border-top-color: #1d2327;
+}
+
+.mui-help-tip:hover::after,
+.mui-help-tip:hover::before,
+.mui-help-tip:focus-visible::after,
+.mui-help-tip:focus-visible::before {
+    display: block;
+}

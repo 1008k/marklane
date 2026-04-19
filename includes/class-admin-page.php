@@ -6,6 +6,11 @@ if (!defined('ABSPATH')) {
 
 final class MUI_Admin_Page
 {
+    private const PAGE_SLUG = 'mui-markdown-upload-importer';
+    private const PAGE_HOOK_SUFFIX = 'tools_page_mui-markdown-upload-importer';
+    private const STYLE_HANDLE = 'mui-admin-page';
+    private const SCRIPT_HANDLE = 'mui-admin-page';
+
     private MUI_Importer $importer;
     private MUI_Admin_Upload_Helper $upload_helper;
     private MUI_Admin_Result_Renderer $result_renderer;
@@ -25,6 +30,7 @@ final class MUI_Admin_Page
     public function register(): void
     {
         add_action('admin_menu', array($this, 'register_page'));
+        add_action('admin_enqueue_scripts', array($this, 'enqueue_assets'));
         add_action('wp_ajax_mui_import_markdown', array($this, 'handle_ajax_import'));
     }
 
@@ -36,8 +42,33 @@ final class MUI_Admin_Page
             $page_title,
             $page_title,
             'edit_others_posts',
-            'mui-markdown-upload-importer',
+            self::PAGE_SLUG,
             array($this, 'render_page')
+        );
+    }
+
+    public function enqueue_assets(string $hook_suffix): void
+    {
+        if ($hook_suffix !== self::PAGE_HOOK_SUFFIX) {
+            return;
+        }
+
+        $style_path = MUI_PLUGIN_PATH . 'assets/admin-page.css';
+        $script_path = MUI_PLUGIN_PATH . 'assets/admin-page.js';
+
+        wp_enqueue_style(
+            self::STYLE_HANDLE,
+            MUI_PLUGIN_URL . 'assets/admin-page.css',
+            array('dashicons'),
+            file_exists($style_path) ? (string) filemtime($style_path) : false
+        );
+
+        wp_enqueue_script(
+            self::SCRIPT_HANDLE,
+            MUI_PLUGIN_URL . 'assets/admin-page.js',
+            array(),
+            file_exists($script_path) ? (string) filemtime($script_path) : false,
+            true
         );
     }
 
@@ -91,145 +122,22 @@ final class MUI_Admin_Page
             'requestFailed' => __('The import request failed. Please try again.', 'marklane'),
             'resultsHeading' => __('Results', 'marklane'),
         );
+
+        wp_add_inline_script(
+            self::SCRIPT_HANDLE,
+            'window.muiAdminPage = ' . wp_json_encode(
+                array(
+                    'i18n' => $script_i18n,
+                    'ajaxUrl' => admin_url('admin-ajax.php'),
+                    'batchImportEnabled' => $batch_import_enabled,
+                )
+            ) . ';',
+            'before'
+        );
         ?>
         <div class="wrap">
             <h1><?php echo esc_html($this->get_page_title()); ?></h1>
             <p><?php echo esc_html__('Import Markdown and YAML frontmatter into existing WordPress posts.', 'marklane'); ?></p>
-            <style>
-                .mui-accordion {
-                    margin-top: 16px;
-                    border: 1px solid #c3c4c7;
-                    border-radius: 4px;
-                    background: #fff;
-                    border-left: 4px solid #72aee6;
-                }
-
-                .mui-accordion > summary {
-                    display: block;
-                    margin: 0;
-                    padding: 12px 16px;
-                    cursor: pointer;
-                    font-weight: 600;
-                    color: #1d2327;
-                    background: #fff;
-                }
-
-                .mui-accordion > summary:hover {
-                    background: #f6f7f7;
-                }
-
-                .mui-accordion > summary:focus {
-                    outline: 2px solid #2271b1;
-                    outline-offset: -2px;
-                }
-
-                .mui-accordion > summary::-webkit-details-marker {
-                    display: none;
-                }
-
-                .mui-accordion > summary::before {
-                    content: "\25B6";
-                    display: inline-block;
-                    margin-right: 8px;
-                    font-size: 11px;
-                    line-height: 1;
-                    transition: transform 0.15s ease;
-                }
-
-                .mui-accordion[open] > summary::before {
-                    transform: rotate(90deg);
-                }
-
-                .mui-accordion__body {
-                    border-top: 1px solid #dcdcde;
-                }
-
-                .mui-accordion__body .widefat,
-                .mui-accordion__body .notice.inline {
-                    margin: 0;
-                }
-
-                .mui-accordion__body .widefat {
-                    border: 0;
-                    box-shadow: none;
-                }
-
-                .mui-accordion__body .notice.inline + .notice.inline {
-                    margin-top: 12px;
-                }
-
-                .mui-label-with-help {
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 6px;
-                }
-
-                .mui-help-tip {
-                    position: relative;
-                    display: inline-flex;
-                    align-items: center;
-                    justify-content: center;
-                    width: 18px;
-                    height: 18px;
-                    padding: 0;
-                    border: 0;
-                    background: transparent;
-                    color: #646970;
-                    cursor: help;
-                    vertical-align: middle;
-                }
-
-                .mui-help-tip:hover,
-                .mui-help-tip:focus-visible {
-                    color: #2271b1;
-                    outline: none;
-                }
-
-                .mui-help-tip .dashicons {
-                    width: 18px;
-                    height: 18px;
-                    font-size: 18px;
-                }
-
-                .mui-help-tip::after {
-                    content: attr(data-tooltip);
-                    position: absolute;
-                    left: 50%;
-                    bottom: calc(100% + 8px);
-                    transform: translateX(-50%);
-                    z-index: 20;
-                    display: none;
-                    min-width: 220px;
-                    max-width: 320px;
-                    padding: 8px 10px;
-                    border-radius: 4px;
-                    background: #1d2327;
-                    color: #fff;
-                    font-size: 12px;
-                    line-height: 1.5;
-                    text-align: left;
-                    white-space: normal;
-                    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
-                }
-
-                .mui-help-tip::before {
-                    content: "";
-                    position: absolute;
-                    left: 50%;
-                    bottom: 100%;
-                    transform: translateX(-50%);
-                    display: none;
-                    border: 6px solid transparent;
-                    border-top-color: #1d2327;
-                }
-
-                .mui-help-tip:hover::after,
-                .mui-help-tip:hover::before,
-                .mui-help-tip:focus-visible::after,
-                .mui-help-tip:focus-visible::before {
-                    display: block;
-                }
-            </style>
 
             <?php if (!empty($missing_dependencies)) : ?>
                 <div class="notice notice-error">
@@ -360,212 +268,6 @@ final class MUI_Admin_Page
                 ?>
             </div>
         </div>
-        <script>
-        (() => {
-            const i18n = <?php echo wp_json_encode($script_i18n, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
-            const ajaxUrl = <?php echo wp_json_encode(admin_url('admin-ajax.php'), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
-            const batchImportEnabled = <?php echo wp_json_encode($batch_import_enabled); ?>;
-            const input = document.getElementById('mui_markdown_file');
-            const dropzone = document.getElementById('mui-dropzone');
-            const button = document.getElementById('mui-select-file');
-            const filename = document.getElementById('mui-dropzone-filename');
-            const attachmentIds = document.getElementById('mui_attachment_ids');
-            const form = document.getElementById('mui-import-form');
-            const submitButtons = form ? Array.from(form.querySelectorAll('button[type="submit"], input[type="submit"]')) : [];
-            const submitSpinner = document.getElementById('mui-submit-spinner');
-            const submitStatus = document.getElementById('mui-submit-status');
-            const resultsContainer = document.getElementById('mui-results-container');
-            const executionMode = document.getElementById('mui_execution_mode');
-            let mediaFrame = null;
-
-            if (!input || !dropzone || !button || !filename || !attachmentIds || !form || submitButtons.length === 0 || !submitSpinner || !submitStatus || !resultsContainer || !executionMode) {
-                return;
-            }
-
-            const formatLabel = (label, value) => `${label} ${value}`;
-            const escapeHtml = (value) => String(value)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-            const setSubmitting = (isSubmitting, message = '') => {
-                submitButtons.forEach((submitButton) => {
-                    submitButton.disabled = isSubmitting;
-                });
-                submitSpinner.classList.toggle('is-active', isSubmitting);
-                submitStatus.textContent = message;
-            };
-
-            const renderRequestError = (message) => {
-                resultsContainer.innerHTML = `
-                    <hr style="margin:24px 0;">
-                    <section aria-labelledby="mui-results-heading">
-                        <h2 id="mui-results-heading">${escapeHtml(i18n.resultsHeading)}</h2>
-                        <div class="notice notice-error inline"><p>${escapeHtml(message)}</p></div>
-                    </section>
-                `;
-            };
-
-            const updateFilename = () => {
-                const files = input.files ? Array.from(input.files) : [];
-                filename.textContent = files.length > 0
-                    ? formatLabel(i18n.selectedLabel, files.map((file) => file.name).join(', '))
-                    : (filename.dataset.defaultMessage || i18n.selectPrompt);
-            };
-
-            const updateAttachmentSelection = (attachments) => {
-                const ids = attachments.map((attachment) => String(attachment.id || '')).filter(Boolean);
-                const names = attachments.map((attachment) => attachment.name || '').filter(Boolean);
-                attachmentIds.value = ids.join(',');
-                filename.dataset.defaultMessage = names.length > 0
-                    ? formatLabel(i18n.selectedMediaLabel, names.join(', '))
-                    : i18n.selectPrompt;
-                updateFilename();
-            };
-
-            button.addEventListener('click', () => {
-                if (!window.wp || !window.wp.media) {
-                    input.click();
-                    return;
-                }
-
-                if (!mediaFrame) {
-                    mediaFrame = window.wp.media({
-                        title: i18n.mediaTitle,
-                        button: {
-                            text: i18n.mediaButton,
-                        },
-                        multiple: batchImportEnabled ? 'add' : false,
-                        library: {
-                            type: ['text/plain', 'text/markdown', 'text/x-markdown', 'image'],
-                        },
-                    });
-
-                    mediaFrame.on('select', () => {
-                        const selection = mediaFrame.state().get('selection').toJSON();
-                        const attachments = selection
-                            .map((attachment) => ({
-                                id: attachment.id,
-                                name: attachment.filename || attachment.title || '',
-                            }))
-                            .filter((attachment) => attachment.name && /\.(md|jpe?g|png|gif|webp|avif|svg)$/i.test(attachment.name));
-
-                        if (!batchImportEnabled && attachments.length > 1) {
-                            attachments.splice(1);
-                        }
-
-                        if (attachments.length === 0) {
-                            window.alert(i18n.invalidFileAlert);
-                            return;
-                        }
-
-                        input.value = '';
-                        updateAttachmentSelection(attachments);
-                    });
-                }
-
-                mediaFrame.open();
-            });
-
-            input.addEventListener('change', () => {
-                if (input.files && input.files.length > 0) {
-                    updateAttachmentSelection([]);
-                }
-
-                updateFilename();
-            });
-
-            ['dragenter', 'dragover'].forEach((eventName) => {
-                dropzone.addEventListener(eventName, (event) => {
-                    event.preventDefault();
-                    dropzone.style.borderColor = '#2271b1';
-                    dropzone.style.background = '#f0f6fc';
-                });
-            });
-
-            ['dragleave', 'dragend', 'drop'].forEach((eventName) => {
-                dropzone.addEventListener(eventName, (event) => {
-                    event.preventDefault();
-                    dropzone.style.borderColor = '#8c8f94';
-                    dropzone.style.background = '#fff';
-                });
-            });
-
-            dropzone.addEventListener('drop', (event) => {
-                const files = event.dataTransfer && event.dataTransfer.files;
-                if (!files || files.length === 0) {
-                    return;
-                }
-
-                updateAttachmentSelection([]);
-                if (batchImportEnabled || files.length === 1) {
-                    input.files = files;
-                } else {
-                    const singleFileList = new DataTransfer();
-                    singleFileList.items.add(files[0]);
-                    input.files = singleFileList.files;
-                }
-                updateFilename();
-            });
-
-            updateFilename();
-
-            form.addEventListener('submit', async (event) => {
-                event.preventDefault();
-
-                const submitter = event.submitter;
-                const requestedMode = submitter && submitter.getAttribute('name') === 'mui_submit_dry_run'
-                    ? 'dry_run'
-                    : 'import';
-                executionMode.value = requestedMode;
-
-                const formData = new FormData(form);
-                formData.append('action', 'mui_import_markdown');
-
-                setSubmitting(true, i18n.processing);
-                resultsContainer.innerHTML = `
-                    <hr style="margin:24px 0;">
-                    <section aria-labelledby="mui-results-heading">
-                        <h2 id="mui-results-heading">${escapeHtml(i18n.resultsHeading)}</h2>
-                        <div class="notice notice-info inline"><p>${escapeHtml(i18n.processing)}</p><p>${escapeHtml(i18n.processingHint)}</p></div>
-                    </section>
-                `;
-
-                try {
-                    const response = await window.fetch(ajaxUrl, {
-                        method: 'POST',
-                        body: formData,
-                        credentials: 'same-origin',
-                    });
-                    const responseText = await response.text();
-                    let payload = null;
-
-                    try {
-                        payload = JSON.parse(responseText);
-                    } catch (parseError) {
-                        const strippedResponse = responseText
-                            .replace(/<[^>]+>/g, ' ')
-                            .replace(/\s+/g, ' ')
-                            .trim();
-                        const fallbackMessage = strippedResponse || i18n.requestFailed;
-                        throw new Error(fallbackMessage);
-                    }
-
-                    if (!response.ok || !payload || !payload.success || !payload.data || !payload.data.html) {
-                        throw new Error((payload && payload.data && payload.data.message) || i18n.requestFailed);
-                    }
-
-                    resultsContainer.innerHTML = payload.data.html;
-                } catch (error) {
-                    const message = error instanceof Error ? error.message : i18n.requestFailed;
-                    renderRequestError(message);
-                } finally {
-                    setSubmitting(false, '');
-                }
-            });
-        })();
-        </script>
         <?php
     }
 

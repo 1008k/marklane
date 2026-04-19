@@ -1,0 +1,205 @@
+(() => {
+    const config = window.muiAdminPage || {};
+    const i18n = config.i18n || {};
+    const ajaxUrl = config.ajaxUrl || '';
+    const batchImportEnabled = !!config.batchImportEnabled;
+    const input = document.getElementById('mui_markdown_file');
+    const dropzone = document.getElementById('mui-dropzone');
+    const button = document.getElementById('mui-select-file');
+    const filename = document.getElementById('mui-dropzone-filename');
+    const attachmentIds = document.getElementById('mui_attachment_ids');
+    const form = document.getElementById('mui-import-form');
+    const submitButtons = form ? Array.from(form.querySelectorAll('button[type="submit"], input[type="submit"]')) : [];
+    const submitSpinner = document.getElementById('mui-submit-spinner');
+    const submitStatus = document.getElementById('mui-submit-status');
+    const resultsContainer = document.getElementById('mui-results-container');
+    const executionMode = document.getElementById('mui_execution_mode');
+    let mediaFrame = null;
+
+    if (!input || !dropzone || !button || !filename || !attachmentIds || !form || submitButtons.length === 0 || !submitSpinner || !submitStatus || !resultsContainer || !executionMode || !ajaxUrl) {
+        return;
+    }
+
+    const formatLabel = (label, value) => `${label} ${value}`;
+    const escapeHtml = (value) => String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    const setSubmitting = (isSubmitting, message = '') => {
+        submitButtons.forEach((submitButton) => {
+            submitButton.disabled = isSubmitting;
+        });
+        submitSpinner.classList.toggle('is-active', isSubmitting);
+        submitStatus.textContent = message;
+    };
+
+    const renderRequestError = (message) => {
+        resultsContainer.innerHTML = `
+            <hr style="margin:24px 0;">
+            <section aria-labelledby="mui-results-heading">
+                <h2 id="mui-results-heading">${escapeHtml(i18n.resultsHeading)}</h2>
+                <div class="notice notice-error inline"><p>${escapeHtml(message)}</p></div>
+            </section>
+        `;
+    };
+
+    const updateFilename = () => {
+        const files = input.files ? Array.from(input.files) : [];
+        filename.textContent = files.length > 0
+            ? formatLabel(i18n.selectedLabel, files.map((file) => file.name).join(', '))
+            : (filename.dataset.defaultMessage || i18n.selectPrompt);
+    };
+
+    const updateAttachmentSelection = (attachments) => {
+        const ids = attachments.map((attachment) => String(attachment.id || '')).filter(Boolean);
+        const names = attachments.map((attachment) => attachment.name || '').filter(Boolean);
+        attachmentIds.value = ids.join(',');
+        filename.dataset.defaultMessage = names.length > 0
+            ? formatLabel(i18n.selectedMediaLabel, names.join(', '))
+            : i18n.selectPrompt;
+        updateFilename();
+    };
+
+    button.addEventListener('click', () => {
+        if (!window.wp || !window.wp.media) {
+            input.click();
+            return;
+        }
+
+        if (!mediaFrame) {
+            mediaFrame = window.wp.media({
+                title: i18n.mediaTitle,
+                button: {
+                    text: i18n.mediaButton,
+                },
+                multiple: batchImportEnabled ? 'add' : false,
+                library: {
+                    type: ['text/plain', 'text/markdown', 'text/x-markdown', 'image'],
+                },
+            });
+
+            mediaFrame.on('select', () => {
+                const selection = mediaFrame.state().get('selection').toJSON();
+                const attachments = selection
+                    .map((attachment) => ({
+                        id: attachment.id,
+                        name: attachment.filename || attachment.title || '',
+                    }))
+                    .filter((attachment) => attachment.name && /\.(md|jpe?g|png|gif|webp|avif|svg)$/i.test(attachment.name));
+
+                if (!batchImportEnabled && attachments.length > 1) {
+                    attachments.splice(1);
+                }
+
+                if (attachments.length === 0) {
+                    window.alert(i18n.invalidFileAlert);
+                    return;
+                }
+
+                input.value = '';
+                updateAttachmentSelection(attachments);
+            });
+        }
+
+        mediaFrame.open();
+    });
+
+    input.addEventListener('change', () => {
+        if (input.files && input.files.length > 0) {
+            updateAttachmentSelection([]);
+        }
+
+        updateFilename();
+    });
+
+    ['dragenter', 'dragover'].forEach((eventName) => {
+        dropzone.addEventListener(eventName, (event) => {
+            event.preventDefault();
+            dropzone.style.borderColor = '#2271b1';
+            dropzone.style.background = '#f0f6fc';
+        });
+    });
+
+    ['dragleave', 'dragend', 'drop'].forEach((eventName) => {
+        dropzone.addEventListener(eventName, (event) => {
+            event.preventDefault();
+            dropzone.style.borderColor = '#8c8f94';
+            dropzone.style.background = '#fff';
+        });
+    });
+
+    dropzone.addEventListener('drop', (event) => {
+        const files = event.dataTransfer && event.dataTransfer.files;
+        if (!files || files.length === 0) {
+            return;
+        }
+
+        updateAttachmentSelection([]);
+        if (batchImportEnabled || files.length === 1) {
+            input.files = files;
+        } else {
+            const singleFileList = new DataTransfer();
+            singleFileList.items.add(files[0]);
+            input.files = singleFileList.files;
+        }
+        updateFilename();
+    });
+
+    updateFilename();
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        const submitter = event.submitter;
+        const requestedMode = submitter && submitter.getAttribute('name') === 'mui_submit_dry_run'
+            ? 'dry_run'
+            : 'import';
+        executionMode.value = requestedMode;
+
+        const formData = new FormData(form);
+        formData.append('action', 'mui_import_markdown');
+
+        setSubmitting(true, i18n.processing);
+        resultsContainer.innerHTML = `
+            <hr style="margin:24px 0;">
+            <section aria-labelledby="mui-results-heading">
+                <h2 id="mui-results-heading">${escapeHtml(i18n.resultsHeading)}</h2>
+                <div class="notice notice-info inline"><p>${escapeHtml(i18n.processing)}</p><p>${escapeHtml(i18n.processingHint)}</p></div>
+            </section>
+        `;
+
+        try {
+            const response = await window.fetch(ajaxUrl, {
+                method: 'POST',
+                body: formData,
+                credentials: 'same-origin',
+            });
+            const responseText = await response.text();
+            let payload = null;
+
+            try {
+                payload = JSON.parse(responseText);
+            } catch (parseError) {
+                const strippedResponse = responseText
+                    .replace(/<[^>]+>/g, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+                const fallbackMessage = strippedResponse || i18n.requestFailed;
+                throw new Error(fallbackMessage);
+            }
+
+            if (!response.ok || !payload || !payload.success || !payload.data || !payload.data.html) {
+                throw new Error((payload && payload.data && payload.data.message) || i18n.requestFailed);
+            }
+
+            resultsContainer.innerHTML = payload.data.html;
+        } catch (error) {
+            const message = error instanceof Error ? error.message : i18n.requestFailed;
+            renderRequestError(message);
+        } finally {
+            setSubmitting(false, '');
+        }
+    });
+})();
