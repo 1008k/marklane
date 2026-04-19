@@ -1,19 +1,19 @@
 (() => {
-    const config = window.muiAdminPage || {};
+    const config = window.marklaneAdminPage || {};
     const i18n = config.i18n || {};
     const ajaxUrl = config.ajaxUrl || '';
     const batchImportEnabled = !!config.batchImportEnabled;
-    const input = document.getElementById('mui_markdown_file');
-    const dropzone = document.getElementById('mui-dropzone');
-    const button = document.getElementById('mui-select-file');
-    const filename = document.getElementById('mui-dropzone-filename');
-    const attachmentIds = document.getElementById('mui_attachment_ids');
-    const form = document.getElementById('mui-import-form');
+    const input = document.getElementById('marklane_markdown_file');
+    const dropzone = document.getElementById('marklane-dropzone');
+    const button = document.getElementById('marklane-select-file');
+    const filename = document.getElementById('marklane-dropzone-filename');
+    const attachmentIds = document.getElementById('marklane_attachment_ids');
+    const form = document.getElementById('marklane-import-form');
     const submitButtons = form ? Array.from(form.querySelectorAll('button[type="submit"], input[type="submit"]')) : [];
-    const submitSpinner = document.getElementById('mui-submit-spinner');
-    const submitStatus = document.getElementById('mui-submit-status');
-    const resultsContainer = document.getElementById('mui-results-container');
-    const executionMode = document.getElementById('mui_execution_mode');
+    const submitSpinner = document.getElementById('marklane-submit-spinner');
+    const submitStatus = document.getElementById('marklane-submit-status');
+    const resultsContainer = document.getElementById('marklane-results-container');
+    const executionMode = document.getElementById('marklane_execution_mode');
     let mediaFrame = null;
 
     if (!input || !dropzone || !button || !filename || !attachmentIds || !form || submitButtons.length === 0 || !submitSpinner || !submitStatus || !resultsContainer || !executionMode || !ajaxUrl) {
@@ -38,8 +38,8 @@
     const renderRequestError = (message) => {
         resultsContainer.innerHTML = `
             <hr style="margin:24px 0;">
-            <section aria-labelledby="mui-results-heading">
-                <h2 id="mui-results-heading">${escapeHtml(i18n.resultsHeading)}</h2>
+            <section aria-labelledby="marklane-results-heading">
+                <h2 id="marklane-results-heading">${escapeHtml(i18n.resultsHeading)}</h2>
                 <div class="notice notice-error inline"><p>${escapeHtml(message)}</p></div>
             </section>
         `;
@@ -153,19 +153,19 @@
         event.preventDefault();
 
         const submitter = event.submitter;
-        const requestedMode = submitter && submitter.getAttribute('name') === 'mui_submit_dry_run'
+        const requestedMode = submitter && submitter.getAttribute('name') === 'marklane_submit_dry_run'
             ? 'dry_run'
             : 'import';
         executionMode.value = requestedMode;
 
         const formData = new FormData(form);
-        formData.append('action', 'mui_import_markdown');
+        formData.append('action', 'marklane_import_markdown');
 
         setSubmitting(true, i18n.processing);
         resultsContainer.innerHTML = `
             <hr style="margin:24px 0;">
-            <section aria-labelledby="mui-results-heading">
-                <h2 id="mui-results-heading">${escapeHtml(i18n.resultsHeading)}</h2>
+            <section aria-labelledby="marklane-results-heading">
+                <h2 id="marklane-results-heading">${escapeHtml(i18n.resultsHeading)}</h2>
                 <div class="notice notice-info inline"><p>${escapeHtml(i18n.processing)}</p><p>${escapeHtml(i18n.processingHint)}</p></div>
             </section>
         `;

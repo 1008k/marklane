@@ -459,7 +459,7 @@ final class MUI_Importer
 
     private function has_same_source_hash(WP_Post $existing_post, string $source_hash): bool
     {
-        $previous_hash = (string) get_post_meta($existing_post->ID, '_mui_markdown_source_hash', true);
+        $previous_hash = (string) get_post_meta($existing_post->ID, '_marklane_markdown_source_hash', true);
 
         return $previous_hash !== '' && hash_equals($previous_hash, $source_hash);
     }
@@ -1071,7 +1071,7 @@ final class MUI_Importer
             return array();
         }
 
-        $attachment_id = (int) get_post_meta($existing_post->ID, '_mui_markdown_attachment_id', true);
+        $attachment_id = (int) get_post_meta($existing_post->ID, '_marklane_markdown_attachment_id', true);
         if ($attachment_id <= 0) {
             return array();
         }
@@ -1362,9 +1362,9 @@ final class MUI_Importer
         $this->meta_persister->persist($post_id, $meta);
 
         $imported_at = current_time('mysql', true);
-        update_post_meta($post_id, '_mui_markdown_attachment_id', $attachment_id);
-        update_post_meta($post_id, '_mui_markdown_source_hash', $source_hash);
-        update_post_meta($post_id, '_mui_markdown_imported_at', $imported_at);
+        update_post_meta($post_id, '_marklane_markdown_attachment_id', $attachment_id);
+        update_post_meta($post_id, '_marklane_markdown_source_hash', $source_hash);
+        update_post_meta($post_id, '_marklane_markdown_imported_at', $imported_at);
     }
 
     private function set_external_featured_image(int $post_id, string $image_url): void

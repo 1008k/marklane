@@ -74,7 +74,7 @@ abstract class ImporterTestCase extends TestCase
         file_put_contents($this->heroImagePath, 'hero image');
         $GLOBALS['mui_test_attachment_paths'][501] = $this->existingAttachmentPath;
         $GLOBALS['mui_test_attachment_paths'][701] = $this->heroImagePath;
-        $GLOBALS['mui_test_post_meta'][21]['_mui_markdown_attachment_id'] = 501;
+        $GLOBALS['mui_test_post_meta'][21]['_marklane_markdown_attachment_id'] = 501;
     }
 
     protected function tearDown(): void

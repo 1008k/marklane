@@ -70,9 +70,9 @@
 
 ## 7. 投稿との関連付け
 - 投稿と元 `.md` ファイルは以下の投稿メタで関連付ける
-- `_mui_markdown_attachment_id`
-- `_mui_markdown_source_hash`
-- `_mui_markdown_imported_at`
+- `_marklane_markdown_attachment_id`
+- `_marklane_markdown_source_hash`
+- `_marklane_markdown_imported_at`
 - `source_hash` は、UTF-8 として読めたファイル全文を `LF` に正規化したうえで計算した `SHA-256` とする
 - 同一投稿に対して `source_hash` が前回値と一致する場合は、保存処理をスキップして「変更なし」としてログを出す
 

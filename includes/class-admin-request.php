@@ -41,15 +41,15 @@ final class MUI_Admin_Request
             return false;
         }
 
-        return isset($this->post['mui_submit_import'])
-            || isset($this->post['mui_submit_dry_run'])
-            || $this->get_action() === 'mui_import_markdown';
+        return isset($this->post['marklane_submit_import'])
+            || isset($this->post['marklane_submit_dry_run'])
+            || $this->get_action() === 'marklane_import_markdown';
     }
 
     public function get_status_mode(): string
     {
-        $status_mode = isset($this->post['mui_status_mode'])
-            ? sanitize_key(wp_unslash((string) $this->post['mui_status_mode']))
+        $status_mode = isset($this->post['marklane_status_mode'])
+            ? sanitize_key(wp_unslash((string) $this->post['marklane_status_mode']))
             : 'frontmatter';
 
         if (!in_array($status_mode, array('frontmatter', 'draft', 'publish'), true)) {
@@ -61,8 +61,8 @@ final class MUI_Admin_Request
 
     public function get_date_mode(): string
     {
-        $date_mode = isset($this->post['mui_date_mode'])
-            ? sanitize_key(wp_unslash((string) $this->post['mui_date_mode']))
+        $date_mode = isset($this->post['marklane_date_mode'])
+            ? sanitize_key(wp_unslash((string) $this->post['marklane_date_mode']))
             : 'frontmatter';
 
         if (!in_array($date_mode, array('frontmatter', 'current', 'keep_existing'), true)) {
@@ -74,27 +74,27 @@ final class MUI_Admin_Request
 
     public function allow_update(): bool
     {
-        return !empty($this->post['mui_allow_update']);
+        return !empty($this->post['marklane_allow_update']);
     }
 
     public function recover_invalid_frontmatter(): bool
     {
-        return !empty($this->post['mui_recover_invalid_frontmatter']);
+        return !empty($this->post['marklane_recover_invalid_frontmatter']);
     }
 
     public function dry_run(): bool
     {
-        if (isset($this->post['mui_execution_mode'])) {
-            return sanitize_key(wp_unslash((string) $this->post['mui_execution_mode'])) === 'dry_run';
+        if (isset($this->post['marklane_execution_mode'])) {
+            return sanitize_key(wp_unslash((string) $this->post['marklane_execution_mode'])) === 'dry_run';
         }
 
-        return isset($this->post['mui_submit_dry_run']);
+        return isset($this->post['marklane_submit_dry_run']);
     }
 
     public function get_attachment_id(): int
     {
-        return isset($this->post['mui_attachment_id'])
-            ? absint(wp_unslash((string) $this->post['mui_attachment_id']))
+        return isset($this->post['marklane_attachment_id'])
+            ? absint(wp_unslash((string) $this->post['marklane_attachment_id']))
             : 0;
     }
 
@@ -104,10 +104,10 @@ final class MUI_Admin_Request
     public function get_attachment_ids(): array
     {
         $raw_ids = '';
-        if (isset($this->post['mui_attachment_ids'])) {
-            $raw_ids = (string) wp_unslash((string) $this->post['mui_attachment_ids']);
-        } elseif (isset($this->post['mui_attachment_id'])) {
-            $raw_ids = (string) wp_unslash((string) $this->post['mui_attachment_id']);
+        if (isset($this->post['marklane_attachment_ids'])) {
+            $raw_ids = (string) wp_unslash((string) $this->post['marklane_attachment_ids']);
+        } elseif (isset($this->post['marklane_attachment_id'])) {
+            $raw_ids = (string) wp_unslash((string) $this->post['marklane_attachment_id']);
         }
 
         if ($raw_ids === '') {
@@ -139,11 +139,11 @@ final class MUI_Admin_Request
      */
     public function get_uploaded_files(): array
     {
-        if (!isset($this->files['mui_markdown_file']) || !is_array($this->files['mui_markdown_file'])) {
+        if (!isset($this->files['marklane_markdown_file']) || !is_array($this->files['marklane_markdown_file'])) {
             return array();
         }
 
-        $file = $this->files['mui_markdown_file'];
+        $file = $this->files['marklane_markdown_file'];
         if (!isset($file['name']) || !is_array($file['name'])) {
             return array($file);
         }

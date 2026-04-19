@@ -8,7 +8,7 @@ final class AdminRequestTest extends TestCase
     {
         $request = new MUI_Admin_Request(
             array(
-                'mui_submit_import' => '1',
+                'marklane_submit_import' => '1',
             ),
             array(),
             array(
@@ -23,7 +23,7 @@ final class AdminRequestTest extends TestCase
     {
         $request = new MUI_Admin_Request(
             array(
-                'mui_submit_import' => '1',
+                'marklane_submit_import' => '1',
             ),
             array(),
             array(
@@ -38,14 +38,14 @@ final class AdminRequestTest extends TestCase
     {
         $request = new MUI_Admin_Request(
             array(
-                'action' => 'mui_import_markdown',
-                'mui_status_mode' => 'invalid-mode',
-                'mui_date_mode' => 'invalid-date-mode',
-                'mui_allow_update' => '1',
-                'mui_recover_invalid_frontmatter' => '1',
-                'mui_execution_mode' => 'dry_run',
-                'mui_attachment_id' => '42abc',
-                'mui_attachment_ids' => '42abc,7,42',
+                'action' => 'marklane_import_markdown',
+                'marklane_status_mode' => 'invalid-mode',
+                'marklane_date_mode' => 'invalid-date-mode',
+                'marklane_allow_update' => '1',
+                'marklane_recover_invalid_frontmatter' => '1',
+                'marklane_execution_mode' => 'dry_run',
+                'marklane_attachment_id' => '42abc',
+                'marklane_attachment_ids' => '42abc,7,42',
             ),
             array(),
             array(
@@ -66,7 +66,7 @@ final class AdminRequestTest extends TestCase
     {
         $request = new MUI_Admin_Request(
             array(
-                'mui_submit_dry_run' => '1',
+                'marklane_submit_dry_run' => '1',
             ),
             array(),
             array(
@@ -82,10 +82,10 @@ final class AdminRequestTest extends TestCase
     {
         $request = new MUI_Admin_Request(
             array(
-                'action' => 'mui_import_markdown',
+                'action' => 'marklane_import_markdown',
             ),
             array(
-                'mui_markdown_file' => array(
+                'marklane_markdown_file' => array(
                     'name' => 'sample.md',
                     'tmp_name' => '/tmp/sample.md',
                     'error' => UPLOAD_ERR_OK,
@@ -103,10 +103,10 @@ final class AdminRequestTest extends TestCase
     {
         $request = new MUI_Admin_Request(
             array(
-                'action' => 'mui_import_markdown',
+                'action' => 'marklane_import_markdown',
             ),
             array(
-                'mui_markdown_file' => array(
+                'marklane_markdown_file' => array(
                     'name' => array('first.md', 'second.md'),
                     'type' => array('text/plain', 'text/plain'),
                     'tmp_name' => array('/tmp/first.md', '/tmp/second.md'),

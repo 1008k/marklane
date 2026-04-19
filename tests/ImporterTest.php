@@ -331,7 +331,7 @@ final class ImporterTest extends ImporterTestCase
 
     public function test_no_change_result_keeps_preview_and_lookup_debug_logs(): void
     {
-        $GLOBALS['mui_test_post_meta'][21]['_mui_markdown_source_hash'] = hash('sha256', (string) file_get_contents($this->markdownPath));
+        $GLOBALS['mui_test_post_meta'][21]['_marklane_markdown_source_hash'] = hash('sha256', (string) file_get_contents($this->markdownPath));
 
         $result = $this->createImporter()->process(
             array(
@@ -924,11 +924,11 @@ final class ImporterTest extends ImporterTestCase
         );
 
         self::assertTrue($result['success']);
-        self::assertSame(501, $GLOBALS['mui_test_post_meta'][21]['_mui_markdown_attachment_id']);
-        self::assertSame('2026-03-24 00:00:00', $GLOBALS['mui_test_post_meta'][21]['_mui_markdown_imported_at']);
+        self::assertSame(501, $GLOBALS['mui_test_post_meta'][21]['_marklane_markdown_attachment_id']);
+        self::assertSame('2026-03-24 00:00:00', $GLOBALS['mui_test_post_meta'][21]['_marklane_markdown_imported_at']);
         self::assertSame(
             hash('sha256', (string) file_get_contents($this->markdownPath)),
-            $GLOBALS['mui_test_post_meta'][21]['_mui_markdown_source_hash']
+            $GLOBALS['mui_test_post_meta'][21]['_marklane_markdown_source_hash']
         );
     }
 

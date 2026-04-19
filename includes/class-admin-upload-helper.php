@@ -23,7 +23,7 @@ final class MUI_Admin_Upload_Helper
      */
     public function get_cached_uploads(): array
     {
-        $cached_uploads = get_user_meta(get_current_user_id(), 'mui_cached_uploads', true);
+        $cached_uploads = get_user_meta(get_current_user_id(), 'marklane_cached_uploads', true);
         if (is_array($cached_uploads) && isset($cached_uploads['files']) && is_array($cached_uploads['files'])) {
             $valid_files = array();
             foreach ($cached_uploads['files'] as $cached_upload) {
@@ -41,17 +41,17 @@ final class MUI_Admin_Upload_Helper
                 return $valid_files;
             }
 
-            delete_user_meta(get_current_user_id(), 'mui_cached_uploads');
+            delete_user_meta(get_current_user_id(), 'marklane_cached_uploads');
             return array();
         }
 
-        $legacy_cached_upload = get_user_meta(get_current_user_id(), 'mui_cached_upload', true);
+        $legacy_cached_upload = get_user_meta(get_current_user_id(), 'marklane_cached_upload', true);
         if (!is_array($legacy_cached_upload)) {
             return array();
         }
 
         if (empty($legacy_cached_upload['path']) || !is_string($legacy_cached_upload['path']) || !file_exists($legacy_cached_upload['path'])) {
-            delete_user_meta(get_current_user_id(), 'mui_cached_upload');
+            delete_user_meta(get_current_user_id(), 'marklane_cached_upload');
             return array();
         }
 
@@ -99,7 +99,7 @@ final class MUI_Admin_Upload_Helper
             return;
         }
 
-        $cache_dir = trailingslashit($upload_dir['basedir']) . 'mui-pending/' . wp_generate_password(12, false, false);
+        $cache_dir = trailingslashit($upload_dir['basedir']) . 'marklane-pending/' . wp_generate_password(12, false, false);
         if (!wp_mkdir_p($cache_dir)) {
             return;
         }
@@ -138,7 +138,7 @@ final class MUI_Admin_Upload_Helper
 
         update_user_meta(
             get_current_user_id(),
-            'mui_cached_uploads',
+            'marklane_cached_uploads',
             array(
                 'files' => $cached_files,
                 'updated_at' => current_time('mysql', true),
@@ -149,11 +149,11 @@ final class MUI_Admin_Upload_Helper
     public function clear_cached_uploads(): void
     {
         $cached_uploads = array();
-        $raw_cached_uploads = get_user_meta(get_current_user_id(), 'mui_cached_uploads', true);
+        $raw_cached_uploads = get_user_meta(get_current_user_id(), 'marklane_cached_uploads', true);
         if (is_array($raw_cached_uploads) && isset($raw_cached_uploads['files']) && is_array($raw_cached_uploads['files'])) {
             $cached_uploads = $raw_cached_uploads['files'];
         } else {
-            $legacy_cached_upload = get_user_meta(get_current_user_id(), 'mui_cached_upload', true);
+            $legacy_cached_upload = get_user_meta(get_current_user_id(), 'marklane_cached_upload', true);
             if (is_array($legacy_cached_upload)) {
                 $cached_uploads = array($legacy_cached_upload);
             }
@@ -165,8 +165,8 @@ final class MUI_Admin_Upload_Helper
             }
         }
 
-        delete_user_meta(get_current_user_id(), 'mui_cached_uploads');
-        delete_user_meta(get_current_user_id(), 'mui_cached_upload');
+        delete_user_meta(get_current_user_id(), 'marklane_cached_uploads');
+        delete_user_meta(get_current_user_id(), 'marklane_cached_upload');
     }
 
     /**

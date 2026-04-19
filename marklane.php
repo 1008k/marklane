@@ -22,9 +22,9 @@ define('MUI_PLUGIN_FILE', __FILE__);
 define('MUI_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('MUI_PLUGIN_URL', plugin_dir_url(__FILE__));
 
-$mui_autoload = MUI_PLUGIN_PATH . 'vendor/autoload.php';
-if (file_exists($mui_autoload)) {
-    require_once $mui_autoload;
+$marklane_autoload = MUI_PLUGIN_PATH . 'vendor/autoload.php';
+if (file_exists($marklane_autoload)) {
+    require_once $marklane_autoload;
 }
 
 require_once MUI_PLUGIN_PATH . 'includes/class-logger.php';
@@ -42,7 +42,7 @@ require_once MUI_PLUGIN_PATH . 'includes/class-admin-upload-helper.php';
 require_once MUI_PLUGIN_PATH . 'includes/class-admin-result-renderer.php';
 require_once MUI_PLUGIN_PATH . 'includes/class-admin-page.php';
 
-function mui_get_whitelist(): array
+function marklane_get_whitelist(): array
 {
     $whitelist = array(
         'post_types' => array('post'),
@@ -53,17 +53,17 @@ function mui_get_whitelist(): array
         'meta_keys' => array(),
     );
 
-    return apply_filters('mui_whitelist', $whitelist);
+    return apply_filters('marklane_whitelist', $whitelist);
 }
 
-function mui_add_markdown_mime_type(array $mimes): array
+function marklane_add_markdown_mime_type(array $mimes): array
 {
     $mimes['md'] = 'text/plain';
 
     return $mimes;
 }
 
-function mui_allow_markdown_in_multisite_upload_filetypes($filetypes): string
+function marklane_allow_markdown_in_multisite_upload_filetypes($filetypes): string
 {
     $items = preg_split('/\s+/', is_string($filetypes) ? trim($filetypes) : '', -1, PREG_SPLIT_NO_EMPTY);
     $items = is_array($items) ? $items : array();
@@ -80,7 +80,7 @@ function mui_allow_markdown_in_multisite_upload_filetypes($filetypes): string
  * @param array<string, string>|false|null $mimes
  * @return array<string, mixed>
  */
-function mui_fix_markdown_filetype(array $data, string $file, string $filename, $mimes = null): array
+function marklane_fix_markdown_filetype(array $data, string $file, string $filename, $mimes = null): array
 {
     if (strtolower((string) pathinfo($filename, PATHINFO_EXTENSION)) !== 'md') {
         return $data;
@@ -92,71 +92,71 @@ function mui_fix_markdown_filetype(array $data, string $file, string $filename, 
     return $data;
 }
 
-function mui_register_upload_hooks(): void
+function marklane_register_upload_hooks(): void
 {
-    add_filter('mime_types', 'mui_add_markdown_mime_type');
-    add_filter('upload_mimes', 'mui_add_markdown_mime_type');
+    add_filter('mime_types', 'marklane_add_markdown_mime_type');
+    add_filter('upload_mimes', 'marklane_add_markdown_mime_type');
     if (is_multisite()) {
-        add_filter('site_option_upload_filetypes', 'mui_allow_markdown_in_multisite_upload_filetypes');
+        add_filter('site_option_upload_filetypes', 'marklane_allow_markdown_in_multisite_upload_filetypes');
     }
-    add_filter('wp_check_filetype_and_ext', 'mui_fix_markdown_filetype', 10, 4);
+    add_filter('wp_check_filetype_and_ext', 'marklane_fix_markdown_filetype', 10, 4);
 }
 
-function mui_create_meta_validator(): MUI_Meta_Validator
+function marklane_create_meta_validator(): MUI_Meta_Validator
 {
-    $validator = apply_filters('mui_meta_validator', new MUI_Meta_Validator());
+    $validator = apply_filters('marklane_meta_validator', new MUI_Meta_Validator());
 
     return $validator instanceof MUI_Meta_Validator ? $validator : new MUI_Meta_Validator();
 }
 
-function mui_create_meta_persister(): MUI_Meta_Persister
+function marklane_create_meta_persister(): MUI_Meta_Persister
 {
-    $persister = apply_filters('mui_meta_persister', new MUI_Meta_Persister());
+    $persister = apply_filters('marklane_meta_persister', new MUI_Meta_Persister());
 
     return $persister instanceof MUI_Meta_Persister ? $persister : new MUI_Meta_Persister();
 }
 
-function mui_create_importer(): MUI_Importer
+function marklane_create_importer(): MUI_Importer
 {
     return new MUI_Importer(
         new MUI_Frontmatter_Parser(),
         new MUI_Markdown_Converter(),
-        new MUI_Validator(mui_create_meta_validator()),
+        new MUI_Validator(marklane_create_meta_validator()),
         new MUI_Post_Mapper(),
-        mui_get_whitelist(),
+        marklane_get_whitelist(),
         null,
-        mui_create_meta_persister()
+        marklane_create_meta_persister()
     );
 }
 
 /**
  * @return object|null
  */
-function mui_create_batch_importer(MUI_Importer $importer)
+function marklane_create_batch_importer(MUI_Importer $importer)
 {
-    $batch_importer = apply_filters('mui_batch_importer', null, $importer);
+    $batch_importer = apply_filters('marklane_batch_importer', null, $importer);
 
     return is_object($batch_importer) && method_exists($batch_importer, 'process')
         ? $batch_importer
         : null;
 }
 
-function mui_register_admin_page(): void
+function marklane_register_admin_page(): void
 {
-    $importer = mui_create_importer();
-    $admin_page = new MUI_Admin_Page($importer, mui_create_batch_importer($importer));
+    $importer = marklane_create_importer();
+    $admin_page = new MUI_Admin_Page($importer, marklane_create_batch_importer($importer));
     $admin_page->register();
 }
 
-function mui_bootstrap(): void
+function marklane_bootstrap(): void
 {
-    mui_register_upload_hooks();
+    marklane_register_upload_hooks();
 
     if (!is_admin()) {
         return;
     }
 
-    mui_register_admin_page();
+    marklane_register_admin_page();
 }
 
-add_action('plugins_loaded', 'mui_bootstrap');
+add_action('plugins_loaded', 'marklane_bootstrap');

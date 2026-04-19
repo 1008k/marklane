@@ -6,10 +6,10 @@ if (!defined('ABSPATH')) {
 
 final class MUI_Admin_Page
 {
-    private const PAGE_SLUG = 'mui-markdown-upload-importer';
-    private const PAGE_HOOK_SUFFIX = 'tools_page_mui-markdown-upload-importer';
-    private const STYLE_HANDLE = 'mui-admin-page';
-    private const SCRIPT_HANDLE = 'mui-admin-page';
+    private const PAGE_SLUG = 'marklane';
+    private const PAGE_HOOK_SUFFIX = 'tools_page_marklane';
+    private const STYLE_HANDLE = 'marklane-admin-page';
+    private const SCRIPT_HANDLE = 'marklane-admin-page';
 
     private MUI_Importer $importer;
     private MUI_Admin_Upload_Helper $upload_helper;
@@ -31,7 +31,7 @@ final class MUI_Admin_Page
     {
         add_action('admin_menu', array($this, 'register_page'));
         add_action('admin_enqueue_scripts', array($this, 'enqueue_assets'));
-        add_action('wp_ajax_mui_import_markdown', array($this, 'handle_ajax_import'));
+        add_action('wp_ajax_marklane_import_markdown', array($this, 'handle_ajax_import'));
     }
 
     public function register_page(): void
@@ -92,7 +92,7 @@ final class MUI_Admin_Page
         $selected_attachments = array();
 
         if ($request->is_import_submission()) {
-            check_admin_referer('mui_import_markdown', 'mui_nonce');
+            check_admin_referer('marklane_import_markdown', 'marklane_nonce');
             $result = $this->process_import_request($request);
             $preferences = $this->get_form_preferences();
             $status_mode = $preferences['status_mode'];
@@ -125,7 +125,7 @@ final class MUI_Admin_Page
 
         wp_add_inline_script(
             self::SCRIPT_HANDLE,
-            'window.muiAdminPage = ' . wp_json_encode(
+            'window.marklaneAdminPage = ' . wp_json_encode(
                 array(
                     'i18n' => $script_i18n,
                     'ajaxUrl' => admin_url('admin-ajax.php'),
@@ -150,14 +150,14 @@ final class MUI_Admin_Page
                 </div>
             <?php endif; ?>
 
-            <form method="post" enctype="multipart/form-data" id="mui-import-form">
-                <?php wp_nonce_field('mui_import_markdown', 'mui_nonce'); ?>
+            <form method="post" enctype="multipart/form-data" id="marklane-import-form">
+                <?php wp_nonce_field('marklane_import_markdown', 'marklane_nonce'); ?>
                 <table class="form-table" role="presentation">
                     <tbody>
                         <tr>
                             <th scope="row">
                                 <span class="mui-label-with-help">
-                                    <label for="mui_markdown_file"><?php echo esc_html__('Markdown and images', 'marklane'); ?></label>
+                                    <label for="marklane_markdown_file"><?php echo esc_html__('Markdown and images', 'marklane'); ?></label>
                                     <?php
                                     $markdown_images_help_tip = $this->render_help_tip(
                                         __('Drag and drop one or more Markdown files together with related images. Supporting images are uploaded to Media Library as flat files, so folder paths such as images/foo.jpg are not preserved.', 'marklane')
@@ -168,16 +168,16 @@ final class MUI_Admin_Page
                                 </span>
                             </th>
                             <td>
-                                <div id="mui-dropzone" style="border:2px dashed #8c8f94; border-radius:8px; padding:24px; text-align:center; background:#fff; max-width:640px;">
+                                <div id="marklane-dropzone" style="border:2px dashed #8c8f94; border-radius:8px; padding:24px; text-align:center; background:#fff; max-width:640px;">
                                     <p style="margin:0 0 8px; font-weight:600;"><?php echo esc_html__('Drag and drop Markdown and image files here', 'marklane'); ?></p>
-                                    <p id="mui-dropzone-filename" data-default-message="<?php echo esc_attr($dropzone_message); ?>" style="margin:0 0 12px; color:#50575e;"><?php echo esc_html($dropzone_message); ?></p>
-                                    <button type="button" class="button" id="mui-select-file"><?php echo esc_html__('Open Media Library', 'marklane'); ?></button>
-                                    <input type="hidden" id="mui_attachment_ids" name="mui_attachment_ids" value="<?php echo esc_attr(implode(',', array_map('strval', $selected_attachment_ids))); ?>">
-                                    <input type="hidden" id="mui_execution_mode" name="mui_execution_mode" value="import">
+                                    <p id="marklane-dropzone-filename" data-default-message="<?php echo esc_attr($dropzone_message); ?>" style="margin:0 0 12px; color:#50575e;"><?php echo esc_html($dropzone_message); ?></p>
+                                    <button type="button" class="button" id="marklane-select-file"><?php echo esc_html__('Open Media Library', 'marklane'); ?></button>
+                                    <input type="hidden" id="marklane_attachment_ids" name="marklane_attachment_ids" value="<?php echo esc_attr(implode(',', array_map('strval', $selected_attachment_ids))); ?>">
+                                    <input type="hidden" id="marklane_execution_mode" name="marklane_execution_mode" value="import">
                                     <input
                                         type="file"
-                                        id="mui_markdown_file"
-                                        name="mui_markdown_file[]"
+                                        id="marklane_markdown_file"
+                                        name="marklane_markdown_file[]"
                                         accept=".md,text/markdown,text/plain,image/*,.avif,.webp,.svg"
                                         multiple
                                         style="position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;"
@@ -199,9 +199,9 @@ final class MUI_Admin_Page
                             </td>
                         </tr>
                         <tr>
-                            <th scope="row"><label for="mui_status_mode"><?php echo esc_html__('Post status', 'marklane'); ?></label></th>
+                            <th scope="row"><label for="marklane_status_mode"><?php echo esc_html__('Post status', 'marklane'); ?></label></th>
                             <td>
-                                <select id="mui_status_mode" name="mui_status_mode">
+                                <select id="marklane_status_mode" name="marklane_status_mode">
                                     <option value="frontmatter" <?php selected($status_mode, 'frontmatter'); ?>><?php echo esc_html__('Use value from frontmatter', 'marklane'); ?></option>
                                     <option value="draft" <?php selected($status_mode, 'draft'); ?>>draft</option>
                                     <option value="publish" <?php selected($status_mode, 'publish'); ?>>publish</option>
@@ -209,9 +209,9 @@ final class MUI_Admin_Page
                             </td>
                         </tr>
                         <tr>
-                            <th scope="row"><label for="mui_date_mode"><?php echo esc_html__('Post date', 'marklane'); ?></label></th>
+                            <th scope="row"><label for="marklane_date_mode"><?php echo esc_html__('Post date', 'marklane'); ?></label></th>
                             <td>
-                                <select id="mui_date_mode" name="mui_date_mode">
+                                <select id="marklane_date_mode" name="marklane_date_mode">
                                     <option value="frontmatter" <?php selected($date_mode, 'frontmatter'); ?>><?php echo esc_html__('Use value from frontmatter', 'marklane'); ?></option>
                                     <option value="current" <?php selected($date_mode, 'current'); ?>><?php echo esc_html__('Use current time', 'marklane'); ?></option>
                                     <option value="keep_existing" <?php selected($date_mode, 'keep_existing'); ?>><?php echo esc_html__('Keep existing date on update', 'marklane'); ?></option>
@@ -222,7 +222,7 @@ final class MUI_Admin_Page
                             <th scope="row"><?php echo esc_html__('Overwrite existing post', 'marklane'); ?></th>
                             <td>
                                 <label class="mui-label-with-help">
-                                    <input type="checkbox" name="mui_allow_update" value="1" <?php checked($allow_update); ?>>
+                                    <input type="checkbox" name="marklane_allow_update" value="1" <?php checked($allow_update); ?>>
                                     <span><?php echo esc_html__('Enable overwrite', 'marklane'); ?></span>
                                     <?php
                                     $allow_update_help_tip = $this->render_help_tip(
@@ -238,7 +238,7 @@ final class MUI_Admin_Page
                             <th scope="row"><?php echo esc_html__('Ignore invalid frontmatter', 'marklane'); ?></th>
                             <td>
                                 <label class="mui-label-with-help">
-                                    <input type="checkbox" name="mui_recover_invalid_frontmatter" value="1" <?php checked($recover_invalid_frontmatter); ?>>
+                                    <input type="checkbox" name="marklane_recover_invalid_frontmatter" value="1" <?php checked($recover_invalid_frontmatter); ?>>
                                     <span><?php echo esc_html__('Ignore invalid frontmatter values', 'marklane'); ?></span>
                                     <?php
                                     $recover_frontmatter_help_tip = $this->render_help_tip(
@@ -253,14 +253,14 @@ final class MUI_Admin_Page
                     </tbody>
                 </table>
                 <div style="display:flex; align-items:center; gap:12px;">
-                    <?php submit_button(__('Dry Run', 'marklane'), 'secondary', 'mui_submit_dry_run', false); ?>
-                    <?php submit_button(__('Import', 'marklane'), 'primary', 'mui_submit_import', false); ?>
-                    <span id="mui-submit-spinner" class="spinner" aria-hidden="true"></span>
-                    <span id="mui-submit-status" style="color:#50575e;"></span>
+                    <?php submit_button(__('Dry Run', 'marklane'), 'secondary', 'marklane_submit_dry_run', false); ?>
+                    <?php submit_button(__('Import', 'marklane'), 'primary', 'marklane_submit_import', false); ?>
+                    <span id="marklane-submit-spinner" class="spinner" aria-hidden="true"></span>
+                    <span id="marklane-submit-status" style="color:#50575e;"></span>
                 </div>
             </form>
 
-            <div id="mui-results-container" aria-live="polite">
+            <div id="marklane-results-container" aria-live="polite">
                 <?php
                 if (is_array($result)) {
                     echo $this->result_renderer->render_results_markup($result); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup is escaped in render_results_markup().
@@ -297,7 +297,7 @@ final class MUI_Admin_Page
         }
 
         try {
-            check_ajax_referer('mui_import_markdown', 'mui_nonce');
+            check_ajax_referer('marklane_import_markdown', 'marklane_nonce');
 
             $result = $this->process_import_request($request);
             $html = $this->result_renderer->render_results_markup($result);
@@ -472,7 +472,7 @@ final class MUI_Admin_Page
             'recover_invalid_frontmatter' => false,
         );
 
-        $preferences = get_user_meta(get_current_user_id(), 'mui_form_preferences', true);
+        $preferences = get_user_meta(get_current_user_id(), 'marklane_form_preferences', true);
         if (!is_array($preferences)) {
             return $defaults;
         }
@@ -492,7 +492,7 @@ final class MUI_Admin_Page
     {
         update_user_meta(
             get_current_user_id(),
-            'mui_form_preferences',
+            'marklane_form_preferences',
             array(
                 'status_mode' => $this->sanitize_status_mode($preferences['status_mode']),
                 'date_mode' => $this->sanitize_date_mode($preferences['date_mode']),

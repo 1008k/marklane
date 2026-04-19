@@ -5,7 +5,7 @@
 ## 1. エントリポイント
 - `marklane.php` がプラグインの起点です
 - Composer オートロードを読み込み、`includes/` 配下のクラスをロードします
-- `plugins_loaded` で `mui_bootstrap()` を実行し、MIME type 許可、ホワイトリスト、管理画面向けサービス組み立てを行います
+- `plugins_loaded` で `marklane_bootstrap()` を実行し、MIME type 許可、ホワイトリスト、管理画面向けサービス組み立てを行います
 - Pro アドオンは `pro/marklane-pro.php` を別エントリポイントに持ち、無料版本体の拡張ポイントへ接続します
 
 ## 2. 実行レイヤ

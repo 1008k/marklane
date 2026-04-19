@@ -33,7 +33,7 @@ final class MUI_Media_Resolver
         }
 
         if ($existing_post instanceof WP_Post) {
-            $attachment_id = (int) get_post_meta($existing_post->ID, '_mui_markdown_attachment_id', true);
+            $attachment_id = (int) get_post_meta($existing_post->ID, '_marklane_markdown_attachment_id', true);
             if ($attachment_id > 0) {
                 $attachment_path = get_attached_file($attachment_id);
                 if (is_string($attachment_path) && $attachment_path !== '' && file_exists($attachment_path)) {

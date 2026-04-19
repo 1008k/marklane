@@ -11,7 +11,7 @@
 ## 判断
 - 更新判定キーは、通常は `slug + post_type`、Polylang 連携時は `slug + post_type + lang` とする
 - 元 Markdown の正本は、アップロード済みの `.md` attachment とする
-- 投稿には `_mui_markdown_attachment_id`, `_mui_markdown_source_hash`, `_mui_markdown_imported_at` を保存する
+- 投稿には `_marklane_markdown_attachment_id`, `_marklane_markdown_source_hash`, `_marklane_markdown_imported_at` を保存する
 - `source_hash` は UTF-8 として読めたファイル全文を `LF` 正規化してから計算する
 - 同一投稿で `source_hash` が前回値と一致する場合は保存をスキップし、「変更なし」として扱う
 
