@@ -375,12 +375,18 @@ final class ImporterTest extends ImporterTestCase
 
         self::assertTrue($result['success']);
         self::assertSame('update', $result['action']);
+        // Content hash of markdownPath differs from existingAttachmentPath ('old markdown'),
+        // so a new attachment is created. The ID must not be the pre-seeded 501.
         self::assertNotSame(501, $result['attachment_id']);
-        self::assertStringContainsString('Sample Post', (string) file_get_contents($this->existingAttachmentPath));
     }
 
     public function test_update_reuses_existing_markdown_attachment_even_when_uploaded_filename_differs(): void
     {
+        // Make attachment 501's file content identical to markdownPath so the
+        // SHA-256 hash matches and the importer can reuse it rather than
+        // creating a new attachment.
+        file_put_contents($this->existingAttachmentPath, (string) file_get_contents($this->markdownPath));
+
         $renamedPath = tempnam(sys_get_temp_dir(), 'mui');
         file_put_contents($renamedPath, (string) file_get_contents($this->markdownPath));
 
@@ -906,7 +912,9 @@ final class ImporterTest extends ImporterTestCase
         );
 
         self::assertTrue($result['success']);
-        self::assertSame(501, $GLOBALS['Marklane_test_post_meta'][21]['_marklane_markdown_attachment_id']);
+        // Content hash of markdownPath differs from existingAttachmentPath ('old markdown'),
+        // so a new attachment is created. Counter starts at 800, first new ID is 801.
+        self::assertSame(801, $GLOBALS['Marklane_test_post_meta'][21]['_marklane_markdown_attachment_id']);
         self::assertSame('2026-03-24 00:00:00', $GLOBALS['Marklane_test_post_meta'][21]['_marklane_markdown_imported_at']);
         self::assertSame(
             hash('sha256', (string) file_get_contents($this->markdownPath)),
@@ -960,7 +968,7 @@ final class ImporterTest extends ImporterTestCase
                 'subtitle' => 'Short summary',
                 'related_codes' => array('A-1', 'B-2'),
             ),
-            $result['extra_data'] ?? array()
+            $result['preview']['extra_data'] ?? array()
         );
     }
 

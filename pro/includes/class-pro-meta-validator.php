@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 }
 
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- This file builds validation exception strings for server-side handling, not direct output.
-class Marklane_Pro_Meta_Validator extends Marklane_Meta_Validator
+class Marklane_Pro_Meta_Validator extends Marklane_Frontmatter_Validator
 {
     /**
      * @param array<string, mixed> $frontmatter

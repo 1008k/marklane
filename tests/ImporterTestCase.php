@@ -47,6 +47,7 @@ abstract class ImporterTestCase extends TestCase
         $GLOBALS['Marklane_test_attachment_paths'] = array();
         $GLOBALS['Marklane_test_attachment_urls'] = array();
         $GLOBALS['Marklane_test_actions'] = array();
+        $GLOBALS['Marklane_test_next_attachment_id'] = 800;
 
         $this->markdownPath = tempnam(sys_get_temp_dir(), 'mui');
         file_put_contents(

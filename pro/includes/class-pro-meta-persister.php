@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-class Marklane_Pro_Meta_Persister extends Marklane_Meta_Persister
+class Marklane_Pro_Meta_Persister
 {
     /**
      * @param array<string, mixed> $meta

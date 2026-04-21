@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-final class Marklane_Frontmatter_Validator
+class Marklane_Frontmatter_Validator
 {
     /**
      * Standard validator for optional frontmatter structures.
@@ -16,9 +16,10 @@ final class Marklane_Frontmatter_Validator
      */
     public function validate(array $frontmatter, array $whitelist, Marklane_Logger $logger): array
     {
-        $extra_data = isset($frontmatter['meta']) && is_array($frontmatter['meta']) ? $frontmatter['meta'] : array();
+        if (array_key_exists('meta', $frontmatter)) {
+            throw new Marklane_Frontmatter_Exception('`meta` is no longer supported.', array('meta'));
+        }
 
-        // Standard validation: ensure it is a clean array.
-        return is_array($extra_data) ? $extra_data : array();
+        return array();
     }
 }
