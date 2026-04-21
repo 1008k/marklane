@@ -20,7 +20,7 @@
 
 ## 既定案
 - 想定対象は WordPress 管理画面から使うインポータープラグイン
-- 実装スタックは `PHP 8.0+`, `WordPress 5.6+`, `Composer`
+- 実装スタックは `PHP 8.1+`, `WordPress 5.6+`, `Composer`
 - パーサー依存は `league/commonmark` と `symfony/yaml`
 - ホワイトリスト値はコード上の設定配列を既定とし、必要ならフィルターフックで上書きする
 - 実行コマンドと開発用チェックは `CONTRIBUTING.md` の Development Setup / Quality Checks を参照する
@@ -33,7 +33,7 @@
 
 ## 外部ガイダンスの扱い
 - `WordPress/agent-skills` を参照する場合は、`wp-plugin-development` のようなプラグイン実装に直接関係する内容だけを選択的に使う。
-- 外部ガイダンスの互換性要件より、このプロジェクトの `WordPress 5.6+` と `PHP 8.0+` を優先する。
+- 外部ガイダンスの互換性要件より、このプロジェクトの `WordPress 5.6+` と `PHP 8.1+` を優先する。
 - `blocks`, `block themes`, `interactivity api`, `wp-playground` など本プロジェクトの対象外領域は、明示指示がない限り既定で採用しない。
 - capability / nonce の早期検証、WordPress 標準 API 優先、入力の sanitize と出力の escape の徹底は、外部ガイダンスを参照しても維持する。
 
@@ -58,4 +58,4 @@
 ## 維持対象（プロジェクト固有）
 - 主要ファイル: `README.md`, `README-ja.md`, `CONTRIBUTING.md`, `ARCHITECTURE.md`, `CHANGELOG.md`, `CHANGELOG-pro.md`, `docs/initial-brief.md`, `docs/project-spec.md`, `docs/pro-spec.md`, `docs/rules-coding.md`, `docs/rules-writing.md`, `docs/policy-index.yaml`, `docs/project-metadata.yaml`, `docs/adr/`
 - 重要な命名規則: `file_case は kebab-case`, `識別子の命名規則は採用言語に合わせて明記する`
-- 互換性要件: `WordPress 5.6+`, `PHP 8.0+`, 単一サイト前提
+- 互換性要件: `WordPress 5.6+`, `PHP 8.1+`, 単一サイト前提
