@@ -121,7 +121,7 @@ This plugin is intentionally focused on importing a single Markdown file at a ti
 Marklane is designed to be extensible. Developers can use the following hooks to customize the import process:
 
 = Action: marklane_importer_after_save_post =
-`do_action( 'marklane_importer_after_save_post', $post_id, $meta, $attachment_id );`
+`do_action( 'marklane_importer_after_save_post', $post_id, $extra_data, $attachment_id );`
 Fired after a post has been successfully imported or updated. Use this to trigger secondary actions, such as clearing a cache, updating SEO metadata via third-party plugins, or sending a notification when the import is finished.
 
 = Filter: marklane_custom_processor =

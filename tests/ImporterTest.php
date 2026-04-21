@@ -867,9 +867,9 @@ final class ImporterTest extends ImporterTestCase
         );
 
         $captured = array();
-        add_action('marklane_importer_after_save_post', function (int $post_id, array $extra_data) use (&$captured): void {
-            $captured = array('post_id' => $post_id, 'extra_data' => $extra_data);
-        }, 10, 2);
+        add_action('marklane_importer_after_save_post', function (int $post_id, array $extra_data, int $attachment_id) use (&$captured): void {
+            $captured = array('post_id' => $post_id, 'extra_data' => $extra_data, 'attachment_id' => $attachment_id);
+        }, 10, 3);
 
         $result = $this->createImporter()->process(
             array(
@@ -887,6 +887,7 @@ final class ImporterTest extends ImporterTestCase
         self::assertTrue($result['success']);
         self::assertSame(21, $captured['post_id']);
         self::assertIsArray($captured['extra_data']);
+        self::assertIsInt($captured['attachment_id']);
     }
 
     public function test_save_post_persists_import_metadata(): void
