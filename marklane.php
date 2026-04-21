@@ -43,6 +43,7 @@ add_action('init', 'marklane_load_textdomain');
 
 function marklane_register_upload_hooks(): void
 {
+    add_filter('mime_types', 'marklane_add_markdown_to_upload_mimes');
     add_filter('upload_mimes', 'marklane_add_markdown_to_upload_mimes');
     if (is_multisite()) {
         add_filter('site_option_upload_filetypes', 'marklane_allow_markdown_in_multisite_upload_filetypes');
