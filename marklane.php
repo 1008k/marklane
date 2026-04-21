@@ -6,6 +6,7 @@
  * Author: cck23
  * Author URI: https://happas.jp/marklane/
  * License: GPLv2 or later
+ * Requires PHP: 8.1
  * Text Domain: marklane
  * Domain Path: /languages
  */
