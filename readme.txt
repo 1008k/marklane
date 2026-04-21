@@ -122,15 +122,19 @@ Marklane is designed to be extensible. Developers can use the following hooks to
 
 = Action: marklane_importer_after_save_post =
 `do_action( 'marklane_importer_after_save_post', $post_id, $extra_data, $attachment_id );`
-Fired after a post has been successfully imported or updated. Use this to trigger secondary actions, such as clearing a cache, updating SEO metadata via third-party plugins, or sending a notification when the import is finished.
+Fired after a post has been saved or updated.
+- `$post_id` (int): The ID of the saved post.
+- `$extra_data` (array): The data extracted from the `meta` key in the YAML frontmatter.
+- `$attachment_id` (int): The ID of the primary Markdown attachment in the Media Library.
+Use this to persist custom fields, update SEO metadata, or trigger notifications.
 
 = Filter: marklane_custom_processor =
 `apply_filters( 'marklane_custom_processor', null, $importer );`
-Allows developers to replace or extend the core import workflow for custom integration scenarios or advanced file queue processing.
+Allows replacing the default import controller. Return an object that implements the `process()` method. Used by the Pro version for batch processing.
 
 = Filter: marklane_frontmatter_validator =
 `apply_filters( 'marklane_frontmatter_validator', $validator );`
-Allows customization of the frontmatter validation logic to support additional structural requirements.
+Allows developers to inject a custom validator for the `extra_data` (frontmatter `meta`) block.
 
 == Screenshots ==
 

@@ -1,253 +1,67 @@
 # Pro 実装設計メモ
 
-この文書は `docs/pro-spec.md` を実装へ落とすための設計メモです。対象は第一期の Pro 機能である `バッチ処理` と `カスタムフィールド入力` です。特にここでは `meta` バリデーションと保存責務の分割を定義します。
+この文書は `docs/pro-spec.md` を実装へ落とすための設計メモです。対象は第一期の Pro 機能である `バッチ処理` と `カスタムフィールド入力` です。
 
 ## 1. 設計方針
-- 無料版の単体インポート処理はそのまま共通コアとして残す
-- Pro 版は既存クラスを丸ごと置き換えず、差し替え可能な責務を追加する
-- `meta` は taxonomy や post 本体とは別責務として扱う
-- Dry Run と本実行で同じ `meta` 検証結果を使う
-- 無料版から Pro 実装へ直接依存しない
-- WordPress.org 向け無料版配布物に Pro コードを含めない
+- 無料版のインポート処理を共通コアとし、Pro 独自のクラスを `pro/` 配下に隔離する
+- 無料版本体から Pro 実装への直接参照（`class_exists` を除く）や注入は行わない
+- 拡張は WordPress 標準の Hook（Filter/Action）ベースで実現する
+- `meta`（カスタムフィールド）の検証と保存を、本体の投稿保存フローから分離する
+- WordPress.org 向け無料版配布物に Pro コードを一切含めない
 
-## 2. 現状の責務整理
+## 2. 現状の責務と拡張ポイント
 
-### 2.1 既存クラス
-- `Marklane_Validator`
-  - frontmatter 全体の正規化とバリデーションを担当する
-  - 現在は `meta` が存在すると例外にする
-- `Marklane_Post_Mapper`
-  - frontmatter から `post` 配列、taxonomy slug、featured image を組み立てる
-- `Marklane_Importer`
-  - 単体インポートの全体オーケストレーションを担当する
-  - Markdown 解析、media 解決、taxonomy 解決、保存、Polylang 同期を持つ
+### 2.1 拡張ポイント
+- `marklane_frontmatter_validator` (Filter)
+  - `extra_data`（frontmatter 内の `meta`）の検証サービスを差し替えるポイント
+- `marklane_importer_after_save_post` (Action)
+  - 投稿保存完了後に発火するポイント。ここで `extra_data` を永続化する
+- `marklane_custom_processor` (Filter)
+  - 管理画面のアップロード処理自体をフックするポイント。バッチインポーターの差し込みに利用する
 
-### 2.2 問題点
-- `meta` を `Marklane_Validator` に直接埋め込むと、無料版と Pro 版の境界が曖昧になる
-- `Marklane_Importer::save_post()` に `meta` 保存ロジックを直接足すと、投稿保存と meta 保存の責務が混ざる
-- バッチ処理を `Marklane_Importer` に直接足すと、単体処理の責務が膨らむ
-
-## 3. 目標構成
+## 3. クラス構成
 
 ```text
-marklane.php       # 無料版本体
+marklane.php       # 無料版本体（共通コア）
 includes/
   class-validator.php
   class-post-mapper.php
   class-importer.php
-  class-meta-validator.php         # 共有拡張ポイント
-  class-meta-persister.php         # 共有拡張ポイント
+  class-frontmatter-validator.php  # 無料版既定：meta を拒否する
 pro/
-  marklane-pro.php # Proアドオンの起点
+  marklane-pro.php # Proアドオンの起点。Hook への登録を担当
   includes/
-    class-pro-meta-validator.php
-    class-pro-meta-persister.php
-    class-pro-batch-importer.php
+    class-pro-meta-validator.php   # 基底を継承：meta を許可・正規化する
+    class-pro-meta-persister.php   # 保存サービス：update_post_meta を実行
+    class-pro-batch-importer.php   # バッチ制御：Importer をループ実行
 ```
 
-無料版本体は Pro クラスを読み込まず、共有側に置いた拡張ポイントへ Pro アドオンが filter で差し込む構成を採用します。
+## 4. `meta`（カスタムフィールド）の処理フロー
 
-## 4. `meta` の責務分割
+### 4.1 検証：`Marklane_Pro_Meta_Validator`
+- `Marklane_Frontmatter_Validator` を継承して実装
+- `validate()` 内で `meta` キーを許可し、以下のルールで正規化する：
+  - 各キーを `sanitize_key()` する
+  - 値の型を `string | int | float | bool | string[]` に制限する
+  - 配列は一次元の文字列リストとして扱う
+- `marklane-pro.php` が `marklane_frontmatter_validator` フィルターでこのクラスを返却する
 
-### 4.1 `Marklane_Meta_Validator`
-役割:
-- frontmatter 内の `meta` を検証し、正規化済みデータへ変換する
-- 正規化できる `meta_key` と許可された型だけを通す
-- Dry Run と本実行で共通利用する
+### 4.2 保存：`Marklane_Pro_Meta_Persister`
+- アクションフック `marklane_importer_after_save_post` に接続されたクロージャから呼び出される
+- `update_post_meta()` を使って正規化済みデータを保存する
+- このクラス自体は無料版に依存せず、Pro 側で完結する
 
-入出力:
-- 入力: `array<string, mixed> $frontmatter`, `array<string, mixed> $whitelist`, `Marklane_Logger $logger`
-- 出力: `array<string, mixed>` の正規化済み meta 配列
+## 5. バッチインポートの設計
 
-設計:
-- 共有側ではインターフェースまたは差し替え可能クラスとして定義する
-- 無料版の既定実装は「`meta` が存在したら例外」のままにする
-- Pro 版では `meta` を許可・正規化する実装を注入する
+### 5.1 `Marklane_Pro_Batch_Importer`
+- `Marklane_Importer` をコンストラクタで受け取る
+- 管理画面から渡された複数ファイルをループし、1件ずつ `Importer::process()` を呼び出す
+- 結果を集計し、成功/失敗/警告のカウントを含む配列を返す
+- `marklane_custom_processor` フィルター経由で管理画面コントローラへ注入される
 
-### 4.2 `Marklane_Meta_Persister`
-役割:
-- 正規化済み `meta` を WordPress post meta へ保存する
-- 保存前に既存の同一 key を上書きする
-- 第一期では配列を単一 meta 値として保存する
+## 6. 実装の境界判断（まとめ）
 
-入出力:
-- 入力: `int $post_id`, `array<string, mixed> $meta`
-- 出力: なし。失敗時は例外
+- **無料版**: 共通のインポートフロー、解析、画像解決、デフォルト検証、保存後のフック発火までを担当
+- **Pro版**: 渡された `extra_data` の実際の中身の検証、具体的な保存処理（meta）、複数ファイルのバッチ回しを担当
 
-設計:
-- `save_post()` から切り離した専用サービスにする
-- 無料版の既定実装は no-op とする
-- Pro 版実装のみが `update_post_meta()` を呼ぶ
-
-## 5. クラス設計
-
-### 5.1 `Marklane_Validator`
-変更方針:
-- `assert_meta_is_not_present()` を単独責務として残さず、`Marklane_Meta_Validator` へ委譲する
-- `validate()` の返却値へ `meta` キーを追加できるようにする
-
-想定シグネチャ:
-```php
-public function __construct(?Marklane_Meta_Validator $meta_validator = null)
-```
-
-処理イメージ:
-```php
-$normalized['meta'] = $this->meta_validator->validate($frontmatter, $whitelist, $logger);
-```
-
-無料版の既定:
-- `Marklane_Rejecting_Meta_Validator` を使い、`meta` があれば例外
-
-Pro 版の既定:
-- `Marklane_Pro_Meta_Validator` を使い、`meta` を正規化
-
-### 5.2 `Marklane_Post_Mapper`
-変更方針:
-- taxonomy と post 本体の責務は維持する
-- `meta` は post 配列に混ぜず、返却値の別キーとしてそのまま渡す
-
-想定返却:
-```php
-array{
-  post: array<string, mixed>,
-  taxonomy_slugs: array<string, array<int, string>>,
-  featured_image: string,
-  meta: array<string, mixed>
-}
-```
-
-理由:
-- `post` 本体と `post_meta` は WordPress 上でも別ストレージであり、責務を分けた方が見通しが良い
-- バッチ preview でも `meta` を独立表示しやすい
-
-### 5.3 `Marklane_Importer`
-変更方針:
-- constructor で `Marklane_Meta_Persister` を受け取れるようにする
-- `save_post()` の中で post 保存後に `meta_persister->persist()` を呼ぶ
-- preview に `meta` を含める
-
-想定シグネチャ:
-```php
-public function __construct(
-    Marklane_Frontmatter_Parser $parser,
-    Marklane_Markdown_Converter $converter,
-    Marklane_Validator $validator,
-    Marklane_Post_Mapper $mapper,
-    array $whitelist,
-    ?Marklane_Media_Resolver $media_resolver = null,
-    ?Marklane_Meta_Persister $meta_persister = null
-)
-```
-
-保存順:
-1. `wp_insert_post()`
-2. taxonomy 保存
-3. featured image 保存
-4. Pro の場合のみ meta 保存
-5. `_mui_*` 管理 meta 保存
-
-この順にする理由:
-- post ID が必要
-- taxonomy / featured image と同じトランザクション境界で扱いやすい
-- `meta` 保存失敗時は import 全体を失敗として扱える
-
-### 5.4 `Marklane_Pro_Meta_Validator`
-役割:
-- `meta` が配列か確認する
-- key を `sanitize_key()` で正規化する
-- 正規化後に空になる key を例外にする
-- 値型を `string | int | float | bool | string[]` に制限する
-- `string[]` は一次元・空文字なし・各要素文字列に正規化する
-
-返却データ例:
-```php
-array(
-    'subtitle' => 'Short summary',
-    'reading_time' => 5,
-    'is_featured' => true,
-    'related_codes' => array('A-1', 'B-2'),
-)
-```
-
-### 5.5 `Marklane_Pro_Meta_Persister`
-役割:
-- 許可・正規化済み `meta` を実保存する
-- `update_post_meta()` を使って key ごとに 1 件保存する
-- 配列はそのまま単一値として保存する
-
-保存ルール:
-- 未指定 key は変更しない
-- 指定済み key は毎回上書きする
-- 同一 key の複数行保存は第一期では行わない
-
-## 6. Meta Key 設計
-
-方針:
-- Pro 版の `meta` は post type ごとの key 制限を持たない
-- key 名は `sanitize_key()` の結果をそのまま保存キーとして使う
-- `post_types` と `taxonomies` の whitelist は従来どおり維持する
-
-理由:
-- Pro 版では運用者が任意の custom field を frontmatter からそのまま渡したい要求が強い
-- key 制限をなくしても、値型制限と WordPress 標準の key 正規化で最低限の境界は維持できる
-
-## 7. バッチ処理との接続
-
-### 7.1 `Marklane_Pro_Batch_Importer`
-役割:
-- 複数 attachment または複数アップロードファイルを順番に `Marklane_Importer::process()` へ渡す
-- 各記事結果を集約する
-- 既定では 1 件失敗しても継続する
-
-配置:
-- `pro/marklane-pro.php` が add-on bootstrap として `Marklane_Pro_Batch_Importer` を filter 経由で注入する
-
-設計方針:
-- 単体処理は再利用し、batch 用に別の保存ロジックを持たない
-- 戻り値は単体結果の配列をまとめた構造にする
-
-想定返却:
-```php
-array(
-    'success_count' => 3,
-    'warning_count' => 1,
-    'error_count' => 1,
-    'results' => array(...),
-)
-```
-
-## 8. Preview 設計
-- Dry Run preview に `meta` を追加する
-- 表示形式は `meta_key => value` の連想配列そのままを基本とする
-- 配列値は JSON 表示で十分とし、第一期では専用 UI を作り込まない
-
-preview 追加例:
-```php
-'meta' => $mapping['meta'],
-```
-
-## 9. 実装順
-1. `Marklane_Meta_Validator` と無料版既定実装を追加する
-2. `Marklane_Validator` を `meta` 委譲型へ変更する
-3. `Marklane_Post_Mapper` の返却へ `meta` を追加する
-4. `Marklane_Meta_Persister` と無料版 no-op 実装を追加する
-5. `Marklane_Importer` へ `meta_persister` 注入と preview 反映を追加する
-6. `pro/` 側に `Marklane_Pro_Meta_Validator` と `Marklane_Pro_Meta_Persister` を追加する
-7. `pro/` 側に `Marklane_Pro_Batch_Importer` と Pro アドオン bootstrap を追加する
-
-`meta` を先に入れてから batch を載せる理由は、単体 import のデータ契約を先に固定した方が batch 側の集約設計がぶれないためです。
-
-## 10. テスト方針
-
-追加対象:
-- 任意の `meta` key が保存できるテスト
-- `meta` の許可型だけ通るテスト
-- `string[]` が単一 meta 値として渡るテスト
-- Dry Run で `meta` preview が出るテスト
-- 本実行で `update_post_meta()` が呼ばれるテスト
-- batch 時に 1 件失敗しても継続するテスト
-
-既存修正対象:
-- `tests/ValidatorTest.php` の「`meta` は常に拒否」前提を、無料版既定実装のテストへ置き換える
-- `tests/ImporterTest.php` に Pro 用の `meta` 保存ケースを追加する
+この構成により、無料版は「何かが追加データとして渡される可能性」をフックとして公開するだけで、Pro 版の具体的な機能（カスタムフィールド保存やバッチ処理）については一切知る必要がなくなる。

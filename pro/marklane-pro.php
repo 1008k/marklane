@@ -5,7 +5,7 @@
  * Description: Add batch import and custom field import features to Marklane.
  * Version: 1.4.2
  * Requires at least: 5.6
- * Requires PHP: 8.0
+ * Requires PHP: 8.1
  * Author: Kodo
  * Author URI: https://happas.jp/en/
  * License: GPL-2.0-or-later
@@ -24,7 +24,7 @@ define('MARKLANE_PRO_PLUGIN_URL', plugin_dir_url(__FILE__));
 
 function marklane_pro_is_core_available(): bool
 {
-    return class_exists('Marklane_Importer') && class_exists('Marklane_Meta_Validator') && class_exists('Marklane_Meta_Persister');
+    return class_exists('Marklane_Importer') && class_exists('Marklane_Frontmatter_Validator');
 }
 
 function marklane_pro_load_classes(): void
@@ -42,23 +42,32 @@ function marklane_pro_register_extensions(): void
 
     marklane_pro_load_classes();
 
+    // Override the default frontmatter validator with the Pro version that
+    // accepts and validates the 'meta' key.
     add_filter(
-        'marklane_meta_validator',
+        'marklane_frontmatter_validator',
         static function ($validator) {
             return new Marklane_Pro_Meta_Validator();
         }
     );
 
-    add_filter(
-        'marklane_meta_persister',
-        static function ($persister) {
-            return new Marklane_Pro_Meta_Persister();
-        }
+    // Persist custom fields after a post is saved, using the standard action hook.
+    add_action(
+        'marklane_importer_after_save_post',
+        static function (int $post_id, array $extra_data, int $attachment_id): void {
+            if (empty($extra_data)) {
+                return;
+            }
+            (new Marklane_Pro_Meta_Persister())->persist($post_id, $extra_data);
+        },
+        10,
+        3
     );
 
+    // Register the batch importer as the custom processor.
     add_filter(
-        'marklane_batch_importer',
-        static function ($batch_importer, Marklane_Importer $importer) {
+        'marklane_custom_processor',
+        static function ($processor, Marklane_Importer $importer) {
             return new Marklane_Pro_Batch_Importer($importer);
         },
         10,

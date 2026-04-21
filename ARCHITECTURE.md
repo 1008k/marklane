@@ -19,12 +19,12 @@
 ## 3. 標準フロー
 1. 管理画面で Markdown ファイルまたは既存 attachment を受け付ける
 2. `Marklane_Frontmatter_Parser` が frontmatter と本文を抽出する
-3. `Marklane_Validator` と `Marklane_Frontmatter_Validator` が入力と保存可能範囲を検証する
+3. `Marklane_Validator` が基本整合性を、`Marklane_Frontmatter_Validator` が拡張データ（`meta`など）を検証する
 4. `Marklane_Markdown_Converter` が Markdown を HTML へ変換する
 5. `Marklane_Media_Resolver` が本文画像と `featuredImage` を同じ規則で解決する
 6. `Marklane_Post_Mapper` が WordPress 投稿データと taxonomy 反映内容へ写像する
 7. `Marklane_Importer` が Dry Run / 本実行、新規作成 / 更新、source hash 判定を制御する
-8. 保存後に `do_action('marklane_importer_after_save_post', $post_id, $extra_data)` を発火し、外部からの拡張を許可する
+8. 保存後に `do_action('marklane_importer_after_save_post', $post_id, $extra_data, $attachment_id)` を発火し、外部からの拡張を許可する
 9. `Marklane_Logger` が結果、警告、失敗理由を管理画面表示向けに蓄積する
 
 ## 4. 主要責務
@@ -32,14 +32,14 @@
 - `Marklane_Post_Mapper`: frontmatter を WordPress 投稿配列と taxonomy 操作へ落とし込みます
 - `Marklane_Media_Resolver`: relative image と `featuredImage` の解決を一元化します
 - `Marklane_Validator`: 投稿タイプ、taxonomy、frontmatter、翻訳関連の整合を確認します
-- `Marklane_Frontmatter_Validator`: frontmatter の `extra_data` に関する共有拡張ポイントです
-- `Marklane_Pro_*`: Pro アドオン側で `extra_data` 保存とバッチ処理を追加します
+- `Marklane_Frontmatter_Validator`: frontmatter の拡張データ検証における正規の拡張ポイントです
+- `Marklane_Pro_*`: Pro Add-on 側で `extra_data` の検証、保存、およびバッチ処理を Hook 経由で実装します
 
 ## 5. 境界方針
 - WordPress 標準 API で進められる処理を優先し、独自実装は Markdown 解析、画像解決、frontmatter 検証の境界に寄せます
 - 本文変換、入力検証、WordPress 保存、ログ管理を同じクラスへ混在させない方針です
-- 無料版本体は Pro クラスを直接参照せず、filterベースの拡張ポイントだけを公開します
-- Pro アドオンは無料版本体の共通フローを再利用しつつ、専用クラスだけを `pro/` 配下に持ちます
+- 無料版本体は Pro クラスを直接参照せず、Filter/Action ベースの拡張ポイントだけを公開します
+- Pro アドオンは無料版本体の共通フローを再利用し、独自ロジックだけを `pro/` 配下に持ちます
 
 ## 6. 依存
 - Composer 依存は `league/commonmark` と `symfony/yaml` が中心です
