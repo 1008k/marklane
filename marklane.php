@@ -18,6 +18,13 @@ if (!defined('ABSPATH')) {
 define('MARKLANE_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('MARKLANE_PLUGIN_URL', plugin_dir_url(__FILE__));
 
+$marklane_autoload = MARKLANE_PLUGIN_PATH . 'vendor/autoload.php';
+if (file_exists($marklane_autoload)) {
+    require_once $marklane_autoload;
+}
+
+require_once MARKLANE_PLUGIN_PATH . 'includes/class-logger.php';
+require_once MARKLANE_PLUGIN_PATH . 'includes/class-frontmatter-exception.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-frontmatter-parser.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-markdown-converter.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-frontmatter-validator.php';
@@ -29,8 +36,6 @@ require_once MARKLANE_PLUGIN_PATH . 'includes/class-admin-request.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-admin-upload-helper.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-admin-result-renderer.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-admin-page.php';
-require_once MARKLANE_PLUGIN_PATH . 'includes/class-logger.php';
-require_once MARKLANE_PLUGIN_PATH . 'includes/class-frontmatter-exception.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/functions-whitelist.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/functions-upload.php';
 
