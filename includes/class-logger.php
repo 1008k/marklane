@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-final class MUI_Logger
+final class Marklane_Logger
 {
     /**
      * @var array<int, array{level: string, message: string}>

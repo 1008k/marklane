@@ -9,31 +9,31 @@
 - Pro アドオンは `pro/marklane-pro.php` を別エントリポイントに持ち、無料版本体の拡張ポイントへ接続します
 
 ## 2. 実行レイヤ
-- UI レイヤ: `MUI_Admin_Page`, `MUI_Admin_Request`
-- アプリケーションレイヤ: `MUI_Importer`
-- 変換/検証レイヤ: `MUI_Frontmatter_Parser`, `MUI_Markdown_Converter`, `MUI_Validator`, `MUI_Meta_Validator`
-- WordPress永続化/解決レイヤ: `MUI_Post_Mapper`, `MUI_Meta_Persister`, `MUI_Media_Resolver`
-- 監視/通知レイヤ: `MUI_Logger`
-- Pro拡張レイヤ: `MUI_Pro_Meta_Validator`, `MUI_Pro_Meta_Persister`, `MUI_Pro_Batch_Importer`
+- UI レイヤ: `Marklane_Admin_Page`, `Marklane_Admin_Request`
+- アプリケーションレイヤ: `Marklane_Importer`
+- 変換/検証レイヤ: `Marklane_Frontmatter_Parser`, `Marklane_Markdown_Converter`, `Marklane_Validator`, `Marklane_Meta_Validator`
+- WordPress永続化/解決レイヤ: `Marklane_Post_Mapper`, `Marklane_Meta_Persister`, `Marklane_Media_Resolver`
+- 監視/通知レイヤ: `Marklane_Logger`
+- Pro拡張レイヤ: `Marklane_Pro_Meta_Validator`, `Marklane_Pro_Meta_Persister`, `Marklane_Pro_Batch_Importer`
 
 ## 3. 標準フロー
 1. 管理画面で Markdown ファイルまたは既存 attachment を受け付ける
-2. `MUI_Frontmatter_Parser` が frontmatter と本文を抽出する
-3. `MUI_Validator` と `MUI_Meta_Validator` が入力と保存可能範囲を検証する
-4. `MUI_Markdown_Converter` が Markdown を HTML へ変換する
-5. `MUI_Media_Resolver` が本文画像と `featuredImage` を同じ規則で解決する
-6. `MUI_Post_Mapper` が WordPress 投稿データと taxonomy 反映内容へ写像する
-7. `MUI_Importer` が Dry Run / 本実行、新規作成 / 更新、source hash 判定を制御する
-8. `MUI_Meta_Persister` が importメタデータ保存の拡張ポイントを受け持つ
-9. `MUI_Logger` が結果、警告、失敗理由を管理画面表示向けに蓄積する
+2. `Marklane_Frontmatter_Parser` が frontmatter と本文を抽出する
+3. `Marklane_Validator` と `Marklane_Meta_Validator` が入力と保存可能範囲を検証する
+4. `Marklane_Markdown_Converter` が Markdown を HTML へ変換する
+5. `Marklane_Media_Resolver` が本文画像と `featuredImage` を同じ規則で解決する
+6. `Marklane_Post_Mapper` が WordPress 投稿データと taxonomy 反映内容へ写像する
+7. `Marklane_Importer` が Dry Run / 本実行、新規作成 / 更新、source hash 判定を制御する
+8. `Marklane_Meta_Persister` が importメタデータ保存の拡張ポイントを受け持つ
+9. `Marklane_Logger` が結果、警告、失敗理由を管理画面表示向けに蓄積する
 
 ## 4. 主要責務
-- `MUI_Importer`: フロー制御の中心。更新判定、保存順序、失敗時処理、Dry Run 判定を扱います
-- `MUI_Post_Mapper`: frontmatter を WordPress 投稿配列と taxonomy 操作へ落とし込みます
-- `MUI_Media_Resolver`: relative image と `featuredImage` の解決を一元化します
-- `MUI_Validator`: 投稿タイプ、taxonomy、frontmatter、翻訳関連の整合を確認します
-- `MUI_Meta_*`: frontmatter の `meta` に関する共有拡張ポイントです
-- `MUI_Pro_*`: Pro アドオン側で `meta` 保存とバッチ処理を追加します
+- `Marklane_Importer`: フロー制御の中心。更新判定、保存順序、失敗時処理、Dry Run 判定を扱います
+- `Marklane_Post_Mapper`: frontmatter を WordPress 投稿配列と taxonomy 操作へ落とし込みます
+- `Marklane_Media_Resolver`: relative image と `featuredImage` の解決を一元化します
+- `Marklane_Validator`: 投稿タイプ、taxonomy、frontmatter、翻訳関連の整合を確認します
+- `Marklane_Meta_*`: frontmatter の `meta` に関する共有拡張ポイントです
+- `Marklane_Pro_*`: Pro アドオン側で `meta` 保存とバッチ処理を追加します
 
 ## 5. 境界方針
 - WordPress 標準 API で進められる処理を優先し、独自実装は Markdown 解析、画像解決、frontmatter 検証の境界に寄せます

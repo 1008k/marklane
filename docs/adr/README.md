@@ -15,7 +15,7 @@
 
 ## このリポジトリで ADR に向く題材
 - 更新判定キーの設計
-- `MUI_Media_Resolver` の探索規則
+- `Marklane_Media_Resolver` の探索規則
 - 無料版と Pro 版の境界
 - attachment と source hash の扱い
 

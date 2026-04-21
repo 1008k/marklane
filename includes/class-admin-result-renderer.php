@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-final class MUI_Admin_Result_Renderer
+final class Marklane_Admin_Result_Renderer
 {
     /**
      * @param array<string, mixed> $result
@@ -14,8 +14,8 @@ final class MUI_Admin_Result_Renderer
         ob_start();
         ?>
         <hr style="margin:24px 0;">
-        <section aria-labelledby="mui-results-heading">
-            <h2 id="mui-results-heading"><?php echo esc_html__('Results', 'marklane'); ?></h2>
+        <section aria-labelledby="marklane-results-heading">
+            <h2 id="marklane-results-heading"><?php echo esc_html__('Results', 'marklane'); ?></h2>
             <?php $this->render_result($result); ?>
         </section>
         <?php
@@ -77,9 +77,9 @@ final class MUI_Admin_Result_Renderer
         $this->render_admin_notice($summary_message, $summary_type);
         ?>
         <?php if (!empty($preview)) : ?>
-            <details class="mui-accordion" open>
+            <details class="marklane-accordion" open>
                 <summary><?php echo esc_html__('Preview', 'marklane'); ?></summary>
-                <div class="mui-accordion__body">
+                <div class="marklane-accordion__body">
                     <table class="widefat striped">
                         <tbody>
                             <tr>
@@ -204,9 +204,9 @@ final class MUI_Admin_Result_Renderer
 
         $this->render_admin_notice($summary_message, $summary_type);
         ?>
-        <details class="mui-accordion" open>
+        <details class="marklane-accordion" open>
             <summary><?php echo esc_html__('Batch results', 'marklane'); ?></summary>
-            <div class="mui-accordion__body">
+            <div class="marklane-accordion__body">
                 <table class="widefat striped">
                     <thead>
                         <tr>

@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-final class MUI_Frontmatter_Exception extends RuntimeException
+final class Marklane_Frontmatter_Exception extends RuntimeException
 {
     /**
      * @var array<int, string>

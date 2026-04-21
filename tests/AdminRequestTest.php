@@ -6,7 +6,7 @@ final class AdminRequestTest extends TestCase
 {
     public function test_it_recognizes_posted_import_submissions(): void
     {
-        $request = new MUI_Admin_Request(
+        $request = new Marklane_Admin_Request(
             array(
                 'marklane_submit_import' => '1',
             ),
@@ -21,7 +21,7 @@ final class AdminRequestTest extends TestCase
 
     public function test_it_rejects_non_post_requests(): void
     {
-        $request = new MUI_Admin_Request(
+        $request = new Marklane_Admin_Request(
             array(
                 'marklane_submit_import' => '1',
             ),
@@ -36,7 +36,7 @@ final class AdminRequestTest extends TestCase
 
     public function test_it_sanitizes_import_options_and_attachment_id(): void
     {
-        $request = new MUI_Admin_Request(
+        $request = new Marklane_Admin_Request(
             array(
                 'action' => 'marklane_import_markdown',
                 'marklane_status_mode' => 'invalid-mode',
@@ -64,7 +64,7 @@ final class AdminRequestTest extends TestCase
 
     public function test_it_treats_dry_run_button_as_submission(): void
     {
-        $request = new MUI_Admin_Request(
+        $request = new Marklane_Admin_Request(
             array(
                 'marklane_submit_dry_run' => '1',
             ),
@@ -80,7 +80,7 @@ final class AdminRequestTest extends TestCase
 
     public function test_it_returns_uploaded_file_payload_when_present(): void
     {
-        $request = new MUI_Admin_Request(
+        $request = new Marklane_Admin_Request(
             array(
                 'action' => 'marklane_import_markdown',
             ),
@@ -101,7 +101,7 @@ final class AdminRequestTest extends TestCase
 
     public function test_it_normalizes_multiple_uploaded_files(): void
     {
-        $request = new MUI_Admin_Request(
+        $request = new Marklane_Admin_Request(
             array(
                 'action' => 'marklane_import_markdown',
             ),

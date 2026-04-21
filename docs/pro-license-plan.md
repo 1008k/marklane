@@ -111,7 +111,7 @@
 - free / Pro の readme とメタデータ運用を整理する
 
 ### Phase 3: ライセンス境界の導入
-- `MUI_License_Service` のような抽象層を追加する
+- `Marklane_License_Service` のような抽象層を追加する
 - まずはダミー実装か固定値実装で UI と分岐だけ整える
 - Pro アドオン有効時の拡張を、必要に応じてライセンス状態付きの判定へ寄せる
 

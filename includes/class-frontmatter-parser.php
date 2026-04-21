@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 use Symfony\Component\Yaml\Yaml;
 
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- This file builds exception messages for server-side handling, not direct output.
-final class MUI_Frontmatter_Parser
+final class Marklane_Frontmatter_Parser
 {
     /**
      * @return array{frontmatter: array<string, mixed>, markdown: string, normalized_source: string, frontmatter_recovery: bool}

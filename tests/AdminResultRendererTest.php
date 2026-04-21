@@ -4,11 +4,11 @@ use PHPUnit\Framework\TestCase;
 
 final class AdminResultRendererTest extends TestCase
 {
-    private MUI_Admin_Result_Renderer $renderer;
+    private Marklane_Admin_Result_Renderer $renderer;
 
     protected function setUp(): void
     {
-        $this->renderer = new MUI_Admin_Result_Renderer();
+        $this->renderer = new Marklane_Admin_Result_Renderer();
     }
 
     public function testRenderResultsMarkupForDryRunIncludesPreviewAndLogs(): void

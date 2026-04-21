@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 use League\CommonMark\GithubFlavoredMarkdownConverter;
 
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- This file builds exception and warning strings for server-side handling, not direct output.
-final class MUI_Markdown_Converter
+final class Marklane_Markdown_Converter
 {
     /**
      * @return array{html: string, warnings: array<int, string>}

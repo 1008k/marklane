@@ -109,12 +109,12 @@ final class MediaResolutionTest extends ImporterTestCase
         );
 
         self::assertTrue($result['success']);
-        self::assertSame(701, $GLOBALS['mui_test_post_meta'][21]['_thumbnail_id']);
+        self::assertSame(701, $GLOBALS['Marklane_test_post_meta'][21]['_thumbnail_id']);
     }
 
     public function test_dry_run_allows_external_featured_image_when_fifu_is_available(): void
     {
-        $GLOBALS['mui_test_fifu_available'] = true;
+        $GLOBALS['Marklane_test_fifu_available'] = true;
 
         file_put_contents(
             $this->existingAttachmentPath,
@@ -154,8 +154,8 @@ final class MediaResolutionTest extends ImporterTestCase
 
     public function test_import_sets_external_featured_image_via_fifu(): void
     {
-        $GLOBALS['mui_test_fifu_available'] = true;
-        $GLOBALS['mui_test_post_meta'][21]['_thumbnail_id'] = 701;
+        $GLOBALS['Marklane_test_fifu_available'] = true;
+        $GLOBALS['Marklane_test_post_meta'][21]['_thumbnail_id'] = 701;
 
         file_put_contents(
             $this->existingAttachmentPath,
@@ -189,8 +189,8 @@ final class MediaResolutionTest extends ImporterTestCase
         );
 
         self::assertTrue($result['success']);
-        self::assertSame('https://cdn.example.com/hero.jpg', $GLOBALS['mui_test_post_meta'][21]['fifu_image_url']);
-        self::assertArrayNotHasKey('_thumbnail_id', $GLOBALS['mui_test_post_meta'][21]);
+        self::assertSame('https://cdn.example.com/hero.jpg', $GLOBALS['Marklane_test_post_meta'][21]['fifu_image_url']);
+        self::assertArrayNotHasKey('_thumbnail_id', $GLOBALS['Marklane_test_post_meta'][21]);
     }
 
     public function test_recovery_mode_ignores_invalid_featured_image_and_still_updates_existing_post(): void
@@ -232,10 +232,10 @@ final class MediaResolutionTest extends ImporterTestCase
         self::assertTrue($result['success']);
         self::assertSame('update', $result['action']);
         self::assertSame(21, $result['post_id']);
-        self::assertSame('Broken Featured Image', $GLOBALS['mui_test_posts'][21]->post_title);
-        self::assertSame('draft', $GLOBALS['mui_test_posts'][21]->post_status);
-        self::assertArrayNotHasKey('_thumbnail_id', $GLOBALS['mui_test_post_meta'][21] ?? array());
-        self::assertSame('ja', $GLOBALS['mui_test_post_languages'][21] ?? '');
+        self::assertSame('Broken Featured Image', $GLOBALS['Marklane_test_posts'][21]->post_title);
+        self::assertSame('draft', $GLOBALS['Marklane_test_posts'][21]->post_status);
+        self::assertArrayNotHasKey('_thumbnail_id', $GLOBALS['Marklane_test_post_meta'][21] ?? array());
+        self::assertSame('ja', $GLOBALS['Marklane_test_post_languages'][21] ?? '');
         self::assertSame('warning', $result['logs'][0]['level']);
         self::assertSame(
             'Invalid frontmatter fields were ignored: `featuredImage`. Other valid frontmatter values will still be used.',
@@ -301,7 +301,7 @@ final class MediaResolutionTest extends ImporterTestCase
             ![Hero](./hero.jpg)
             MD
         );
-        $GLOBALS['mui_test_attachment_urls'][701] = 'https://i1.wp.com/example.com/wp-content/uploads/hero.jpg?ssl=1';
+        $GLOBALS['Marklane_test_attachment_urls'][701] = 'https://i1.wp.com/example.com/wp-content/uploads/hero.jpg?ssl=1';
 
         $result = $this->createImporter()->process(
             array(
@@ -321,7 +321,7 @@ final class MediaResolutionTest extends ImporterTestCase
         self::assertTrue($result['success']);
         self::assertSame(
             '<p><img src="https://example.com/wp-content/uploads/hero.jpg" alt="Hero" /></p>' . "\n",
-            $GLOBALS['mui_test_posts'][21]->post_content
+            $GLOBALS['Marklane_test_posts'][21]->post_content
         );
     }
 
@@ -344,7 +344,7 @@ final class MediaResolutionTest extends ImporterTestCase
             ![Hero](./hero.jpg)
             MD
         );
-        $GLOBALS['mui_test_attachment_paths'][501] = $markdownAttachmentPath;
+        $GLOBALS['Marklane_test_attachment_paths'][501] = $markdownAttachmentPath;
 
         $result = $this->createImporter()->process(
             array(
@@ -389,8 +389,8 @@ final class MediaResolutionTest extends ImporterTestCase
 
         $optimizedImagePath = $this->uploadBaseDir . '/hero.avif';
         file_put_contents($optimizedImagePath, 'optimized hero image');
-        $GLOBALS['mui_test_posts'][702] = new WP_Post(702, 'hero-avif', 'attachment', 'hero-avif', 'inherit');
-        $GLOBALS['mui_test_attachment_paths'][702] = $optimizedImagePath;
+        $GLOBALS['Marklane_test_posts'][702] = new WP_Post(702, 'hero-avif', 'attachment', 'hero-avif', 'inherit');
+        $GLOBALS['Marklane_test_attachment_paths'][702] = $optimizedImagePath;
 
         $result = $this->createImporter()->process(
             array(
@@ -436,8 +436,8 @@ final class MediaResolutionTest extends ImporterTestCase
         file_put_contents($unregisteredOriginalPath, 'unregistered original image');
         $optimizedImagePath = $this->uploadBaseDir . '/hero.avif';
         file_put_contents($optimizedImagePath, 'optimized registered image');
-        $GLOBALS['mui_test_posts'][702] = new WP_Post(702, 'hero-avif', 'attachment', 'hero-avif', 'inherit');
-        $GLOBALS['mui_test_attachment_paths'][702] = $optimizedImagePath;
+        $GLOBALS['Marklane_test_posts'][702] = new WP_Post(702, 'hero-avif', 'attachment', 'hero-avif', 'inherit');
+        $GLOBALS['Marklane_test_attachment_paths'][702] = $optimizedImagePath;
 
         $result = $this->createImporter()->process(
             array(

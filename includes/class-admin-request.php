@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-final class MUI_Admin_Request
+final class Marklane_Admin_Request
 {
     /**
      * @var array<string, mixed>

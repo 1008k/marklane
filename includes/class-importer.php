@@ -5,14 +5,13 @@ if (!defined('ABSPATH')) {
 }
 
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- This file builds exception and logger strings for server-side handling, not direct output.
-final class MUI_Importer
+final class Marklane_Importer
 {
-    private MUI_Frontmatter_Parser $parser;
-    private MUI_Markdown_Converter $converter;
-    private MUI_Validator $validator;
-    private MUI_Post_Mapper $mapper;
-    private MUI_Media_Resolver $media_resolver;
-    private MUI_Meta_Persister $meta_persister;
+    private Marklane_Frontmatter_Parser $parser;
+    private Marklane_Markdown_Converter $converter;
+    private Marklane_Validator $validator;
+    private Marklane_Post_Mapper $mapper;
+    private Marklane_Media_Resolver $media_resolver;
 
     /**
      * @var array<string, mixed>
@@ -23,21 +22,19 @@ final class MUI_Importer
      * @param array<string, mixed> $whitelist
      */
     public function __construct(
-        MUI_Frontmatter_Parser $parser,
-        MUI_Markdown_Converter $converter,
-        MUI_Validator $validator,
-        MUI_Post_Mapper $mapper,
+        Marklane_Frontmatter_Parser $parser,
+        Marklane_Markdown_Converter $converter,
+        Marklane_Validator $validator,
+        Marklane_Post_Mapper $mapper,
         array $whitelist,
-        ?MUI_Media_Resolver $media_resolver = null,
-        ?MUI_Meta_Persister $meta_persister = null
+        ?Marklane_Media_Resolver $media_resolver = null
     ) {
         $this->parser = $parser;
         $this->converter = $converter;
         $this->validator = $validator;
         $this->mapper = $mapper;
         $this->whitelist = $whitelist;
-        $this->media_resolver = $media_resolver ?? new MUI_Media_Resolver();
-        $this->meta_persister = $meta_persister ?? new MUI_Meta_Persister();
+        $this->media_resolver = $media_resolver ?? new Marklane_Media_Resolver();
     }
 
     /**
@@ -65,13 +62,11 @@ final class MUI_Importer
      */
     public function process(array $uploaded_file, array $options): array
     {
-        $logger = new MUI_Logger();
+        $logger = new Marklane_Logger();
         $settings = $this->normalize_process_options($options);
         $dry_run = $settings['dry_run'];
         $attachment_id = 0;
         $created_attachment = false;
-        $replaced_attachment_id = 0;
-        $replaced_attachment_backup_path = '';
         $new_post_id = 0;
         $existing_post = null;
         $preview = array();
@@ -140,7 +135,7 @@ final class MUI_Importer
                 $content_context['converted_markdown']['resolved_images'],
                 $content_context['mapping']['featured_image'],
                 array(),
-                $content_context['mapping']['meta'],
+                $content_context['mapping']['extra_data'],
                 $settings['date_mode']
             );
             $this->append_lookup_debug_logs($logger, $preview);
@@ -162,8 +157,6 @@ final class MUI_Importer
             $attachment_context = $this->resolve_attachment_context($uploaded_file, $existing_post, $logger);
             $attachment_id = $attachment_context['attachment_id'];
             $created_attachment = $attachment_context['created_attachment'];
-            $replaced_attachment_id = $attachment_context['replaced_attachment_id'];
-            $replaced_attachment_backup_path = $attachment_context['replaced_attachment_backup_path'];
 
             if ($content_context['should_refresh_from_attachment']) {
                 $content_context = $this->refresh_content_context_from_attachment(
@@ -190,7 +183,7 @@ final class MUI_Importer
                 $content_context['converted_markdown']['resolved_images'],
                 $content_context['mapping']['featured_image'],
                 array(),
-                $content_context['mapping']['meta'],
+                $content_context['mapping']['extra_data'],
                 $settings['date_mode']
             );
             $this->append_lookup_debug_logs($logger, $preview);
@@ -210,8 +203,6 @@ final class MUI_Importer
                 ? __('Existing post updated.', 'marklane')
                 : __('New post created.', 'marklane'));
 
-            $this->cleanup_attachment_backup($replaced_attachment_backup_path);
-
             return $this->build_process_result(
                 true,
                 $existing_post instanceof WP_Post ? 'update' : 'create',
@@ -228,10 +219,6 @@ final class MUI_Importer
 
             if ($created_attachment && $attachment_id > 0) {
                 wp_delete_attachment($attachment_id, true);
-            }
-
-            if ($replaced_attachment_id > 0) {
-                $this->restore_attachment_backup($replaced_attachment_id, $replaced_attachment_backup_path);
             }
 
             $logger->error($throwable->getMessage());
@@ -281,7 +268,7 @@ final class MUI_Importer
      * @param array{frontmatter: array<string, mixed>, markdown: string, normalized_source: string, frontmatter_recovery: bool} $parsed
      * @return array{settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, parsed: array<string, mixed>, frontmatter: array<string, mixed>, source_hash: string, mapping: array<string, mixed>, polylang_available: bool, existing_post: ?WP_Post, frontmatter_recovery: bool}
      */
-    private function prepare_import_context_with_recovery(array $uploaded_file, array $settings, array $parsed, MUI_Logger $logger): array
+    private function prepare_import_context_with_recovery(array $uploaded_file, array $settings, array $parsed, Marklane_Logger $logger): array
     {
         if (!empty($parsed['frontmatter_recovery'])) {
             return $this->create_frontmatter_recovery_context($uploaded_file, $settings, $parsed, $logger);
@@ -300,7 +287,7 @@ final class MUI_Importer
      * @param array{frontmatter: array<string, mixed>, markdown: string, normalized_source: string, frontmatter_recovery: bool} $parsed
      * @return array{settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, parsed: array<string, mixed>, frontmatter: array<string, mixed>, source_hash: string, mapping: array<string, mixed>, polylang_available: bool, existing_post: ?WP_Post, frontmatter_recovery: bool}
      */
-    private function prepare_import_context_with_partial_recovery(array $uploaded_file, array $settings, array $parsed, MUI_Logger $logger): array
+    private function prepare_import_context_with_partial_recovery(array $uploaded_file, array $settings, array $parsed, Marklane_Logger $logger): array
     {
         $working_parsed = $parsed;
         $requires_new_post = false;
@@ -308,7 +295,7 @@ final class MUI_Importer
         while (true) {
             try {
                 return $this->prepare_import_context($uploaded_file, $settings, $working_parsed, $logger, $requires_new_post);
-            } catch (MUI_Frontmatter_Exception $exception) {
+            } catch (Marklane_Frontmatter_Exception $exception) {
                 $removed_fields = $this->remove_recoverable_frontmatter_fields(
                     $working_parsed['frontmatter'],
                     $exception->get_fields()
@@ -333,7 +320,7 @@ final class MUI_Importer
      * @param array{frontmatter: array<string, mixed>, markdown: string, normalized_source: string, frontmatter_recovery: bool} $parsed
      * @return array{settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, parsed: array<string, mixed>, frontmatter: array<string, mixed>, source_hash: string, mapping: array<string, mixed>, polylang_available: bool, existing_post: ?WP_Post, frontmatter_recovery: bool}
      */
-    private function prepare_import_context(array $uploaded_file, array $settings, array $parsed, MUI_Logger $logger, bool $frontmatter_recovery): array
+    private function prepare_import_context(array $uploaded_file, array $settings, array $parsed, Marklane_Logger $logger, bool $frontmatter_recovery): array
     {
         $parsed['frontmatter'] = $this->apply_frontmatter_defaults(
             $parsed['frontmatter'],
@@ -378,7 +365,7 @@ final class MUI_Importer
      * @param array{frontmatter: array<string, mixed>, markdown: string, normalized_source: string, frontmatter_recovery: bool} $parsed
      * @return array{settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, parsed: array<string, mixed>, frontmatter: array<string, mixed>, source_hash: string, mapping: array<string, mixed>, polylang_available: bool, existing_post: ?WP_Post, frontmatter_recovery: bool}
      */
-    private function create_frontmatter_recovery_context(array $uploaded_file, array $settings, array $parsed, MUI_Logger $logger): array
+    private function create_frontmatter_recovery_context(array $uploaded_file, array $settings, array $parsed, Marklane_Logger $logger): array
     {
         $settings['allow_update'] = false;
         $parsed['frontmatter'] = array();
@@ -417,7 +404,7 @@ final class MUI_Importer
             return;
         }
 
-        throw new MUI_Frontmatter_Exception(
+        throw new Marklane_Frontmatter_Exception(
             /* translators: %s: requested WordPress post type slug. */
             sprintf(__('Post type `%s` does not exist.', 'marklane'), sanitize_key($post_type)),
             array('postType')
@@ -452,7 +439,7 @@ final class MUI_Importer
             array(),
             array(),
             array(),
-            $context['mapping']['meta'],
+            $context['mapping']['extra_data'],
             $context['settings']['date_mode']
         );
     }
@@ -469,7 +456,7 @@ final class MUI_Importer
      * @param array{parsed: array<string, mixed>, frontmatter: array<string, mixed>, mapping: array<string, mixed>, existing_post: ?WP_Post, settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, source_hash: string, polylang_available: bool, frontmatter_recovery: bool} $context
      * @return array{context: array{settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, parsed: array<string, mixed>, frontmatter: array<string, mixed>, source_hash: string, mapping: array<string, mixed>, polylang_available: bool, existing_post: ?WP_Post, frontmatter_recovery: bool}, content_context: array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool}}
      */
-    private function prepare_content_context_with_recovery(array $uploaded_file, array $context, MUI_Logger $logger): array
+    private function prepare_content_context_with_recovery(array $uploaded_file, array $context, Marklane_Logger $logger): array
     {
         while (true) {
             try {
@@ -480,7 +467,7 @@ final class MUI_Importer
             } catch (RuntimeException $exception) {
                 if (
                     !$context['settings']['recover_invalid_frontmatter']
-                    || !($exception instanceof MUI_Frontmatter_Exception)
+                    || !($exception instanceof Marklane_Frontmatter_Exception)
                     || !empty($context['parsed']['frontmatter_recovery'])
                 ) {
                     throw $exception;
@@ -519,7 +506,7 @@ final class MUI_Importer
      * @param array{parsed: array<string, mixed>, frontmatter: array<string, mixed>, mapping: array<string, mixed>, existing_post: ?WP_Post, settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, source_hash: string, polylang_available: bool, frontmatter_recovery: bool} $context
      * @return array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool}
      */
-    private function prepare_content_context(array $uploaded_file, array $context, MUI_Logger $logger): array
+    private function prepare_content_context(array $uploaded_file, array $context, Marklane_Logger $logger): array
     {
         $mapping = $context['mapping'];
         $source_context_path = $this->media_resolver->guess_markdown_source_path($uploaded_file, $context['existing_post']);
@@ -575,32 +562,14 @@ final class MUI_Importer
 
     /**
      * @param array<string, mixed> $uploaded_file
-     * @return array{attachment_id: int, created_attachment: bool, replaced_attachment_id: int, replaced_attachment_backup_path: string}
+     * @return array{attachment_id: int, created_attachment: bool}
      */
-    private function resolve_attachment_context(array $uploaded_file, ?WP_Post $existing_post, MUI_Logger $logger): array
+    private function resolve_attachment_context(array $uploaded_file, ?WP_Post $existing_post, Marklane_Logger $logger): array
     {
         if ($this->is_existing_attachment_payload($uploaded_file)) {
             return array(
                 'attachment_id' => (int) $uploaded_file['attachment_id'],
                 'created_attachment' => false,
-                'replaced_attachment_id' => 0,
-                'replaced_attachment_backup_path' => '',
-            );
-        }
-
-        $reused_attachment = $this->maybe_replace_existing_attachment($uploaded_file, $existing_post);
-        if (empty($reused_attachment['attachment_id'])) {
-            $reused_attachment = $this->maybe_replace_same_named_attachment($uploaded_file);
-        }
-        if (!empty($reused_attachment['attachment_id'])) {
-            $attachment_id = (int) $reused_attachment['attachment_id'];
-            $logger->info(__('Existing Markdown attachment was updated in place.', 'marklane'));
-
-            return array(
-                'attachment_id' => $attachment_id,
-                'created_attachment' => false,
-                'replaced_attachment_id' => $attachment_id,
-                'replaced_attachment_backup_path' => isset($reused_attachment['backup_path']) ? (string) $reused_attachment['backup_path'] : '',
             );
         }
 
@@ -611,16 +580,12 @@ final class MUI_Importer
             return array(
                 'attachment_id' => $matching_attachment_id,
                 'created_attachment' => false,
-                'replaced_attachment_id' => 0,
-                'replaced_attachment_backup_path' => '',
             );
         }
 
         return array(
             'attachment_id' => $this->store_attachment($uploaded_file),
             'created_attachment' => true,
-            'replaced_attachment_id' => 0,
-            'replaced_attachment_backup_path' => '',
         );
     }
 
@@ -628,7 +593,7 @@ final class MUI_Importer
      * @param array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool} $content_context
      * @return array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool}
      */
-    private function refresh_content_context_from_attachment(array $content_context, int $attachment_id, string $markdown, MUI_Logger $logger): array
+    private function refresh_content_context_from_attachment(array $content_context, int $attachment_id, string $markdown, Marklane_Logger $logger): array
     {
         $source_context_path = (string) get_attached_file($attachment_id);
         $converted_markdown = $this->media_resolver->resolve_markdown_image_references(
@@ -667,7 +632,7 @@ final class MUI_Importer
         int $post_id,
         int $attachment_id,
         array $preview,
-        MUI_Logger $logger
+        Marklane_Logger $logger
     ): array {
         return array(
             'success' => $success,
@@ -996,7 +961,7 @@ final class MUI_Importer
     /**
      * @param array<string, mixed> $preview
      */
-    private function append_lookup_debug_logs(MUI_Logger $logger, array $preview): void
+    private function append_lookup_debug_logs(Marklane_Logger $logger, array $preview): void
     {
         $lookup_debug = isset($preview['lookup_debug']) && is_array($preview['lookup_debug'])
             ? $preview['lookup_debug']
@@ -1062,122 +1027,6 @@ final class MUI_Importer
 
     /**
      * @param array<string, mixed> $uploaded_file
-     * @param array<string, scalar>
-     * @return array{attachment_id?: int, backup_path?: string}
-     */
-    private function maybe_replace_existing_attachment(array $uploaded_file, ?WP_Post $existing_post): array
-    {
-        if (!$existing_post instanceof WP_Post) {
-            return array();
-        }
-
-        $attachment_id = (int) get_post_meta($existing_post->ID, '_marklane_markdown_attachment_id', true);
-        if ($attachment_id <= 0) {
-            return array();
-        }
-
-        return $this->replace_attachment_file($attachment_id, $uploaded_file);
-    }
-
-    /**
-     * @param array<string, mixed> $uploaded_file
-     * @return array{attachment_id?: int, backup_path?: string}
-     */
-    private function maybe_replace_same_named_attachment(array $uploaded_file): array
-    {
-        $uploaded_name = isset($uploaded_file['name']) ? basename((string) $uploaded_file['name']) : '';
-        if ($uploaded_name === '' || strtolower((string) pathinfo($uploaded_name, PATHINFO_EXTENSION)) !== 'md') {
-            return array();
-        }
-
-        $attachment_id = $this->find_unambiguous_markdown_attachment_by_filename($uploaded_name);
-        if ($attachment_id <= 0) {
-            return array();
-        }
-
-        return $this->replace_attachment_file($attachment_id, $uploaded_file);
-    }
-
-    /**
-     * @param array<string, mixed> $uploaded_file
-     * @return array{attachment_id?: int, backup_path?: string}
-     */
-    private function replace_attachment_file(int $attachment_id, array $uploaded_file): array
-    {
-        $existing_path = get_attached_file($attachment_id);
-        $uploaded_tmp_name = isset($uploaded_file['tmp_name']) ? (string) $uploaded_file['tmp_name'] : '';
-        if ($uploaded_tmp_name === '' || !file_exists($uploaded_tmp_name) || !is_string($existing_path) || $existing_path === '') {
-            return array();
-        }
-
-        $existing_dir = dirname($existing_path);
-        if (!is_dir($existing_dir) || !wp_is_writable($existing_dir)) {
-            return array();
-        }
-
-        if (file_exists($existing_path) && !wp_is_writable($existing_path)) {
-            return array();
-        }
-
-        $backup_path = '';
-        if (file_exists($existing_path)) {
-            $backup_path = $existing_path . '.mui-backup-' . uniqid('', true);
-            if (!copy($existing_path, $backup_path)) {
-                return array();
-            }
-        }
-
-        if (!copy($uploaded_tmp_name, $existing_path)) {
-            $this->restore_attachment_backup($attachment_id, $backup_path);
-            return array();
-        }
-
-        return array(
-            'attachment_id' => $attachment_id,
-            'backup_path' => $backup_path,
-        );
-    }
-
-    private function find_unambiguous_markdown_attachment_by_filename(string $filename): int
-    {
-        $attachments = get_posts(
-            array(
-                'post_type' => 'attachment',
-                'post_status' => 'inherit',
-                'posts_per_page' => -1,
-            )
-        );
-
-        $matches = array();
-        foreach ($attachments as $attachment) {
-            if (!$attachment instanceof WP_Post) {
-                continue;
-            }
-
-            $attachment_path = get_attached_file($attachment->ID);
-            if (!is_string($attachment_path) || $attachment_path === '') {
-                continue;
-            }
-
-            if (strtolower((string) pathinfo($attachment_path, PATHINFO_EXTENSION)) !== 'md') {
-                continue;
-            }
-
-            if (basename($attachment_path) !== $filename) {
-                continue;
-            }
-
-            $matches[] = (int) $attachment->ID;
-            if (count($matches) > 1) {
-                return 0;
-            }
-        }
-
-        return isset($matches[0]) ? (int) $matches[0] : 0;
-    }
-
-    /**
-     * @param array<string, mixed> $uploaded_file
      */
     private function find_matching_attachment(array $uploaded_file): int
     {
@@ -1223,7 +1072,9 @@ final class MUI_Importer
      */
     private function store_attachment(array $uploaded_file): int
     {
-        require_once ABSPATH . 'wp-admin/includes/file.php';
+        if (!function_exists('wp_handle_upload') || !function_exists('wp_handle_sideload')) {
+            require_once ABSPATH . 'wp-admin/includes/file.php';
+        }
 
         $upload_handler = !empty($uploaded_file['is_cached']) ? 'wp_handle_sideload' : 'wp_handle_upload';
         $upload = $upload_handler(
@@ -1260,27 +1111,6 @@ final class MUI_Importer
         return (int) $attachment_id;
     }
 
-    private function cleanup_attachment_backup(string $backup_path): void
-    {
-        if ($backup_path !== '' && file_exists($backup_path)) {
-            wp_delete_file($backup_path);
-        }
-    }
-
-    private function restore_attachment_backup(int $attachment_id, string $backup_path): void
-    {
-        if ($backup_path === '' || !file_exists($backup_path)) {
-            return;
-        }
-
-        $existing_path = get_attached_file($attachment_id);
-        if (is_string($existing_path) && $existing_path !== '') {
-            copy($backup_path, $existing_path);
-        }
-
-        wp_delete_file($backup_path);
-    }
-
     /**
      * @param array<string, mixed> $mapping
      * @param array<string, array<int, int>> $resolved_terms
@@ -1290,11 +1120,11 @@ final class MUI_Importer
         $post_id = $this->persist_post_record($mapping['post'], $existing_post);
         $this->persist_resolved_terms($post_id, $resolved_terms);
         $this->apply_featured_image_mapping($post_id, isset($mapping['featured_image']) && is_array($mapping['featured_image']) ? $mapping['featured_image'] : array());
-        $this->persist_import_meta(
+        $this->handle_post_import_actions(
             $post_id,
             $attachment_id,
             $source_hash,
-            isset($mapping['meta']) && is_array($mapping['meta']) ? $mapping['meta'] : array()
+            isset($mapping['extra_data']) && is_array($mapping['extra_data']) ? $mapping['extra_data'] : array()
         );
 
         return $post_id;
@@ -1355,11 +1185,21 @@ final class MUI_Importer
     }
 
     /**
-     * @param array<string, mixed> $meta
+     * @param array<string, mixed> $extra_data
      */
-    private function persist_import_meta(int $post_id, int $attachment_id, string $source_hash, array $meta): void
+    private function handle_post_import_actions(int $post_id, int $attachment_id, string $source_hash, array $extra_data): void
     {
-        $this->meta_persister->persist($post_id, $meta);
+        /**
+         * Action fired after the importer has performed standard post saving.
+         *
+         * This allows developers to handle additional data from the import process,
+         * such as custom frontmatter fields or integration with other plugins.
+         *
+         * @param int   $post_id       The ID of the imported/updated post.
+         * @param array $extra_data    The extra frontmatter key values (if any).
+         * @param int   $attachment_id The ID of the Markdown attachment.
+         */
+        do_action('marklane_importer_after_save_post', $post_id, $extra_data, $attachment_id);
 
         $imported_at = current_time('mysql', true);
         update_post_meta($post_id, '_marklane_markdown_attachment_id', $attachment_id);
@@ -1388,7 +1228,7 @@ final class MUI_Importer
      * @param array<string, mixed> $lookup_debug
      * @param array<int, array<string, scalar>> $resolved_images
      * @param array<string, scalar> $featured_image
-     * @param array<string, mixed> $meta
+     * @param array<string, mixed> $extra_data
      * @return array<string, mixed>
      */
     private function build_preview(
@@ -1403,7 +1243,7 @@ final class MUI_Importer
         array $resolved_images,
         array $featured_image,
         array $image_warnings,
-        array $meta,
+        array $extra_data,
         string $date_mode
     ): array
     {
@@ -1432,14 +1272,14 @@ final class MUI_Importer
             'resolved_images' => $resolved_images,
             'featured_image' => $featured_image,
             'image_warnings' => $image_warnings,
-            'meta' => $meta,
+            'extra_data' => $extra_data,
         );
     }
 
     /**
      * @param array<string, string> $translations
      */
-    private function assert_polylang_configuration(string $post_type, string $language, array $translations, MUI_Logger $logger): bool
+    private function assert_polylang_configuration(string $post_type, string $language, array $translations, Marklane_Logger $logger): bool
     {
         if ($language === '' && empty($translations)) {
             return false;
@@ -1453,7 +1293,7 @@ final class MUI_Importer
 
         if (function_exists('pll_is_translated_post_type') && !pll_is_translated_post_type($post_type)) {
             /* translators: %s: WordPress post type slug. */
-            throw new MUI_Frontmatter_Exception(
+            throw new Marklane_Frontmatter_Exception(
                 /* translators: %s: WordPress post type slug. */
                 sprintf(__('Polylang does not manage post type `%s`.', 'marklane'), sanitize_key($post_type)),
                 array('lang', 'translations')
@@ -1471,7 +1311,7 @@ final class MUI_Importer
 
         if ($language !== '' && !in_array($language, $languages, true)) {
             /* translators: %s: Polylang language slug. */
-            throw new MUI_Frontmatter_Exception(
+            throw new Marklane_Frontmatter_Exception(
                 /* translators: %s: Polylang language slug. */
                 sprintf(__('Polylang language `%s` does not exist.', 'marklane'), sanitize_key($language)),
                 array('lang', 'translations')
@@ -1481,7 +1321,7 @@ final class MUI_Importer
         foreach (array_keys($translations) as $translation_language) {
             if (!in_array($translation_language, $languages, true)) {
                 /* translators: %s: Polylang language slug. */
-                throw new MUI_Frontmatter_Exception(
+                throw new Marklane_Frontmatter_Exception(
                     /* translators: %s: Polylang language slug. */
                     sprintf(__('Polylang language `%s` does not exist.', 'marklane'), sanitize_key($translation_language)),
                     array('translations')
@@ -1500,7 +1340,7 @@ final class MUI_Importer
 
     private function is_polylang_available(): bool
     {
-        if (array_key_exists('mui_test_polylang_available', $GLOBALS) && $GLOBALS['mui_test_polylang_available'] === false) {
+        if (array_key_exists('Marklane_test_polylang_available', $GLOBALS) && $GLOBALS['Marklane_test_polylang_available'] === false) {
             return false;
         }
 
@@ -1551,7 +1391,7 @@ final class MUI_Importer
     /**
      * @param array<string, mixed> $frontmatter
      */
-    private function sync_polylang_translations(int $post_id, string $post_type, array $frontmatter, MUI_Logger $logger): void
+    private function sync_polylang_translations(int $post_id, string $post_type, array $frontmatter, Marklane_Logger $logger): void
     {
         $language = isset($frontmatter['lang']) ? (string) $frontmatter['lang'] : '';
         if ($language === '' || !$this->should_use_polylang_for_post_type($post_type)) {
@@ -1686,7 +1526,7 @@ final class MUI_Importer
     /**
      * @param array<int, string> $removed_fields
      */
-    private function log_partial_frontmatter_recovery(MUI_Logger $logger, array $removed_fields, bool $updates_disabled): void
+    private function log_partial_frontmatter_recovery(Marklane_Logger $logger, array $removed_fields, bool $updates_disabled): void
     {
         if (empty($removed_fields)) {
             return;

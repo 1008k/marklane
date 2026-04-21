@@ -6,7 +6,7 @@ final class AdminUploadHelperTest extends TestCase
 {
     private string $uploadBaseDir = '';
     private string $sourceDir = '';
-    private MUI_Admin_Upload_Helper $helper;
+    private Marklane_Admin_Upload_Helper $helper;
 
     protected function setUp(): void
     {
@@ -17,12 +17,12 @@ final class AdminUploadHelperTest extends TestCase
         mkdir($this->uploadBaseDir, 0777, true);
         mkdir($this->sourceDir, 0777, true);
 
-        $GLOBALS['mui_test_upload_base_dir'] = $this->uploadBaseDir;
-        $GLOBALS['mui_test_upload_base_url'] = 'https://example.com/wp-content/uploads';
-        $GLOBALS['mui_test_current_user_id'] = 1;
-        $GLOBALS['mui_test_user_meta'] = array();
+        $GLOBALS['Marklane_test_upload_base_dir'] = $this->uploadBaseDir;
+        $GLOBALS['Marklane_test_upload_base_url'] = 'https://example.com/wp-content/uploads';
+        $GLOBALS['Marklane_test_current_user_id'] = 1;
+        $GLOBALS['Marklane_test_user_meta'] = array();
 
-        $this->helper = new MUI_Admin_Upload_Helper();
+        $this->helper = new Marklane_Admin_Upload_Helper();
     }
 
     protected function tearDown(): void
@@ -30,10 +30,10 @@ final class AdminUploadHelperTest extends TestCase
         $this->removeDirectory($this->uploadBaseDir);
         $this->removeDirectory($this->sourceDir);
         unset(
-            $GLOBALS['mui_test_upload_base_dir'],
-            $GLOBALS['mui_test_upload_base_url'],
-            $GLOBALS['mui_test_current_user_id'],
-            $GLOBALS['mui_test_user_meta']
+            $GLOBALS['Marklane_test_upload_base_dir'],
+            $GLOBALS['Marklane_test_upload_base_url'],
+            $GLOBALS['Marklane_test_current_user_id'],
+            $GLOBALS['Marklane_test_user_meta']
         );
     }
 
@@ -91,7 +91,7 @@ final class AdminUploadHelperTest extends TestCase
     public function testStageSupportingAssetsSkipsExistingMediaLibraryAttachments(): void
     {
         $imagePath = $this->createSourceFile('hero.jpg', 'image-bytes');
-        $GLOBALS['mui_test_next_attachment_id'] = 800;
+        $GLOBALS['Marklane_test_next_attachment_id'] = 800;
 
         $attachmentIds = $this->helper->stage_supporting_assets(
             array(
@@ -108,7 +108,7 @@ final class AdminUploadHelperTest extends TestCase
         );
 
         $this->assertSame(array(), $attachmentIds);
-        $this->assertSame(800, $GLOBALS['mui_test_next_attachment_id']);
+        $this->assertSame(800, $GLOBALS['Marklane_test_next_attachment_id']);
     }
 
     private function createSourceFile(string $filename, string $contents): string

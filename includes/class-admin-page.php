@@ -4,27 +4,27 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-final class MUI_Admin_Page
+final class Marklane_Admin_Page
 {
     private const PAGE_SLUG = 'marklane';
     private const PAGE_HOOK_SUFFIX = 'tools_page_marklane';
     private const STYLE_HANDLE = 'marklane-admin-page';
     private const SCRIPT_HANDLE = 'marklane-admin-page';
 
-    private MUI_Importer $importer;
-    private MUI_Admin_Upload_Helper $upload_helper;
-    private MUI_Admin_Result_Renderer $result_renderer;
+    private Marklane_Importer $importer;
+    private Marklane_Admin_Upload_Helper $upload_helper;
+    private Marklane_Admin_Result_Renderer $result_renderer;
     /**
      * @var object|null
      */
-    private $batch_importer;
+    private $custom_processor;
 
-    public function __construct(MUI_Importer $importer, $batch_importer = null)
+    public function __construct(Marklane_Importer $importer, $custom_processor = null)
     {
         $this->importer = $importer;
-        $this->batch_importer = $batch_importer;
-        $this->upload_helper = new MUI_Admin_Upload_Helper();
-        $this->result_renderer = new MUI_Admin_Result_Renderer();
+        $this->custom_processor = $custom_processor;
+        $this->upload_helper = new Marklane_Admin_Upload_Helper();
+        $this->result_renderer = new Marklane_Admin_Result_Renderer();
     }
 
     public function register(): void
@@ -53,19 +53,19 @@ final class MUI_Admin_Page
             return;
         }
 
-        $style_path = MUI_PLUGIN_PATH . 'assets/admin-page.css';
-        $script_path = MUI_PLUGIN_PATH . 'assets/admin-page.js';
+        $style_path = MARKLANE_PLUGIN_PATH . 'assets/admin-page.css';
+        $script_path = MARKLANE_PLUGIN_PATH . 'assets/admin-page.js';
 
         wp_enqueue_style(
             self::STYLE_HANDLE,
-            MUI_PLUGIN_URL . 'assets/admin-page.css',
+            MARKLANE_PLUGIN_URL . 'assets/admin-page.css',
             array('dashicons'),
             file_exists($style_path) ? (string) filemtime($style_path) : false
         );
 
         wp_enqueue_script(
             self::SCRIPT_HANDLE,
-            MUI_PLUGIN_URL . 'assets/admin-page.js',
+            MARKLANE_PLUGIN_URL . 'assets/admin-page.js',
             array(),
             file_exists($script_path) ? (string) filemtime($script_path) : false,
             true
@@ -80,7 +80,7 @@ final class MUI_Admin_Page
 
         wp_enqueue_media();
 
-        $request = new MUI_Admin_Request();
+        $request = new Marklane_Admin_Request();
         $result = null;
         $preferences = $this->get_form_preferences();
         $status_mode = $preferences['status_mode'];
@@ -109,13 +109,13 @@ final class MUI_Admin_Page
         $selected_attachment_names = $this->extract_attachment_names($selected_attachments);
         $cached_filename = isset($cached_upload['name']) ? (string) $cached_upload['name'] : '';
         $dropzone_message = $this->build_selector_message($selected_attachment_names, $cached_filename, $cached_uploads);
-        $batch_import_enabled = $this->supports_batch_import();
+        $custom_processor_active = $this->has_custom_processor();
         $script_i18n = array(
-            'selectPrompt' => __('Open Media Library or drag and drop Markdown and image files here', 'marklane'),
+            'selectPrompt' => __('Open Media Library or drag and drop one Markdown file with related images here', 'marklane'),
             'selectedLabel' => __('Selected:', 'marklane'),
             'selectedMediaLabel' => __('Selected from Media Library:', 'marklane'),
             'mediaTitle' => __('Select Markdown and images', 'marklane'),
-            'mediaButton' => $batch_import_enabled ? __('Use selected files', 'marklane') : __('Use selected file', 'marklane'),
+            'mediaButton' => $custom_processor_active ? __('Use selected files', 'marklane') : __('Use selected file', 'marklane'),
             'invalidFileAlert' => __('Please include at least one `.md` file.', 'marklane'),
             'processing' => __('Processing import...', 'marklane'),
             'processingHint' => __('The preview and execution log will appear below when the import finishes.', 'marklane'),
@@ -129,8 +129,9 @@ final class MUI_Admin_Page
                 array(
                     'i18n' => $script_i18n,
                     'ajaxUrl' => admin_url('admin-ajax.php'),
-                    'batchImportEnabled' => $batch_import_enabled,
-                )
+                    'isCustomProcessorActive' => $custom_processor_active,
+                ),
+                JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE
             ) . ';',
             'before'
         );
@@ -156,11 +157,11 @@ final class MUI_Admin_Page
                     <tbody>
                         <tr>
                             <th scope="row">
-                                <span class="mui-label-with-help">
+                                <span class="marklane-label-with-help">
                                     <label for="marklane_markdown_file"><?php echo esc_html__('Markdown and images', 'marklane'); ?></label>
                                     <?php
                                     $markdown_images_help_tip = $this->render_help_tip(
-                                        __('Drag and drop one or more Markdown files together with related images. Supporting images are uploaded to Media Library as flat files, so folder paths such as images/foo.jpg are not preserved.', 'marklane')
+                                        __('Drag and drop one Markdown file together with related images. Supporting images are uploaded to Media Library as flat files, so folder paths such as images/foo.jpg are not preserved.', 'marklane')
                                     );
                                     // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
                                     echo $markdown_images_help_tip;
@@ -169,7 +170,7 @@ final class MUI_Admin_Page
                             </th>
                             <td>
                                 <div id="marklane-dropzone" style="border:2px dashed #8c8f94; border-radius:8px; padding:24px; text-align:center; background:#fff; max-width:640px;">
-                                    <p style="margin:0 0 8px; font-weight:600;"><?php echo esc_html__('Drag and drop Markdown and image files here', 'marklane'); ?></p>
+                                    <p style="margin:0 0 8px; font-weight:600;"><?php echo esc_html__('Drag and drop one Markdown file and any related images here', 'marklane'); ?></p>
                                     <p id="marklane-dropzone-filename" data-default-message="<?php echo esc_attr($dropzone_message); ?>" style="margin:0 0 12px; color:#50575e;"><?php echo esc_html($dropzone_message); ?></p>
                                     <button type="button" class="button" id="marklane-select-file"><?php echo esc_html__('Open Media Library', 'marklane'); ?></button>
                                     <input type="hidden" id="marklane_attachment_ids" name="marklane_attachment_ids" value="<?php echo esc_attr(implode(',', array_map('strval', $selected_attachment_ids))); ?>">
@@ -179,19 +180,21 @@ final class MUI_Admin_Page
                                         id="marklane_markdown_file"
                                         name="marklane_markdown_file[]"
                                         accept=".md,text/markdown,text/plain,image/*,.avif,.webp,.svg"
-                                        multiple
+                                        <?php if ($custom_processor_active) : ?>
+                                            multiple
+                                        <?php endif; ?>
                                         style="position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;"
                                     >
                                 </div>
                                 <p class="description" style="max-width:640px;">
                                     <?php if (!empty($selected_attachment_names)) : ?>
-                                        <?php echo esc_html($batch_import_enabled
+                                        <?php echo esc_html($custom_processor_active
                                             ? __('Using the Markdown files selected from the Media Library. To switch files, click the button again or drag and drop new files.', 'marklane')
                                             : __('Using the Markdown file selected from the Media Library. To switch files, click the button again or drag and drop a new file.', 'marklane')); ?>
                                     <?php elseif ($cached_filename !== '') : ?>
                                         <?php echo esc_html__('You can reuse these files after a dry run. To switch files, drag and drop new files or choose another file.', 'marklane'); ?>
                                     <?php else : ?>
-                                        <?php echo esc_html($batch_import_enabled
+                                        <?php echo esc_html($custom_processor_active
                                             ? __('Select existing Markdown files from the Media Library or drag and drop Markdown with related images.', 'marklane')
                                             : __('Select an existing Markdown file from the Media Library or drag and drop one Markdown file with related images.', 'marklane')); ?>
                                     <?php endif; ?>
@@ -221,7 +224,7 @@ final class MUI_Admin_Page
                         <tr>
                             <th scope="row"><?php echo esc_html__('Overwrite existing post', 'marklane'); ?></th>
                             <td>
-                                <label class="mui-label-with-help">
+                                <label class="marklane-label-with-help">
                                     <input type="checkbox" name="marklane_allow_update" value="1" <?php checked($allow_update); ?>>
                                     <span><?php echo esc_html__('Enable overwrite', 'marklane'); ?></span>
                                     <?php
@@ -237,7 +240,7 @@ final class MUI_Admin_Page
                         <tr>
                             <th scope="row"><?php echo esc_html__('Ignore invalid frontmatter', 'marklane'); ?></th>
                             <td>
-                                <label class="mui-label-with-help">
+                                <label class="marklane-label-with-help">
                                     <input type="checkbox" name="marklane_recover_invalid_frontmatter" value="1" <?php checked($recover_invalid_frontmatter); ?>>
                                     <span><?php echo esc_html__('Ignore invalid frontmatter values', 'marklane'); ?></span>
                                     <?php
@@ -285,7 +288,7 @@ final class MUI_Admin_Page
             );
         }
 
-        $request = new MUI_Admin_Request();
+        $request = new Marklane_Admin_Request();
         if (!$request->is_import_submission()) {
             ob_end_clean();
             wp_send_json_error(
@@ -341,7 +344,7 @@ final class MUI_Admin_Page
     /**
      * @return array<string, mixed>
      */
-    private function process_import_request(MUI_Admin_Request $request): array
+    private function process_import_request(Marklane_Admin_Request $request): array
     {
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in the caller before request values are read.
         $status_mode = $request->get_status_mode();
@@ -392,6 +395,11 @@ final class MUI_Admin_Page
                 $temporary_asset_attachments = $this->upload_helper->stage_supporting_assets($asset_files);
             }
 
+            if (!$this->has_custom_processor() && count($markdown_files) > 1) {
+                // By default, only take the first Markdown file and ignore others.
+                $markdown_files = array_slice($markdown_files, 0, 1);
+            }
+
             if (count($markdown_files) <= 1) {
                 $result = $this->importer->process(
                     !empty($markdown_files) ? $markdown_files[0] : array(),
@@ -405,21 +413,7 @@ final class MUI_Admin_Page
                 return $result;
             }
 
-            if (!$this->supports_batch_import()) {
-                $markdown_files = array_slice($markdown_files, 0, 1);
-
-                return $this->importer->process(
-                    $markdown_files[0],
-                    $options
-                );
-            }
-
-            $result = $this->batch_importer->process($markdown_files, $options);
-            if (!empty($result['success']) && empty($dry_run)) {
-                $this->upload_helper->clear_cached_uploads();
-            }
-
-            return $result;
+            return $this->custom_processor->process($markdown_files, $options);
         } finally {
             if ($dry_run && !empty($temporary_asset_attachments)) {
                 $this->upload_helper->cleanup_staged_supporting_assets($temporary_asset_attachments);
@@ -427,10 +421,11 @@ final class MUI_Admin_Page
         }
     }
 
-    private function supports_batch_import(): bool
+    private function has_custom_processor(): bool
     {
-        return is_object($this->batch_importer) && method_exists($this->batch_importer, 'process');
+        return is_object($this->custom_processor) && method_exists($this->custom_processor, 'process');
     }
+
 
     private function current_user_can_import(): bool
     {
@@ -507,7 +502,7 @@ final class MUI_Admin_Page
         $safe_text = esc_attr($text);
 
         return sprintf(
-            '<button type="button" class="mui-help-tip" aria-label="%1$s" data-tooltip="%1$s"><span class="dashicons dashicons-editor-help" aria-hidden="true"></span></button>',
+            '<button type="button" class="marklane-help-tip" aria-label="%1$s" data-tooltip="%1$s"><span class="dashicons dashicons-editor-help" aria-hidden="true"></span></button>',
             $safe_text
         );
     }

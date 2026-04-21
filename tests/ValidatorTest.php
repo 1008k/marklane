@@ -6,8 +6,8 @@ final class ValidatorTest extends TestCase
 {
     public function test_it_rejects_taxonomies_category(): void
     {
-        $validator = new MUI_Validator();
-        $logger = new MUI_Logger();
+        $validator = new Marklane_Validator();
+        $logger = new Marklane_Logger();
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Use `category` instead of `taxonomies.category`.');
@@ -33,8 +33,8 @@ final class ValidatorTest extends TestCase
 
     public function test_it_rejects_taxonomies_post_tag(): void
     {
-        $validator = new MUI_Validator();
-        $logger = new MUI_Logger();
+        $validator = new Marklane_Validator();
+        $logger = new Marklane_Logger();
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Use `tags` instead of `taxonomies.post_tag`.');
@@ -58,8 +58,8 @@ final class ValidatorTest extends TestCase
 
     public function test_it_rejects_subcategory(): void
     {
-        $validator = new MUI_Validator();
-        $logger = new MUI_Logger();
+        $validator = new Marklane_Validator();
+        $logger = new Marklane_Logger();
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('`subCategory` is no longer supported. Use `category` instead.');
@@ -82,8 +82,8 @@ final class ValidatorTest extends TestCase
 
     public function test_it_accepts_lang_and_translations(): void
     {
-        $validator = new MUI_Validator();
-        $logger = new MUI_Logger();
+        $validator = new Marklane_Validator();
+        $logger = new Marklane_Logger();
 
         $frontmatter = $validator->validate(
             array(
@@ -116,8 +116,8 @@ final class ValidatorTest extends TestCase
 
     public function test_it_requires_lang_when_translations_are_present(): void
     {
-        $validator = new MUI_Validator();
-        $logger = new MUI_Logger();
+        $validator = new Marklane_Validator();
+        $logger = new Marklane_Logger();
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('`translations` requires `lang` to be set.');
@@ -142,8 +142,8 @@ final class ValidatorTest extends TestCase
 
     public function test_it_allows_missing_excerpt_and_category(): void
     {
-        $validator = new MUI_Validator();
-        $logger = new MUI_Logger();
+        $validator = new Marklane_Validator();
+        $logger = new Marklane_Logger();
 
         $frontmatter = $validator->validate(
             array(
@@ -164,8 +164,8 @@ final class ValidatorTest extends TestCase
 
     public function test_it_normalizes_date_for_post_storage(): void
     {
-        $validator = new MUI_Validator();
-        $logger = new MUI_Logger();
+        $validator = new Marklane_Validator();
+        $logger = new Marklane_Logger();
 
         $frontmatter = $validator->validate(
             array(
@@ -187,8 +187,8 @@ final class ValidatorTest extends TestCase
 
     public function test_it_accepts_iso8601_date_without_timezone(): void
     {
-        $validator = new MUI_Validator();
-        $logger = new MUI_Logger();
+        $validator = new Marklane_Validator();
+        $logger = new Marklane_Logger();
 
         $frontmatter = $validator->validate(
             array(
@@ -210,8 +210,8 @@ final class ValidatorTest extends TestCase
 
     public function test_it_accepts_featured_image_reference(): void
     {
-        $validator = new MUI_Validator();
-        $logger = new MUI_Logger();
+        $validator = new Marklane_Validator();
+        $logger = new Marklane_Logger();
 
         $frontmatter = $validator->validate(
             array(
@@ -232,8 +232,8 @@ final class ValidatorTest extends TestCase
 
     public function test_it_rejects_meta_frontmatter(): void
     {
-        $validator = new MUI_Validator();
-        $logger = new MUI_Logger();
+        $validator = new Marklane_Validator();
+        $logger = new Marklane_Logger();
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('`meta` is no longer supported.');
@@ -257,9 +257,9 @@ final class ValidatorTest extends TestCase
 
     public function test_it_uses_injected_meta_validator(): void
     {
-        $validator = new MUI_Validator(
-            new class extends MUI_Meta_Validator {
-                public function validate(array $frontmatter, array $whitelist, MUI_Logger $logger): array
+        $validator = new Marklane_Validator(
+            new class extends Marklane_Meta_Validator {
+                public function validate(array $frontmatter, array $whitelist, Marklane_Logger $logger): array
                 {
                     return array(
                         'subtitle' => 'Injected value',
@@ -268,7 +268,7 @@ final class ValidatorTest extends TestCase
                 }
             }
         );
-        $logger = new MUI_Logger();
+        $logger = new Marklane_Logger();
 
         $frontmatter = $validator->validate(
             array(
@@ -297,8 +297,8 @@ final class ValidatorTest extends TestCase
 
     public function test_pro_meta_validator_normalizes_allowed_values(): void
     {
-        $validator = new MUI_Pro_Meta_Validator();
-        $logger = new MUI_Logger();
+        $validator = new Marklane_Pro_Meta_Validator();
+        $logger = new Marklane_Logger();
 
         $meta = $validator->validate(
             array(
@@ -333,8 +333,8 @@ final class ValidatorTest extends TestCase
 
     public function test_pro_meta_validator_accepts_arbitrary_sanitizable_key(): void
     {
-        $validator = new MUI_Pro_Meta_Validator();
-        $logger = new MUI_Logger();
+        $validator = new Marklane_Pro_Meta_Validator();
+        $logger = new Marklane_Logger();
 
         $meta = $validator->validate(
             array(
@@ -357,8 +357,8 @@ final class ValidatorTest extends TestCase
 
     public function test_pro_meta_validator_rejects_nested_array(): void
     {
-        $validator = new MUI_Pro_Meta_Validator();
-        $logger = new MUI_Logger();
+        $validator = new Marklane_Pro_Meta_Validator();
+        $logger = new Marklane_Logger();
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('`meta.related_codes` must be a list of strings.');
@@ -379,8 +379,8 @@ final class ValidatorTest extends TestCase
 
     public function test_pro_meta_validator_accepts_lang_without_whitelist(): void
     {
-        $validator = new MUI_Pro_Meta_Validator();
-        $logger = new MUI_Logger();
+        $validator = new Marklane_Pro_Meta_Validator();
+        $logger = new Marklane_Logger();
 
         $meta = $validator->validate(
             array(

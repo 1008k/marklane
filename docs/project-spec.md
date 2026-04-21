@@ -42,7 +42,7 @@
 - WordPress の `uploads` を年月ディレクトリで分けない運用を推奨する。Markdown attachment と参照画像を同じディレクトリへ置く前提とする
 - Markdown 内の相対パス画像は、Markdown attachment と同じディレクトリを基準に解決し、対応する Media Library 画像 URL へ変換する
 - `featuredImage` が相対パスの場合も、Markdown attachment と同じディレクトリを基準に解決する
-- 画像解決の正本実装は `MUI_Media_Resolver` とし、本文画像と `featuredImage` は同じ探索規則を共有する
+- 画像解決の正本実装は `Marklane_Media_Resolver` とし、本文画像と `featuredImage` は同じ探索規則を共有する
 - 実装に追加依存を入れる場合は、必要性と保守コストを説明できること
 
 ## 5. 対応範囲
@@ -206,7 +206,7 @@ featuredImage: "./hero.jpg"
 - 対応構文は見出し、段落、箇条書き、番号付きリスト、リンク、画像、コードブロック、水平線とする
 - Markdown 内の生 HTML は入力として受け付けるが、保存前に WordPress 側のサニタイズを通す
 - 相対パス画像は Markdown attachment と同じディレクトリにある Media Library 画像 attachment を探し、見つかった場合はその URL に置換する
-- 画像解決は `MUI_Media_Resolver` が担当し、canonical URL の採用、最適化後拡張子フォールバック、uploads 全体の basename フォールバックを含む
+- 画像解決は `Marklane_Media_Resolver` が担当し、canonical URL の採用、最適化後拡張子フォールバック、uploads 全体の basename フォールバックを含む
 - 変換後 HTML を `post_content` に保存し、表示時レンダリングは行わない
 - 保存前の HTML は `wp_kses_post()` を通す
 
@@ -333,14 +333,14 @@ marklane/
 ```
 
 ### 16.2 クラス責務
-- `MUI_Admin_Page`: 管理画面表示、フォーム処理、実行結果表示
-- `MUI_Importer`: インポート全体の制御、新規作成または更新判定、保存処理の呼び出し
-- `MUI_Frontmatter_Parser`: frontmatter 抽出、YAML パース
-- `MUI_Markdown_Converter`: Markdown から HTML への変換
-- `MUI_Media_Resolver`: 本文画像と `featuredImage` の解決、canonical URL 化、basename / 代替拡張子フォールバック
-- `MUI_Post_Mapper`: frontmatter と WordPress 投稿データのマッピング、カテゴリ、タグ、タクソノミーの反映
-- `MUI_Validator`: 必須項目チェック、ホワイトリスト判定、整合性検証
-- `MUI_Logger`: エラー、警告、成功メッセージの管理
+- `Marklane_Admin_Page`: 管理画面表示、フォーム処理、実行結果表示
+- `Marklane_Importer`: インポート全体の制御、新規作成または更新判定、保存処理の呼び出し
+- `Marklane_Frontmatter_Parser`: frontmatter 抽出、YAML パース
+- `Marklane_Markdown_Converter`: Markdown から HTML への変換
+- `Marklane_Media_Resolver`: 本文画像と `featuredImage` の解決、canonical URL 化、basename / 代替拡張子フォールバック
+- `Marklane_Post_Mapper`: frontmatter と WordPress 投稿データのマッピング、カテゴリ、タグ、タクソノミーの反映
+- `Marklane_Validator`: 必須項目チェック、ホワイトリスト判定、整合性検証
+- `Marklane_Logger`: エラー、警告、成功メッセージの管理
 - Pro拡張は無料版本体へ直接混ぜず、`pro/` 配下の別プラグインとして追加する
 
 ## 17. 非機能要件
@@ -351,11 +351,11 @@ marklane/
 - 外部通信や権限追加の有無を説明できること
 
 ## 18. テスト方針
-- `MUI_Frontmatter_Parser` では frontmatter 抽出、UTF-8 検証、YAML エラーを単体テストする
-- `MUI_Validator` では必須項目、ホワイトリスト、taxonomy 競合ルール、status 制約、`meta` 非対応を単体テストする
-- `MUI_Post_Mapper` では frontmatter から WordPress 保存データへの変換を単体テストする
-- `MUI_Media_Resolver` では相対画像、`featuredImage`、canonical URL、basename フォールバック、代替拡張子フォールバックを単体寄りの統合テストで検証する
-- `MUI_Importer` では `slug + post_type` および `slug + post_type + lang` による新規作成、更新、重複検出、Dry Run、Polylang 連携を統合テストする
+- `Marklane_Frontmatter_Parser` では frontmatter 抽出、UTF-8 検証、YAML エラーを単体テストする
+- `Marklane_Validator` では必須項目、ホワイトリスト、taxonomy 競合ルール、status 制約、`meta` 非対応を単体テストする
+- `Marklane_Post_Mapper` では frontmatter から WordPress 保存データへの変換を単体テストする
+- `Marklane_Media_Resolver` では相対画像、`featuredImage`、canonical URL、basename フォールバック、代替拡張子フォールバックを単体寄りの統合テストで検証する
+- `Marklane_Importer` では `slug + post_type` および `slug + post_type + lang` による新規作成、更新、重複検出、Dry Run、Polylang 連携を統合テストする
 - 管理画面は nonce、権限チェック、保存結果表示を手動確認または WordPress 統合テストで検証する
 
 ## 19. MVP 範囲

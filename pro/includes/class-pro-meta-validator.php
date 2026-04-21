@@ -5,21 +5,21 @@ if (!defined('ABSPATH')) {
 }
 
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- This file builds validation exception strings for server-side handling, not direct output.
-class MUI_Pro_Meta_Validator extends MUI_Meta_Validator
+class Marklane_Pro_Meta_Validator extends Marklane_Meta_Validator
 {
     /**
      * @param array<string, mixed> $frontmatter
      * @param array<string, mixed> $whitelist
      * @return array<string, mixed>
      */
-    public function validate(array $frontmatter, array $whitelist, MUI_Logger $logger): array
+    public function validate(array $frontmatter, array $whitelist, Marklane_Logger $logger): array
     {
         if (!array_key_exists('meta', $frontmatter)) {
             return array();
         }
 
         if (!is_array($frontmatter['meta'])) {
-            throw new MUI_Frontmatter_Exception(__('`meta` must be an associative array.', 'marklane'), array('meta'));
+            throw new Marklane_Frontmatter_Exception(__('`meta` must be an associative array.', 'marklane'), array('meta'));
         }
 
         $normalized = array();
@@ -27,7 +27,7 @@ class MUI_Pro_Meta_Validator extends MUI_Meta_Validator
         foreach ($frontmatter['meta'] as $raw_key => $raw_value) {
             $meta_key = sanitize_key((string) $raw_key);
             if ($meta_key === '') {
-                throw new MUI_Frontmatter_Exception(__('`meta` contains an invalid key.', 'marklane'), array('meta'));
+                throw new Marklane_Frontmatter_Exception(__('`meta` contains an invalid key.', 'marklane'), array('meta'));
             }
 
             $normalized[$meta_key] = $this->normalize_meta_value($meta_key, $raw_value);
@@ -51,7 +51,7 @@ class MUI_Pro_Meta_Validator extends MUI_Meta_Validator
         }
 
         if (!is_array($raw_value)) {
-            throw new MUI_Frontmatter_Exception(
+            throw new Marklane_Frontmatter_Exception(
                 /* translators: %s: sanitized custom field key from frontmatter meta. */
                 sprintf(__('`meta.%s` has an unsupported value type.', 'marklane'), $meta_key),
                 array('meta')
@@ -59,7 +59,7 @@ class MUI_Pro_Meta_Validator extends MUI_Meta_Validator
         }
 
         if (!$this->is_list_array($raw_value)) {
-            throw new MUI_Frontmatter_Exception(
+            throw new Marklane_Frontmatter_Exception(
                 /* translators: %s: sanitized custom field key from frontmatter meta. */
                 sprintf(__('`meta.%s` must be a list of strings.', 'marklane'), $meta_key),
                 array('meta')
@@ -69,7 +69,7 @@ class MUI_Pro_Meta_Validator extends MUI_Meta_Validator
         $normalized_values = array();
         foreach ($raw_value as $item) {
             if (!is_string($item)) {
-                throw new MUI_Frontmatter_Exception(
+                throw new Marklane_Frontmatter_Exception(
                     /* translators: %s: sanitized custom field key from frontmatter meta. */
                     sprintf(__('Each item in `meta.%s` must be a string.', 'marklane'), $meta_key),
                     array('meta')
@@ -78,7 +78,7 @@ class MUI_Pro_Meta_Validator extends MUI_Meta_Validator
 
             $normalized_item = sanitize_text_field($item);
             if ($normalized_item === '') {
-                throw new MUI_Frontmatter_Exception(
+                throw new Marklane_Frontmatter_Exception(
                     /* translators: %s: sanitized custom field key from frontmatter meta. */
                     sprintf(__('`meta.%s` contains an empty value.', 'marklane'), $meta_key),
                     array('meta')

@@ -116,6 +116,22 @@ No.
 
 This plugin is intentionally focused on importing a single Markdown file at a time.
 
+== For Developers ==
+
+Marklane is designed to be extensible. Developers can use the following hooks to customize the import process:
+
+= Action: marklane_importer_after_save_post =
+`do_action( 'marklane_importer_after_save_post', $post_id, $meta, $attachment_id );`
+Fired after a post has been successfully imported or updated. Use this to trigger secondary actions, such as clearing a cache, updating SEO metadata via third-party plugins, or sending a notification when the import is finished.
+
+= Filter: marklane_custom_processor =
+`apply_filters( 'marklane_custom_processor', null, $importer );`
+Allows developers to replace or extend the core import workflow for custom integration scenarios or advanced file queue processing.
+
+= Filter: marklane_frontmatter_validator =
+`apply_filters( 'marklane_frontmatter_validator', $validator );`
+Allows customization of the frontmatter validation logic to support additional structural requirements.
+
 == Screenshots ==
 
 1. Import screen with Markdown upload, Dry Run, and existing post update options.
@@ -142,7 +158,7 @@ This plugin is intentionally focused on importing a single Markdown file at a ti
 
 = 1.2.0 =
 * Allow importing Markdown files without YAML frontmatter by deriving defaults from the filename and first H1.
-* Reuse an existing same-named Markdown attachment instead of creating duplicate uploads.
+* Reuse matching Markdown attachments by content hash instead of updating existing files in place.
 
 = 1.1.0 =
 * Change Dry Run from a checkbox option to a dedicated action button.

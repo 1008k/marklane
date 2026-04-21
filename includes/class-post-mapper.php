@@ -5,11 +5,11 @@ if (!defined('ABSPATH')) {
 }
 
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- This file builds exception and logger strings for server-side handling, not direct output.
-final class MUI_Post_Mapper
+final class Marklane_Post_Mapper
 {
     /**
      * @param array<string, mixed> $frontmatter
-     * @return array{post: array<string, mixed>, taxonomy_slugs: array<string, array<int, string>>, featured_image: string, meta: array<string, mixed>}
+     * @return array{post: array<string, mixed>, taxonomy_slugs: array<string, array<int, string>>, featured_image: string, extra_data: array<string, mixed>}
      */
     public function map(array $frontmatter, string $status_mode, string $date_mode = 'frontmatter', ?WP_Post $existing_post = null): array
     {
@@ -32,7 +32,7 @@ final class MUI_Post_Mapper
             'post' => $post,
             'taxonomy_slugs' => $this->build_taxonomy_slugs($frontmatter),
             'featured_image' => isset($frontmatter['featuredImage']) ? (string) $frontmatter['featuredImage'] : '',
-            'meta' => isset($frontmatter['meta']) && is_array($frontmatter['meta']) ? $frontmatter['meta'] : array(),
+            'extra_data' => isset($frontmatter['extra_data']) && is_array($frontmatter['extra_data']) ? $frontmatter['extra_data'] : array(),
         );
     }
 
@@ -113,14 +113,14 @@ final class MUI_Post_Mapper
      * @param array<string, array<int, string>> $taxonomy_slugs
      * @return array<string, array<int, int>>
      */
-    public function resolve_terms(array $taxonomy_slugs, string $post_type, bool $allow_create, MUI_Logger $logger): array
+    public function resolve_terms(array $taxonomy_slugs, string $post_type, bool $allow_create, Marklane_Logger $logger): array
     {
         $resolved = array();
 
         foreach ($taxonomy_slugs as $taxonomy => $slugs) {
             if (!taxonomy_exists($taxonomy)) {
                 /* translators: %s: taxonomy slug. */
-                throw new MUI_Frontmatter_Exception(
+                throw new Marklane_Frontmatter_Exception(
                     /* translators: %s: taxonomy slug. */
                     sprintf(__('Taxonomy `%s` does not exist.', 'marklane'), sanitize_key($taxonomy)),
                     array($this->frontmatter_field_for_taxonomy($taxonomy))
@@ -128,7 +128,7 @@ final class MUI_Post_Mapper
             }
 
             if (!is_object_in_taxonomy($post_type, $taxonomy)) {
-                throw new MUI_Frontmatter_Exception(
+                throw new Marklane_Frontmatter_Exception(
                     /* translators: 1: post type slug, 2: taxonomy slug. */
                     sprintf(
                         /* translators: 1: WordPress post type slug, 2: taxonomy slug. */
@@ -158,7 +158,7 @@ final class MUI_Post_Mapper
                     } else {
                         $safe_reference = sanitize_text_field($reference);
                         $safe_taxonomy = sanitize_key($taxonomy);
-                        throw new MUI_Frontmatter_Exception(
+                        throw new Marklane_Frontmatter_Exception(
                             /* translators: 1: term reference, 2: taxonomy slug. */
                             sprintf(__('Term `%1$s` does not exist in taxonomy `%2$s`.', 'marklane'), $safe_reference, $safe_taxonomy),
                             array($this->frontmatter_field_for_taxonomy($taxonomy))
@@ -169,7 +169,7 @@ final class MUI_Post_Mapper
                 if (!$term || is_wp_error($term)) {
                     $safe_reference = sanitize_text_field($reference);
                     /* translators: %s: term reference. */
-                    throw new MUI_Frontmatter_Exception(
+                    throw new Marklane_Frontmatter_Exception(
                         /* translators: %s: term reference. */
                         sprintf(__('Failed to resolve term `%s`.', 'marklane'), $safe_reference),
                         array($this->frontmatter_field_for_taxonomy($taxonomy))
@@ -232,14 +232,14 @@ final class MUI_Post_Mapper
     /**
      * @return WP_Term
      */
-    private function create_term(string $reference, string $taxonomy, MUI_Logger $logger)
+    private function create_term(string $reference, string $taxonomy, Marklane_Logger $logger)
     {
         $name = trim($reference);
         $slug = sanitize_title($name);
         if ($name === '' || $slug === '') {
             $safe_reference = sanitize_text_field($reference);
             /* translators: %s: term reference. */
-            throw new MUI_Frontmatter_Exception(
+            throw new Marklane_Frontmatter_Exception(
                 /* translators: %s: term reference. */
                 sprintf(__('Invalid term value `%s`.', 'marklane'), $safe_reference),
                 array($this->frontmatter_field_for_taxonomy($taxonomy))

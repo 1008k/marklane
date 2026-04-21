@@ -2,7 +2,7 @@
     const config = window.marklaneAdminPage || {};
     const i18n = config.i18n || {};
     const ajaxUrl = config.ajaxUrl || '';
-    const batchImportEnabled = !!config.batchImportEnabled;
+    const isCustomProcessorActive = !!config.isCustomProcessorActive;
     const input = document.getElementById('marklane_markdown_file');
     const dropzone = document.getElementById('marklane-dropzone');
     const button = document.getElementById('marklane-select-file');
@@ -21,6 +21,7 @@
     }
 
     const formatLabel = (label, value) => `${label} ${value}`;
+    const countMarkdownFiles = (files) => files.filter((file) => /\.md$/i.test(file.name || '')).length;
     const escapeHtml = (value) => String(value)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
@@ -47,9 +48,14 @@
 
     const updateFilename = () => {
         const files = input.files ? Array.from(input.files) : [];
-        filename.textContent = files.length > 0
-            ? formatLabel(i18n.selectedLabel, files.map((file) => file.name).join(', '))
-            : (filename.dataset.defaultMessage || i18n.selectPrompt);
+        if (files.length === 0) {
+            filename.textContent = filename.dataset.defaultMessage || i18n.selectPrompt;
+            return;
+        }
+
+        const displayFiles = batchImportEnabled ? files : [files[0]];
+        const names = displayFiles.map((file) => file.name).join(', ');
+        filename.textContent = formatLabel(i18n.selectedLabel, names);
     };
 
     const updateAttachmentSelection = (attachments) => {
@@ -74,7 +80,7 @@
                 button: {
                     text: i18n.mediaButton,
                 },
-                multiple: batchImportEnabled ? 'add' : false,
+                multiple: isCustomProcessorActive ? 'add' : false,
                 library: {
                     type: ['text/plain', 'text/markdown', 'text/x-markdown', 'image'],
                 },
@@ -89,13 +95,13 @@
                     }))
                     .filter((attachment) => attachment.name && /\.(md|jpe?g|png|gif|webp|avif|svg)$/i.test(attachment.name));
 
-                if (!batchImportEnabled && attachments.length > 1) {
-                    attachments.splice(1);
-                }
-
                 if (attachments.length === 0) {
                     window.alert(i18n.invalidFileAlert);
                     return;
+                }
+
+                if (!batchImportEnabled && attachments.length > 1) {
+                    attachments.splice(1);
                 }
 
                 input.value = '';
@@ -137,13 +143,7 @@
         }
 
         updateAttachmentSelection([]);
-        if (batchImportEnabled || files.length === 1) {
-            input.files = files;
-        } else {
-            const singleFileList = new DataTransfer();
-            singleFileList.items.add(files[0]);
-            input.files = singleFileList.files;
-        }
+        input.files = files;
         updateFilename();
     });
 

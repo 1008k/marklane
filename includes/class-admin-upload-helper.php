@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-final class MUI_Admin_Upload_Helper
+final class Marklane_Admin_Upload_Helper
 {
     /**
      * @param array<string, mixed> $uploaded_file

@@ -18,20 +18,20 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('MUI_PRO_PLUGIN_FILE', __FILE__);
-define('MUI_PRO_PLUGIN_PATH', plugin_dir_path(__FILE__));
-define('MUI_PRO_PLUGIN_URL', plugin_dir_url(__FILE__));
+define('MARKLANE_PRO_PLUGIN_FILE', __FILE__);
+define('MARKLANE_PRO_PLUGIN_PATH', plugin_dir_path(__FILE__));
+define('MARKLANE_PRO_PLUGIN_URL', plugin_dir_url(__FILE__));
 
 function marklane_pro_is_core_available(): bool
 {
-    return class_exists('MUI_Importer') && class_exists('MUI_Meta_Validator') && class_exists('MUI_Meta_Persister');
+    return class_exists('Marklane_Importer') && class_exists('Marklane_Meta_Validator') && class_exists('Marklane_Meta_Persister');
 }
 
 function marklane_pro_load_classes(): void
 {
-    require_once MUI_PRO_PLUGIN_PATH . 'includes/class-pro-meta-validator.php';
-    require_once MUI_PRO_PLUGIN_PATH . 'includes/class-pro-meta-persister.php';
-    require_once MUI_PRO_PLUGIN_PATH . 'includes/class-pro-batch-importer.php';
+    require_once MARKLANE_PRO_PLUGIN_PATH . 'includes/class-pro-meta-validator.php';
+    require_once MARKLANE_PRO_PLUGIN_PATH . 'includes/class-pro-meta-persister.php';
+    require_once MARKLANE_PRO_PLUGIN_PATH . 'includes/class-pro-batch-importer.php';
 }
 
 function marklane_pro_register_extensions(): void
@@ -45,21 +45,21 @@ function marklane_pro_register_extensions(): void
     add_filter(
         'marklane_meta_validator',
         static function ($validator) {
-            return new MUI_Pro_Meta_Validator();
+            return new Marklane_Pro_Meta_Validator();
         }
     );
 
     add_filter(
         'marklane_meta_persister',
         static function ($persister) {
-            return new MUI_Pro_Meta_Persister();
+            return new Marklane_Pro_Meta_Persister();
         }
     );
 
     add_filter(
         'marklane_batch_importer',
-        static function ($batch_importer, MUI_Importer $importer) {
-            return new MUI_Pro_Batch_Importer($importer);
+        static function ($batch_importer, Marklane_Importer $importer) {
+            return new Marklane_Pro_Batch_Importer($importer);
         },
         10,
         2

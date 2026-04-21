@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 }
 
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- This file builds exception and logger strings for server-side handling, not direct output.
-final class MUI_Media_Resolver
+final class Marklane_Media_Resolver
 {
     /**
      * @param array<string, mixed> $uploaded_file
@@ -71,7 +71,7 @@ final class MUI_Media_Resolver
     public function resolve_markdown_image_references(
         string $markdown,
         string $source_path,
-        MUI_Logger $logger,
+        Marklane_Logger $logger,
         bool $contains_relative_images
     ): array {
         $resolved_images = array();
@@ -136,7 +136,7 @@ final class MUI_Media_Resolver
     /**
      * @return array<string, scalar>
      */
-    public function resolve_featured_image(string $featured_image, string $source_path, MUI_Logger $logger, bool $is_relative): array
+    public function resolve_featured_image(string $featured_image, string $source_path, Marklane_Logger $logger, bool $is_relative): array
     {
         if ($featured_image === '') {
             return array();
@@ -149,14 +149,14 @@ final class MUI_Media_Resolver
 
         if (!$is_relative) {
             if ($this->is_fifu_available() && $this->is_supported_remote_media_url($featured_image)) {
-                throw new MUI_Frontmatter_Exception(__('`featuredImage` could not be delegated to FIFU.', 'marklane'), array('featuredImage'));
+                throw new Marklane_Frontmatter_Exception(__('`featuredImage` could not be delegated to FIFU.', 'marklane'), array('featuredImage'));
             }
 
-            throw new MUI_Frontmatter_Exception(__('`featuredImage` must reference an existing Media Library image attachment, or an external URL when FIFU is active.', 'marklane'), array('featuredImage'));
+            throw new Marklane_Frontmatter_Exception(__('`featuredImage` must reference an existing Media Library image attachment, or an external URL when FIFU is active.', 'marklane'), array('featuredImage'));
         }
 
         if (($resolution['status'] ?? '') === 'source_unavailable') {
-            throw new MUI_Frontmatter_Exception(
+            throw new Marklane_Frontmatter_Exception(
                 __(
                     '`featuredImage` could not be resolved because the Markdown source path in uploads was unavailable. Select a Markdown attachment from the Media Library, or keep the Markdown file and images in the same uploads directory.',
                     'marklane'
@@ -166,7 +166,7 @@ final class MUI_Media_Resolver
         }
 
         if (($resolution['status'] ?? '') === 'missing') {
-            throw new MUI_Frontmatter_Exception(
+            throw new Marklane_Frontmatter_Exception(
                 sprintf(
                     /* translators: %s: unresolved featured image path from frontmatter. */
                     __('`featuredImage` `%s` was not found in the Markdown directory, optimized variant candidates, or matching Media Library entries.', 'marklane'),
@@ -184,7 +184,7 @@ final class MUI_Media_Resolver
             )
         );
 
-        throw new MUI_Frontmatter_Exception(__('`featuredImage` must reference an existing Media Library image attachment, or an external URL when FIFU is active.', 'marklane'), array('featuredImage'));
+        throw new Marklane_Frontmatter_Exception(__('`featuredImage` must reference an existing Media Library image attachment, or an external URL when FIFU is active.', 'marklane'), array('featuredImage'));
     }
 
     /**
@@ -377,8 +377,8 @@ final class MUI_Media_Resolver
 
     private function is_fifu_available(): bool
     {
-        if (array_key_exists('mui_test_fifu_available', $GLOBALS)) {
-            return $GLOBALS['mui_test_fifu_available'] === true;
+        if (array_key_exists('Marklane_test_fifu_available', $GLOBALS)) {
+            return $GLOBALS['Marklane_test_fifu_available'] === true;
         }
 
         return function_exists('fifu_dev_set_image');

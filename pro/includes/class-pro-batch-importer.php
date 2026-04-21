@@ -4,11 +4,11 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-final class MUI_Pro_Batch_Importer
+final class Marklane_Pro_Batch_Importer
 {
-    private MUI_Importer $importer;
+    private Marklane_Importer $importer;
 
-    public function __construct(MUI_Importer $importer)
+    public function __construct(Marklane_Importer $importer)
     {
         $this->importer = $importer;
     }

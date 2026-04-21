@@ -68,12 +68,12 @@ final class ImporterTest extends ImporterTestCase
             Body
             MD
         );
-        $GLOBALS['mui_test_posts'][371] = new WP_Post(371, 'ahrefs-web-analytics-ja', 'post', 'Japanese Article', 'publish');
-        $GLOBALS['mui_test_posts'][372] = new WP_Post(372, 'ahrefs-web-analytics-en', 'post', 'English Article', 'publish');
-        $GLOBALS['mui_test_post_languages'][371] = 'ja';
-        $GLOBALS['mui_test_post_languages'][372] = 'en';
-        $GLOBALS['mui_test_get_posts_override'] = static function (array $args): array {
-            $posts = $GLOBALS['mui_test_posts'] ?? array();
+        $GLOBALS['Marklane_test_posts'][371] = new WP_Post(371, 'ahrefs-web-analytics-ja', 'post', 'Japanese Article', 'publish');
+        $GLOBALS['Marklane_test_posts'][372] = new WP_Post(372, 'ahrefs-web-analytics-en', 'post', 'English Article', 'publish');
+        $GLOBALS['Marklane_test_post_languages'][371] = 'ja';
+        $GLOBALS['Marklane_test_post_languages'][372] = 'en';
+        $GLOBALS['Marklane_test_get_posts_override'] = static function (array $args): array {
+            $posts = $GLOBALS['Marklane_test_posts'] ?? array();
             if (isset($args['name']) && $args['name'] === 'ahrefs-web-analytics-en') {
                 return array($posts[371]);
             }
@@ -145,16 +145,16 @@ final class ImporterTest extends ImporterTestCase
             Body
             MD
         );
-        $GLOBALS['mui_test_posts'][371] = new WP_Post(371, 'ahrefs-web-analytics-ja', 'post', 'Japanese Article', 'publish');
-        $GLOBALS['mui_test_posts'][372] = new WP_Post(372, 'ahrefs-web-analytics-en', 'post', 'English Article', 'publish');
-        $GLOBALS['mui_test_post_languages'][371] = 'ja';
-        $GLOBALS['mui_test_post_languages'][372] = 'en';
-        $GLOBALS['mui_test_polylang_translations'][] = array(
+        $GLOBALS['Marklane_test_posts'][371] = new WP_Post(371, 'ahrefs-web-analytics-ja', 'post', 'Japanese Article', 'publish');
+        $GLOBALS['Marklane_test_posts'][372] = new WP_Post(372, 'ahrefs-web-analytics-en', 'post', 'English Article', 'publish');
+        $GLOBALS['Marklane_test_post_languages'][371] = 'ja';
+        $GLOBALS['Marklane_test_post_languages'][372] = 'en';
+        $GLOBALS['Marklane_test_polylang_translations'][] = array(
             'ja' => 371,
             'en' => 372,
         );
-        $GLOBALS['mui_test_get_posts_override'] = static function (array $args): array {
-            $posts = $GLOBALS['mui_test_posts'] ?? array();
+        $GLOBALS['Marklane_test_get_posts_override'] = static function (array $args): array {
+            $posts = $GLOBALS['Marklane_test_posts'] ?? array();
 
             if (isset($args['name']) && $args['name'] === 'ahrefs-web-analytics-en') {
                 return array();
@@ -209,9 +209,9 @@ final class ImporterTest extends ImporterTestCase
     public function test_lookup_queries_disable_polylang_current_language_filter(): void
     {
         $seen_lang_args = array();
-        $GLOBALS['mui_test_get_posts_override'] = static function (array $args) use (&$seen_lang_args): array {
+        $GLOBALS['Marklane_test_get_posts_override'] = static function (array $args) use (&$seen_lang_args): array {
             $seen_lang_args[] = $args['lang'] ?? null;
-            $posts = $GLOBALS['mui_test_posts'] ?? array();
+            $posts = $GLOBALS['Marklane_test_posts'] ?? array();
 
             return array_values(
                 array_filter(
@@ -268,7 +268,7 @@ final class ImporterTest extends ImporterTestCase
             Body
             MD
         );
-        unset($GLOBALS['mui_test_posts'][22], $GLOBALS['mui_test_post_languages'][22]);
+        unset($GLOBALS['Marklane_test_posts'][22], $GLOBALS['Marklane_test_post_languages'][22]);
 
         $result = $this->createImporter()->process(
             array(
@@ -331,7 +331,7 @@ final class ImporterTest extends ImporterTestCase
 
     public function test_no_change_result_keeps_preview_and_lookup_debug_logs(): void
     {
-        $GLOBALS['mui_test_post_meta'][21]['_marklane_markdown_source_hash'] = hash('sha256', (string) file_get_contents($this->markdownPath));
+        $GLOBALS['Marklane_test_post_meta'][21]['_marklane_markdown_source_hash'] = hash('sha256', (string) file_get_contents($this->markdownPath));
 
         $result = $this->createImporter()->process(
             array(
@@ -358,7 +358,7 @@ final class ImporterTest extends ImporterTestCase
         self::assertContains('`source_hash` matches the previous import. Saving was skipped.', $messages);
     }
 
-    public function test_update_reuses_existing_markdown_attachment_when_filename_matches(): void
+    public function test_update_creates_new_markdown_attachment_when_uploaded_source_differs(): void
     {
         $result = $this->createImporter()->process(
             array(
@@ -375,7 +375,7 @@ final class ImporterTest extends ImporterTestCase
 
         self::assertTrue($result['success']);
         self::assertSame('update', $result['action']);
-        self::assertSame(501, $result['attachment_id']);
+        self::assertNotSame(501, $result['attachment_id']);
         self::assertStringContainsString('Sample Post', (string) file_get_contents($this->existingAttachmentPath));
     }
 
@@ -426,8 +426,8 @@ final class ImporterTest extends ImporterTestCase
 
         $existingLibraryPath = sys_get_temp_dir() . '/new-garden-log.md';
         file_put_contents($existingLibraryPath, file_get_contents($createPath));
-        $GLOBALS['mui_test_posts'][601] = new WP_Post(601, 'new-garden-log', 'attachment', 'new-garden-log', 'inherit');
-        $GLOBALS['mui_test_attachment_paths'][601] = $existingLibraryPath;
+        $GLOBALS['Marklane_test_posts'][601] = new WP_Post(601, 'new-garden-log', 'attachment', 'new-garden-log', 'inherit');
+        $GLOBALS['Marklane_test_attachment_paths'][601] = $existingLibraryPath;
 
         $result = $this->createImporter()->process(
             array(
@@ -450,7 +450,7 @@ final class ImporterTest extends ImporterTestCase
         unlink($existingLibraryPath);
     }
 
-    public function test_create_reuses_same_named_markdown_attachment_and_replaces_contents(): void
+    public function test_create_does_not_replace_same_named_markdown_attachment_contents(): void
     {
         $createPath = tempnam(sys_get_temp_dir(), 'mui');
         file_put_contents(
@@ -471,8 +471,8 @@ final class ImporterTest extends ImporterTestCase
 
         $existingLibraryPath = $this->uploadBaseDir . '/new-garden-log.md';
         file_put_contents($existingLibraryPath, 'stale markdown');
-        $GLOBALS['mui_test_posts'][603] = new WP_Post(603, 'new-garden-log', 'attachment', 'new-garden-log', 'inherit');
-        $GLOBALS['mui_test_attachment_paths'][603] = $existingLibraryPath;
+        $GLOBALS['Marklane_test_posts'][603] = new WP_Post(603, 'new-garden-log', 'attachment', 'new-garden-log', 'inherit');
+        $GLOBALS['Marklane_test_attachment_paths'][603] = $existingLibraryPath;
 
         $result = $this->createImporter()->process(
             array(
@@ -489,8 +489,8 @@ final class ImporterTest extends ImporterTestCase
 
         self::assertTrue($result['success']);
         self::assertSame('create', $result['action']);
-        self::assertSame(603, $result['attachment_id']);
-        self::assertStringContainsString('Updated body', (string) file_get_contents($existingLibraryPath));
+        self::assertNotSame(603, $result['attachment_id']);
+        self::assertSame('stale markdown', (string) file_get_contents($existingLibraryPath));
 
         unlink($createPath);
         unlink($existingLibraryPath);
@@ -517,8 +517,8 @@ final class ImporterTest extends ImporterTestCase
 
         $existingLibraryPath = sys_get_temp_dir() . '/new-garden-log-1.md';
         file_put_contents($existingLibraryPath, (string) file_get_contents($createPath));
-        $GLOBALS['mui_test_posts'][602] = new WP_Post(602, 'new-garden-log-1', 'attachment', 'new-garden-log-1', 'inherit');
-        $GLOBALS['mui_test_attachment_paths'][602] = $existingLibraryPath;
+        $GLOBALS['Marklane_test_posts'][602] = new WP_Post(602, 'new-garden-log-1', 'attachment', 'new-garden-log-1', 'inherit');
+        $GLOBALS['Marklane_test_attachment_paths'][602] = $existingLibraryPath;
 
         $result = $this->createImporter()->process(
             array(
@@ -689,8 +689,8 @@ final class ImporterTest extends ImporterTestCase
         self::assertTrue($result['success']);
         self::assertSame('create', $result['action']);
         self::assertNotSame(21, $result['post_id']);
-        self::assertSame('sample-post', $GLOBALS['mui_test_posts'][$result['post_id']]->post_name);
-        self::assertSame('draft', $GLOBALS['mui_test_posts'][$result['post_id']]->post_status);
+        self::assertSame('sample-post', $GLOBALS['Marklane_test_posts'][$result['post_id']]->post_name);
+        self::assertSame('draft', $GLOBALS['Marklane_test_posts'][$result['post_id']]->post_status);
 
         unlink($createPath);
     }
@@ -764,8 +764,8 @@ final class ImporterTest extends ImporterTestCase
         );
 
         $result = $this->createImporter(
-            new class extends MUI_Meta_Validator {
-                public function validate(array $frontmatter, array $whitelist, MUI_Logger $logger): array
+            new class extends Marklane_Meta_Validator {
+                public function validate(array $frontmatter, array $whitelist, Marklane_Logger $logger): array
                 {
                     return array(
                         'subtitle' => 'Short summary',
@@ -822,7 +822,7 @@ final class ImporterTest extends ImporterTestCase
         );
 
         $result = $this->createImporter(
-            new MUI_Pro_Meta_Validator(),
+            new Marklane_Pro_Meta_Validator(),
             null
         )->process(
             array(
@@ -873,8 +873,8 @@ final class ImporterTest extends ImporterTestCase
         );
 
         $result = $this->createImporter(
-            new class extends MUI_Meta_Validator {
-                public function validate(array $frontmatter, array $whitelist, MUI_Logger $logger): array
+            new class extends Marklane_Meta_Validator {
+                public function validate(array $frontmatter, array $whitelist, Marklane_Logger $logger): array
                 {
                     return array(
                         'subtitle' => 'Short summary',
@@ -882,7 +882,7 @@ final class ImporterTest extends ImporterTestCase
                     );
                 }
             },
-            new class extends MUI_Meta_Persister {
+            new class extends Marklane_Meta_Persister {
                 public function persist(int $post_id, array $meta): void
                 {
                     foreach ($meta as $key => $value) {
@@ -904,8 +904,8 @@ final class ImporterTest extends ImporterTestCase
         );
 
         self::assertTrue($result['success']);
-        self::assertSame('Short summary', $GLOBALS['mui_test_post_meta'][21]['subtitle']);
-        self::assertSame(array('A-1', 'B-2'), $GLOBALS['mui_test_post_meta'][21]['related_codes']);
+        self::assertSame('Short summary', $GLOBALS['Marklane_test_post_meta'][21]['subtitle']);
+        self::assertSame(array('A-1', 'B-2'), $GLOBALS['Marklane_test_post_meta'][21]['related_codes']);
     }
 
     public function test_save_post_persists_import_metadata(): void
@@ -924,11 +924,11 @@ final class ImporterTest extends ImporterTestCase
         );
 
         self::assertTrue($result['success']);
-        self::assertSame(501, $GLOBALS['mui_test_post_meta'][21]['_marklane_markdown_attachment_id']);
-        self::assertSame('2026-03-24 00:00:00', $GLOBALS['mui_test_post_meta'][21]['_marklane_markdown_imported_at']);
+        self::assertSame(501, $GLOBALS['Marklane_test_post_meta'][21]['_marklane_markdown_attachment_id']);
+        self::assertSame('2026-03-24 00:00:00', $GLOBALS['Marklane_test_post_meta'][21]['_marklane_markdown_imported_at']);
         self::assertSame(
             hash('sha256', (string) file_get_contents($this->markdownPath)),
-            $GLOBALS['mui_test_post_meta'][21]['_marklane_markdown_source_hash']
+            $GLOBALS['Marklane_test_post_meta'][21]['_marklane_markdown_source_hash']
         );
     }
 
@@ -958,8 +958,8 @@ final class ImporterTest extends ImporterTestCase
         );
 
         $result = $this->createImporter(
-            new MUI_Pro_Meta_Validator(),
-            new MUI_Pro_Meta_Persister()
+            new Marklane_Pro_Meta_Validator(),
+            new Marklane_Pro_Meta_Persister()
         )->process(
             array(
                 'name' => 'sample-post.md',
@@ -974,8 +974,8 @@ final class ImporterTest extends ImporterTestCase
         );
 
         self::assertTrue($result['success']);
-        self::assertSame('Short summary', $GLOBALS['mui_test_post_meta'][21]['subtitle']);
-        self::assertSame(array('A-1', 'B-2'), $GLOBALS['mui_test_post_meta'][21]['related_codes']);
+        self::assertSame('Short summary', $GLOBALS['Marklane_test_post_meta'][21]['subtitle']);
+        self::assertSame(array('A-1', 'B-2'), $GLOBALS['Marklane_test_post_meta'][21]['related_codes']);
     }
 
     public function test_pro_meta_lang_is_included_in_preview_and_saved(): void
@@ -999,7 +999,7 @@ final class ImporterTest extends ImporterTestCase
         );
 
         $dry_run_result = $this->createImporter(
-            new MUI_Pro_Meta_Validator(),
+            new Marklane_Pro_Meta_Validator(),
             null
         )->process(
             array(
@@ -1023,8 +1023,8 @@ final class ImporterTest extends ImporterTestCase
         );
 
         $save_result = $this->createImporter(
-            new MUI_Pro_Meta_Validator(),
-            new MUI_Pro_Meta_Persister()
+            new Marklane_Pro_Meta_Validator(),
+            new Marklane_Pro_Meta_Persister()
         )->process(
             array(
                 'name' => 'sample-post.md',
@@ -1039,7 +1039,7 @@ final class ImporterTest extends ImporterTestCase
         );
 
         self::assertTrue($save_result['success']);
-        self::assertSame('ja', $GLOBALS['mui_test_post_meta'][21]['lang']);
+        self::assertSame('ja', $GLOBALS['Marklane_test_post_meta'][21]['lang']);
     }
 
     public function test_pro_meta_arbitrary_key_is_saved_without_whitelist(): void
@@ -1063,8 +1063,8 @@ final class ImporterTest extends ImporterTestCase
         );
 
         $result = $this->createImporter(
-            new MUI_Pro_Meta_Validator(),
-            new MUI_Pro_Meta_Persister()
+            new Marklane_Pro_Meta_Validator(),
+            new Marklane_Pro_Meta_Persister()
         )->process(
             array(
                 'name' => 'sample-post.md',
@@ -1079,12 +1079,12 @@ final class ImporterTest extends ImporterTestCase
         );
 
         self::assertTrue($result['success']);
-        self::assertSame('enabled', $GLOBALS['mui_test_post_meta'][21]['custom_flag']);
+        self::assertSame('enabled', $GLOBALS['Marklane_test_post_meta'][21]['custom_flag']);
     }
 
     public function test_import_continues_with_warning_when_polylang_is_not_active(): void
     {
-        $GLOBALS['mui_test_polylang_available'] = false;
+        $GLOBALS['Marklane_test_polylang_available'] = false;
         file_put_contents(
             $this->markdownPath,
             <<<MD
@@ -1121,6 +1121,6 @@ final class ImporterTest extends ImporterTestCase
         self::assertSame('warning', $result['logs'][0]['level']);
         self::assertSame('Polylang is not active. `lang` and `translations` were ignored.', $result['logs'][0]['message']);
         self::assertSame('ja', $result['preview']['lang']);
-        self::assertSame(array(), $GLOBALS['mui_test_polylang_translations']);
+        self::assertSame(array(), $GLOBALS['Marklane_test_polylang_translations']);
     }
 }

@@ -6,7 +6,7 @@ final class FrontmatterParserTest extends TestCase
 {
     public function test_it_parses_frontmatter_and_markdown(): void
     {
-        $parser = new MUI_Frontmatter_Parser();
+        $parser = new Marklane_Frontmatter_Parser();
         $result = $parser->parse_string(
             <<<MD
             ---
@@ -28,7 +28,7 @@ final class FrontmatterParserTest extends TestCase
 
     public function test_it_allows_missing_frontmatter(): void
     {
-        $parser = new MUI_Frontmatter_Parser();
+        $parser = new Marklane_Frontmatter_Parser();
         $result = $parser->parse_string("# Missing\n");
 
         self::assertSame(array(), $result['frontmatter']);
@@ -37,7 +37,7 @@ final class FrontmatterParserTest extends TestCase
 
     public function test_it_preserves_plain_iso8601_date_as_string(): void
     {
-        $parser = new MUI_Frontmatter_Parser();
+        $parser = new Marklane_Frontmatter_Parser();
         $result = $parser->parse_string(
             <<<MD
             ---
@@ -54,7 +54,7 @@ final class FrontmatterParserTest extends TestCase
 
     public function test_it_can_ignore_invalid_frontmatter_when_recovery_is_enabled(): void
     {
-        $parser = new MUI_Frontmatter_Parser();
+        $parser = new Marklane_Frontmatter_Parser();
         $result = $parser->parse_string(
             <<<MD
             ---
