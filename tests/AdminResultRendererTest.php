@@ -72,7 +72,7 @@ final class AdminResultRendererTest extends TestCase
                     'resolved_terms' => array('category' => array(10)),
                     'resolved_images' => array(),
                     'featured_image' => array(),
-                    'meta' => array('key' => 'value'),
+                    'extra_data' => array('key' => 'value'),
                 ),
                 'logs' => array(
                     array(
@@ -89,6 +89,8 @@ final class AdminResultRendererTest extends TestCase
         self::assertStringContainsString('Update lookup', $html);
         self::assertStringContainsString('matched_post_id: 21', $html);
         self::assertStringContainsString('#22 slug=sample-post English Post [publish] lang=en name_query=yes match=no', $html);
+        self::assertStringContainsString('Custom fields', $html);
+        self::assertStringContainsString('&quot;key&quot;: &quot;value&quot;', $html);
         self::assertStringContainsString('Execution log', $html);
     }
 

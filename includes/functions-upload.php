@@ -12,7 +12,7 @@ if (!defined('ABSPATH')) {
  */
 function marklane_add_markdown_to_upload_mimes(array $mimes): array
 {
-    $mimes['md'] = 'text/plain';
+    $mimes['md'] = 'text/plain|text/markdown|text/x-markdown';
 
     return $mimes;
 }
@@ -51,7 +51,9 @@ function marklane_fix_markdown_filetype(array $data, string $file, string $filen
     }
 
     $data['ext'] = 'md';
-    $data['type'] = isset($data['type']) && $data['type'] !== '' ? $data['type'] : 'text/plain';
+    if (!isset($data['type']) || $data['type'] === '') {
+        $data['type'] = 'text/markdown';
+    }
 
     return $data;
 }

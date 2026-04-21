@@ -71,9 +71,11 @@ final class Marklane_Admin_Result_Renderer
         $featured_image = isset($preview['featured_image']) && is_array($preview['featured_image'])
             ? $preview['featured_image']
             : array();
-        $meta = isset($preview['meta']) && is_array($preview['meta'])
-            ? $preview['meta']
-            : array();
+        $extra_data = isset($preview['extra_data']) && is_array($preview['extra_data'])
+            ? $preview['extra_data']
+            : (isset($preview['meta']) && is_array($preview['meta'])
+                ? $preview['meta']
+                : array());
         $this->render_admin_notice($summary_message, $summary_type);
         ?>
         <?php if (!empty($preview)) : ?>
@@ -164,10 +166,10 @@ final class Marklane_Admin_Result_Renderer
                                     <td><pre><?php echo esc_html(wp_json_encode($featured_image, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre></td>
                                 </tr>
                             <?php endif; ?>
-                            <?php if (!empty($meta)) : ?>
+                            <?php if (!empty($extra_data)) : ?>
                                 <tr>
                                     <th><?php echo esc_html__('Custom fields', 'marklane'); ?></th>
-                                    <td><pre><?php echo esc_html(wp_json_encode($meta, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre></td>
+                                    <td><pre><?php echo esc_html(wp_json_encode($extra_data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre></td>
                                 </tr>
                             <?php endif; ?>
                         </tbody>

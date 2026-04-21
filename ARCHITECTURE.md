@@ -35,24 +35,29 @@
 - `Marklane_Frontmatter_Validator`: frontmatter の拡張データ検証における正規の拡張ポイントです
 - `Marklane_Pro_*`: Pro Add-on 側で `extra_data` の検証、保存、およびバッチ処理を Hook 経由で実装します
 
-## 5. 境界方針
+## 5. 拡張ポイント
+- `marklane_frontmatter_validator`: `Marklane_Frontmatter_Validator` を差し替え、frontmatter の拡張データを検証して `extra_data` として返すための filter です
+- `marklane_importer_after_save_post`: 投稿保存後に追加処理を差し込むための action です
+- `marklane_custom_processor`: 標準の単一ファイル実行を差し替え、バッチ実行など別の処理器へ切り替えるための filter です
+
+## 6. 境界方針
 - WordPress 標準 API で進められる処理を優先し、独自実装は Markdown 解析、画像解決、frontmatter 検証の境界に寄せます
 - 本文変換、入力検証、WordPress 保存、ログ管理を同じクラスへ混在させない方針です
 - 無料版本体は Pro クラスを直接参照せず、Filter/Action ベースの拡張ポイントだけを公開します
 - Pro アドオンは無料版本体の共通フローを再利用し、独自ロジックだけを `pro/` 配下に持ちます
 
-## 6. 依存
+## 7. 依存
 - Composer 依存は `league/commonmark` と `symfony/yaml` が中心です
 - テストは `phpunit/phpunit` を利用します
 - 外部サービス通信は基本機能では持たず、WordPress / プラグイン連携は既存環境上で完結します
 
-## 7. 補助文書との関係
+## 8. 補助文書との関係
 - 仕様と受け入れ条件: `docs/project-spec.md`
 - 実装判断: `docs/rules-coding.md`
 - 文書表記: `docs/rules-writing.md`
 - 重要な設計判断: `docs/adr/`
 
-## 8. この文書の境界
+## 9. この文書の境界
 - この文書は、現在のコード構造と責務分割を短く説明するためのものです。
 - 実装ルール、品質方針、文書ルールはここへ重ねず、それぞれ `docs/rules-coding.md` と `docs/rules-writing.md` に置きます。
 - 要件、成功条件、非目的は `docs/project-spec.md` の責務です。

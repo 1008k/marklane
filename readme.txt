@@ -4,7 +4,7 @@ Tags: markdown, import, importer, yaml, frontmatter
 Requires at least: 5.6
 Tested up to: 6.9
 Requires PHP: 8.1
-Stable tag: 1.4.2
+Stable tag: 1.4.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -124,17 +124,17 @@ Marklane is designed to be extensible. Developers can use the following hooks to
 `do_action( 'marklane_importer_after_save_post', $post_id, $extra_data, $attachment_id );`
 Fired after a post has been saved or updated.
 - `$post_id` (int): The ID of the saved post.
-- `$extra_data` (array): The data extracted from the `meta` key in the YAML frontmatter.
+- `$extra_data` (array): Validated extension data returned by the active frontmatter validator.
 - `$attachment_id` (int): The ID of the primary Markdown attachment in the Media Library.
 Use this to persist custom fields, update SEO metadata, or trigger notifications.
 
 = Filter: marklane_custom_processor =
 `apply_filters( 'marklane_custom_processor', null, $importer );`
-Allows replacing the default import controller. Return an object that implements the `process()` method. Used by the Pro version for batch processing.
+Allows replacing the default import controller. Return an object that implements the `process()` method. This can be used for batch processing or other custom execution flows.
 
 = Filter: marklane_frontmatter_validator =
 `apply_filters( 'marklane_frontmatter_validator', $validator );`
-Allows developers to inject a custom validator for the `extra_data` (frontmatter `meta`) block.
+Allows developers to inject a custom validator for optional frontmatter extension data and return validated values as `extra_data`.
 
 == Screenshots ==
 
@@ -142,6 +142,14 @@ Allows developers to inject a custom validator for the `extra_data` (frontmatter
 2. Dry Run preview showing the planned action, taxonomy mapping, image resolution, and execution log.
 
 == Changelog ==
+
+= 1.4.3 =
+* Add hooks for post-save processing, frontmatter extension, and custom execution flows.
+* Accept `text/markdown` style MIME detection for Markdown uploads.
+* Align PHP requirement metadata to 8.1 or later.
+
+= 1.4.2 =
+* Optimize admin assets and distribution packaging.
 
 = 1.4.1 =
 * Improve existing-post lookup when Polylang is active.
