@@ -136,7 +136,7 @@ A: はい、YAML frontmatterの `status` を `draft` に設定したまま、`sl
 ## 動作環境
 
 *   **WordPress**: 5.6 以上
-*   **PHP**: 8.0 以上
+*   **PHP**: 8.1 以上
 
 ---
 

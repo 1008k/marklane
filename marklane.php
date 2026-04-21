@@ -1,12 +1,16 @@
 <?php
 /**
  * Plugin Name: Marklane
- * Description: Import Markdown and YAML frontmatter into existing WordPress posts.
+ * Plugin URI: https://happas.jp/marklane/
+ * Description: Markdown Upload Importer for WordPress posts using YAML frontmatter.
  * Version: 1.4.2
- * Author: cck23
- * Author URI: https://happas.jp/marklane/
- * License: GPLv2 or later
+ * Requires at least: 5.6
+ * Tested up to: 6.9
  * Requires PHP: 8.1
+ * Author: Kodo
+ * Author URI: https://happas.jp/en/
+ * License: GPL-2.0-or-later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: marklane
  * Domain Path: /languages
  */

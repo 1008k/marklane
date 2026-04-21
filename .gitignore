@@ -10,3 +10,4 @@ vendor/
 *.pem
 *.key
 *.log
+composer.phar

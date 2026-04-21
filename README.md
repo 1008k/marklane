@@ -133,7 +133,7 @@ To ensure the most reliable operation, we recommend the following:
 ## Requirements
 
 *   **WordPress**: 5.6 or later
-*   **PHP**: 8.0 or later
+*   **PHP**: 8.1 or later
 
 ---
 
