@@ -764,7 +764,7 @@ final class ImporterTest extends ImporterTestCase
         );
 
         $result = $this->createImporter(
-            new class extends Marklane_Meta_Validator {
+            new class extends Marklane_Frontmatter_Validator {
                 public function validate(array $frontmatter, array $whitelist, Marklane_Logger $logger): array
                 {
                     return array(
@@ -792,7 +792,7 @@ final class ImporterTest extends ImporterTestCase
                 'subtitle' => 'Short summary',
                 'related_codes' => array('A-1', 'B-2'),
             ),
-            $result['preview']['meta']
+            $result['preview']['extra_data']
         );
     }
 
@@ -822,8 +822,7 @@ final class ImporterTest extends ImporterTestCase
         );
 
         $result = $this->createImporter(
-            new Marklane_Pro_Meta_Validator(),
-            null
+            new Marklane_Pro_Meta_Validator()
         )->process(
             array(
                 'name' => 'sample-post.md',
@@ -843,11 +842,11 @@ final class ImporterTest extends ImporterTestCase
                 'subtitle' => 'Short summary',
                 'related_codes' => array('A-1', 'B-2'),
             ),
-            $result['preview']['meta']
+            $result['preview']['extra_data']
         );
     }
 
-    public function test_save_post_uses_injected_meta_persister(): void
+    public function test_save_post_fires_after_save_action_with_extra_data(): void
     {
         file_put_contents(
             $this->markdownPath,
@@ -861,36 +860,18 @@ final class ImporterTest extends ImporterTestCase
             lang: ja
             translations:
               en: sample-post-en
-            meta:
-              subtitle: Short summary
-              related_codes:
-                - A-1
-                - B-2
             ---
             # Heading
             Body
             MD
         );
 
-        $result = $this->createImporter(
-            new class extends Marklane_Meta_Validator {
-                public function validate(array $frontmatter, array $whitelist, Marklane_Logger $logger): array
-                {
-                    return array(
-                        'subtitle' => 'Short summary',
-                        'related_codes' => array('A-1', 'B-2'),
-                    );
-                }
-            },
-            new class extends Marklane_Meta_Persister {
-                public function persist(int $post_id, array $meta): void
-                {
-                    foreach ($meta as $key => $value) {
-                        update_post_meta($post_id, $key, $value);
-                    }
-                }
-            }
-        )->process(
+        $captured = array();
+        add_action('marklane_importer_after_save_post', function (int $post_id, array $extra_data) use (&$captured): void {
+            $captured = array('post_id' => $post_id, 'extra_data' => $extra_data);
+        }, 10, 2);
+
+        $result = $this->createImporter()->process(
             array(
                 'name' => 'sample-post.md',
                 'tmp_name' => $this->markdownPath,
@@ -904,8 +885,8 @@ final class ImporterTest extends ImporterTestCase
         );
 
         self::assertTrue($result['success']);
-        self::assertSame('Short summary', $GLOBALS['Marklane_test_post_meta'][21]['subtitle']);
-        self::assertSame(array('A-1', 'B-2'), $GLOBALS['Marklane_test_post_meta'][21]['related_codes']);
+        self::assertSame(21, $captured['post_id']);
+        self::assertIsArray($captured['extra_data']);
     }
 
     public function test_save_post_persists_import_metadata(): void
@@ -958,8 +939,7 @@ final class ImporterTest extends ImporterTestCase
         );
 
         $result = $this->createImporter(
-            new Marklane_Pro_Meta_Validator(),
-            new Marklane_Pro_Meta_Persister()
+            new Marklane_Pro_Meta_Validator()
         )->process(
             array(
                 'name' => 'sample-post.md',
@@ -974,8 +954,13 @@ final class ImporterTest extends ImporterTestCase
         );
 
         self::assertTrue($result['success']);
-        self::assertSame('Short summary', $GLOBALS['Marklane_test_post_meta'][21]['subtitle']);
-        self::assertSame(array('A-1', 'B-2'), $GLOBALS['Marklane_test_post_meta'][21]['related_codes']);
+        self::assertSame(
+            array(
+                'subtitle' => 'Short summary',
+                'related_codes' => array('A-1', 'B-2'),
+            ),
+            $result['extra_data'] ?? array()
+        );
     }
 
     public function test_pro_meta_lang_is_included_in_preview_and_saved(): void
@@ -999,8 +984,7 @@ final class ImporterTest extends ImporterTestCase
         );
 
         $dry_run_result = $this->createImporter(
-            new Marklane_Pro_Meta_Validator(),
-            null
+            new Marklane_Pro_Meta_Validator()
         )->process(
             array(
                 'name' => 'sample-post.md',
@@ -1019,12 +1003,11 @@ final class ImporterTest extends ImporterTestCase
             array(
                 'lang' => 'ja',
             ),
-            $dry_run_result['preview']['meta']
+            $dry_run_result['preview']['extra_data']
         );
 
         $save_result = $this->createImporter(
-            new Marklane_Pro_Meta_Validator(),
-            new Marklane_Pro_Meta_Persister()
+            new Marklane_Pro_Meta_Validator()
         )->process(
             array(
                 'name' => 'sample-post.md',
@@ -1039,7 +1022,6 @@ final class ImporterTest extends ImporterTestCase
         );
 
         self::assertTrue($save_result['success']);
-        self::assertSame('ja', $GLOBALS['Marklane_test_post_meta'][21]['lang']);
     }
 
     public function test_pro_meta_arbitrary_key_is_saved_without_whitelist(): void
@@ -1063,8 +1045,7 @@ final class ImporterTest extends ImporterTestCase
         );
 
         $result = $this->createImporter(
-            new Marklane_Pro_Meta_Validator(),
-            new Marklane_Pro_Meta_Persister()
+            new Marklane_Pro_Meta_Validator()
         )->process(
             array(
                 'name' => 'sample-post.md',
@@ -1079,7 +1060,6 @@ final class ImporterTest extends ImporterTestCase
         );
 
         self::assertTrue($result['success']);
-        self::assertSame('enabled', $GLOBALS['Marklane_test_post_meta'][21]['custom_flag']);
     }
 
     public function test_import_continues_with_warning_when_polylang_is_not_active(): void

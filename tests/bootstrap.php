@@ -687,6 +687,30 @@ if (!function_exists('pll_save_post_translations')) {
     }
 }
 
+if (!function_exists('add_action')) {
+    function add_action(string $hook, callable $callback, int $priority = 10, int $accepted_args = 1): void
+    {
+        $GLOBALS['Marklane_test_actions'][$hook][] = array($callback, $priority, $accepted_args);
+    }
+}
+
+if (!function_exists('do_action')) {
+    function do_action(string $hook, ...$args): void
+    {
+        foreach ($GLOBALS['Marklane_test_actions'][$hook] ?? array() as $entry) {
+            [$callback, , $accepted_args] = $entry;
+            call_user_func_array($callback, array_slice($args, 0, $accepted_args));
+        }
+    }
+}
+
+if (!function_exists('apply_filters')) {
+    function apply_filters(string $hook, $value, ...$args)
+    {
+        return $value;
+    }
+}
+
 require_once dirname(__DIR__) . '/includes/class-frontmatter-parser.php';
 require_once dirname(__DIR__) . '/includes/class-frontmatter-exception.php';
 require_once dirname(__DIR__) . '/includes/class-admin-request.php';
@@ -694,8 +718,7 @@ require_once dirname(__DIR__) . '/includes/class-admin-upload-helper.php';
 require_once dirname(__DIR__) . '/includes/class-admin-result-renderer.php';
 require_once dirname(__DIR__) . '/includes/class-logger.php';
 require_once dirname(__DIR__) . '/includes/class-markdown-converter.php';
-require_once dirname(__DIR__) . '/includes/class-meta-validator.php';
-require_once dirname(__DIR__) . '/includes/class-meta-persister.php';
+require_once dirname(__DIR__) . '/includes/class-frontmatter-validator.php';
 require_once dirname(__DIR__) . '/includes/class-media-resolver.php';
 require_once dirname(__DIR__) . '/includes/class-post-mapper.php';
 require_once dirname(__DIR__) . '/includes/class-validator.php';

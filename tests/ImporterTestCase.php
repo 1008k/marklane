@@ -46,6 +46,7 @@ abstract class ImporterTestCase extends TestCase
         $GLOBALS['Marklane_test_object_terms'] = array();
         $GLOBALS['Marklane_test_attachment_paths'] = array();
         $GLOBALS['Marklane_test_attachment_urls'] = array();
+        $GLOBALS['Marklane_test_actions'] = array();
 
         $this->markdownPath = tempnam(sys_get_temp_dir(), 'mui');
         file_put_contents(
@@ -96,20 +97,18 @@ abstract class ImporterTestCase extends TestCase
         }
     }
 
-    protected function createImporter(?Marklane_Meta_Validator $metaValidator = null, ?Marklane_Meta_Persister $metaPersister = null, ?array $whitelist = null): Marklane_Importer
+    protected function createImporter(?Marklane_Frontmatter_Validator $frontmatterValidator = null, ?array $whitelist = null): Marklane_Importer
     {
         return new Marklane_Importer(
             new Marklane_Frontmatter_Parser(),
             new Marklane_Markdown_Converter(),
-            new Marklane_Validator($metaValidator),
+            new Marklane_Validator($frontmatterValidator),
             new Marklane_Post_Mapper(),
             $whitelist ?? array(
                 'post_types' => array('post'),
                 'taxonomies' => array('category', 'post_tag'),
                 'meta_keys' => array(),
-            ),
-            null,
-            $metaPersister
+            )
         );
     }
 }

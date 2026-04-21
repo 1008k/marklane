@@ -255,10 +255,10 @@ final class ValidatorTest extends TestCase
         );
     }
 
-    public function test_it_uses_injected_meta_validator(): void
+    public function test_it_uses_injected_frontmatter_validator(): void
     {
         $validator = new Marklane_Validator(
-            new class extends Marklane_Meta_Validator {
+            new class extends Marklane_Frontmatter_Validator {
                 public function validate(array $frontmatter, array $whitelist, Marklane_Logger $logger): array
                 {
                     return array(
@@ -275,7 +275,7 @@ final class ValidatorTest extends TestCase
                 'title' => 'Sample Post',
                 'slug' => 'sample-post',
                 'postType' => 'post',
-                'meta' => array(
+                'extra_data' => array(
                     'custom_key' => 'value',
                 ),
             ),
@@ -291,7 +291,7 @@ final class ValidatorTest extends TestCase
                 'subtitle' => 'Injected value',
                 'related_codes' => array('A-1', 'B-2'),
             ),
-            $frontmatter['meta']
+            $frontmatter['extra_data']
         );
     }
 
