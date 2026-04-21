@@ -43,13 +43,6 @@ require_once MARKLANE_PLUGIN_PATH . 'includes/class-admin-page.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/functions-whitelist.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/functions-upload.php';
 
-function marklane_load_textdomain(): void
-{
-    load_plugin_textdomain('marklane', false, dirname(plugin_basename(__FILE__)) . '/languages');
-}
-
-add_action('init', 'marklane_load_textdomain');
-
 function marklane_register_upload_hooks(): void
 {
     add_filter('mime_types', 'marklane_add_markdown_to_upload_mimes');
