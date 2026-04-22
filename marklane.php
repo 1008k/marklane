@@ -53,40 +53,27 @@ function marklane_register_upload_hooks(): void
     add_filter('wp_check_filetype_and_ext', 'marklane_fix_markdown_filetype', 10, 4);
 }
 
-function marklane_resolve_frontmatter_validator(): Marklane_Frontmatter_Validator
-{
-    $validator = apply_filters('marklane_frontmatter_validator', new Marklane_Frontmatter_Validator());
-
-    return $validator instanceof Marklane_Frontmatter_Validator ? $validator : new Marklane_Frontmatter_Validator();
-}
-
-function marklane_create_importer(): Marklane_Importer
+function marklane_create_importer(?Marklane_Frontmatter_Validator $frontmatter_validator = null, $extra_data_persister = null): Marklane_Importer
 {
     return new Marklane_Importer(
         new Marklane_Frontmatter_Parser(),
         new Marklane_Markdown_Converter(),
-        new Marklane_Validator(marklane_resolve_frontmatter_validator()),
+        new Marklane_Validator($frontmatter_validator),
         new Marklane_Post_Mapper(),
-        marklane_get_whitelist()
+        marklane_get_whitelist(),
+        null,
+        $extra_data_persister
     );
-}
-
-/**
- * @return object|null
- */
-function marklane_resolve_custom_processor(Marklane_Importer $importer)
-{
-    $processor = apply_filters('marklane_custom_processor', null, $importer);
-
-    return is_object($processor) && method_exists($processor, 'process')
-        ? $processor
-        : null;
 }
 
 function marklane_register_admin_page(): void
 {
+    if (apply_filters('marklane_disable_default_admin_page', false)) {
+        return;
+    }
+
     $importer = marklane_create_importer();
-    $admin_page = new Marklane_Admin_Page($importer, marklane_resolve_custom_processor($importer));
+    $admin_page = new Marklane_Admin_Page($importer);
     $admin_page->register();
 }
 

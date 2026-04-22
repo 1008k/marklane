@@ -3,8 +3,9 @@
 ## [Unreleased]
 
 ## [1.4.3-pro]
-- 保存後処理・frontmatter拡張・実行差し替えに使える本体フックに対応した
+- 同じ`Tools > Marklane`画面をPro機能つきのインポート画面へ差し替えるようにした
 - Dry Run / 実行結果でcustom fieldsのプレビューが表示されるようにした
+- custom fields の検証と保存を Pro 側の実装へ集約した
 - 配布メタデータのPHP要件を`8.1+`へ揃えた
 
 ## [1.4.2-pro]

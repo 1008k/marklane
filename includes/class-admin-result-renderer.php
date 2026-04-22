@@ -73,9 +73,7 @@ final class Marklane_Admin_Result_Renderer
             : array();
         $extra_data = isset($preview['extra_data']) && is_array($preview['extra_data'])
             ? $preview['extra_data']
-            : (isset($preview['meta']) && is_array($preview['meta'])
-                ? $preview['meta']
-                : array());
+            : array();
         $this->render_admin_notice($summary_message, $summary_type);
         ?>
         <?php if (!empty($preview)) : ?>

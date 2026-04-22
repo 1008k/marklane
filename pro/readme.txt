@@ -14,7 +14,7 @@ Add batch import and custom field import features to Marklane.
 
 Marklane Pro is an add-on plugin for Marklane.
 
-It keeps the single-file import flow in the free plugin and adds Pro-only extensions through the base plugin's extension hooks.
+It keeps the same `Tools > Marklane` workflow as the free plugin and adds Pro-only extensions, including batch import on that existing screen.
 
 Features:
 
@@ -55,7 +55,7 @@ Use `meta`:
 
 Yes.
 
-Pro can process multiple Markdown files from the admin UI and report success, warnings, failures, and unchanged items per file.
+Pro can process multiple Markdown files from the `Tools > Marklane` screen and report success, warnings, failures, and unchanged items per file.
 
 = What value types are allowed in meta? =
 

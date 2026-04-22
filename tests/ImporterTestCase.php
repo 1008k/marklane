@@ -98,7 +98,7 @@ abstract class ImporterTestCase extends TestCase
         }
     }
 
-    protected function createImporter(?Marklane_Frontmatter_Validator $frontmatterValidator = null, ?array $whitelist = null): Marklane_Importer
+    protected function createImporter(?Marklane_Frontmatter_Validator $frontmatterValidator = null, ?array $whitelist = null, $extraDataPersister = null): Marklane_Importer
     {
         return new Marklane_Importer(
             new Marklane_Frontmatter_Parser(),
@@ -109,7 +109,9 @@ abstract class ImporterTestCase extends TestCase
                 'post_types' => array('post'),
                 'taxonomies' => array('category', 'post_tag'),
                 'meta_keys' => array(),
-            )
+            ),
+            null,
+            $extraDataPersister
         );
     }
 }

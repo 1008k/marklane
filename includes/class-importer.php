@@ -17,6 +17,10 @@ final class Marklane_Importer
      * @var array<string, mixed>
      */
     private array $whitelist;
+    /**
+     * @var callable|null
+     */
+    private $extra_data_persister;
 
     /**
      * @param array<string, mixed> $whitelist
@@ -27,7 +31,8 @@ final class Marklane_Importer
         Marklane_Validator $validator,
         Marklane_Post_Mapper $mapper,
         array $whitelist,
-        ?Marklane_Media_Resolver $media_resolver = null
+        ?Marklane_Media_Resolver $media_resolver = null,
+        $extra_data_persister = null
     ) {
         $this->parser = $parser;
         $this->converter = $converter;
@@ -35,6 +40,7 @@ final class Marklane_Importer
         $this->mapper = $mapper;
         $this->whitelist = $whitelist;
         $this->media_resolver = $media_resolver ?? new Marklane_Media_Resolver();
+        $this->extra_data_persister = is_callable($extra_data_persister) ? $extra_data_persister : null;
     }
 
     /**
@@ -1189,17 +1195,9 @@ final class Marklane_Importer
      */
     private function handle_post_import_actions(int $post_id, int $attachment_id, string $source_hash, array $extra_data): void
     {
-        /**
-         * Action fired after the importer has performed standard post saving.
-         *
-         * This allows developers to handle additional data from the import process,
-         * such as custom frontmatter fields or integration with other plugins.
-         *
-         * @param int   $post_id       The ID of the imported/updated post.
-         * @param array $extra_data    The extra frontmatter key values (if any).
-         * @param int   $attachment_id The ID of the Markdown attachment.
-         */
-        do_action('marklane_importer_after_save_post', $post_id, $extra_data, $attachment_id);
+        if ($this->extra_data_persister !== null && !empty($extra_data)) {
+            call_user_func($this->extra_data_persister, $post_id, $extra_data, $attachment_id);
+        }
 
         $imported_at = current_time('mysql', true);
         update_post_meta($post_id, '_marklane_markdown_attachment_id', $attachment_id);

@@ -41,8 +41,6 @@ This plugin is best suited to workflows where:
 
 Known limitations:
 
-* Imports one Markdown file at a time
-* Does not save custom fields
 * Does not create custom post types or taxonomy definitions
 * Does not import ZIP archives
 * Does not import through REST API or WP-CLI
@@ -110,32 +108,6 @@ Yes.
 
 When Polylang is active, you can use `lang` and `translations` in frontmatter to connect translated posts.
 
-= Does it import multiple files at once? =
-
-No.
-
-This plugin is intentionally focused on importing a single Markdown file at a time.
-
-== For Developers ==
-
-Marklane is designed to be extensible. Developers can use the following hooks to customize the import process:
-
-= Action: marklane_importer_after_save_post =
-`do_action( 'marklane_importer_after_save_post', $post_id, $extra_data, $attachment_id );`
-Fired after a post has been saved or updated.
-- `$post_id` (int): The ID of the saved post.
-- `$extra_data` (array): Validated extension data returned by the active frontmatter validator.
-- `$attachment_id` (int): The ID of the primary Markdown attachment in the Media Library.
-Use this to persist custom fields, update SEO metadata, or trigger notifications.
-
-= Filter: marklane_custom_processor =
-`apply_filters( 'marklane_custom_processor', null, $importer );`
-Allows replacing the default import controller. Return an object that implements the `process()` method. This can be used for batch processing or other custom execution flows.
-
-= Filter: marklane_frontmatter_validator =
-`apply_filters( 'marklane_frontmatter_validator', $validator );`
-Allows developers to inject a custom validator for optional frontmatter extension data and return validated values as `extra_data`.
-
 == Screenshots ==
 
 1. Import screen with Markdown upload, Dry Run, and existing post update options.
@@ -144,7 +116,7 @@ Allows developers to inject a custom validator for optional frontmatter extensio
 == Changelog ==
 
 = 1.4.3 =
-* Add hooks for post-save processing, frontmatter extension, and custom execution flows.
+* Refine the admin import flow and improve package compatibility for WordPress.org review.
 * Accept `text/markdown` style MIME detection for Markdown uploads.
 * Align PHP requirement metadata to 8.1 or later.
 

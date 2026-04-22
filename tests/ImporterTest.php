@@ -852,7 +852,7 @@ final class ImporterTest extends ImporterTestCase
         );
     }
 
-    public function test_save_post_fires_after_save_action_with_extra_data(): void
+    public function test_save_post_calls_extra_data_persister_with_extra_data(): void
     {
         file_put_contents(
             $this->markdownPath,
@@ -873,11 +873,25 @@ final class ImporterTest extends ImporterTestCase
         );
 
         $captured = array();
-        add_action('marklane_importer_after_save_post', function (int $post_id, array $extra_data, int $attachment_id) use (&$captured): void {
-            $captured = array('post_id' => $post_id, 'extra_data' => $extra_data, 'attachment_id' => $attachment_id);
-        }, 10, 3);
 
-        $result = $this->createImporter()->process(
+        $result = $this->createImporter(
+            new class extends Marklane_Frontmatter_Validator {
+                public function validate(array $frontmatter, array $whitelist, Marklane_Logger $logger): array
+                {
+                    return array(
+                        'subtitle' => 'Short summary',
+                    );
+                }
+            },
+            null,
+            static function (int $post_id, array $extra_data, int $attachment_id) use (&$captured): void {
+                $captured = array(
+                    'post_id' => $post_id,
+                    'extra_data' => $extra_data,
+                    'attachment_id' => $attachment_id,
+                );
+            }
+        )->process(
             array(
                 'name' => 'sample-post.md',
                 'tmp_name' => $this->markdownPath,
@@ -892,7 +906,7 @@ final class ImporterTest extends ImporterTestCase
 
         self::assertTrue($result['success']);
         self::assertSame(21, $captured['post_id']);
-        self::assertIsArray($captured['extra_data']);
+        self::assertSame(array('subtitle' => 'Short summary'), $captured['extra_data']);
         self::assertIsInt($captured['attachment_id']);
     }
 
@@ -948,7 +962,11 @@ final class ImporterTest extends ImporterTestCase
         );
 
         $result = $this->createImporter(
-            new Marklane_Pro_Meta_Validator()
+            new Marklane_Pro_Meta_Validator(),
+            null,
+            static function (int $post_id, array $extra_data): void {
+                (new Marklane_Pro_Meta_Persister())->persist($post_id, $extra_data);
+            }
         )->process(
             array(
                 'name' => 'sample-post.md',
@@ -1016,7 +1034,11 @@ final class ImporterTest extends ImporterTestCase
         );
 
         $save_result = $this->createImporter(
-            new Marklane_Pro_Meta_Validator()
+            new Marklane_Pro_Meta_Validator(),
+            null,
+            static function (int $post_id, array $extra_data): void {
+                (new Marklane_Pro_Meta_Persister())->persist($post_id, $extra_data);
+            }
         )->process(
             array(
                 'name' => 'sample-post.md',
@@ -1054,7 +1076,11 @@ final class ImporterTest extends ImporterTestCase
         );
 
         $result = $this->createImporter(
-            new Marklane_Pro_Meta_Validator()
+            new Marklane_Pro_Meta_Validator(),
+            null,
+            static function (int $post_id, array $extra_data): void {
+                (new Marklane_Pro_Meta_Persister())->persist($post_id, $extra_data);
+            }
         )->process(
             array(
                 'name' => 'sample-post.md',

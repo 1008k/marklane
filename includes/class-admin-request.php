@@ -43,7 +43,7 @@ final class Marklane_Admin_Request
 
         return isset($this->post['marklane_submit_import'])
             || isset($this->post['marklane_submit_dry_run'])
-            || $this->get_action() === 'marklane_import_markdown';
+            || in_array($this->get_action(), array('marklane_import_markdown', 'marklane_pro_import_markdown'), true);
     }
 
     public function get_status_mode(): string

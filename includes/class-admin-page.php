@@ -14,15 +14,10 @@ final class Marklane_Admin_Page
     private Marklane_Importer $importer;
     private Marklane_Admin_Upload_Helper $upload_helper;
     private Marklane_Admin_Result_Renderer $result_renderer;
-    /**
-     * @var object|null
-     */
-    private $custom_processor;
 
-    public function __construct(Marklane_Importer $importer, $custom_processor = null)
+    public function __construct(Marklane_Importer $importer)
     {
         $this->importer = $importer;
-        $this->custom_processor = $custom_processor;
         $this->upload_helper = new Marklane_Admin_Upload_Helper();
         $this->result_renderer = new Marklane_Admin_Result_Renderer();
     }
@@ -109,13 +104,12 @@ final class Marklane_Admin_Page
         $selected_attachment_names = $this->extract_attachment_names($selected_attachments);
         $cached_filename = isset($cached_upload['name']) ? (string) $cached_upload['name'] : '';
         $dropzone_message = $this->build_selector_message($selected_attachment_names, $cached_filename, $cached_uploads);
-        $custom_processor_active = $this->has_custom_processor();
         $script_i18n = array(
             'selectPrompt' => __('Open Media Library or drag and drop one Markdown file with related images here', 'marklane'),
             'selectedLabel' => __('Selected:', 'marklane'),
             'selectedMediaLabel' => __('Selected from Media Library:', 'marklane'),
             'mediaTitle' => __('Select Markdown and images', 'marklane'),
-            'mediaButton' => $custom_processor_active ? __('Use selected files', 'marklane') : __('Use selected file', 'marklane'),
+            'mediaButton' => __('Use selected file', 'marklane'),
             'invalidFileAlert' => __('Please include at least one `.md` file.', 'marklane'),
             'processing' => __('Processing import...', 'marklane'),
             'processingHint' => __('The preview and execution log will appear below when the import finishes.', 'marklane'),
@@ -129,7 +123,8 @@ final class Marklane_Admin_Page
                 array(
                     'i18n' => $script_i18n,
                     'ajaxUrl' => admin_url('admin-ajax.php'),
-                    'isCustomProcessorActive' => $custom_processor_active,
+                    'ajaxAction' => 'marklane_import_markdown',
+                    'isCustomProcessorActive' => false,
                 ),
                 JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE
             ) . ';',
@@ -163,8 +158,7 @@ final class Marklane_Admin_Page
                                     $markdown_images_help_tip = $this->render_help_tip(
                                         __('Drag and drop one Markdown file together with related images. Supporting images are uploaded to Media Library as flat files, so folder paths such as images/foo.jpg are not preserved.', 'marklane')
                                     );
-                                    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
-                                    echo $markdown_images_help_tip;
+                                    echo $markdown_images_help_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
                                     ?>
                                 </span>
                             </th>
@@ -180,23 +174,16 @@ final class Marklane_Admin_Page
                                         id="marklane_markdown_file"
                                         name="marklane_markdown_file[]"
                                         accept=".md,text/markdown,text/plain,image/*,.avif,.webp,.svg"
-                                        <?php if ($custom_processor_active) : ?>
-                                            multiple
-                                        <?php endif; ?>
                                         style="position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;"
                                     >
                                 </div>
                                 <p class="description" style="max-width:640px;">
                                     <?php if (!empty($selected_attachment_names)) : ?>
-                                        <?php echo esc_html($custom_processor_active
-                                            ? __('Using the Markdown files selected from the Media Library. To switch files, click the button again or drag and drop new files.', 'marklane')
-                                            : __('Using the Markdown file selected from the Media Library. To switch files, click the button again or drag and drop a new file.', 'marklane')); ?>
+                                        <?php echo esc_html__('Using the Markdown file selected from the Media Library. To switch files, click the button again or drag and drop a new file.', 'marklane'); ?>
                                     <?php elseif ($cached_filename !== '') : ?>
                                         <?php echo esc_html__('You can reuse these files after a dry run. To switch files, drag and drop new files or choose another file.', 'marklane'); ?>
                                     <?php else : ?>
-                                        <?php echo esc_html($custom_processor_active
-                                            ? __('Select existing Markdown files from the Media Library or drag and drop Markdown with related images.', 'marklane')
-                                            : __('Select an existing Markdown file from the Media Library or drag and drop one Markdown file with related images.', 'marklane')); ?>
+                                        <?php echo esc_html__('Select an existing Markdown file from the Media Library or drag and drop one Markdown file with related images.', 'marklane'); ?>
                                     <?php endif; ?>
                                 </p>
                             </td>
@@ -231,8 +218,7 @@ final class Marklane_Admin_Page
                                     $allow_update_help_tip = $this->render_help_tip(
                                         __('If a post with the same slug is found, update that post instead of stopping with an error.', 'marklane')
                                     );
-                                    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
-                                    echo $allow_update_help_tip;
+                                    echo $allow_update_help_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
                                     ?>
                                 </label>
                             </td>
@@ -247,8 +233,7 @@ final class Marklane_Admin_Page
                                     $recover_frontmatter_help_tip = $this->render_help_tip(
                                         __('If some frontmatter values are invalid, ignore only those keys and keep the valid ones. If the YAML block itself is invalid, import the Markdown body using the filename and first H1. Post status and date follow the selected import options.', 'marklane')
                                     );
-                                    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
-                                    echo $recover_frontmatter_help_tip;
+                                    echo $recover_frontmatter_help_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
                                     ?>
                                 </label>
                             </td>
@@ -346,11 +331,8 @@ final class Marklane_Admin_Page
      */
     private function process_import_request(Marklane_Admin_Request $request): array
     {
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in the caller before request values are read.
         $status_mode = $request->get_status_mode();
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in the caller before request values are read.
         $date_mode = $request->get_date_mode();
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified in the caller before request values are read.
         $allow_update = $request->allow_update();
         $recover_invalid_frontmatter = $request->recover_invalid_frontmatter();
         $dry_run = $request->dry_run();
@@ -395,37 +377,26 @@ final class Marklane_Admin_Page
                 $temporary_asset_attachments = $this->upload_helper->stage_supporting_assets($asset_files);
             }
 
-            if (!$this->has_custom_processor() && count($markdown_files) > 1) {
-                // By default, only take the first Markdown file and ignore others.
+            if (count($markdown_files) > 1) {
                 $markdown_files = array_slice($markdown_files, 0, 1);
             }
 
-            if (count($markdown_files) <= 1) {
-                $result = $this->importer->process(
-                    !empty($markdown_files) ? $markdown_files[0] : array(),
-                    $options
-                );
+            $result = $this->importer->process(
+                !empty($markdown_files) ? $markdown_files[0] : array(),
+                $options
+            );
 
-                if (!empty($result['success']) && empty($result['dry_run'])) {
-                    $this->upload_helper->clear_cached_uploads();
-                }
-
-                return $result;
+            if (!empty($result['success']) && empty($result['dry_run'])) {
+                $this->upload_helper->clear_cached_uploads();
             }
 
-            return $this->custom_processor->process($markdown_files, $options);
+            return $result;
         } finally {
             if ($dry_run && !empty($temporary_asset_attachments)) {
                 $this->upload_helper->cleanup_staged_supporting_assets($temporary_asset_attachments);
             }
         }
     }
-
-    private function has_custom_processor(): bool
-    {
-        return is_object($this->custom_processor) && method_exists($this->custom_processor, 'process');
-    }
-
 
     private function current_user_can_import(): bool
     {
@@ -514,7 +485,7 @@ final class Marklane_Admin_Page
      */
     private function resolve_uploaded_file(array $request_file, array $cached_uploads, array $selected_attachment): array
     {
-        if ($this->has_uploaded_file($request_file)) {
+        if ($this->upload_helper->has_uploaded_file($request_file)) {
             return $request_file;
         }
 
@@ -560,7 +531,7 @@ final class Marklane_Admin_Page
     {
         $uploaded_files = array();
         foreach ($request_files as $request_file) {
-            if ($this->has_uploaded_file($request_file)) {
+            if ($this->upload_helper->has_uploaded_file($request_file)) {
                 $uploaded_files[] = $request_file;
             }
         }
@@ -587,75 +558,6 @@ final class Marklane_Admin_Page
 
         $resolved_file = $this->resolve_uploaded_file(array(), array(), array());
         return !empty($resolved_file) ? array($resolved_file) : array();
-    }
-
-    /**
-     * @param array<string, mixed> $uploaded_file
-     */
-    private function has_uploaded_file(array $uploaded_file): bool
-    {
-        return $this->upload_helper->has_uploaded_file($uploaded_file);
-    }
-
-    /**
-     * @return array<int, array<string, mixed>>
-     */
-    private function get_cached_uploads(): array
-    {
-        return $this->upload_helper->get_cached_uploads();
-    }
-
-    /**
-     * @param array<int, array<string, mixed>> $cached_uploads
-     * @return array<string, mixed>
-     */
-    private function get_cached_markdown_upload(array $cached_uploads): array
-    {
-        return $this->upload_helper->get_cached_markdown_upload($cached_uploads);
-    }
-
-    /**
-     * @param array<int, array<string, mixed>> $uploaded_files
-     */
-    private function cache_uploaded_files(array $uploaded_files): void
-    {
-        $this->upload_helper->cache_uploaded_files($uploaded_files);
-    }
-
-    private function clear_cached_uploads(): void
-    {
-        $this->upload_helper->clear_cached_uploads();
-    }
-
-    /**
-     * @param array<int, array<string, mixed>> $uploaded_files
-     * @return array{markdown_files: array<int, array<string, mixed>>, asset_files: array<int, array<string, mixed>>}
-     */
-    private function split_uploaded_files_by_role(array $uploaded_files): array
-    {
-        return $this->upload_helper->split_uploaded_files_by_role($uploaded_files);
-    }
-
-    private function is_markdown_filename(string $filename): bool
-    {
-        return $this->upload_helper->is_markdown_filename($filename);
-    }
-
-    /**
-     * @param array<int, array<string, mixed>> $asset_files
-     * @return array<int, int>
-     */
-    private function stage_supporting_assets(array $asset_files): array
-    {
-        return $this->upload_helper->stage_supporting_assets($asset_files);
-    }
-
-    /**
-     * @param array<int, int> $attachment_ids
-     */
-    private function cleanup_staged_supporting_assets(array $attachment_ids): void
-    {
-        $this->upload_helper->cleanup_staged_supporting_assets($attachment_ids);
     }
 
     /**
@@ -720,7 +622,6 @@ final class Marklane_Admin_Page
         }
 
         if ($cached_filename !== '') {
-            $asset_count = 0;
             $asset_count = $this->upload_helper->count_supporting_assets($cached_uploads);
 
             if ($asset_count > 0) {
@@ -766,5 +667,4 @@ final class Marklane_Admin_Page
 
         return $names;
     }
-
 }

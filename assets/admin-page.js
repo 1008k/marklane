@@ -2,7 +2,9 @@
     const config = window.marklaneAdminPage || {};
     const i18n = config.i18n || {};
     const ajaxUrl = config.ajaxUrl || '';
+    const ajaxAction = config.ajaxAction || 'marklane_import_markdown';
     const isCustomProcessorActive = !!config.isCustomProcessorActive;
+    const batchImportEnabled = isCustomProcessorActive;
     const input = document.getElementById('marklane_markdown_file');
     const dropzone = document.getElementById('marklane-dropzone');
     const button = document.getElementById('marklane-select-file');
@@ -159,7 +161,7 @@
         executionMode.value = requestedMode;
 
         const formData = new FormData(form);
-        formData.append('action', 'marklane_import_markdown');
+        formData.append('action', ajaxAction);
 
         setSubmitting(true, i18n.processing);
         resultsContainer.innerHTML = `

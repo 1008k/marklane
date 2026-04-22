@@ -32,6 +32,7 @@ function marklane_pro_load_classes(): void
     require_once MARKLANE_PRO_PLUGIN_PATH . 'includes/class-pro-meta-validator.php';
     require_once MARKLANE_PRO_PLUGIN_PATH . 'includes/class-pro-meta-persister.php';
     require_once MARKLANE_PRO_PLUGIN_PATH . 'includes/class-pro-batch-importer.php';
+    require_once MARKLANE_PRO_PLUGIN_PATH . 'includes/class-pro-admin-page.php';
 }
 
 function marklane_pro_register_extensions(): void
@@ -42,36 +43,20 @@ function marklane_pro_register_extensions(): void
 
     marklane_pro_load_classes();
 
-    // Override the default frontmatter validator with the Pro version that
-    // accepts and validates the 'meta' key.
-    add_filter(
-        'marklane_frontmatter_validator',
-        static function ($validator) {
-            return new Marklane_Pro_Meta_Validator();
-        }
-    );
+    add_filter('marklane_disable_default_admin_page', '__return_true');
 
-    // Persist custom fields after a post is saved, using the standard action hook.
     add_action(
-        'marklane_importer_after_save_post',
-        static function (int $post_id, array $extra_data, int $attachment_id): void {
-            if (empty($extra_data)) {
-                return;
-            }
-            (new Marklane_Pro_Meta_Persister())->persist($post_id, $extra_data);
-        },
-        10,
-        3
-    );
-
-    // Register the batch importer as the custom processor.
-    add_filter(
-        'marklane_custom_processor',
-        static function ($processor, Marklane_Importer $importer) {
-            return new Marklane_Pro_Batch_Importer($importer);
-        },
-        10,
-        2
+        'plugins_loaded',
+        static function (): void {
+            $importer = marklane_create_importer(
+                new Marklane_Pro_Meta_Validator(),
+                static function (int $post_id, array $extra_data): void {
+                    (new Marklane_Pro_Meta_Persister())->persist($post_id, $extra_data);
+                }
+            );
+            $admin_page = new Marklane_Pro_Admin_Page($importer, new Marklane_Pro_Batch_Importer($importer));
+            $admin_page->register();
+        }
     );
 }
 
