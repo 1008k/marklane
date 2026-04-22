@@ -301,6 +301,7 @@ function resolve_build_variants(array $argv, string $root, string $dist_root): a
             ),
             'directories_to_copy' => array(
                 'includes',
+                'languages',
             ),
             'readme_source' => 'readme.txt',
         ),
