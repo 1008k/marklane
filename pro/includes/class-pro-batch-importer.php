@@ -76,7 +76,7 @@ final class Marklane_Pro_Batch_Importer
                 'logs' => array(
                     array(
                         'level' => 'error',
-                        'message' => __('Invalid batch item. Each item must include `name` and `tmp_name`.', 'marklane'),
+                        'message' => __('Invalid batch item. Each item must include `name` and `tmp_name`.', 'marklane-pro'),
                     ),
                 ),
             );

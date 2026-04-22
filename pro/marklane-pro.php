@@ -10,7 +10,7 @@
  * Author URI: https://happas.jp/en/
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain: marklane
+ * Text Domain: marklane-pro
  * Domain Path: /languages
  */
 
@@ -82,7 +82,7 @@ function marklane_pro_render_missing_core_notice(): void
     }
 
     echo '<div class="notice notice-error"><p>' .
-        esc_html__('Marklane Pro requires the free Marklane plugin to be installed and active.', 'marklane') .
+        esc_html__('Marklane Pro requires the free Marklane plugin to be installed and active.', 'marklane-pro') .
         '</p></div>';
 }
 
