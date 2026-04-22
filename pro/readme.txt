@@ -71,5 +71,17 @@ Nested arrays and object-like structures are not supported in the current releas
 
 == Changelog ==
 
+= 1.4.3 =
+* Replace the same `Tools > Marklane` screen with the Pro-enabled import screen.
+* Show custom field previews in Dry Run and import results.
+* Move custom field validation and persistence into the Pro implementation.
+* Change the PHP requirement to 8.1 or later.
+
+= 1.4.2 =
+* Optimize admin assets and distribution packaging.
+
 = 1.4.1 =
-* Match the free plugin core after the add-on split.
+* Improve existing-post lookup when Polylang is active.
+* Show update lookup debug details in import results.
+* Allow selecting Markdown and supporting images together from Media Library.
+* Fix batch execution when multiple Markdown files are selected by drag and drop.

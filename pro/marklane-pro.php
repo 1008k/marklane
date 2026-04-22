@@ -43,21 +43,14 @@ function marklane_pro_register_extensions(): void
 
     marklane_pro_load_classes();
 
-    add_filter('marklane_disable_default_admin_page', '__return_true');
-
-    add_action(
-        'plugins_loaded',
-        static function (): void {
-            $importer = marklane_create_importer(
-                new Marklane_Pro_Meta_Validator(),
-                static function (int $post_id, array $extra_data): void {
-                    (new Marklane_Pro_Meta_Persister())->persist($post_id, $extra_data);
-                }
-            );
-            $admin_page = new Marklane_Pro_Admin_Page($importer, new Marklane_Pro_Batch_Importer($importer));
-            $admin_page->register();
+    $importer = marklane_create_importer(
+        new Marklane_Pro_Meta_Validator(),
+        static function (int $post_id, array $extra_data): void {
+            (new Marklane_Pro_Meta_Persister())->persist($post_id, $extra_data);
         }
     );
+    $admin_page = new Marklane_Pro_Admin_Page($importer, new Marklane_Pro_Batch_Importer($importer));
+    $admin_page->register();
 }
 
 function marklane_pro_render_missing_core_notice(): void
@@ -71,5 +64,6 @@ function marklane_pro_render_missing_core_notice(): void
         '</p></div>';
 }
 
-marklane_pro_register_extensions();
+add_filter('marklane_disable_default_admin_page', '__return_true');
+add_action('plugins_loaded', 'marklane_pro_register_extensions', 20);
 add_action('admin_notices', 'marklane_pro_render_missing_core_notice');

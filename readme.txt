@@ -116,9 +116,8 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 == Changelog ==
 
 = 1.4.3 =
-* Refine the admin import flow and improve package compatibility for WordPress.org review.
-* Accept `text/markdown` style MIME detection for Markdown uploads.
-* Align PHP requirement metadata to 8.1 or later.
+* Add `text/markdown` style MIME detection for Markdown uploads.
+* Change the PHP requirement to 8.1 or later.
 
 = 1.4.2 =
 * Optimize admin assets and distribution packaging.
@@ -129,9 +128,9 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 * Allow selecting Markdown and supporting images together from Media Library.
 
 = 1.4.0 =
-* Allow uploading Markdown files together with supporting images.
-* Support external `featuredImage` URLs.
+* Allow setting a featured image from `featuredImage` frontmatter, including external URLs when FIFU is active.
 * Allow importing Markdown even when YAML frontmatter is invalid.
+* Allow uploading Markdown files together with supporting images.
 * Improve admin result display and import stability.
 
 = 1.3.1 =
