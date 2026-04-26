@@ -1,7 +1,7 @@
 {
     "pluginName": "Marklane Pro",
     "projectName": "Marklane Pro",
-    "description": "Add batch import and custom field import features to Marklane.",
+    "description": "Add batch import and custom field support to Marklane's Markdown publishing workflow.",
     "pluginUri": "https://happas.jp/marklane/",
     "bootstrapFile": "marklane-pro.php",
     "slug": "marklane-pro",

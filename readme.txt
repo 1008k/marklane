@@ -8,23 +8,23 @@ Stable tag: 1.4.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Upload Markdown files to WordPress and import them as posts with or without YAML frontmatter.
+Publish structured Markdown drafts to WordPress without opening the post editor.
 
 == Description ==
 
-Marklane is a Markdown Upload Importer plugin for editors who want to write locally in Markdown but publish through WordPress.
+Marklane is a WordPress admin importer for editors who want to write locally in Markdown and publish without opening the post editor for every article.
 
-It lets you upload a single `.md` file, import it from the WordPress admin, and map YAML frontmatter into post fields and taxonomies. When frontmatter is omitted, it can derive a draft title and slug from the first H1 and filename.
+It lets you upload a single `.md` file, import it from the WordPress admin, and map YAML frontmatter into post fields, taxonomy terms, featured images, dates, status, and language links. When frontmatter is omitted, it can derive a draft title and slug from the first H1 and filename.
 If you enable `Ignore invalid frontmatter`, the plugin ignores only the invalid frontmatter keys and keeps the valid ones. If the YAML block itself is broken, it falls back to the filename and first H1 while keeping the selected post status and date options.
 
 Plugin page: https://happas.jp/marklane/
 
 Features:
 
-* Upload Markdown files into WordPress and import them as posts
+* Publish prepared Markdown drafts without opening the post editor
+* Apply post settings from YAML frontmatter
 * Re-import and update existing posts instead of creating duplicates
 * Preview the result before saving with Dry Run
-* Apply categories, tags, excerpt, status, date, and other post settings from YAML frontmatter
 * Link multilingual posts with Polylang
 * Resolve relative Markdown image paths and `featuredImage` against Media Library attachments
 * Reuse Markdown files already stored in the Media Library

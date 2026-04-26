@@ -1,7 +1,7 @@
 {
     "pluginName": "Marklane",
     "projectName": "Marklane",
-    "description": "Markdown Upload Importer for WordPress posts using YAML frontmatter.",
+    "description": "Publish structured Markdown drafts to WordPress without opening the post editor.",
     "pluginUri": "https://happas.jp/marklane/",
     "bootstrapFile": "marklane.php",
     "slug": "marklane",

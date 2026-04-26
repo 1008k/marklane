@@ -3,8 +3,8 @@ version: 1
 project:
   name: Marklane
   category: wordpress-plugin
-  summary: Import Markdown files into WordPress posts from the admin screen.
-  goal: Safely create or update posts from Markdown and YAML frontmatter.
+  summary: Publish structured Markdown drafts to WordPress without opening the post editor.
+  goal: Safely create or update posts from Markdown, YAML frontmatter, and related media.
   target_users_and_scope: Site operators and editors using a single-site WordPress admin workflow.
 
 status:

@@ -12,9 +12,9 @@
 
 </div>
 
-Writing articles in Markdown is a joy, but manually transferring content and configuring images in WordPress can be a chore. Skip the tedious work and focus on writing.
+Writing articles in Markdown is a joy, but opening the WordPress post editor just to copy content, set taxonomy terms, configure images, and publish can be a chore. Marklane turns a prepared Markdown file into a structured WordPress post without that manual editing pass.
 
-Marklane is a Markdown Upload Importer for WordPress. It lets you upload Markdown files directly to WordPress and uses YAML frontmatter to create or update posts automatically. If frontmatter is omitted, it can still create a draft post using the filename and the first H1 heading.
+Marklane is an admin importer for publishing structured Markdown drafts to WordPress. With YAML frontmatter, it can create or update posts with title, slug, post type, status, date, taxonomy terms, featured image, and language links already set. If frontmatter is omitted, it can still create a draft post using the filename and the first H1 heading.
 
 Official site: <https://happas.jp/marklane/>
 
@@ -22,7 +22,8 @@ Official site: <https://happas.jp/marklane/>
 
 ## Key Features
 
-- **Direct Markdown-to-Post**: Instantly convert uploaded Markdown files into WordPress posts for any existing post type.
+- **Editor-Free Publishing**: Publish prepared Markdown drafts without opening the WordPress post editor.
+- **Frontmatter-Controlled Posts**: Set title, slug, status, date, taxonomy terms, featured image, and language links from YAML frontmatter.
 - **Smart Updates**: Identifies existing posts using the `slug` (+ language) key, allowing for seamless content updates via repeated re-imports.
 - **Dry Run Preview**: Preview how categories, tags, and images will be resolved. Use this to verify exactly what will happen before committing to the final save.
 - **Realistic Image Resolution**: Automatically searches for relative images in the Media Library. It intelligently considers optimized variants such as `avif` or `webp`.
@@ -41,7 +42,7 @@ Official site: <https://happas.jp/marklane/>
 1.  **Draft Your Content**: Create a Markdown file with YAML frontmatter, or write plain Markdown and let the plugin derive defaults from the filename and first H1.
 2.  **Upload**: Navigate to `Tools > Marklane` and upload your Markdown file (or select one from the Media Library).
 3.  **Dry Run**: Run `Dry Run` to review the transformation results, warnings, and image resolution status.
-4.  **Save**: If everything looks correct, run `Import` to create or update the post.
+4.  **Publish or Update**: If everything looks correct, run `Import` to create or update the post with those settings applied.
 
 If you enable `Ignore invalid frontmatter`, the plugin ignores only the invalid frontmatter keys and keeps the valid ones. If the YAML block itself is broken, it falls back to the filename and first H1 while keeping the selected post status and date options.
 

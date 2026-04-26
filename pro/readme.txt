@@ -8,11 +8,11 @@ Stable tag: 1.4.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Add batch import and custom field import features to Marklane.
+Add batch import and custom field support to Marklane's Markdown publishing workflow.
 
 == Description ==
 
-Marklane Pro is an add-on plugin for Marklane.
+Marklane Pro is an add-on plugin for Marklane's editor-free Markdown publishing workflow.
 
 It keeps the same `Tools > Marklane` workflow as the free plugin and adds Pro-only extensions, including batch import on that existing screen.
 
