@@ -3,7 +3,7 @@
  * Plugin Name: Marklane
  * Plugin URI: https://happas.jp/marklane/
  * Description: Markdown Upload Importer for WordPress posts using YAML frontmatter.
- * Version: 1.4.3
+ * Version: 1.4.4
  * Requires at least: 5.6
  * Tested up to: 6.9
  * Requires PHP: 8.1

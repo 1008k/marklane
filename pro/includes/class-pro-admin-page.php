@@ -173,7 +173,7 @@ final class Marklane_Pro_Admin_Page
                                         type="file"
                                         id="marklane_markdown_file"
                                         name="marklane_markdown_file[]"
-                                        accept=".md,text/markdown,text/plain,image/*,.avif,.webp,.svg"
+                                        accept=".md,text/markdown,text/plain,.jpg,.jpeg,.png,.gif,.webp,.avif"
                                         multiple
                                         style="position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;"
                                     >

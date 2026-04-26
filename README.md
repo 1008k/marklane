@@ -82,7 +82,7 @@ This repository keeps the free plugin as the shared core and places the Pro add-
 | :--- | :---: | :--- | :--- |
 | `title` | ✅ | Post title | Maps to `post_title` |
 | `slug` | ✅ | Post slug | Used as the primary key for updates. |
-| `postType` | | Post type | Defaults to `post`. |
+| `postType` | | Post type | Defaults to `post`. Public registered post types are allowed by default, except attachments. |
 | `status` | | Post status | `draft` or `publish` (Default: `draft`) |
 | `category` | | Categories | Array format. Created if missing. |
 | `tags` | | Tags | Array format. Created if missing. |

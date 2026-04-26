@@ -30,7 +30,7 @@ dependencies:
 
 defaults:
   execution_surface: wordpress-admin-importer
-  whitelist_source: code-default-with-filter-overrides
+  whitelist_source: public-post-types-and-code-default-with-filter-overrides
   command_source: CONTRIBUTING.md
   packaging_model: free-core-plus-pro-addon
   single_site_only: true

@@ -85,7 +85,24 @@ final class AdminUploadHelperTest extends TestCase
             )
         );
 
-        $this->assertSame(3, $count);
+        $this->assertSame(1, $count);
+    }
+
+    public function testCacheUploadedFilesSkipsDisallowedExtensions(): void
+    {
+        $markdownPath = $this->createSourceFile('sample.md', "# Title\n");
+        $phpPath = $this->createSourceFile('shell.php', '<?php echo "no";');
+
+        $this->helper->cache_uploaded_files(
+            array(
+                $this->buildUpload('sample.md', $markdownPath, 'text/markdown'),
+                $this->buildUpload('shell.php', $phpPath, 'application/x-httpd-php'),
+            )
+        );
+
+        $cachedUploads = $this->helper->get_cached_uploads();
+
+        $this->assertSame(array('sample.md'), array_column($cachedUploads, 'name'));
     }
 
     public function testStageSupportingAssetsSkipsExistingMediaLibraryAttachments(): void

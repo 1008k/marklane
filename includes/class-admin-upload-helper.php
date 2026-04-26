@@ -85,7 +85,7 @@ final class Marklane_Admin_Upload_Helper
     {
         $files_to_cache = array();
         foreach ($uploaded_files as $uploaded_file) {
-            if ($this->has_uploaded_file($uploaded_file)) {
+            if ($this->has_uploaded_file($uploaded_file) && $this->is_allowed_upload_file($uploaded_file)) {
                 $files_to_cache[] = $uploaded_file;
             }
         }
@@ -213,7 +213,7 @@ final class Marklane_Admin_Upload_Helper
                 is_array($upload)
                 && !empty($upload['name'])
                 && is_string($upload['name'])
-                && !$this->is_markdown_filename($upload['name'])
+                && $this->is_supporting_asset_filename($upload['name'])
             ) {
                 ++$count;
             }
@@ -278,7 +278,7 @@ final class Marklane_Admin_Upload_Helper
             $asset_file,
             array(
                 'test_form' => false,
-                'test_type' => false,
+                'mimes' => $this->get_allowed_supporting_asset_mimes(),
             )
         );
 
@@ -318,8 +318,60 @@ final class Marklane_Admin_Upload_Helper
     {
         return in_array(
             strtolower((string) pathinfo($filename, PATHINFO_EXTENSION)),
-            array('jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'svg'),
+            array('jpg', 'jpeg', 'png', 'gif', 'webp', 'avif'),
             true
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $uploaded_file
+     */
+    private function is_allowed_upload_file(array $uploaded_file): bool
+    {
+        $name = isset($uploaded_file['name']) ? (string) $uploaded_file['name'] : '';
+        $tmp_name = isset($uploaded_file['tmp_name']) ? (string) $uploaded_file['tmp_name'] : '';
+        if ($name === '' || $tmp_name === '' || !is_readable($tmp_name)) {
+            return false;
+        }
+
+        if (!$this->is_markdown_filename($name) && !$this->is_supporting_asset_filename($name)) {
+            return false;
+        }
+
+        if (!function_exists('wp_check_filetype_and_ext')) {
+            return true;
+        }
+
+        $filetype = wp_check_filetype_and_ext($tmp_name, $name, $this->get_allowed_upload_mimes());
+        if (!is_array($filetype)) {
+            return false;
+        }
+
+        return !empty($filetype['ext']) && !empty($filetype['type']);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function get_allowed_upload_mimes(): array
+    {
+        return array_merge(
+            array('md' => 'text/plain|text/markdown|text/x-markdown'),
+            $this->get_allowed_supporting_asset_mimes()
+        );
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function get_allowed_supporting_asset_mimes(): array
+    {
+        return array(
+            'jpg|jpeg|jpe' => 'image/jpeg',
+            'png' => 'image/png',
+            'gif' => 'image/gif',
+            'webp' => 'image/webp',
+            'avif' => 'image/avif',
         );
     }
 }

@@ -4,7 +4,7 @@ Tags: markdown, import, importer, yaml, frontmatter
 Requires at least: 5.6
 Tested up to: 6.9
 Requires PHP: 8.1
-Stable tag: 1.4.3
+Stable tag: 1.4.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -77,6 +77,8 @@ You can set values such as:
 * `lang`
 * `translations`
 
+`postType` defaults to `post`. Public registered post types are allowed by default, except attachments. Site-specific overrides can be applied with the `marklane_whitelist` filter.
+
 = Can it update an existing post? =
 
 Yes.
@@ -114,6 +116,10 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 2. Dry Run preview showing the planned action, taxonomy mapping, image resolution, and execution log.
 
 == Changelog ==
+
+= 1.4.4 =
+* Strengthen supporting image upload validation.
+* Allow imports into public post types by default.
 
 = 1.4.3 =
 * Add `text/markdown` style MIME detection for Markdown uploads.

@@ -95,7 +95,7 @@
                         id: attachment.id,
                         name: attachment.filename || attachment.title || '',
                     }))
-                    .filter((attachment) => attachment.name && /\.(md|jpe?g|png|gif|webp|avif|svg)$/i.test(attachment.name));
+                    .filter((attachment) => attachment.name && /\.(md|jpe?g|png|gif|webp|avif)$/i.test(attachment.name));
 
                 if (attachments.length === 0) {
                     window.alert(i18n.invalidFileAlert);

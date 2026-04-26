@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.4.4-pro]
+- 補助画像アップロードの検証を強化
+- public投稿タイプへのインポートを既定で許可
+
 ## [1.4.3-pro]
 - 同じ`Tools > Marklane`画面をPro機能つきのインポート画面へ差し替え
 - Dry Run / 実行結果でcustom fieldsのプレビューを表示

@@ -3,7 +3,7 @@
  * Plugin Name: Marklane Pro
  * Plugin URI: https://happas.jp/marklane/
  * Description: Add batch import and custom field import features to Marklane.
- * Version: 1.4.3
+ * Version: 1.4.4
  * Requires at least: 5.6
  * Requires PHP: 8.1
  * Author: Kodo

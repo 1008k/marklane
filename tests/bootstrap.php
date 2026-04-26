@@ -220,6 +220,29 @@ if (!function_exists('post_type_exists')) {
     }
 }
 
+if (!function_exists('get_post_types')) {
+    function get_post_types(array $args = array(), string $output = 'names'): array
+    {
+        $post_types = $GLOBALS['Marklane_test_registered_post_types'] ?? array(
+            'post' => (object) array('public' => true, 'show_ui' => true),
+            'page' => (object) array('public' => true, 'show_ui' => true),
+        );
+
+        $filtered = array();
+        foreach ($post_types as $name => $object) {
+            foreach ($args as $property => $expected) {
+                if (!is_object($object) || !property_exists($object, $property) || $object->{$property} !== $expected) {
+                    continue 2;
+                }
+            }
+
+            $filtered[(string) $name] = $output === 'objects' ? $object : (string) $name;
+        }
+
+        return $filtered;
+    }
+}
+
 if (!function_exists('is_object_in_taxonomy')) {
     function is_object_in_taxonomy(string $post_type, string $taxonomy): bool
     {
@@ -723,6 +746,7 @@ require_once dirname(__DIR__) . '/includes/class-media-resolver.php';
 require_once dirname(__DIR__) . '/includes/class-post-mapper.php';
 require_once dirname(__DIR__) . '/includes/class-validator.php';
 require_once dirname(__DIR__) . '/includes/class-importer.php';
+require_once dirname(__DIR__) . '/includes/functions-whitelist.php';
 require_once dirname(__DIR__) . '/pro/includes/class-pro-meta-validator.php';
 require_once dirname(__DIR__) . '/pro/includes/class-pro-meta-persister.php';
 require_once dirname(__DIR__) . '/pro/includes/class-pro-batch-importer.php';
