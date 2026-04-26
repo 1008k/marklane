@@ -150,6 +150,10 @@ function copy_directory(string $source, string $destination, string $root_relati
 
 function should_skip_distribution_path(string $relative_path, array $skip_prefixes = array()): bool
 {
+    if (str_starts_with(basename($relative_path), '.')) {
+        return true;
+    }
+
     if (str_starts_with($relative_path, 'vendor/bin/')) {
         return true;
     }
