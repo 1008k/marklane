@@ -229,7 +229,7 @@ final class Marklane_Admin_Result_Renderer
                             <tr>
                                 <td><?php echo esc_html((string) ($entry['source_name'] ?? '')); ?></td>
                                 <td><?php echo esc_html($row_type === 'success' ? __('Success', 'marklane') : __('Error', 'marklane')); ?></td>
-                                <td><?php echo esc_html((string) ($entry['action'] ?? '')); ?></td>
+                                <td><?php echo esc_html($this->format_action_label((string) ($entry['action'] ?? ''))); ?></td>
                                 <td><?php echo esc_html((string) ($entry['slug'] ?? '')); ?></td>
                                 <td><?php echo esc_html((string) ($entry['post_type'] ?? '')); ?></td>
                                 <td><?php echo esc_html((string) ($entry['attachment_id'] ?? 0)); ?></td>
@@ -247,6 +247,31 @@ final class Marklane_Admin_Result_Renderer
             </div>
         </details>
         <?php
+    }
+
+    private function format_action_label(string $action): string
+    {
+        if ($action === 'create') {
+            return __('Create', 'marklane');
+        }
+
+        if ($action === 'update') {
+            return __('Update', 'marklane');
+        }
+
+        if ($action === 'no_change') {
+            return __('No changes', 'marklane');
+        }
+
+        if ($action === 'update_blocked') {
+            return __('Update blocked', 'marklane');
+        }
+
+        if ($action === 'error') {
+            return __('Error', 'marklane');
+        }
+
+        return $action;
     }
 
     /**

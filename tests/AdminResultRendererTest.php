@@ -99,8 +99,8 @@ final class AdminResultRendererTest extends TestCase
         $html = $this->renderer->render_results_markup(
             array(
                 'success' => false,
-                'processed_count' => 2,
-                'success_count' => 1,
+                'processed_count' => 3,
+                'success_count' => 2,
                 'error_count' => 1,
                 'warning_count' => 0,
                 'results' => array(
@@ -111,6 +111,14 @@ final class AdminResultRendererTest extends TestCase
                         'slug' => 'first',
                         'post_type' => 'post',
                         'attachment_id' => 501,
+                    ),
+                    array(
+                        'success' => true,
+                        'source_name' => 'unchanged.md',
+                        'action' => 'no_change',
+                        'slug' => 'unchanged',
+                        'post_type' => 'post',
+                        'attachment_id' => 0,
                     ),
                     array(
                         'success' => false,
@@ -125,8 +133,12 @@ final class AdminResultRendererTest extends TestCase
         );
 
         self::assertStringContainsString('Batch results', $html);
-        self::assertStringContainsString('Batch processed 2 items. Success: 1, Errors: 1, Warnings: 0.', $html);
+        self::assertStringContainsString('Batch processed 3 items. Success: 2, Errors: 1, Warnings: 0.', $html);
         self::assertStringContainsString('first.md', $html);
+        self::assertStringContainsString('Create', $html);
+        self::assertStringContainsString('unchanged.md', $html);
+        self::assertStringContainsString('No changes', $html);
+        self::assertStringNotContainsString('no_change', $html);
         self::assertStringContainsString('second.md', $html);
     }
 
