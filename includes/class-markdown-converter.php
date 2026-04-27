@@ -86,7 +86,7 @@ final class Marklane_Markdown_Converter
         }
 
         $pattern = (string) apply_filters(
-            'marklane_cjk_strong_emphasis_boundary_pattern',
+            'marklane_markdown_compatibility_strong_boundary_pattern',
             '/(?<!\*)\*\*((?=\S)(?:(?!\*\*)[^\n])*?[」』）\]】〉》。、，！？!?.,:;"\'’”])\*\*(?=[\p{L}\p{N}])/u',
             $markdown
         );

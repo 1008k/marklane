@@ -7,7 +7,7 @@ final class MarkdownConverterTest extends TestCase
     protected function tearDown(): void
     {
         remove_all_filters('marklane_enable_markdown_compatibility_preprocessing');
-        remove_all_filters('marklane_cjk_strong_emphasis_boundary_pattern');
+        remove_all_filters('marklane_markdown_compatibility_strong_boundary_pattern');
     }
 
     public function test_it_converts_japanese_strong_text_followed_by_japanese_text(): void
@@ -65,7 +65,7 @@ final class MarkdownConverterTest extends TestCase
     {
         add_filter('marklane_enable_markdown_compatibility_preprocessing', static fn (): bool => true);
         add_filter(
-            'marklane_cjk_strong_emphasis_boundary_pattern',
+            'marklane_markdown_compatibility_strong_boundary_pattern',
             static fn (): string => '/(?<!\*)\*\*((?=\S)(?:(?!\*\*)[^\n])*?）)\*\*(?=[\p{L}\p{N}])/u'
         );
         $converter = new Marklane_Markdown_Converter();
@@ -80,7 +80,7 @@ final class MarkdownConverterTest extends TestCase
     public function test_invalid_custom_cjk_strong_emphasis_pattern_is_ignored(): void
     {
         add_filter('marklane_enable_markdown_compatibility_preprocessing', static fn (): bool => true);
-        add_filter('marklane_cjk_strong_emphasis_boundary_pattern', static fn (): string => '/[/');
+        add_filter('marklane_markdown_compatibility_strong_boundary_pattern', static fn (): string => '/[/');
         $converter = new Marklane_Markdown_Converter();
 
         $result = $converter->convert('など、**「新規」**場面では');

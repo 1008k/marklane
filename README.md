@@ -137,12 +137,12 @@ Marklane keeps `league/commonmark` as the Markdown converter and uses strict Com
 add_filter('marklane_enable_markdown_compatibility_preprocessing', '__return_true');
 ```
 
-Advanced sites can replace the matching pattern with `marklane_cjk_strong_emphasis_boundary_pattern`. For example, this narrows the compatibility behavior to Japanese quoted text followed by a letter or number:
+Advanced sites can replace the matching pattern with `marklane_markdown_compatibility_strong_boundary_pattern`. For example, this narrows the compatibility behavior to Japanese quoted text followed by a letter or number:
 
 ```php
 add_filter('marklane_enable_markdown_compatibility_preprocessing', '__return_true');
 add_filter(
-    'marklane_cjk_strong_emphasis_boundary_pattern',
+    'marklane_markdown_compatibility_strong_boundary_pattern',
     static function (): string {
         return '/(?<!\*)\*\*((?=\S)(?:(?!\*\*)[^\n])*?[」』])\*\*(?=[\p{L}\p{N}])/u';
     }

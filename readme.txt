@@ -110,7 +110,7 @@ Yes. Marklane keeps `league/commonmark` as the Markdown converter and uses stric
 
 `add_filter('marklane_enable_markdown_compatibility_preprocessing', '__return_true');`
 
-Advanced sites can replace the matching pattern with the `marklane_cjk_strong_emphasis_boundary_pattern` filter. For example, use a custom pattern for Japanese quoted text followed by a letter or number.
+Advanced sites can replace the matching pattern with the `marklane_markdown_compatibility_strong_boundary_pattern` filter. For example, use a custom pattern for Japanese quoted text followed by a letter or number.
 
 = Does it work with Polylang? =
 

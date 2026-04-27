@@ -124,6 +124,26 @@ A: 現在のバージョンでは標準投稿項目とタクソノミーに特�
 **Q: 下書き状態のまま、内容だけを繰り返し更新することは可能ですか？**  
 A: はい、YAML frontmatterの `status` を `draft` に設定したまま、`slug` をキーにして内容のみを繰り返しインポートして更新いただけます。
 
+**Q: 日本語文中の `**「強調」**続き` のような記法を強調表示できますか？**
+
+A: Marklaneは既定では `league/commonmark` による標準的なCommonMark挙動を使います。必要な場合は、テーマの `functions.php` などでMarkdown互換前処理を有効化できます。
+
+```php
+add_filter('marklane_enable_markdown_compatibility_preprocessing', '__return_true');
+```
+
+対象パターンを調整したい場合は、`marklane_markdown_compatibility_strong_boundary_pattern` フィルターで正規表現を差し替えられます。たとえば、日本語のカギ括弧だけに絞る場合は次のように指定します。
+
+```php
+add_filter('marklane_enable_markdown_compatibility_preprocessing', '__return_true');
+add_filter(
+    'marklane_markdown_compatibility_strong_boundary_pattern',
+    static function (): string {
+        return '/(?<!\*)\*\*((?=\S)(?:(?!\*\*)[^\n])*?[」』])\*\*(?=[\p{L}\p{N}])/u';
+    }
+);
+```
+
 ---
 
 ## 運用上のご注意
