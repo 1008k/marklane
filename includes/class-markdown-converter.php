@@ -9,6 +9,8 @@ use League\CommonMark\GithubFlavoredMarkdownConverter;
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- This file builds exception and warning strings for server-side handling, not direct output.
 final class Marklane_Markdown_Converter
 {
+    private const STRONG_BOUNDARY_COMMENT = '<!--marklane-strong-boundary-->';
+
     /**
      * @return array{html: string, warnings: array<int, string>}
      */
@@ -26,12 +28,71 @@ final class Marklane_Markdown_Converter
         );
 
         $warnings = $this->detect_local_asset_references($markdown);
-        $html = (string) $converter->convert($markdown);
+        $html = (string) $converter->convert($this->normalize_strong_boundaries($markdown));
+        $html = str_replace(self::STRONG_BOUNDARY_COMMENT, '', $html);
 
         return array(
             'html' => wp_kses_post($html),
             'warnings' => $warnings,
         );
+    }
+
+    private function normalize_strong_boundaries(string $markdown): string
+    {
+        $lines = preg_split('/(\n)/', $markdown, -1, PREG_SPLIT_DELIM_CAPTURE);
+        if (!is_array($lines)) {
+            return $markdown;
+        }
+
+        $normalized = '';
+        $fence_marker = '';
+        $at_line_start = true;
+
+        foreach ($lines as $part) {
+            if ($part === "\n") {
+                $normalized .= $part;
+                $at_line_start = true;
+                continue;
+            }
+
+            if ($at_line_start && preg_match('/^\s*(`{3,}|~{3,})/', $part, $matches) === 1) {
+                $marker = (string) $matches[1];
+                if ($fence_marker === '') {
+                    $fence_marker = $marker[0];
+                } elseif ($marker[0] === $fence_marker) {
+                    $fence_marker = '';
+                }
+            }
+
+            $normalized .= $fence_marker === ''
+                ? $this->normalize_inline_strong_boundaries($part)
+                : $part;
+            $at_line_start = false;
+        }
+
+        return $normalized;
+    }
+
+    private function normalize_inline_strong_boundaries(string $markdown): string
+    {
+        $parts = preg_split('/(`+[^`\n]*`+)/u', $markdown, -1, PREG_SPLIT_DELIM_CAPTURE);
+        if (!is_array($parts)) {
+            return $markdown;
+        }
+
+        foreach ($parts as $index => $part) {
+            if ($part === '' || $part[0] === '`') {
+                continue;
+            }
+
+            $parts[$index] = (string) preg_replace(
+                '/(?<!\*)\*\*((?=\S)(?:(?!\*\*)[^\n])*?[」』）\]】〉》。、，！？!?.,:;"\'’”])\*\*(?=[\p{L}\p{N}])/u',
+                self::STRONG_BOUNDARY_COMMENT . '**$1**' . self::STRONG_BOUNDARY_COMMENT,
+                $part
+            );
+        }
+
+        return implode('', $parts);
     }
 
     /**
