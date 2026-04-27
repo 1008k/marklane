@@ -104,6 +104,14 @@ The `featuredImage` frontmatter field follows the same rule and sets the post th
 
 For more predictable results, use fully unique filenames and, if possible, disable WordPress's year/month based upload folders before uploading the Markdown file and related images.
 
+= Can I enable Japanese strong-emphasis compatibility behavior? =
+
+Yes. Marklane keeps `league/commonmark` as the Markdown converter and uses strict CommonMark behavior by default. If your Japanese writing workflow needs text such as `**「text」**続き` to render as strong text, enable the CJK compatibility pass:
+
+`add_filter('marklane_enable_markdown_compatibility_preprocessing', '__return_true');`
+
+Advanced sites can replace the matching pattern with the `marklane_cjk_strong_emphasis_boundary_pattern` filter. For example, use a custom pattern for Japanese quoted text followed by a letter or number.
+
 = Does it work with Polylang? =
 
 Yes.

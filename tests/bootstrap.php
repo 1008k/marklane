@@ -717,6 +717,24 @@ if (!function_exists('add_action')) {
     }
 }
 
+if (!function_exists('add_filter')) {
+    function add_filter(string $hook, callable $callback, int $priority = 10, int $accepted_args = 1): void
+    {
+        $GLOBALS['Marklane_test_filters'][$hook][] = array($callback, $priority, $accepted_args);
+        usort(
+            $GLOBALS['Marklane_test_filters'][$hook],
+            static fn (array $left, array $right): int => $left[1] <=> $right[1]
+        );
+    }
+}
+
+if (!function_exists('remove_all_filters')) {
+    function remove_all_filters(string $hook): void
+    {
+        unset($GLOBALS['Marklane_test_filters'][$hook]);
+    }
+}
+
 if (!function_exists('do_action')) {
     function do_action(string $hook, ...$args): void
     {
@@ -730,6 +748,11 @@ if (!function_exists('do_action')) {
 if (!function_exists('apply_filters')) {
     function apply_filters(string $hook, $value, ...$args)
     {
+        foreach ($GLOBALS['Marklane_test_filters'][$hook] ?? array() as $entry) {
+            [$callback, , $accepted_args] = $entry;
+            $value = call_user_func_array($callback, array_slice(array_merge(array($value), $args), 0, $accepted_args));
+        }
+
         return $value;
     }
 }

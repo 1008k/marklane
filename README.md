@@ -129,6 +129,26 @@ To ensure the most reliable operation, we recommend the following:
 *   **Media Library Settings**: We strongly recommend **disabling** the "Organize my uploads into month- and year-based folders" option in WordPress **Settings > Media**. This ensures that your Markdown file and images are placed in the same directory, which is required for correct relative path resolution.
 *   **No Folder Preservation on Upload**: Dragging Markdown and supporting images together is supported for convenience, but uploaded images are stored as flat Media Library files. Nested folder paths such as `images/foo.jpg` are not recreated automatically.
 
+### Markdown Compatibility Filters
+
+Marklane keeps `league/commonmark` as the Markdown converter and uses strict CommonMark behavior by default. If your Japanese writing workflow needs text such as `**「text」**続き` to render as `<strong>`, enable the CJK strong-emphasis compatibility pass:
+
+```php
+add_filter('marklane_enable_markdown_compatibility_preprocessing', '__return_true');
+```
+
+Advanced sites can replace the matching pattern with `marklane_cjk_strong_emphasis_boundary_pattern`. For example, this narrows the compatibility behavior to Japanese quoted text followed by a letter or number:
+
+```php
+add_filter('marklane_enable_markdown_compatibility_preprocessing', '__return_true');
+add_filter(
+    'marklane_cjk_strong_emphasis_boundary_pattern',
+    static function (): string {
+        return '/(?<!\*)\*\*((?=\S)(?:(?!\*\*)[^\n])*?[」』])\*\*(?=[\p{L}\p{N}])/u';
+    }
+);
+```
+
 ---
 
 ## Requirements
