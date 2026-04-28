@@ -8,27 +8,26 @@ Stable tag: 1.4.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Publish structured Markdown drafts to WordPress without opening the post editor.
+Marklane - Fast Publishing from Markdown.
 
 == Description ==
 
-Marklane is a WordPress admin importer for editors who want to write locally in Markdown and publish without opening the post editor for every article.
+Marklane is built for fast publishing from Markdown. It helps editors turn local Markdown drafts into WordPress posts without copying content into the post editor by hand.
 
-It lets you upload a single `.md` file, import it from the WordPress admin, and map YAML frontmatter into post fields, taxonomy terms, featured images, dates, status, and language links. When frontmatter is omitted, it can derive a draft title and slug from the first H1 and filename.
+Write locally in Markdown, add YAML frontmatter for post settings, then import the file from `Tools > Marklane`. Marklane can create a new post or update an existing one by slug, apply categories, tags, custom taxonomies, dates, featured images, post status, and Polylang language links in one import. When frontmatter is omitted, it can derive a draft title and slug from the first H1 and filename.
 If you enable `Ignore invalid frontmatter`, the plugin ignores only the invalid frontmatter keys and keeps the valid ones. If the YAML block itself is broken, it falls back to the filename and first H1 while keeping the selected post status and date options.
 
 Plugin page: https://happas.jp/marklane/
 
 Features:
 
-* Publish prepared Markdown drafts without opening the post editor
-* Apply post settings from YAML frontmatter
-* Re-import and update existing posts instead of creating duplicates
-* Preview the result before saving with Dry Run
-* Link multilingual posts with Polylang
-* Resolve relative Markdown image paths and `featuredImage` against Media Library attachments
-* Reuse Markdown files already stored in the Media Library
-* Parse Markdown with `league/commonmark` using a CommonMark + GFM based converter
+* Fast Markdown publishing: import prepared Markdown files from the WordPress admin
+* YAML-controlled post settings: set title, slug, status, date, taxonomy terms, featured image, and language links
+* Safe re-imports: update existing posts by slug instead of creating duplicates
+* Dry Run preview: review the planned create/update action, taxonomy mapping, image resolution, warnings, and errors before saving
+* Media Library image resolution: resolve relative Markdown image paths and `featuredImage` against existing attachments
+* Polylang support: connect translated posts from `lang` and `translations` frontmatter
+* CommonMark + GFM conversion: parse Markdown with `league/commonmark`
 
 For the most predictable image resolution behavior, it is recommended to disable WordPress's year/month based upload folders and to use fully unique filenames for Markdown files and image assets.
 
@@ -78,6 +77,7 @@ You can set values such as:
 * `translations`
 
 `postType` defaults to `post`. Public registered post types are allowed by default, except attachments. Site-specific overrides can be applied with the `marklane_whitelist` filter.
+If `title` is omitted, Marklane uses the first H1 and then the filename. If `slug` is omitted, Marklane derives it from the filename.
 
 = Can it update an existing post? =
 
@@ -120,8 +120,7 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 
 == Screenshots ==
 
-1. Import screen with Markdown upload, Dry Run, and existing post update options.
-2. Dry Run preview showing the planned action, taxonomy mapping, image resolution, and execution log.
+1. Import screen with Markdown upload, related image selection, post status options, Dry Run, and import controls.
 
 == Changelog ==
 

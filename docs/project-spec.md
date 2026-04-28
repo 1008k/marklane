@@ -86,11 +86,11 @@
 - frontmatter が存在しない場合でも Markdown 本文だけで取り込みできる
 - 管理画面で救済オプションを有効にした場合、YAML frontmatter の構文エラー時は frontmatter を無視し、Markdown 本文だけで新規 `draft` を作成できる
 
-### 8.2 必須項目
+### 8.2 自動補完項目
 - `title`
 - `slug`
 
-これらは frontmatter を使う場合の必須項目とする。frontmatter が存在しない場合、`title` は最初の H1、見つからなければファイル名から補完し、`slug` はファイル名から補完する。
+これらは frontmatter で指定できるが、未指定の場合は補完する。`title` は最初の H1、見つからなければファイル名から補完し、`slug` はファイル名から補完する。補完後に `title` または `slug` が空になる場合はエラーとする。
 
 ### 8.3 任意項目
 - `excerpt`
@@ -107,8 +107,8 @@
 `lang` と `translations` は多言語連携時のみ使う任意項目であり、通常の単言語インポートでは不要とする。
 
 ### 8.4 項目の意味と制約
-- `title`: 投稿タイトル。文字列必須
-- `slug`: 投稿スラッグ。更新判定にも使用する。WordPress 保存前に sanitize し、空になった場合はエラー。frontmatter がない場合はファイル名から補完する
+- `title`: 投稿タイトル。未指定時は最初の H1、見つからなければファイル名から補完する
+- `slug`: 投稿スラッグ。更新判定にも使用する。未指定時はファイル名から補完する。WordPress 保存前に sanitize し、空になった場合はエラー
 - `category`: 投稿へ付与するカテゴリの配列。各値は既存カテゴリの slug または名前を指定できる。未指定ならカテゴリは変更しない
 - `excerpt`: 投稿抜粋。未指定なら空文字として保存する
 - `postType`: 保存先投稿タイプ。未指定時は `post`
@@ -280,7 +280,7 @@ featuredImage: "./hero.jpg"
 - `.md` ファイルでない
 - UTF-8 として読めない
 - YAML 構文が不正
-- 必須項目が不足
+- 補完後の `title` または `slug` が空
 - `category` が配列または文字列でない
 - `tags` が配列でない
 - `status` が不正
@@ -340,7 +340,7 @@ marklane/
 - `Marklane_Markdown_Converter`: Markdown から HTML への変換
 - `Marklane_Media_Resolver`: 本文画像と `featuredImage` の解決、canonical URL 化、basename / 代替拡張子フォールバック
 - `Marklane_Post_Mapper`: frontmatter と WordPress 投稿データのマッピング、カテゴリ、タグ、タクソノミーの反映
-- `Marklane_Validator`: 必須項目チェック、ホワイトリスト判定、整合性検証
+- `Marklane_Validator`: 補完後の必須値チェック、ホワイトリスト判定、整合性検証
 - `Marklane_Logger`: エラー、警告、成功メッセージの管理
 - Pro拡張は無料版本体へ直接混ぜず、`pro/` 配下の別プラグインとして追加する
 
@@ -353,7 +353,7 @@ marklane/
 
 ## 18. テスト方針
 - `Marklane_Frontmatter_Parser` では frontmatter 抽出、UTF-8 検証、YAML エラーを単体テストする
-- `Marklane_Validator` では必須項目、ホワイトリスト、taxonomy 競合ルール、status 制約、`meta` 非対応を単体テストする
+- `Marklane_Validator` では補完後の必須値、ホワイトリスト、taxonomy 競合ルール、status 制約、`meta` 非対応を単体テストする
 - `Marklane_Post_Mapper` では frontmatter から WordPress 保存データへの変換を単体テストする
 - `Marklane_Media_Resolver` では相対画像、`featuredImage`、canonical URL、basename フォールバック、代替拡張子フォールバックを単体寄りの統合テストで検証する
 - `Marklane_Importer` では `slug + post_type` および `slug + post_type + lang` による新規作成、更新、重複検出、Dry Run、Polylang 連携を統合テストする

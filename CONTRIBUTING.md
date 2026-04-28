@@ -39,6 +39,14 @@
 - `CHANGELOG.md` は配布物の動作に関わる利用者向け変更だけを 1 行で簡潔に記録し、理由や実装詳細は commit や PR に寄せる
 - Pro 専用機能の公開変更は `CHANGELOG-pro.md` に記録する
 
+## WordPress.org Release
+- GitHubリポジトリのシークレットに `SVN_USERNAME` と `SVN_PASSWORD` を登録する
+- `plugin-meta.json` の `version`、`marklane.php` の `Version:`、`readme.txt` の `Stable tag:` を同じ値にする
+- `composer check-meta` と `composer build-dist` でメタデータ同期と配布物を確認する
+- `1.4.5` のようなセマンティックバージョンタグをpushすると、`.github/workflows/deploy-wordpress-org.yml` が無料版の `dist/marklane` をWordPress.org SVNへデプロイする
+- Proコードは無料版配布物に含めない。workflowは `dist/marklane/pro` が存在しないことを検証する
+- WordPress.org用のアイコンとスクリーンショットは `.wordpress-org/` で管理し、deploy workflowがSVNの `assets/` へ同期する
+
 ## References
 - 参照順と優先順位: `docs/policy-index.yaml`
 - 実装ルール: `docs/rules-coding.md`

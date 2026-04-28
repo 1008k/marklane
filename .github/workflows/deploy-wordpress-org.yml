@@ -1,0 +1,94 @@
+name: Deploy to WordPress.org
+
+on:
+  push:
+    tags:
+      - '*.*.*'
+
+concurrency:
+  group: deploy-wordpress-org-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.1"
+          extensions: mbstring, dom, json, libxml, tokenizer, xml, xmlwriter, zip
+          tools: composer:v2
+
+      - name: Install production dependencies
+        run: composer install --no-dev --prefer-dist --no-progress --no-interaction
+
+      - name: Validate release metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          VERSION="${GITHUB_REF_NAME}"
+
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Expected a semantic version tag such as 1.4.5, got: $VERSION" >&2
+            exit 1
+          fi
+
+          composer check-meta
+
+          PLUGIN_VERSION="$(sed -n 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*//p' marklane.php | head -n1 | tr -d '\r')"
+          STABLE_TAG="$(sed -n 's/^Stable tag:[[:space:]]*//Ip' readme.txt | head -n1 | tr -d '\r')"
+          META_VERSION="$(php -r 'echo json_decode(file_get_contents("plugin-meta.json"), true)["version"];')"
+
+          if [[ "$PLUGIN_VERSION" != "$VERSION" ]]; then
+            echo "Plugin Version ($PLUGIN_VERSION) does not match tag version ($VERSION)." >&2
+            exit 1
+          fi
+
+          if [[ "$STABLE_TAG" != "$VERSION" ]]; then
+            echo "Stable tag ($STABLE_TAG) does not match tag version ($VERSION)." >&2
+            exit 1
+          fi
+
+          if [[ "$META_VERSION" != "$VERSION" ]]; then
+            echo "plugin-meta.json version ($META_VERSION) does not match tag version ($VERSION)." >&2
+            exit 1
+          fi
+
+          echo "WPORG_VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Build distributable
+        run: php tools/build-dist.php --variant=free
+
+      - name: Verify distributable
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f dist/marklane/marklane.php
+          test -f dist/marklane/readme.txt
+          test -d dist/marklane/includes
+          test -d dist/marklane/vendor
+          test ! -e dist/marklane/pro
+          test -f .wordpress-org/icon-128x128.png
+          test -f .wordpress-org/icon-256x256.png
+          test -f .wordpress-org/screenshot-1.png
+
+      - name: Deploy to WordPress.org
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        env:
+          SLUG: marklane
+          VERSION: ${{ env.WPORG_VERSION }}
+          BUILD_DIR: dist/marklane
+          ASSETS_DIR: .wordpress-org
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}

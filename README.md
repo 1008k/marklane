@@ -12,9 +12,11 @@
 
 </div>
 
+**Fast Publishing from Markdown.**
+
 Writing articles in Markdown is a joy, but opening the WordPress post editor just to copy content, set taxonomy terms, configure images, and publish can be a chore. Marklane turns a prepared Markdown file into a structured WordPress post without that manual editing pass.
 
-Marklane is an admin importer for publishing structured Markdown drafts to WordPress. With YAML frontmatter, it can create or update posts with title, slug, post type, status, date, taxonomy terms, featured image, and language links already set. If frontmatter is omitted, it can still create a draft post using the filename and the first H1 heading.
+Write locally in Markdown, add YAML frontmatter for post settings, then import the file from `Tools > Marklane`. Marklane can create a new post or update an existing one by slug, apply categories, tags, custom taxonomies, dates, featured images, post status, and Polylang language links in one import. If frontmatter is omitted, it can still create a draft post using the filename and the first H1 heading.
 
 Official site: <https://happas.jp/marklane/>
 
@@ -22,12 +24,12 @@ Official site: <https://happas.jp/marklane/>
 
 ## Key Features
 
-- **Editor-Free Publishing**: Publish prepared Markdown drafts without opening the WordPress post editor.
-- **Frontmatter-Controlled Posts**: Set title, slug, status, date, taxonomy terms, featured image, and language links from YAML frontmatter.
-- **Smart Updates**: Identifies existing posts using the `slug` (+ language) key, allowing for seamless content updates via repeated re-imports.
-- **Dry Run Preview**: Preview how categories, tags, and images will be resolved. Use this to verify exactly what will happen before committing to the final save.
-- **Realistic Image Resolution**: Automatically searches for relative images in the Media Library. It intelligently considers optimized variants such as `avif` or `webp`.
-- **Polylang Support**: Built-in support for multilingual sites. Use `lang` and `translations` in frontmatter to link translated posts.
+- **Fast Markdown Publishing**: Import prepared Markdown files from the WordPress admin.
+- **YAML-Controlled Post Settings**: Set title, slug, status, date, taxonomy terms, featured image, and language links from frontmatter.
+- **Safe Re-Imports**: Update existing posts by slug instead of creating duplicates.
+- **Dry Run Preview**: Review the planned create/update action, taxonomy mapping, image resolution, warnings, and errors before saving.
+- **Media Library Image Resolution**: Resolve relative Markdown image paths and `featuredImage` against existing attachments.
+- **Polylang Support**: Connect translated posts from `lang` and `translations` frontmatter.
 
 ---
 
@@ -79,10 +81,10 @@ This repository keeps the free plugin as the shared core and places the Pro add-
 
 ## Frontmatter Specifications
 
-| Key | Required | Description | Notes |
+| Key | Required / Default | Description | Notes |
 | :--- | :---: | :--- | :--- |
-| `title` | ✅ | Post title | Maps to `post_title` |
-| `slug` | ✅ | Post slug | Used as the primary key for updates. |
+| `title` | Auto | Post title | Maps to `post_title`. If omitted, Marklane uses the first H1, then the filename. |
+| `slug` | Auto | Post slug | Used as the primary key for updates. If omitted, Marklane derives it from the filename. |
 | `postType` | | Post type | Defaults to `post`. Public registered post types are allowed by default, except attachments. |
 | `status` | | Post status | `draft` or `publish` (Default: `draft`) |
 | `category` | | Categories | Array format. Created if missing. |
