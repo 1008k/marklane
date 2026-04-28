@@ -166,7 +166,7 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 * Improve Plugin Check compatibility for WordPress.org submission.
 
 = 1.0.0 =
-* First WordPress.org release with Markdown import, Dry Run, and Polylang support.
+* Add Markdown import, Dry Run, and Polylang support.
 
 = 0.1.6 =
 * Improve relative image and `featuredImage` resolution.
