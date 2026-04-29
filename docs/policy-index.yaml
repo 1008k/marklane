@@ -8,6 +8,7 @@ sources:
   contributing: CONTRIBUTING.md
   changelog: CHANGELOG.md
   changelog_pro: CHANGELOG-pro.md
+  feature_ideas: docs/feature-ideas.md
   coding_rules: docs/rules-coding.md
   writing_rules: docs/rules-writing.md
   project_spec: docs/project-spec.md
@@ -76,6 +77,7 @@ policy:
   optional_templates:
     - CHANGELOG.md
     - CHANGELOG-pro.md
+    - docs/feature-ideas.md
 
   checks:
     file_case: kebab-case
