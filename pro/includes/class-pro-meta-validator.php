@@ -14,6 +14,27 @@ class Marklane_Pro_Meta_Validator extends Marklane_Frontmatter_Validator
      */
     public function validate(array $frontmatter, array $whitelist, Marklane_Logger $logger): array
     {
+        $extra_data = array();
+
+        $meta = $this->validate_meta($frontmatter);
+        if ($meta !== array()) {
+            $extra_data['meta'] = $meta;
+        }
+
+        $taxonomies = $this->validate_taxonomies($frontmatter, $whitelist, $logger);
+        if ($taxonomies !== array()) {
+            $extra_data['taxonomies'] = $taxonomies;
+        }
+
+        return $extra_data;
+    }
+
+    /**
+     * @param array<string, mixed> $frontmatter
+     * @return array<string, string|int|float|bool|array<int, string>>
+     */
+    private function validate_meta(array $frontmatter): array
+    {
         if (!array_key_exists('meta', $frontmatter)) {
             return array();
         }
@@ -34,6 +55,74 @@ class Marklane_Pro_Meta_Validator extends Marklane_Frontmatter_Validator
         }
 
         return $normalized;
+    }
+
+    /**
+     * @param array<string, mixed> $frontmatter
+     * @param array<string, mixed> $whitelist
+     * @return array<string, array<int, string>>
+     */
+    private function validate_taxonomies(array $frontmatter, array $whitelist, Marklane_Logger $logger): array
+    {
+        if (!array_key_exists('taxonomies', $frontmatter)) {
+            return array();
+        }
+
+        if (!is_array($frontmatter['taxonomies'])) {
+            throw new Marklane_Frontmatter_Exception(__('`taxonomies` must be an associative array.', 'marklane-pro'), array('taxonomies'));
+        }
+
+        $taxonomies = array();
+        foreach ($frontmatter['taxonomies'] as $taxonomy => $terms) {
+            $taxonomy_key = sanitize_key((string) $taxonomy);
+            if ($taxonomy_key === '') {
+                throw new Marklane_Frontmatter_Exception(__('`taxonomies` contains an invalid key.', 'marklane-pro'), array('taxonomies'));
+            }
+
+            if ($taxonomy_key === 'category') {
+                throw new Marklane_Frontmatter_Exception(__('Use `category` instead of `taxonomies.category`.', 'marklane-pro'), array('category'));
+            }
+
+            if ($taxonomy_key === 'post_tag') {
+                throw new Marklane_Frontmatter_Exception(__('Use `tags` instead of `taxonomies.post_tag`.', 'marklane-pro'), array('tags'));
+            }
+
+            if (!in_array($taxonomy_key, $whitelist['taxonomies'] ?? array(), true)) {
+                $logger->warning(sprintf(__('Skipping unauthorized taxonomy `%s`.', 'marklane-pro'), $taxonomy_key));
+                continue;
+            }
+
+            if (!is_array($terms)) {
+                throw new Marklane_Frontmatter_Exception(
+                    sprintf(__('`taxonomies.%s` must be an array.', 'marklane-pro'), sanitize_key($taxonomy_key)),
+                    array('taxonomies.' . $taxonomy_key)
+                );
+            }
+
+            $normalized_terms = array();
+            foreach ($terms as $term) {
+                if (!is_string($term)) {
+                    throw new Marklane_Frontmatter_Exception(
+                        sprintf(__('Each item in `taxonomies.%s` must be a string.', 'marklane-pro'), sanitize_key($taxonomy_key)),
+                        array('taxonomies.' . $taxonomy_key)
+                    );
+                }
+
+                $normalized_term = trim(wp_strip_all_tags($term));
+                if ($normalized_term === '') {
+                    throw new Marklane_Frontmatter_Exception(
+                        sprintf(__('`taxonomies.%s` contains an empty value.', 'marklane-pro'), sanitize_key($taxonomy_key)),
+                        array('taxonomies.' . $taxonomy_key)
+                    );
+                }
+
+                $normalized_terms[] = $normalized_term;
+            }
+
+            $taxonomies[$taxonomy_key] = array_values(array_unique($normalized_terms));
+        }
+
+        return $taxonomies;
     }
 
     /**

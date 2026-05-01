@@ -101,7 +101,6 @@
 - `date`
 - `lang`
 - `translations`
-- `taxonomies`
 - `featuredImage`
 
 `lang` と `translations` は多言語連携時のみ使う任意項目であり、通常の単言語インポートでは不要とする。
@@ -114,11 +113,11 @@
 - `postType`: 保存先投稿タイプ。未指定時は `post`
 - `tags`: 投稿タグ。文字列配列のみ許可し、各値は tag slug または名前を指定できる
 - `status`: `draft` または `publish` のみ許可。未指定時は `draft`
-- frontmatter がない場合の既定値は `postType=post`, `status=draft`, `excerpt=''`, `category=[]`, `tags=[]`, `taxonomies=[]` とする
+- frontmatter がない場合の既定値は `postType=post`, `status=draft`, `excerpt=''`, `category=[]`, `tags=[]` とする
 - `date`: 任意の投稿日。妥当な日時として解釈できる場合は `post_date` / `post_date_gmt` として保存する。`2026-03-27T18:45:00` や `2026-03-27T18:45:00+09:00` のような ISO 8601 形式を受け付ける
 - `lang`: Polylang の言語 slug。指定時は Polylang が有効で、対象投稿タイプを管理している必要がある
 - `translations`: `language => slug` の連想配列。Polylang の翻訳候補を frontmatter だけで表現する。現在の `lang` を含める場合は `slug` と一致している必要がある
-- `taxonomies`: `category` と `post_tag` を除く既存タクソノミーへ割り当てる連想配列。各値は文字列配列のみ許可し、実行時は slug 一致を優先し、見つからない場合のみ名前の完全一致を試す
+- `taxonomies`: 無料版では未対応とし、指定されていた場合は Pro 機能としてエラーにする
 - `featuredImage`: アイキャッチとして設定する画像参照。Markdown attachment からの相対パス、または絶対 URL を受け付ける。相対パスは Media Library に登録済みの画像 attachment を解決できない場合エラー。絶対 URL は Media Library の既存 attachment URL と一致すれば通常のアイキャッチとして設定し、FIFU が有効な場合のみ外部 URL のまま設定できる。画像最適化プラグインで同じ basename の `avif` / `webp` などへ変換されている場合は、その代替拡張子も解決対象に含める
 
 `translations` の値は、各言語版の既存 WordPress 投稿を探すための `slug` として扱う。
@@ -171,33 +170,30 @@ featuredImage: "./hero.jpg"
 ---
 ```
 
-## 9. カテゴリとタクソノミーの運用ルール
+## 9. カテゴリとタグの運用ルール
 - カテゴリ指定は `category` に一本化する
 - タグ指定は `tags` に一本化する
 - ターム解決は、まず slug 一致を試し、見つからない場合のみ名前の完全一致を試す
 - `category` と `post_tag` は、指定タームが存在しない場合に限り slug と name に同じ値を使って新規作成できる
-- `category` と `post_tag` 以外のカスタムタクソノミーは、指定タームが存在しない場合はエラーとし、保存処理を中止する
+- `taxonomies` によるカスタムタクソノミー割り当ては無料版では受け付けない
 
-## 10. カスタム投稿タイプ・タクソノミー対応
+## 10. カスタム投稿タイプ対応
 
 ### 10.1 基本方針
-- 本プラグインは、既に存在する投稿タイプとタクソノミーへのインポートを基本とする
+- 本プラグインは、既に存在する投稿タイプへのインポートを基本とする
 - ただし `category` と `post_tag` のターム作成だけは例外として許可する
 - 保存対象は WordPress に登録済みの public post type を既定で許可し、必要に応じてホワイトリストフィルターで制御する
 
 ### 10.2 ホワイトリスト
 - 許可する投稿タイプは WordPress に登録済みの public post type を既定値とし、`attachment` はインポート先から除外する
-- 許可するタクソノミーはコード上の設定配列で管理する
+- 無料版で扱うタクソノミーは `category` と `post_tag` に限定する
 - MVP では管理画面からホワイトリストを編集しない
 - 実装ではフィルターフックを用意し、環境ごとの上書きを可能にする
 
 ### 10.3 保存ルール
 - `postType` がホワイトリスト外、または WordPress 上に存在しない場合はエラー
-- `meta` はサポート対象外とし、指定されていた場合はエラー
-- `taxonomies` の未許可キーは保存せず、警告ログへ記録する
-- `taxonomies` の値が配列でない場合はエラー
+- `meta` と `taxonomies` は無料版のサポート対象外とし、指定されていた場合は Pro 機能としてエラーにする
 - `category` または `post_tag` のタームが存在しない場合は、Dry Run では作成予定として表示し、本実行では新規作成してから割り当てる
-- その他の `taxonomies` のタームが存在しない場合はエラー
 
 ## 11. Markdown パーサー仕様
 - Markdown パーサーは `league/commonmark` を使用する
@@ -392,7 +388,7 @@ marklane/
 - Markdown が HTML として正常表示される
 - frontmatter の `title`, `slug`, `excerpt`, `status`, `tags` が反映される
 - `category` に指定した値が WordPress の `category` taxonomy へ反映される
-- 既存 `postType`, `taxonomy` に値を保存できる
+- 既存 `postType` に値を保存できる
 - 元 `.md` の attachment ID と source hash が投稿に紐付く
 - Dry Run で内容確認できる
 - エラー時に原因が分かる

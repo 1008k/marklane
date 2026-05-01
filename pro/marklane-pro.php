@@ -53,6 +53,45 @@ function marklane_pro_register_extensions(): void
     $admin_page->register();
 }
 
+/**
+ * @param array<string, mixed> $whitelist
+ * @return array<string, mixed>
+ */
+function marklane_pro_extend_whitelist(array $whitelist): array
+{
+    $taxonomies = isset($whitelist['taxonomies']) && is_array($whitelist['taxonomies'])
+        ? $whitelist['taxonomies']
+        : array();
+
+    if (function_exists('get_taxonomies')) {
+        $registered_taxonomies = get_taxonomies(
+            array(
+                'public' => true,
+            ),
+            'objects'
+        );
+
+        if (is_array($registered_taxonomies)) {
+            foreach ($registered_taxonomies as $taxonomy => $taxonomy_object) {
+                $taxonomy = sanitize_key((string) $taxonomy);
+                if ($taxonomy === '' || in_array($taxonomy, array('category', 'post_tag'), true)) {
+                    continue;
+                }
+
+                if (is_object($taxonomy_object) && isset($taxonomy_object->show_ui) && $taxonomy_object->show_ui === false) {
+                    continue;
+                }
+
+                $taxonomies[] = $taxonomy;
+            }
+        }
+    }
+
+    $whitelist['taxonomies'] = array_values(array_unique($taxonomies));
+
+    return $whitelist;
+}
+
 function marklane_pro_render_missing_core_notice(): void
 {
     if (marklane_pro_is_core_available()) {
@@ -65,5 +104,6 @@ function marklane_pro_render_missing_core_notice(): void
 }
 
 add_filter('marklane_disable_default_admin_page', '__return_true');
+add_filter('marklane_whitelist', 'marklane_pro_extend_whitelist');
 add_action('plugins_loaded', 'marklane_pro_register_extensions', 20);
 add_action('admin_notices', 'marklane_pro_render_missing_core_notice');

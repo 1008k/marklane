@@ -845,8 +845,10 @@ final class ImporterTest extends ImporterTestCase
         self::assertTrue($result['success']);
         self::assertSame(
             array(
-                'subtitle' => 'Short summary',
-                'related_codes' => array('A-1', 'B-2'),
+                'meta' => array(
+                    'subtitle' => 'Short summary',
+                    'related_codes' => array('A-1', 'B-2'),
+                ),
             ),
             $result['preview']['extra_data']
         );
@@ -983,8 +985,10 @@ final class ImporterTest extends ImporterTestCase
         self::assertTrue($result['success']);
         self::assertSame(
             array(
-                'subtitle' => 'Short summary',
-                'related_codes' => array('A-1', 'B-2'),
+                'meta' => array(
+                    'subtitle' => 'Short summary',
+                    'related_codes' => array('A-1', 'B-2'),
+                ),
             ),
             $result['preview']['extra_data'] ?? array()
         );
@@ -1028,7 +1032,9 @@ final class ImporterTest extends ImporterTestCase
         self::assertTrue($dry_run_result['success']);
         self::assertSame(
             array(
-                'lang' => 'ja',
+                'meta' => array(
+                    'lang' => 'ja',
+                ),
             ),
             $dry_run_result['preview']['extra_data']
         );

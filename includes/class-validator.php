@@ -68,7 +68,6 @@ final class Marklane_Validator
         $normalized['tags_defined'] = array_key_exists('tags', $frontmatter);
         $normalized['featuredImage'] = $this->validate_featured_image($frontmatter);
         $normalized['extra_data'] = $this->frontmatter_validator->validate($frontmatter, $whitelist, $logger);
-        $normalized['taxonomies'] = $this->validate_taxonomies($frontmatter, $whitelist, $logger);
 
         return $normalized;
     }
@@ -277,84 +276,6 @@ final class Marklane_Validator
         }
 
         return $translations;
-    }
-
-    /**
-     * @param array<string, mixed> $frontmatter
-     * @param array<string, mixed> $whitelist
-     * @return array<string, array<int, string>>
-     */
-    private function validate_taxonomies(array $frontmatter, array $whitelist, Marklane_Logger $logger): array
-    {
-        if (!array_key_exists('taxonomies', $frontmatter)) {
-            return array();
-        }
-
-        if (!is_array($frontmatter['taxonomies'])) {
-            throw new Marklane_Frontmatter_Exception(__('`taxonomies` must be an associative array.', 'marklane'), array('taxonomies'));
-        }
-
-        $taxonomies = array();
-        foreach ($frontmatter['taxonomies'] as $taxonomy => $terms) {
-            $taxonomy_key = sanitize_key((string) $taxonomy);
-            if ($taxonomy_key === '') {
-                throw new Marklane_Frontmatter_Exception(__('`taxonomies` contains an invalid key.', 'marklane'), array('taxonomies'));
-            }
-
-            if ($taxonomy_key === 'category') {
-                throw new Marklane_Frontmatter_Exception(__('Use `category` instead of `taxonomies.category`.', 'marklane'), array('category'));
-            }
-
-            if ($taxonomy_key === 'post_tag') {
-                throw new Marklane_Frontmatter_Exception(__('Use `tags` instead of `taxonomies.post_tag`.', 'marklane'), array('tags'));
-            }
-
-            if (!in_array($taxonomy_key, $whitelist['taxonomies'], true)) {
-                /* translators: %s: unauthorized taxonomy slug. */
-                $logger->warning(
-                    /* translators: %s: unauthorized taxonomy slug. */
-                    sprintf(__('Skipping unauthorized taxonomy `%s`.', 'marklane'), $taxonomy_key)
-                );
-                continue;
-            }
-
-            if (!is_array($terms)) {
-                /* translators: %s: taxonomy slug. */
-                throw new Marklane_Frontmatter_Exception(
-                    /* translators: %s: taxonomy slug. */
-                    sprintf(__('`taxonomies.%s` must be an array.', 'marklane'), sanitize_key($taxonomy_key)),
-                    array('taxonomies.' . $taxonomy_key)
-                );
-            }
-
-            $normalized_terms = array();
-            foreach ($terms as $term) {
-                if (!is_string($term)) {
-                    /* translators: %s: taxonomy slug. */
-                    throw new Marklane_Frontmatter_Exception(
-                        /* translators: %s: taxonomy slug. */
-                        sprintf(__('Each item in `taxonomies.%s` must be a string.', 'marklane'), sanitize_key($taxonomy_key)),
-                        array('taxonomies.' . $taxonomy_key)
-                    );
-                }
-
-                $term_reference = $this->normalize_term_reference($term);
-                if ($term_reference === '') {
-                    /* translators: %s: taxonomy slug. */
-                    throw new Marklane_Frontmatter_Exception(
-                        /* translators: %s: taxonomy slug. */
-                        sprintf(__('`taxonomies.%s` contains an empty value.', 'marklane'), sanitize_key($taxonomy_key)),
-                        array('taxonomies.' . $taxonomy_key)
-                    );
-                }
-
-                $normalized_terms[] = $term_reference;
-            }
-
-            $taxonomies[$taxonomy_key] = array_values(array_unique($normalized_terms));
-        }
-
-        return $taxonomies;
     }
 
     private function normalize_term_reference(string $value): string

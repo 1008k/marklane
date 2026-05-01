@@ -105,6 +105,31 @@ final class AdminUploadHelperTest extends TestCase
         $this->assertSame(array('sample.md'), array_column($cachedUploads, 'name'));
     }
 
+    public function testClearCachedUploadsRemovesEmptyPendingDirectories(): void
+    {
+        $markdownPath = $this->createSourceFile('sample.md', "# Title\n");
+
+        $this->helper->cache_uploaded_files(
+            array(
+                $this->buildUpload('sample.md', $markdownPath, 'text/markdown'),
+            )
+        );
+
+        $cachedUploads = $this->helper->get_cached_uploads();
+        $this->assertCount(1, $cachedUploads);
+
+        $cacheDirectory = dirname((string) $cachedUploads[0]['path']);
+        $cacheRoot = $this->uploadBaseDir . '/marklane-pending';
+
+        $this->assertDirectoryExists($cacheDirectory);
+        $this->assertDirectoryExists($cacheRoot);
+
+        $this->helper->clear_cached_uploads();
+
+        $this->assertDirectoryDoesNotExist($cacheDirectory);
+        $this->assertDirectoryDoesNotExist($cacheRoot);
+    }
+
     public function testStageSupportingAssetsSkipsExistingMediaLibraryAttachments(): void
     {
         $imagePath = $this->createSourceFile('hero.jpg', 'image-bytes');

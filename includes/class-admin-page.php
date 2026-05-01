@@ -146,114 +146,122 @@ final class Marklane_Admin_Page
                 </div>
             <?php endif; ?>
 
-            <form method="post" enctype="multipart/form-data" id="marklane-import-form">
-                <?php wp_nonce_field('marklane_import_markdown', 'marklane_nonce'); ?>
-                <table class="form-table" role="presentation">
-                    <tbody>
-                        <tr>
-                            <th scope="row">
-                                <span class="marklane-label-with-help">
-                                    <label for="marklane_markdown_file"><?php echo esc_html__('Markdown and images', 'marklane'); ?></label>
-                                    <?php
-                                    $markdown_images_help_tip = $this->render_help_tip(
-                                        __('Drag and drop one Markdown file together with related images. Supporting images are uploaded to Media Library as flat files, so folder paths such as images/foo.jpg are not preserved.', 'marklane')
-                                    );
-                                    echo $markdown_images_help_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
-                                    ?>
-                                </span>
-                            </th>
-                            <td>
-                                <div id="marklane-dropzone" style="border:2px dashed #8c8f94; border-radius:8px; padding:24px; text-align:center; background:#fff; max-width:640px;">
-                                    <p style="margin:0 0 8px; font-weight:600;"><?php echo esc_html__('Drag and drop one Markdown file and any related images here', 'marklane'); ?></p>
-                                    <p id="marklane-dropzone-filename" data-default-message="<?php echo esc_attr($dropzone_message); ?>" style="margin:0 0 12px; color:#50575e;"><?php echo esc_html($dropzone_message); ?></p>
-                                    <button type="button" class="button" id="marklane-select-file"><?php echo esc_html__('Open Media Library', 'marklane'); ?></button>
-                                    <input type="hidden" id="marklane_attachment_ids" name="marklane_attachment_ids" value="<?php echo esc_attr(implode(',', array_map('strval', $selected_attachment_ids))); ?>">
-                                    <input type="hidden" id="marklane_execution_mode" name="marklane_execution_mode" value="import">
-                                    <input
-                                        type="file"
-                                        id="marklane_markdown_file"
-                                        name="marklane_markdown_file[]"
-                                        accept=".md,text/markdown,text/plain,.jpg,.jpeg,.png,.gif,.webp,.avif"
-                                        style="position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;"
-                                    >
-                                </div>
-                                <p class="description" style="max-width:640px;">
-                                    <?php if (!empty($selected_attachment_names)) : ?>
-                                        <?php echo esc_html__('Using the Markdown file selected from the Media Library. To switch files, click the button again or drag and drop a new file.', 'marklane'); ?>
-                                    <?php elseif ($cached_filename !== '') : ?>
-                                        <?php echo esc_html__('You can reuse these files after a dry run. To switch files, drag and drop new files or choose another file.', 'marklane'); ?>
-                                    <?php else : ?>
-                                        <?php echo esc_html__('Select an existing Markdown file from the Media Library or drag and drop one Markdown file with related images.', 'marklane'); ?>
-                                    <?php endif; ?>
-                                </p>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th scope="row"><label for="marklane_status_mode"><?php echo esc_html__('Post status', 'marklane'); ?></label></th>
-                            <td>
-                                <select id="marklane_status_mode" name="marklane_status_mode">
-                                    <option value="frontmatter" <?php selected($status_mode, 'frontmatter'); ?>><?php echo esc_html__('Use value from frontmatter', 'marklane'); ?></option>
-                                    <option value="draft" <?php selected($status_mode, 'draft'); ?>>draft</option>
-                                    <option value="publish" <?php selected($status_mode, 'publish'); ?>>publish</option>
-                                </select>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th scope="row"><label for="marklane_date_mode"><?php echo esc_html__('Post date', 'marklane'); ?></label></th>
-                            <td>
-                                <select id="marklane_date_mode" name="marklane_date_mode">
-                                    <option value="frontmatter" <?php selected($date_mode, 'frontmatter'); ?>><?php echo esc_html__('Use value from frontmatter', 'marklane'); ?></option>
-                                    <option value="current" <?php selected($date_mode, 'current'); ?>><?php echo esc_html__('Use current time', 'marklane'); ?></option>
-                                    <option value="keep_existing" <?php selected($date_mode, 'keep_existing'); ?>><?php echo esc_html__('Keep existing date on update', 'marklane'); ?></option>
-                                </select>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th scope="row"><?php echo esc_html__('Overwrite existing post', 'marklane'); ?></th>
-                            <td>
-                                <label class="marklane-label-with-help">
-                                    <input type="checkbox" name="marklane_allow_update" value="1" <?php checked($allow_update); ?>>
-                                    <span><?php echo esc_html__('Enable overwrite', 'marklane'); ?></span>
-                                    <?php
-                                    $allow_update_help_tip = $this->render_help_tip(
-                                        __('If a post with the same slug is found, update that post instead of stopping with an error.', 'marklane')
-                                    );
-                                    echo $allow_update_help_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
-                                    ?>
-                                </label>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th scope="row"><?php echo esc_html__('Ignore invalid frontmatter', 'marklane'); ?></th>
-                            <td>
-                                <label class="marklane-label-with-help">
-                                    <input type="checkbox" name="marklane_recover_invalid_frontmatter" value="1" <?php checked($recover_invalid_frontmatter); ?>>
-                                    <span><?php echo esc_html__('Ignore invalid frontmatter values', 'marklane'); ?></span>
-                                    <?php
-                                    $recover_frontmatter_help_tip = $this->render_help_tip(
-                                        __('If some frontmatter values are invalid, ignore only those keys and keep the valid ones. If the YAML block itself is invalid, import the Markdown body using the filename and first H1. Post status and date follow the selected import options.', 'marklane')
-                                    );
-                                    echo $recover_frontmatter_help_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
-                                    ?>
-                                </label>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-                <div style="display:flex; align-items:center; gap:12px;">
-                    <?php submit_button(__('Dry Run', 'marklane'), 'secondary', 'marklane_submit_dry_run', false); ?>
-                    <?php submit_button(__('Import', 'marklane'), 'primary', 'marklane_submit_import', false); ?>
-                    <span id="marklane-submit-spinner" class="spinner" aria-hidden="true"></span>
-                    <span id="marklane-submit-status" style="color:#50575e;"></span>
-                </div>
-            </form>
+            <div class="marklane-admin-layout">
+                <div class="marklane-admin-main">
+                    <form method="post" enctype="multipart/form-data" id="marklane-import-form">
+                        <?php wp_nonce_field('marklane_import_markdown', 'marklane_nonce'); ?>
+                        <table class="form-table" role="presentation">
+                            <tbody>
+                                <tr>
+                                    <th scope="row">
+                                        <span class="marklane-label-with-help">
+                                            <label for="marklane_markdown_file"><?php echo esc_html__('Markdown and images', 'marklane'); ?></label>
+                                            <?php
+                                            $markdown_images_help_tip = $this->render_help_tip(
+                                                __('Drag and drop one Markdown file together with related images. Supporting images are uploaded to Media Library as flat files, so folder paths such as images/foo.jpg are not preserved.', 'marklane')
+                                            );
+                                            echo $markdown_images_help_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
+                                            ?>
+                                        </span>
+                                    </th>
+                                    <td>
+                                        <div id="marklane-dropzone" style="border:2px dashed #8c8f94; border-radius:8px; padding:24px; text-align:center; background:#fff; max-width:640px;">
+                                            <p style="margin:0 0 8px; font-weight:600;"><?php echo esc_html__('Drag and drop one Markdown file and any related images here', 'marklane'); ?></p>
+                                            <p id="marklane-dropzone-filename" data-default-message="<?php echo esc_attr($dropzone_message); ?>" style="margin:0 0 12px; color:#50575e;"><?php echo esc_html($dropzone_message); ?></p>
+                                            <button type="button" class="button" id="marklane-select-file"><?php echo esc_html__('Open Media Library', 'marklane'); ?></button>
+                                            <input type="hidden" id="marklane_attachment_ids" name="marklane_attachment_ids" value="<?php echo esc_attr(implode(',', array_map('strval', $selected_attachment_ids))); ?>">
+                                            <input type="hidden" id="marklane_execution_mode" name="marklane_execution_mode" value="import">
+                                            <input
+                                                type="file"
+                                                id="marklane_markdown_file"
+                                                name="marklane_markdown_file[]"
+                                                accept=".md,text/markdown,text/plain,.jpg,.jpeg,.png,.gif,.webp,.avif"
+                                                style="position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;"
+                                            >
+                                        </div>
+                                        <p class="description" style="max-width:640px;">
+                                            <?php if (!empty($selected_attachment_names)) : ?>
+                                                <?php echo esc_html__('Using the Markdown file selected from the Media Library. To switch files, click the button again or drag and drop a new file.', 'marklane'); ?>
+                                            <?php elseif ($cached_filename !== '') : ?>
+                                                <?php echo esc_html__('You can reuse these files after a dry run. To switch files, drag and drop new files or choose another file.', 'marklane'); ?>
+                                            <?php else : ?>
+                                                <?php echo esc_html__('Select an existing Markdown file from the Media Library or drag and drop one Markdown file with related images.', 'marklane'); ?>
+                                            <?php endif; ?>
+                                        </p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><label for="marklane_status_mode"><?php echo esc_html__('Post status', 'marklane'); ?></label></th>
+                                    <td>
+                                        <select id="marklane_status_mode" name="marklane_status_mode">
+                                            <option value="frontmatter" <?php selected($status_mode, 'frontmatter'); ?>><?php echo esc_html__('Use value from frontmatter', 'marklane'); ?></option>
+                                            <option value="draft" <?php selected($status_mode, 'draft'); ?>>draft</option>
+                                            <option value="publish" <?php selected($status_mode, 'publish'); ?>>publish</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><label for="marklane_date_mode"><?php echo esc_html__('Post date', 'marklane'); ?></label></th>
+                                    <td>
+                                        <select id="marklane_date_mode" name="marklane_date_mode">
+                                            <option value="frontmatter" <?php selected($date_mode, 'frontmatter'); ?>><?php echo esc_html__('Use value from frontmatter', 'marklane'); ?></option>
+                                            <option value="current" <?php selected($date_mode, 'current'); ?>><?php echo esc_html__('Use current time', 'marklane'); ?></option>
+                                            <option value="keep_existing" <?php selected($date_mode, 'keep_existing'); ?>><?php echo esc_html__('Keep existing date on update', 'marklane'); ?></option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><?php echo esc_html__('Overwrite existing post', 'marklane'); ?></th>
+                                    <td>
+                                        <label class="marklane-label-with-help">
+                                            <input type="checkbox" name="marklane_allow_update" value="1" <?php checked($allow_update); ?>>
+                                            <span><?php echo esc_html__('Enable overwrite', 'marklane'); ?></span>
+                                            <?php
+                                            $allow_update_help_tip = $this->render_help_tip(
+                                                __('If a post with the same slug is found, update that post instead of stopping with an error.', 'marklane')
+                                            );
+                                            echo $allow_update_help_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
+                                            ?>
+                                        </label>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><?php echo esc_html__('Ignore invalid frontmatter', 'marklane'); ?></th>
+                                    <td>
+                                        <label class="marklane-label-with-help">
+                                            <input type="checkbox" name="marklane_recover_invalid_frontmatter" value="1" <?php checked($recover_invalid_frontmatter); ?>>
+                                            <span><?php echo esc_html__('Ignore invalid frontmatter values', 'marklane'); ?></span>
+                                            <?php
+                                            $recover_frontmatter_help_tip = $this->render_help_tip(
+                                                __('If some frontmatter values are invalid, ignore only those keys and keep the valid ones. If the YAML block itself is invalid, import the Markdown body using the filename and first H1. Post status and date follow the selected import options.', 'marklane')
+                                            );
+                                            echo $recover_frontmatter_help_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
+                                            ?>
+                                        </label>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <?php submit_button(__('Dry Run', 'marklane'), 'secondary', 'marklane_submit_dry_run', false); ?>
+                            <?php submit_button(__('Import', 'marklane'), 'primary', 'marklane_submit_import', false); ?>
+                            <span id="marklane-submit-spinner" class="spinner" aria-hidden="true"></span>
+                            <span id="marklane-submit-status" style="color:#50575e;"></span>
+                        </div>
+                    </form>
 
-            <div id="marklane-results-container" aria-live="polite">
-                <?php
-                if (is_array($result)) {
-                    echo $this->result_renderer->render_results_markup($result); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup is escaped in render_results_markup().
-                }
-                ?>
+                    <div id="marklane-results-container" aria-live="polite">
+                        <?php
+                        if (is_array($result)) {
+                            echo $this->result_renderer->render_results_markup($result); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup is escaped in render_results_markup().
+                        }
+                        ?>
+                    </div>
+                </div>
+
+                <aside class="marklane-admin-sidebar" aria-label="<?php echo esc_attr__('Helpful links', 'marklane'); ?>">
+                    <?php echo $this->render_sidebar_cards(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup is escaped in render_sidebar_cards(). ?>
+                </aside>
             </div>
         </div>
         <?php
@@ -476,6 +484,43 @@ final class Marklane_Admin_Page
             '<button type="button" class="marklane-help-tip" aria-label="%1$s" data-tooltip="%1$s"><span class="dashicons dashicons-editor-help" aria-hidden="true"></span></button>',
             $safe_text
         );
+    }
+
+    private function render_sidebar_cards(): string
+    {
+        $cards = array(
+            array(
+                'title' => __('Official site', 'marklane'),
+                'description' => __('Open the product page for release notes, documentation, and feature overview.', 'marklane'),
+                'url' => 'https://happas.jp/marklane/',
+                'label' => __('Visit happas.jp', 'marklane'),
+            ),
+            array(
+                'title' => __('YAML frontmatter example', 'marklane'),
+                'description' => __('See the frontmatter sample and field notes before importing Markdown files.', 'marklane'),
+                'url' => 'https://happas.jp/en/marklane/#yaml-frontmatter-example',
+                'label' => __('Open sample', 'marklane'),
+            ),
+            array(
+                'title' => __('Enjoying Marklane?', 'marklane'),
+                'description' => __('If the plugin helps your workflow, a short WordPress.org review is appreciated.', 'marklane'),
+                'url' => 'https://wordpress.org/support/plugin/marklane/reviews/?filter=5',
+                'label' => __('Leave a review', 'marklane'),
+            ),
+        );
+
+        $markup = '';
+        foreach ($cards as $card) {
+            $markup .= sprintf(
+                '<section class="marklane-side-card"><h2>%1$s</h2><p>%2$s</p><p><a class="button button-secondary" href="%3$s" target="_blank" rel="noopener noreferrer">%4$s</a></p></section>',
+                esc_html($card['title']),
+                esc_html($card['description']),
+                esc_url($card['url']),
+                esc_html($card['label'])
+            );
+        }
+
+        return $markup;
     }
 
     /**

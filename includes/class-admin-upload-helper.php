@@ -159,10 +159,16 @@ final class Marklane_Admin_Upload_Helper
             }
         }
 
+        $directories_to_cleanup = array();
         foreach ($cached_uploads as $cached_upload) {
             if (is_array($cached_upload) && !empty($cached_upload['path']) && is_string($cached_upload['path']) && file_exists($cached_upload['path'])) {
+                $directories_to_cleanup[] = dirname($cached_upload['path']);
                 wp_delete_file($cached_upload['path']);
             }
+        }
+
+        foreach (array_unique($directories_to_cleanup) as $directory) {
+            $this->remove_empty_cache_directory((string) $directory);
         }
 
         delete_user_meta(get_current_user_id(), 'marklane_cached_uploads');
@@ -373,5 +379,51 @@ final class Marklane_Admin_Upload_Helper
             'webp' => 'image/webp',
             'avif' => 'image/avif',
         );
+    }
+
+    private function remove_empty_cache_directory(string $directory): void
+    {
+        $directory = wp_normalize_path($directory);
+        if ($directory === '' || !is_dir($directory)) {
+            return;
+        }
+
+        $upload_dir = wp_upload_dir();
+        if (empty($upload_dir['basedir']) || !is_string($upload_dir['basedir'])) {
+            return;
+        }
+
+        $cache_root = wp_normalize_path(trailingslashit($upload_dir['basedir']) . 'marklane-pending');
+        if ($cache_root === '' || !is_dir($cache_root)) {
+            return;
+        }
+
+        if ($directory !== $cache_root && strpos($directory . '/', trailingslashit($cache_root)) !== 0) {
+            return;
+        }
+
+        while ($directory !== '' && is_dir($directory)) {
+            $items = scandir($directory);
+            if (!is_array($items)) {
+                return;
+            }
+
+            $items = array_values(array_diff($items, array('.', '..')));
+            if ($items !== array()) {
+                return;
+            }
+
+            rmdir($directory);
+            if ($directory === $cache_root) {
+                return;
+            }
+
+            $parent_directory = wp_normalize_path(dirname($directory));
+            if ($parent_directory === $directory) {
+                return;
+            }
+
+            $directory = $parent_directory;
+        }
     }
 }

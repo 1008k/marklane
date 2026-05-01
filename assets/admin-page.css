@@ -1,3 +1,44 @@
+.marklane-admin-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    margin-top: 16px;
+}
+
+.marklane-admin-main {
+    flex: 1 1 760px;
+    min-width: 0;
+}
+
+.marklane-admin-sidebar {
+    flex: 0 0 300px;
+    display: grid;
+    gap: 16px;
+}
+
+.marklane-side-card {
+    padding: 18px;
+    border: 1px solid #dcdcde;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.marklane-side-card h2 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.marklane-side-card p {
+    margin: 0 0 12px;
+    color: #50575e;
+}
+
+.marklane-side-card p:last-child {
+    margin-bottom: 0;
+}
+
 .marklane-accordion {
     margin-top: 16px;
     border: 1px solid #c3c4c7;
@@ -130,4 +171,15 @@
 .marklane-help-tip:focus-visible::after,
 .marklane-help-tip:focus-visible::before {
     display: block;
+}
+
+@media (max-width: 1080px) {
+    .marklane-admin-layout {
+        flex-direction: column;
+    }
+
+    .marklane-admin-sidebar {
+        width: 100%;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
 }

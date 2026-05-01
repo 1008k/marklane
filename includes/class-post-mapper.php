@@ -94,8 +94,18 @@ final class Marklane_Post_Mapper
             $taxonomy_slugs['category'] = array_values(array_unique($frontmatter['category']));
         }
 
-        if (!empty($frontmatter['taxonomies']) && is_array($frontmatter['taxonomies'])) {
-            foreach ($frontmatter['taxonomies'] as $taxonomy => $terms) {
+        $extra_taxonomies = array();
+        if (
+            !empty($frontmatter['extra_data'])
+            && is_array($frontmatter['extra_data'])
+            && isset($frontmatter['extra_data']['taxonomies'])
+            && is_array($frontmatter['extra_data']['taxonomies'])
+        ) {
+            $extra_taxonomies = $frontmatter['extra_data']['taxonomies'];
+        }
+
+        if ($extra_taxonomies !== array()) {
+            foreach ($extra_taxonomies as $taxonomy => $terms) {
                 $existing = $taxonomy_slugs[$taxonomy] ?? array();
                 $taxonomy_slugs[$taxonomy] = array_values(array_unique(array_merge($existing, $terms)));
             }

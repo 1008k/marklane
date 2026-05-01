@@ -16,7 +16,7 @@
 
 Writing articles in Markdown is a joy, but opening the WordPress post editor just to copy content, set taxonomy terms, configure images, and publish can be a chore. Marklane turns a prepared Markdown file into a structured WordPress post without that manual editing pass.
 
-Write locally in Markdown, add YAML frontmatter for post settings, then import the file from `Tools > Marklane`. Marklane can create a new post or update an existing one by slug, apply categories, tags, custom taxonomies, dates, featured images, post status, and Polylang language links in one import. If frontmatter is omitted, it can still create a draft post using the filename and the first H1 heading.
+Write locally in Markdown, add YAML frontmatter for post settings, then import the file from `Tools > Marklane`. Marklane can create a new post or update an existing one by slug, apply categories, tags, dates, featured images, post status, and Polylang language links in one import. If frontmatter is omitted, it can still create a draft post using the filename and the first H1 heading.
 
 Official site: <https://happas.jp/marklane/>
 
@@ -25,7 +25,7 @@ Official site: <https://happas.jp/marklane/>
 ## Key Features
 
 - **Fast Markdown Publishing**: Import prepared Markdown files from the WordPress admin.
-- **YAML-Controlled Post Settings**: Set title, slug, status, date, taxonomy terms, featured image, and language links from frontmatter.
+- **YAML-Controlled Post Settings**: Set title, slug, status, date, categories, tags, featured image, and language links from frontmatter.
 - **Safe Re-Imports**: Update existing posts by slug instead of creating duplicates.
 - **Dry Run Preview**: Review the planned create/update action, taxonomy mapping, image resolution, warnings, and errors before saving.
 - **Media Library Image Resolution**: Resolve relative Markdown image paths and `featuredImage` against existing attachments.
@@ -60,8 +60,6 @@ status: "publish"                 # Post Status (publish/draft)
 date: "2026-04-06T23:00:00+09:00" # Post Date (ISO 8601 etc)
 category: ["Garden", "Journal"]   # Categories (Created if missing)
 tags: ["Weekend", "Hobby"]        # Tags (Created if missing)
-taxonomies:
-  location: ["Tokyo", "Home"]     # Custom Taxonomies (Taxonomy: [Terms])
 featuredImage: "./hero.jpg"       # Featured Image (Relative path or URL)
 lang: "en"                        # Polylang Language Code
 translations:
@@ -89,7 +87,6 @@ This repository keeps the free plugin as the shared core and places the Pro add-
 | `status` | | Post status | `draft` or `publish` (Default: `draft`) |
 | `category` | | Categories | Array format. Created if missing. |
 | `tags` | | Tags | Array format. Created if missing. |
-| `taxonomies` | | Custom Taxonomies | Mapping format: `Taxonomy: [Terms]`. |
 | `featuredImage` | | Featured Image | Relative path, a Media Library URL, or an external URL when FIFU is active. |
 | `excerpt` | | Excerpt | Maps to `post_excerpt`. |
 | `date` | | Post Date | ISO 8601 etc. Maps to `post_date`. |
@@ -115,8 +112,8 @@ A: This plugin searches for images located in the **same directory as the upload
 **Q: Can I upload `markdown.md` together with an `images/` subfolder and keep paths like `images/foo.jpg`?**  
 A: Not through the drag-and-drop uploader. Supporting images uploaded together are flattened into Media Library files, so folder structures are not preserved. Relative paths work best when the Markdown file and images end up in the same directory, or when the target structure already exists in uploads.
 
-**Q: Does it support custom fields (ACF etc.)?**  
-A: The current release focuses on standard post fields and taxonomies. Custom field support is not available at this time.
+**Q: Does it support custom fields or custom taxonomy mappings?**  
+A: The free plugin focuses on standard post fields, categories, tags, media, and language links. Custom field support and custom taxonomy mappings belong to Marklane Pro.
 
 **Q: Can I repeatedly update a post while keeping it as a draft?**  
 A: Yes. Keep the `status` as `draft` in your YAML frontmatter, and you can re-import and update the content as many times as you like before publishing.

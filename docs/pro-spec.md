@@ -13,6 +13,7 @@
 ## 1. Pro 版の目的
 - 運用者が複数の Markdown 記事をまとめて取り込み、投入作業の手間を減らせるようにする
 - 標準投稿項目に加えて、許可されたカスタムフィールドへ frontmatter から値を保存できるようにする
+- 無料版では扱わないカスタムタクソノミー割り当てを frontmatter から扱えるようにする
 - 無料版の単一ファイル取り込みフローを壊さず、共通コアを保ったまま機能拡張する
 
 ## 2. Pro 版の対象機能
@@ -33,6 +34,13 @@
 - ACF 専用 UI やフィールド定義作成機能は提供しない
 - Pro 版ではまず WordPress 標準の post meta 保存を対象とする
 - Pro 機能は無料版本体へ同梱せず、別プラグインの add-on として提供する
+
+### 2.3 カスタムタクソノミー入力
+- frontmatter から `category` と `post_tag` 以外の既存カスタムタクソノミーへタームを割り当てできる
+- Pro 版では `taxonomies` を `taxonomy => string[]` の連想配列として受け付ける
+- 無料版では `taxonomies` をエラーとし、Pro 版のみがこの入力を受け付ける
+- public かつ `show_ui` が有効な既存タクソノミーを既定の対象候補とする
+- ターム解決は無料版の `category` / `tags` と同じく slug 優先、見つからない場合のみ名前の完全一致を試す
 
 ## 3. 非目的
 - 無料版とは別の独立したインポート実装を持つこと
@@ -90,6 +98,9 @@
 title: "Sample Article"
 slug: "sample-article"
 postType: "post"
+taxonomies:
+  location:
+    - "tokyo"
 meta:
   subtitle: "Short summary"
   reading_time: 5
@@ -104,6 +115,7 @@ meta:
 - 単体インポートの中心ロジックは無料版と共有する
 - Pro 版のバッチ処理は、単体インポートサービスを複数件に対して実行するオーケストレーターとして実装する
 - Pro 版の meta 保存は、frontmatter 検証後から WordPress 保存前までの拡張ポイントとして実装する
+- Pro 版の `taxonomies` も frontmatter 検証拡張として受け付け、共有 mapper へ受け渡す
 - 無料版と Pro 版で判定差異が出ないよう、既存の Dry Run / 本実行サービス層を共通利用する
 
 ## 8. 未決事項

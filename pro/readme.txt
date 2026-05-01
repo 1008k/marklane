@@ -14,11 +14,12 @@ Add batch import and custom field support to Marklane's Markdown publishing work
 
 Marklane Pro is an add-on plugin for Marklane's editor-free Markdown publishing workflow.
 
-It keeps the same `Tools > Marklane` workflow as the free plugin and adds Pro-only extensions, including batch import on that existing screen.
+It keeps the same `Tools > Marklane` workflow as the free plugin and adds Pro-only extensions, including batch import on that existing screen, custom taxonomy mappings, and custom fields.
 
 Features:
 
 * Save custom fields from frontmatter `meta`
+* Map custom taxonomy terms from frontmatter `taxonomies`
 * Run batch imports for multiple Markdown files from the admin UI
 * Reuse the free plugin's Dry Run, import, media resolution, and post update flow
 
@@ -27,6 +28,12 @@ Custom field notes:
 * Use `meta` in frontmatter, for example `meta: { lang: "ja" }`
 * Meta keys are normalized with `sanitize_key()`
 * Supported value types are `string`, `int`, `float`, `bool`, and `string[]`
+
+Custom taxonomy notes:
+
+* Use `taxonomies` for custom taxonomy mappings, for example `taxonomies: { location: ["tokyo"] }`
+* `category` and `tags` stay in the free plugin fields; `taxonomies.category` and `taxonomies.post_tag` are not used
+* Pro enables public custom taxonomies with `show_ui` enabled by default
 
 == Installation ==
 

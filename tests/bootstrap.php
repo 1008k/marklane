@@ -70,6 +70,13 @@ if (!function_exists('__')) {
     }
 }
 
+if (!function_exists('__return_true')) {
+    function __return_true(): bool
+    {
+        return true;
+    }
+}
+
 if (!function_exists('esc_html__')) {
     function esc_html__(string $text, string $domain = ''): string
     {
@@ -230,6 +237,30 @@ if (!function_exists('get_post_types')) {
 
         $filtered = array();
         foreach ($post_types as $name => $object) {
+            foreach ($args as $property => $expected) {
+                if (!is_object($object) || !property_exists($object, $property) || $object->{$property} !== $expected) {
+                    continue 2;
+                }
+            }
+
+            $filtered[(string) $name] = $output === 'objects' ? $object : (string) $name;
+        }
+
+        return $filtered;
+    }
+}
+
+if (!function_exists('get_taxonomies')) {
+    function get_taxonomies(array $args = array(), string $output = 'names'): array
+    {
+        $taxonomies = $GLOBALS['Marklane_test_registered_taxonomies'] ?? array(
+            'category' => (object) array('public' => true, 'show_ui' => true),
+            'post_tag' => (object) array('public' => true, 'show_ui' => true),
+            'plugin_type' => (object) array('public' => true, 'show_ui' => true),
+        );
+
+        $filtered = array();
+        foreach ($taxonomies as $name => $object) {
             foreach ($args as $property => $expected) {
                 if (!is_object($object) || !property_exists($object, $property) || $object->{$property} !== $expected) {
                     continue 2;
@@ -754,6 +785,20 @@ if (!function_exists('apply_filters')) {
         }
 
         return $value;
+    }
+}
+
+if (!function_exists('plugin_dir_path')) {
+    function plugin_dir_path(string $file): string
+    {
+        return rtrim(str_replace('\\', '/', dirname($file)), '/') . '/';
+    }
+}
+
+if (!function_exists('plugin_dir_url')) {
+    function plugin_dir_url(string $file): string
+    {
+        return 'https://example.com/plugins/' . basename(dirname($file)) . '/';
     }
 }
 

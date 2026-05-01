@@ -10,7 +10,7 @@ final class ValidatorTest extends TestCase
         $logger = new Marklane_Logger();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Use `category` instead of `taxonomies.category`.');
+        $this->expectExceptionMessage('`taxonomies` is available in Marklane Pro.');
 
         $validator->validate(
             array(
@@ -37,7 +37,7 @@ final class ValidatorTest extends TestCase
         $logger = new Marklane_Logger();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Use `tags` instead of `taxonomies.post_tag`.');
+        $this->expectExceptionMessage('`taxonomies` is available in Marklane Pro.');
 
         $validator->validate(
             array(
@@ -236,7 +236,7 @@ final class ValidatorTest extends TestCase
         $logger = new Marklane_Logger();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('`meta` is no longer supported.');
+        $this->expectExceptionMessage('`meta` is available in Marklane Pro.');
 
         $validator->validate(
             array(
@@ -300,7 +300,7 @@ final class ValidatorTest extends TestCase
         $validator = new Marklane_Pro_Meta_Validator();
         $logger = new Marklane_Logger();
 
-        $meta = $validator->validate(
+        $extra_data = $validator->validate(
             array(
                 'postType' => 'post',
                 'meta' => array(
@@ -321,13 +321,15 @@ final class ValidatorTest extends TestCase
 
         self::assertSame(
             array(
-                'subtitle' => 'Short summary',
-                'reading_time' => 5,
-                'rating' => 4.5,
-                'is_featured' => true,
-                'related_codes' => array('A-1', 'B-2'),
+                'meta' => array(
+                    'subtitle' => 'Short summary',
+                    'reading_time' => 5,
+                    'rating' => 4.5,
+                    'is_featured' => true,
+                    'related_codes' => array('A-1', 'B-2'),
+                ),
             ),
-            $meta
+            $extra_data
         );
     }
 
@@ -336,7 +338,7 @@ final class ValidatorTest extends TestCase
         $validator = new Marklane_Pro_Meta_Validator();
         $logger = new Marklane_Logger();
 
-        $meta = $validator->validate(
+        $extra_data = $validator->validate(
             array(
                 'postType' => 'post',
                 'meta' => array(
@@ -349,9 +351,11 @@ final class ValidatorTest extends TestCase
 
         self::assertSame(
             array(
-                'secret_key' => 'value',
+                'meta' => array(
+                    'secret_key' => 'value',
+                ),
             ),
-            $meta
+            $extra_data
         );
     }
 
@@ -382,7 +386,7 @@ final class ValidatorTest extends TestCase
         $validator = new Marklane_Pro_Meta_Validator();
         $logger = new Marklane_Logger();
 
-        $meta = $validator->validate(
+        $extra_data = $validator->validate(
             array(
                 'postType' => 'post',
                 'meta' => array(
@@ -395,9 +399,61 @@ final class ValidatorTest extends TestCase
 
         self::assertSame(
             array(
-                'lang' => 'ja',
+                'meta' => array(
+                    'lang' => 'ja',
+                ),
             ),
-            $meta
+            $extra_data
+        );
+    }
+
+    public function test_pro_meta_validator_accepts_custom_taxonomies(): void
+    {
+        $validator = new Marklane_Pro_Meta_Validator();
+        $logger = new Marklane_Logger();
+
+        $extra_data = $validator->validate(
+            array(
+                'postType' => 'post',
+                'taxonomies' => array(
+                    'plugin_type' => array('featured', 'beta'),
+                ),
+            ),
+            array(
+                'taxonomies' => array('category', 'post_tag', 'plugin_type'),
+            ),
+            $logger
+        );
+
+        self::assertSame(
+            array(
+                'taxonomies' => array(
+                    'plugin_type' => array('featured', 'beta'),
+                ),
+            ),
+            $extra_data
+        );
+    }
+
+    public function test_pro_meta_validator_rejects_taxonomies_category_alias(): void
+    {
+        $validator = new Marklane_Pro_Meta_Validator();
+        $logger = new Marklane_Logger();
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Use `category` instead of `taxonomies.category`.');
+
+        $validator->validate(
+            array(
+                'postType' => 'post',
+                'taxonomies' => array(
+                    'category' => array('tips'),
+                ),
+            ),
+            array(
+                'taxonomies' => array('category', 'post_tag', 'plugin_type'),
+            ),
+            $logger
         );
     }
 }

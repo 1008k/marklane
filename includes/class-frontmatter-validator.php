@@ -16,8 +16,18 @@ class Marklane_Frontmatter_Validator
      */
     public function validate(array $frontmatter, array $whitelist, Marklane_Logger $logger): array
     {
+        if (array_key_exists('taxonomies', $frontmatter)) {
+            throw new Marklane_Frontmatter_Exception(
+                __('`taxonomies` is available in Marklane Pro.', 'marklane'),
+                array('taxonomies')
+            );
+        }
+
         if (array_key_exists('meta', $frontmatter)) {
-            throw new Marklane_Frontmatter_Exception('`meta` is no longer supported.', array('meta'));
+            throw new Marklane_Frontmatter_Exception(
+                __('`meta` is available in Marklane Pro.', 'marklane'),
+                array('meta')
+            );
         }
 
         return array();

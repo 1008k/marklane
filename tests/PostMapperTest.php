@@ -89,7 +89,6 @@ final class PostMapperTest extends TestCase
                 'category' => array(),
                 'tags' => array(),
                 'tags_defined' => false,
-                'taxonomies' => array(),
                 'date' => array(
                     'post_date' => '2026-03-24 12:30:00',
                     'post_date_gmt' => '2026-03-24 03:30:00',
@@ -119,7 +118,6 @@ final class PostMapperTest extends TestCase
                 'category' => array(),
                 'tags' => array(),
                 'tags_defined' => false,
-                'taxonomies' => array(),
                 'date' => array(
                     'post_date' => '2026-03-24 12:30:00',
                     'post_date_gmt' => '2026-03-24 03:30:00',
@@ -150,7 +148,6 @@ final class PostMapperTest extends TestCase
                 'category' => array(),
                 'tags' => array(),
                 'tags_defined' => false,
-                'taxonomies' => array(),
             ),
             'frontmatter',
             'keep_existing',
@@ -159,5 +156,33 @@ final class PostMapperTest extends TestCase
 
         self::assertSame('2025-01-02 03:04:05', $mapping['post']['post_date']);
         self::assertSame('2025-01-01 18:04:05', $mapping['post']['post_date_gmt']);
+    }
+
+    public function test_it_merges_pro_taxonomies_from_extra_data(): void
+    {
+        $mapper = new Marklane_Post_Mapper();
+
+        $mapping = $mapper->map(
+            array(
+                'title' => 'Sample Post',
+                'slug' => 'sample-post',
+                'excerpt' => '',
+                'postType' => 'post',
+                'status' => 'draft',
+                'category' => array('plugin'),
+                'tags' => array('wordpress'),
+                'tags_defined' => true,
+                'extra_data' => array(
+                    'taxonomies' => array(
+                        'plugin_type' => array('featured'),
+                    ),
+                ),
+            ),
+            'frontmatter'
+        );
+
+        self::assertSame(array('plugin'), $mapping['taxonomy_slugs']['category']);
+        self::assertSame(array('wordpress'), $mapping['taxonomy_slugs']['post_tag']);
+        self::assertSame(array('featured'), $mapping['taxonomy_slugs']['plugin_type']);
     }
 }
