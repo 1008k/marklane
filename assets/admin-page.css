@@ -39,6 +39,16 @@
     margin-bottom: 0;
 }
 
+.marklane-side-card__section + .marklane-side-card__section {
+    margin-top: 0;
+}
+
+.marklane-side-card__divider {
+    margin: 16px 0;
+    border: 0;
+    border-top: 1px solid #dcdcde;
+}
+
 .marklane-accordion {
     margin-top: 16px;
     border: 1px solid #c3c4c7;

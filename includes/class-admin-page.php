@@ -4,14 +4,14 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-final class Marklane_Admin_Page
+class Marklane_Admin_Page
 {
     private const PAGE_SLUG = 'marklane';
     private const PAGE_HOOK_SUFFIX = 'tools_page_marklane';
     private const STYLE_HANDLE = 'marklane-admin-page';
     private const SCRIPT_HANDLE = 'marklane-admin-page';
 
-    private Marklane_Importer $importer;
+    protected Marklane_Importer $importer;
     private Marklane_Admin_Upload_Helper $upload_helper;
     private Marklane_Admin_Result_Renderer $result_renderer;
 
@@ -26,7 +26,7 @@ final class Marklane_Admin_Page
     {
         add_action('admin_menu', array($this, 'register_page'));
         add_action('admin_enqueue_scripts', array($this, 'enqueue_assets'));
-        add_action('wp_ajax_marklane_import_markdown', array($this, 'handle_ajax_import'));
+        add_action('wp_ajax_' . $this->get_ajax_action(), array($this, 'handle_ajax_import'));
     }
 
     public function register_page(): void
@@ -70,10 +70,12 @@ final class Marklane_Admin_Page
     public function render_page(): void
     {
         if (!$this->current_user_can_import()) {
-            wp_die(esc_html__('You do not have permission to access this page.', 'marklane'));
+            wp_die(esc_html__('You do not have permission to access this page.', $this->get_text_domain()));
         }
 
         wp_enqueue_media();
+        $text_domain = $this->get_text_domain();
+        $is_custom_processor_active = $this->is_custom_processor_active();
 
         $request = new Marklane_Admin_Request();
         $result = null;
@@ -87,7 +89,7 @@ final class Marklane_Admin_Page
         $selected_attachments = array();
 
         if ($request->is_import_submission()) {
-            check_admin_referer('marklane_import_markdown', 'marklane_nonce');
+            check_admin_referer($this->get_nonce_action(), 'marklane_nonce');
             $result = $this->process_import_request($request);
             $preferences = $this->get_form_preferences();
             $status_mode = $preferences['status_mode'];
@@ -105,16 +107,22 @@ final class Marklane_Admin_Page
         $cached_filename = isset($cached_upload['name']) ? (string) $cached_upload['name'] : '';
         $dropzone_message = $this->build_selector_message($selected_attachment_names, $cached_filename, $cached_uploads);
         $script_i18n = array(
-            'selectPrompt' => __('Open Media Library or drag and drop one Markdown file with related images here', 'marklane'),
-            'selectedLabel' => __('Selected:', 'marklane'),
-            'selectedMediaLabel' => __('Selected from Media Library:', 'marklane'),
-            'mediaTitle' => __('Select Markdown and images', 'marklane'),
-            'mediaButton' => __('Use selected file', 'marklane'),
-            'invalidFileAlert' => __('Please include at least one `.md` file.', 'marklane'),
-            'processing' => __('Processing import...', 'marklane'),
-            'processingHint' => __('The preview and execution log will appear below when the import finishes.', 'marklane'),
-            'requestFailed' => __('The import request failed. Please try again.', 'marklane'),
-            'resultsHeading' => __('Results', 'marklane'),
+            'selectPrompt' => $is_custom_processor_active
+                ? __('Open Media Library or drag and drop Markdown files with related images here', $text_domain)
+                : __('Open Media Library or drag and drop one Markdown file with related images here', $text_domain),
+            'selectedLabel' => __('Selected:', $text_domain),
+            'selectedMediaLabel' => __('Selected from Media Library:', $text_domain),
+            'mediaTitle' => $is_custom_processor_active
+                ? __('Select Markdown files and images', $text_domain)
+                : __('Select Markdown and images', $text_domain),
+            'mediaButton' => $is_custom_processor_active
+                ? __('Use selected files', $text_domain)
+                : __('Use selected file', $text_domain),
+            'invalidFileAlert' => __('Please include at least one `.md` file.', $text_domain),
+            'processing' => __('Processing import...', $text_domain),
+            'processingHint' => __('The preview and execution log will appear below when the import finishes.', $text_domain),
+            'requestFailed' => __('The import request failed. Please try again.', $text_domain),
+            'resultsHeading' => __('Results', $text_domain),
         );
 
         wp_add_inline_script(
@@ -123,8 +131,8 @@ final class Marklane_Admin_Page
                 array(
                     'i18n' => $script_i18n,
                     'ajaxUrl' => admin_url('admin-ajax.php'),
-                    'ajaxAction' => 'marklane_import_markdown',
-                    'isCustomProcessorActive' => false,
+                    'ajaxAction' => $this->get_ajax_action(),
+                    'isCustomProcessorActive' => $is_custom_processor_active,
                 ),
                 JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE
             ) . ';',
@@ -133,14 +141,14 @@ final class Marklane_Admin_Page
         ?>
         <div class="wrap">
             <h1><?php echo esc_html($this->get_page_title()); ?></h1>
-            <p><?php echo esc_html__('Import Markdown and YAML frontmatter into existing WordPress posts.', 'marklane'); ?></p>
+            <p><?php echo esc_html($this->get_page_intro_text()); ?></p>
 
             <?php if (!empty($missing_dependencies)) : ?>
                 <div class="notice notice-error">
                     <p>
                         <?php
                         /* translators: %s: comma-separated missing PHP dependency list. */
-                        echo esc_html(sprintf(__('Missing dependencies: %s. Run `composer install` in the plugin directory.', 'marklane'), implode(', ', $missing_dependencies)));
+                        echo esc_html(sprintf(__('Missing dependencies: %s. Run `composer install` in the plugin directory.', $text_domain), implode(', ', $missing_dependencies)));
                         ?>
                     </p>
                 </div>
@@ -149,16 +157,18 @@ final class Marklane_Admin_Page
             <div class="marklane-admin-layout">
                 <div class="marklane-admin-main">
                     <form method="post" enctype="multipart/form-data" id="marklane-import-form">
-                        <?php wp_nonce_field('marklane_import_markdown', 'marklane_nonce'); ?>
+                        <?php wp_nonce_field($this->get_nonce_action(), 'marklane_nonce'); ?>
                         <table class="form-table" role="presentation">
                             <tbody>
                                 <tr>
                                     <th scope="row">
                                         <span class="marklane-label-with-help">
-                                            <label for="marklane_markdown_file"><?php echo esc_html__('Markdown and images', 'marklane'); ?></label>
+                                            <label for="marklane_markdown_file"><?php echo esc_html($is_custom_processor_active ? __('Markdown files and images', $text_domain) : __('Markdown and images', $text_domain)); ?></label>
                                             <?php
                                             $markdown_images_help_tip = $this->render_help_tip(
-                                                __('Drag and drop one Markdown file together with related images. Supporting images are uploaded to Media Library as flat files, so folder paths such as images/foo.jpg are not preserved.', 'marklane')
+                                                $is_custom_processor_active
+                                                    ? __('Drag and drop one or more Markdown files together with related images. Supporting images are uploaded to Media Library as flat files, so folder paths such as images/foo.jpg are not preserved.', $text_domain)
+                                                    : __('Drag and drop one Markdown file together with related images. Supporting images are uploaded to Media Library as flat files, so folder paths such as images/foo.jpg are not preserved.', $text_domain)
                                             );
                                             echo $markdown_images_help_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
                                             ?>
@@ -166,9 +176,9 @@ final class Marklane_Admin_Page
                                     </th>
                                     <td>
                                         <div id="marklane-dropzone" style="border:2px dashed #8c8f94; border-radius:8px; padding:24px; text-align:center; background:#fff; max-width:640px;">
-                                            <p style="margin:0 0 8px; font-weight:600;"><?php echo esc_html__('Drag and drop one Markdown file and any related images here', 'marklane'); ?></p>
+                                            <p style="margin:0 0 8px; font-weight:600;"><?php echo esc_html($is_custom_processor_active ? __('Drag and drop Markdown files and any related images here', $text_domain) : __('Drag and drop one Markdown file and any related images here', $text_domain)); ?></p>
                                             <p id="marklane-dropzone-filename" data-default-message="<?php echo esc_attr($dropzone_message); ?>" style="margin:0 0 12px; color:#50575e;"><?php echo esc_html($dropzone_message); ?></p>
-                                            <button type="button" class="button" id="marklane-select-file"><?php echo esc_html__('Open Media Library', 'marklane'); ?></button>
+                                            <button type="button" class="button" id="marklane-select-file"><?php echo esc_html__('Open Media Library', $text_domain); ?></button>
                                             <input type="hidden" id="marklane_attachment_ids" name="marklane_attachment_ids" value="<?php echo esc_attr(implode(',', array_map('strval', $selected_attachment_ids))); ?>">
                                             <input type="hidden" id="marklane_execution_mode" name="marklane_execution_mode" value="import">
                                             <input
@@ -176,49 +186,50 @@ final class Marklane_Admin_Page
                                                 id="marklane_markdown_file"
                                                 name="marklane_markdown_file[]"
                                                 accept=".md,text/markdown,text/plain,.jpg,.jpeg,.png,.gif,.webp,.avif"
+                                                <?php echo $is_custom_processor_active ? 'multiple' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static attribute string. ?>
                                                 style="position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;"
                                             >
                                         </div>
                                         <p class="description" style="max-width:640px;">
                                             <?php if (!empty($selected_attachment_names)) : ?>
-                                                <?php echo esc_html__('Using the Markdown file selected from the Media Library. To switch files, click the button again or drag and drop a new file.', 'marklane'); ?>
+                                                <?php echo esc_html($is_custom_processor_active ? __('Using the Markdown files selected from the Media Library. To switch files, click the button again or drag and drop new files.', $text_domain) : __('Using the Markdown file selected from the Media Library. To switch files, click the button again or drag and drop a new file.', $text_domain)); ?>
                                             <?php elseif ($cached_filename !== '') : ?>
-                                                <?php echo esc_html__('You can reuse these files after a dry run. To switch files, drag and drop new files or choose another file.', 'marklane'); ?>
+                                                <?php echo esc_html(__('You can reuse these files after a dry run. To switch files, drag and drop new files or choose another file.', $text_domain)); ?>
                                             <?php else : ?>
-                                                <?php echo esc_html__('Select an existing Markdown file from the Media Library or drag and drop one Markdown file with related images.', 'marklane'); ?>
+                                                <?php echo esc_html($is_custom_processor_active ? __('Select existing Markdown files from the Media Library or drag and drop Markdown with related images.', $text_domain) : __('Select an existing Markdown file from the Media Library or drag and drop one Markdown file with related images.', $text_domain)); ?>
                                             <?php endif; ?>
                                         </p>
                                     </td>
                                 </tr>
                                 <tr>
-                                    <th scope="row"><label for="marklane_status_mode"><?php echo esc_html__('Post status', 'marklane'); ?></label></th>
+                                    <th scope="row"><label for="marklane_status_mode"><?php echo esc_html__('Post status', $text_domain); ?></label></th>
                                     <td>
                                         <select id="marklane_status_mode" name="marklane_status_mode">
-                                            <option value="frontmatter" <?php selected($status_mode, 'frontmatter'); ?>><?php echo esc_html__('Use value from frontmatter', 'marklane'); ?></option>
+                                            <option value="frontmatter" <?php selected($status_mode, 'frontmatter'); ?>><?php echo esc_html__('Use value from frontmatter', $text_domain); ?></option>
                                             <option value="draft" <?php selected($status_mode, 'draft'); ?>>draft</option>
                                             <option value="publish" <?php selected($status_mode, 'publish'); ?>>publish</option>
                                         </select>
                                     </td>
                                 </tr>
                                 <tr>
-                                    <th scope="row"><label for="marklane_date_mode"><?php echo esc_html__('Post date', 'marklane'); ?></label></th>
+                                    <th scope="row"><label for="marklane_date_mode"><?php echo esc_html__('Post date', $text_domain); ?></label></th>
                                     <td>
                                         <select id="marklane_date_mode" name="marklane_date_mode">
-                                            <option value="frontmatter" <?php selected($date_mode, 'frontmatter'); ?>><?php echo esc_html__('Use value from frontmatter', 'marklane'); ?></option>
-                                            <option value="current" <?php selected($date_mode, 'current'); ?>><?php echo esc_html__('Use current time', 'marklane'); ?></option>
-                                            <option value="keep_existing" <?php selected($date_mode, 'keep_existing'); ?>><?php echo esc_html__('Keep existing date on update', 'marklane'); ?></option>
+                                            <option value="frontmatter" <?php selected($date_mode, 'frontmatter'); ?>><?php echo esc_html__('Use value from frontmatter', $text_domain); ?></option>
+                                            <option value="current" <?php selected($date_mode, 'current'); ?>><?php echo esc_html__('Use current time', $text_domain); ?></option>
+                                            <option value="keep_existing" <?php selected($date_mode, 'keep_existing'); ?>><?php echo esc_html__('Keep existing date on update', $text_domain); ?></option>
                                         </select>
                                     </td>
                                 </tr>
                                 <tr>
-                                    <th scope="row"><?php echo esc_html__('Overwrite existing post', 'marklane'); ?></th>
+                                    <th scope="row"><?php echo esc_html($is_custom_processor_active ? __('Overwrite existing posts', $text_domain) : __('Overwrite existing post', $text_domain)); ?></th>
                                     <td>
                                         <label class="marklane-label-with-help">
                                             <input type="checkbox" name="marklane_allow_update" value="1" <?php checked($allow_update); ?>>
-                                            <span><?php echo esc_html__('Enable overwrite', 'marklane'); ?></span>
+                                            <span><?php echo esc_html__('Enable overwrite', $text_domain); ?></span>
                                             <?php
                                             $allow_update_help_tip = $this->render_help_tip(
-                                                __('If a post with the same slug is found, update that post instead of stopping with an error.', 'marklane')
+                                                __('If a post with the same slug is found, update that post instead of stopping with an error.', $text_domain)
                                             );
                                             echo $allow_update_help_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
                                             ?>
@@ -226,14 +237,14 @@ final class Marklane_Admin_Page
                                     </td>
                                 </tr>
                                 <tr>
-                                    <th scope="row"><?php echo esc_html__('Ignore invalid frontmatter', 'marklane'); ?></th>
+                                    <th scope="row"><?php echo esc_html__('Ignore invalid frontmatter', $text_domain); ?></th>
                                     <td>
                                         <label class="marklane-label-with-help">
                                             <input type="checkbox" name="marklane_recover_invalid_frontmatter" value="1" <?php checked($recover_invalid_frontmatter); ?>>
-                                            <span><?php echo esc_html__('Ignore invalid frontmatter values', 'marklane'); ?></span>
+                                            <span><?php echo esc_html__('Ignore invalid frontmatter values', $text_domain); ?></span>
                                             <?php
                                             $recover_frontmatter_help_tip = $this->render_help_tip(
-                                                __('If some frontmatter values are invalid, ignore only those keys and keep the valid ones. If the YAML block itself is invalid, import the Markdown body using the filename and first H1. Post status and date follow the selected import options.', 'marklane')
+                                                __('If some frontmatter values are invalid, ignore only those keys and keep the valid ones. If the YAML block itself is invalid, import the Markdown body using the filename and first H1. Post status and date follow the selected import options.', $text_domain)
                                             );
                                             echo $recover_frontmatter_help_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
                                             ?>
@@ -243,8 +254,8 @@ final class Marklane_Admin_Page
                             </tbody>
                         </table>
                         <div style="display:flex; align-items:center; gap:12px;">
-                            <?php submit_button(__('Dry Run', 'marklane'), 'secondary', 'marklane_submit_dry_run', false); ?>
-                            <?php submit_button(__('Import', 'marklane'), 'primary', 'marklane_submit_import', false); ?>
+                            <?php submit_button(__('Dry Run', $text_domain), 'secondary', 'marklane_submit_dry_run', false); ?>
+                            <?php submit_button(__('Import', $text_domain), 'primary', 'marklane_submit_import', false); ?>
                             <span id="marklane-submit-spinner" class="spinner" aria-hidden="true"></span>
                             <span id="marklane-submit-status" style="color:#50575e;"></span>
                         </div>
@@ -259,7 +270,7 @@ final class Marklane_Admin_Page
                     </div>
                 </div>
 
-                <aside class="marklane-admin-sidebar" aria-label="<?php echo esc_attr__('Helpful links', 'marklane'); ?>">
+                <aside class="marklane-admin-sidebar" aria-label="<?php echo esc_attr__('Helpful links', $text_domain); ?>">
                     <?php echo $this->render_sidebar_cards(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup is escaped in render_sidebar_cards(). ?>
                 </aside>
             </div>
@@ -275,7 +286,7 @@ final class Marklane_Admin_Page
             ob_end_clean();
             wp_send_json_error(
                 array(
-                    'message' => __('You do not have permission to run the import.', 'marklane'),
+                    'message' => __('You do not have permission to run the import.', $this->get_text_domain()),
                 ),
                 403
             );
@@ -286,14 +297,14 @@ final class Marklane_Admin_Page
             ob_end_clean();
             wp_send_json_error(
                 array(
-                    'message' => __('Invalid import request.', 'marklane'),
+                    'message' => __('Invalid import request.', $this->get_text_domain()),
                 ),
                 400
             );
         }
 
         try {
-            check_ajax_referer('marklane_import_markdown', 'marklane_nonce');
+            check_ajax_referer($this->get_nonce_action(), 'marklane_nonce');
 
             $result = $this->process_import_request($request);
             $html = $this->result_renderer->render_results_markup($result);
@@ -337,7 +348,7 @@ final class Marklane_Admin_Page
     /**
      * @return array<string, mixed>
      */
-    private function process_import_request(Marklane_Admin_Request $request): array
+    protected function process_import_request(Marklane_Admin_Request $request): array
     {
         $status_mode = $request->get_status_mode();
         $date_mode = $request->get_date_mode();
@@ -385,14 +396,7 @@ final class Marklane_Admin_Page
                 $temporary_asset_attachments = $this->upload_helper->stage_supporting_assets($asset_files);
             }
 
-            if (count($markdown_files) > 1) {
-                $markdown_files = array_slice($markdown_files, 0, 1);
-            }
-
-            $result = $this->importer->process(
-                !empty($markdown_files) ? $markdown_files[0] : array(),
-                $options
-            );
+            $result = $this->process_markdown_files($markdown_files, $options);
 
             if (!empty($result['success']) && empty($result['dry_run'])) {
                 $this->upload_helper->clear_cached_uploads();
@@ -406,14 +410,56 @@ final class Marklane_Admin_Page
         }
     }
 
-    private function current_user_can_import(): bool
+    protected function current_user_can_import(): bool
     {
         return current_user_can('edit_others_posts') && current_user_can('upload_files');
     }
 
-    private function get_page_title(): string
+    protected function get_page_title(): string
     {
         return 'Marklane';
+    }
+
+    protected function get_page_intro_text(): string
+    {
+        return __('Import Markdown and YAML frontmatter into existing WordPress posts.', $this->get_text_domain());
+    }
+
+    protected function get_text_domain(): string
+    {
+        return 'marklane';
+    }
+
+    protected function get_ajax_action(): string
+    {
+        return 'marklane_import_markdown';
+    }
+
+    protected function get_nonce_action(): string
+    {
+        return 'marklane_import_markdown';
+    }
+
+    protected function is_custom_processor_active(): bool
+    {
+        return false;
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $markdown_files
+     * @param array<string, mixed> $options
+     * @return array<string, mixed>
+     */
+    protected function process_markdown_files(array $markdown_files, array $options): array
+    {
+        if (count($markdown_files) > 1) {
+            $markdown_files = array_slice($markdown_files, 0, 1);
+        }
+
+        return $this->importer->process(
+            !empty($markdown_files) ? $markdown_files[0] : array(),
+            $options
+        );
     }
 
     private function sanitize_status_mode(string $status_mode): string
@@ -476,7 +522,7 @@ final class Marklane_Admin_Page
         );
     }
 
-    private function render_help_tip(string $text): string
+    protected function render_help_tip(string $text): string
     {
         $safe_text = esc_attr($text);
 
@@ -486,39 +532,45 @@ final class Marklane_Admin_Page
         );
     }
 
-    private function render_sidebar_cards(): string
+    protected function render_sidebar_cards(): string
     {
-        $cards = array(
+        $text_domain = $this->get_text_domain();
+        $sections = array(
             array(
-                'title' => __('Official site', 'marklane'),
-                'description' => __('Open the product page for release notes, documentation, and feature overview.', 'marklane'),
+                'title' => __('Official site', $text_domain),
+                'description' => __('Open the product page for release notes, documentation, and feature overview.', $text_domain),
                 'url' => 'https://happas.jp/marklane/',
-                'label' => __('Visit happas.jp', 'marklane'),
+                'label' => __('Visit happas.jp', $text_domain),
             ),
             array(
-                'title' => __('YAML frontmatter example', 'marklane'),
-                'description' => __('See the frontmatter sample and field notes before importing Markdown files.', 'marklane'),
+                'title' => __('YAML frontmatter example', $text_domain),
+                'description' => __('See the frontmatter sample and field notes before importing Markdown files.', $text_domain),
                 'url' => 'https://happas.jp/en/marklane/#yaml-frontmatter-example',
-                'label' => __('Open sample', 'marklane'),
+                'label' => __('Open sample', $text_domain),
             ),
             array(
-                'title' => __('Enjoying Marklane?', 'marklane'),
-                'description' => __('If the plugin helps your workflow, a short WordPress.org review is appreciated.', 'marklane'),
+                'title' => __('Enjoying Marklane?', $text_domain),
+                'description' => __('If the plugin helps your workflow, a short WordPress.org review is appreciated.', $text_domain),
                 'url' => 'https://wordpress.org/support/plugin/marklane/reviews/?filter=5',
-                'label' => __('Leave a review', 'marklane'),
+                'label' => __('Leave a review', $text_domain),
             ),
         );
 
-        $markup = '';
-        foreach ($cards as $card) {
+        $markup = '<section class="marklane-side-card">';
+        foreach ($sections as $index => $section) {
+            if ($index > 0) {
+                $markup .= '<hr class="marklane-side-card__divider">';
+            }
+
             $markup .= sprintf(
-                '<section class="marklane-side-card"><h2>%1$s</h2><p>%2$s</p><p><a class="button button-secondary" href="%3$s" target="_blank" rel="noopener noreferrer">%4$s</a></p></section>',
-                esc_html($card['title']),
-                esc_html($card['description']),
-                esc_url($card['url']),
-                esc_html($card['label'])
+                '<div class="marklane-side-card__section"><h2>%1$s</h2><p>%2$s</p><p><a class="button button-secondary" href="%3$s" target="_blank" rel="noopener noreferrer">%4$s</a></p></div>',
+                esc_html($section['title']),
+                esc_html($section['description']),
+                esc_url($section['url']),
+                esc_html($section['label'])
             );
         }
+        $markup .= '</section>';
 
         return $markup;
     }
@@ -661,9 +713,11 @@ final class Marklane_Admin_Page
      */
     private function build_selector_message(array $selected_attachment_names, string $cached_filename, array $cached_uploads = array()): string
     {
+        $text_domain = $this->get_text_domain();
+
         if (!empty($selected_attachment_names)) {
             /* translators: %s: selected attachment filenames from Media Library. */
-            return sprintf(__('Selected from Media Library: %s', 'marklane'), implode(', ', $selected_attachment_names));
+            return sprintf(__('Selected from Media Library: %s', $text_domain), implode(', ', $selected_attachment_names));
         }
 
         if ($cached_filename !== '') {
@@ -671,14 +725,14 @@ final class Marklane_Admin_Page
 
             if ($asset_count > 0) {
                 /* translators: 1: cached Markdown filename, 2: number of cached image files. */
-                return sprintf(__('Previously loaded: %1$s (+%2$d images)', 'marklane'), $cached_filename, $asset_count);
+                return sprintf(__('Previously loaded: %1$s (+%2$d images)', $text_domain), $cached_filename, $asset_count);
             }
 
             /* translators: %s: previously uploaded Markdown filename cached for reuse. */
-            return sprintf(__('Previously loaded: %s', 'marklane'), $cached_filename);
+            return sprintf(__('Previously loaded: %s', $text_domain), $cached_filename);
         }
 
-        return esc_html__('Open Media Library or drag and drop Markdown and image files here', 'marklane');
+        return esc_html__('Open Media Library or drag and drop Markdown and image files here', $text_domain);
     }
 
     /**
