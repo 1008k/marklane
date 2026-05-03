@@ -88,12 +88,14 @@ class Marklane_Pro_Meta_Validator extends Marklane_Frontmatter_Validator
             }
 
             if (!in_array($taxonomy_key, $whitelist['taxonomies'] ?? array(), true)) {
+                /* translators: %s: sanitized taxonomy key from frontmatter taxonomies. */
                 $logger->warning(sprintf(__('Skipping unauthorized taxonomy `%s`.', 'marklane-pro'), $taxonomy_key));
                 continue;
             }
 
             if (!is_array($terms)) {
                 throw new Marklane_Frontmatter_Exception(
+                    /* translators: %s: sanitized taxonomy key from frontmatter taxonomies. */
                     sprintf(__('`taxonomies.%s` must be an array.', 'marklane-pro'), sanitize_key($taxonomy_key)),
                     array('taxonomies.' . $taxonomy_key)
                 );
@@ -103,6 +105,7 @@ class Marklane_Pro_Meta_Validator extends Marklane_Frontmatter_Validator
             foreach ($terms as $term) {
                 if (!is_string($term)) {
                     throw new Marklane_Frontmatter_Exception(
+                        /* translators: %s: sanitized taxonomy key from frontmatter taxonomies. */
                         sprintf(__('Each item in `taxonomies.%s` must be a string.', 'marklane-pro'), sanitize_key($taxonomy_key)),
                         array('taxonomies.' . $taxonomy_key)
                     );
@@ -111,6 +114,7 @@ class Marklane_Pro_Meta_Validator extends Marklane_Frontmatter_Validator
                 $normalized_term = trim(wp_strip_all_tags($term));
                 if ($normalized_term === '') {
                     throw new Marklane_Frontmatter_Exception(
+                        /* translators: %s: sanitized taxonomy key from frontmatter taxonomies. */
                         sprintf(__('`taxonomies.%s` contains an empty value.', 'marklane-pro'), sanitize_key($taxonomy_key)),
                         array('taxonomies.' . $taxonomy_key)
                     );
