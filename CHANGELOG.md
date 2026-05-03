@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+## [1.4.6]
+- WordPress.org向けのshort descriptionを追加
+
 ## [1.4.5]
 - 管理画面に公式ページ、frontmatter例、レビュー導線を追加
 - インポート後の一時アップロードキャッシュ掃除を改善

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+## [1.4.6-pro]
+- GitHub ActionsのcheckoutをNode 24ランタイム対応版へ更新
+
 ## [1.4.5-pro]
 - 管理画面に公式ページ、frontmatter例、レビュー導線を追加
 - custom taxonomy mappingをPro専用機能へ整理

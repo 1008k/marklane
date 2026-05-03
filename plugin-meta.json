@@ -6,7 +6,7 @@
     "bootstrapFile": "marklane.php",
     "slug": "marklane",
     "textDomain": "marklane",
-    "version": "1.4.5",
+    "version": "1.4.6",
     "requiresAtLeast": "5.6",
     "testedUpTo": "6.9",
     "requiresPhp": "8.1",
