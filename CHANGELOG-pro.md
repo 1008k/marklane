@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+## [1.4.8-pro]
+- PHP要件を`8.0+`へ引き下げ
+
 ## [1.4.7-pro]
 - 共有管理画面のPlugin Check対応を改善
 
