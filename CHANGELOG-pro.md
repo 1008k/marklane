@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+## [1.4.7-pro]
+- 共有管理画面のPlugin Check対応を改善
+
 ## [1.4.6-pro]
 - GitHub ActionsのcheckoutをNode 24ランタイム対応版へ更新
 

@@ -4,7 +4,7 @@ Tags: markdown, import, importer, yaml, frontmatter
 Requires at least: 5.6
 Tested up to: 6.9
 Requires PHP: 8.1
-Stable tag: 1.4.6
+Stable tag: 1.4.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -143,6 +143,9 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 1. Import screen with Markdown upload, related image selection, post status options, Dry Run, and import controls.
 
 == Changelog ==
+
+= 1.4.7 =
+* Improve WordPress.org compliance in the admin screen and upload cleanup flow.
 
 = 1.4.6 =
 * Add a dedicated short description for the WordPress.org plugin listing.

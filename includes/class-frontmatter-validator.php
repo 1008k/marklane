@@ -18,14 +18,14 @@ class Marklane_Frontmatter_Validator
     {
         if (array_key_exists('taxonomies', $frontmatter)) {
             throw new Marklane_Frontmatter_Exception(
-                __('`taxonomies` is available in Marklane Pro.', 'marklane'),
+                esc_html__('`taxonomies` is available in Marklane Pro.', 'marklane'),
                 array('taxonomies')
             );
         }
 
         if (array_key_exists('meta', $frontmatter)) {
             throw new Marklane_Frontmatter_Exception(
-                __('`meta` is available in Marklane Pro.', 'marklane'),
+                esc_html__('`meta` is available in Marklane Pro.', 'marklane'),
                 array('meta')
             );
         }

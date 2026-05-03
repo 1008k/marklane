@@ -1,0 +1,34 @@
+name: Update WordPress.org Readme/Assets
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - readme.txt
+      - .wordpress-org/**
+      - .github/workflows/update-wordpress-org-assets.yml
+  workflow_dispatch:
+
+concurrency:
+  group: update-wordpress-org-assets-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Update WordPress.org readme/assets
+        uses: 10up/action-wordpress-plugin-asset-update@stable
+        env:
+          SLUG: marklane
+          IGNORE_OTHER_FILES: true
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}

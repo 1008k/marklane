@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.4.7]
+- Plugin Check指摘に合わせて管理画面の翻訳とレビュー導線を調整
+- 一時アップロードキャッシュ掃除のWordPress API準拠を改善
+
 ## [1.4.6]
 - WordPress.org向けのshort descriptionを追加
 

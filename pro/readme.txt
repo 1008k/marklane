@@ -4,7 +4,7 @@ Tags: markdown, import, importer, yaml, frontmatter
 Requires at least: 5.6
 Tested up to: 6.9
 Requires PHP: 8.1
-Stable tag: 1.4.6
+Stable tag: 1.4.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -77,6 +77,9 @@ These value types are supported:
 Nested arrays and object-like structures are not supported in the current release.
 
 == Changelog ==
+
+= 1.4.7 =
+* Keep the shared admin screen aligned with WordPress.org Plugin Check expectations.
 
 = 1.4.6 =
 * Update GitHub Actions checkout steps to the Node 24 runtime release.
