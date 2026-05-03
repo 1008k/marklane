@@ -7,7 +7,7 @@
 [English](README.md) | [日本語](README-ja.md)
 
 [![WordPress 5.6+](https://img.shields.io/badge/WordPress-5.6%2B-blue.svg)](https://wordpress.org/)
-[![PHP 8.1+](https://img.shields.io/badge/PHP-8.1%2B-purple.svg)](https://www.php.net/)
+[![PHP 8.0+](https://img.shields.io/badge/PHP-8.0%2B-purple.svg)](https://www.php.net/)
 [![License: GPL-2.0-or-later](https://img.shields.io/badge/License-GPL--2.0--or--later-green.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 
 </div>
@@ -161,7 +161,7 @@ add_filter(
 ## 動作環境
 
 *   **WordPress**: 5.6以上
-*   **PHP**: 8.1以上
+*   **PHP**: 8.0以上
 
 ---
 

@@ -13,7 +13,7 @@
 ## Development Setup
 - PHP依存は `composer install` でインストールする
 - `wp-env` の依存は `bun install` でインストールする
-- このリポジトリでは `.wp-env.json` で `WordPress 5.6.14` と `PHP 8.1` を固定している
+- このリポジトリでは `.wp-env.json` で `WordPress 5.6.14` と `PHP 8.0` を固定している
 - JavaScriptパッケージ管理は `Bun` を既定とするが、必要なら `npm` / `npx` に切り替えてよい
 
 ### `wp-env`

@@ -5,7 +5,7 @@
  * Description: Add batch import and custom field support to Marklane's Markdown publishing workflow.
  * Version: 1.4.7
  * Requires at least: 5.6
- * Requires PHP: 8.1
+ * Requires PHP: 8.0
  * Author: Kodo
  * Author URI: https://happas.jp/en/
  * License: GPL-2.0-or-later

@@ -87,7 +87,7 @@ policy:
     sensitive_data_in_logs: false
     compatibility:
       wordpress: 5.6+
-      php: 8.1+
+      php: 8.0+
       multisite: unsupported
 
   communication_defaults:
@@ -128,7 +128,7 @@ policy:
     prefer_project_compatibility_over_external_defaults: true
     project_compatibility:
       wordpress: 5.6+
-      php: 8.1+
+      php: 8.0+
     out_of_scope_by_default:
       - blocks
       - block-themes
