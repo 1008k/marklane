@@ -4,7 +4,7 @@ Tags: markdown, import, importer, yaml, frontmatter
 Requires at least: 5.6
 Tested up to: 6.9
 Requires PHP: 8.1
-Stable tag: 1.4.4
+Stable tag: 1.4.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -77,6 +77,10 @@ These value types are supported:
 Nested arrays and object-like structures are not supported in the current release.
 
 == Changelog ==
+
+= 1.4.5 =
+* Add in-admin links to the official page, YAML frontmatter examples, and reviews.
+* Reserve custom taxonomy mappings for Marklane Pro and keep the shared import screen aligned with the free plugin.
 
 = 1.4.4 =
 * Strengthen supporting image upload validation.

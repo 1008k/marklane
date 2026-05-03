@@ -4,7 +4,7 @@ Tags: markdown, import, importer, yaml, frontmatter
 Requires at least: 5.6
 Tested up to: 6.9
 Requires PHP: 8.1
-Stable tag: 1.4.4
+Stable tag: 1.4.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -141,6 +141,11 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 1. Import screen with Markdown upload, related image selection, post status options, Dry Run, and import controls.
 
 == Changelog ==
+
+= 1.4.5 =
+* Add in-admin links to the official page, YAML frontmatter examples, and reviews.
+* Clean up temporary upload cache folders more reliably after imports.
+* Improve Pro integration by reserving custom taxonomy mappings for Marklane Pro.
 
 = 1.4.4 =
 * Strengthen supporting image upload validation.

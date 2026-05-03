@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.4.5-pro]
+- 管理画面に公式ページ、frontmatter例、レビュー導線を追加
+- custom taxonomy mappingをPro専用機能へ整理
+- Pro管理画面をfree側の共通UIへ統合
+
 ## [1.4.4-pro]
 - 補助画像アップロードの検証を強化
 - public投稿タイプへのインポートを既定で許可
