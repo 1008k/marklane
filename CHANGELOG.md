@@ -44,6 +44,9 @@
 - WordPress 5.6環境でMarkdownをMedia Libraryから読み込む際のアップロードエラーを修正
 - インポート時のwarning / successログを管理画面で読みやすいnotice表示に整理
 
+## [1.3.0]
+- 配布ビルド向けのパッケージメタデータ管理を改善
+
 ## [1.2.0]
 - frontmatterがないMarkdownでも、ファイル名と最初のH1から下書き投稿を作成可能に
 - 同名のMarkdownを再アップロードした際の既存attachment再利用を改善
@@ -56,7 +59,6 @@
 
 ## [1.0.1]
 - Plugin Check対応を整理し、WordPress.org配布向けのパッケージを調整した
-
 
 ## [1.0.0]
 - WordPress管理画面からMarkdownファイルをアップロードして投稿へ取り込み可能に
@@ -73,6 +75,9 @@
 
 ## [0.1.2]
 - frontmatter項目を整理し、カテゴリ、タグ、日付の取り込みを改善
+
+## [0.1.1]
+- インポートプレビューの表示を改善
 
 ## [0.1.0]
 - Initial release
