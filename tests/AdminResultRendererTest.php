@@ -142,6 +142,28 @@ final class AdminResultRendererTest extends TestCase
         self::assertStringContainsString('second.md', $html);
     }
 
+    public function testRenderResultsMarkupForBatchIncludesUploadLimitWarning(): void
+    {
+        $html = $this->renderer->render_results_markup(
+            array(
+                'success' => true,
+                'processed_count' => 20,
+                'success_count' => 20,
+                'error_count' => 0,
+                'warning_count' => 0,
+                'upload_limit_warning' => array(
+                    'selected_count' => 30,
+                    'received_count' => 20,
+                    'max_file_uploads' => 20,
+                ),
+                'results' => array(),
+            )
+        );
+
+        self::assertStringContainsString('You selected 30 files, but the server received only 20.', $html);
+        self::assertStringContainsString('max_file_uploads', $html);
+    }
+
     public function testBuildUnexpectedOutputMessageSanitizesMarkup(): void
     {
         $message = $this->renderer->build_unexpected_output_message("<b>Warning</b>\n\nextra");

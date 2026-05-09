@@ -203,6 +203,7 @@ final class Marklane_Admin_Result_Renderer
         }
 
         $this->render_admin_notice($summary_message, $summary_type);
+        $this->render_upload_limit_warning($result);
         ?>
         <details class="marklane-accordion" open>
             <summary><?php echo esc_html__('Batch results', 'marklane'); ?></summary>
@@ -426,6 +427,45 @@ final class Marklane_Admin_Result_Renderer
                 )
             );
         }
+    }
+
+    /**
+     * @param array<string, mixed> $result
+     */
+    private function render_upload_limit_warning(array $result): void
+    {
+        $warning = isset($result['upload_limit_warning']) && is_array($result['upload_limit_warning'])
+            ? $result['upload_limit_warning']
+            : array();
+        if (empty($warning)) {
+            return;
+        }
+
+        $selected_count = isset($warning['selected_count']) ? (int) $warning['selected_count'] : 0;
+        $received_count = isset($warning['received_count']) ? (int) $warning['received_count'] : 0;
+        $max_file_uploads = isset($warning['max_file_uploads']) ? (int) $warning['max_file_uploads'] : 0;
+        if ($selected_count <= 0 || $received_count <= 0 || $selected_count <= $received_count) {
+            return;
+        }
+
+        if ($max_file_uploads > 0) {
+            $message = sprintf(
+                /* translators: 1: number of files selected in the browser, 2: number of files received by the server, 3: PHP max_file_uploads setting. */
+                __('You selected %1$d files, but the server received only %2$d. The PHP `max_file_uploads` limit is currently %3$d, so files beyond that limit may not be uploaded.', 'marklane'),
+                $selected_count,
+                $received_count,
+                $max_file_uploads
+            );
+        } else {
+            $message = sprintf(
+                /* translators: 1: number of files selected in the browser, 2: number of files received by the server. */
+                __('You selected %1$d files, but the server received only %2$d. A server-side upload limit may have prevented some files from being uploaded.', 'marklane'),
+                $selected_count,
+                $received_count
+            );
+        }
+
+        $this->render_admin_notice($message, 'warning');
     }
 
     /**

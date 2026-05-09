@@ -46,6 +46,7 @@ final class AdminRequestTest extends TestCase
                 'marklane_execution_mode' => 'dry_run',
                 'marklane_attachment_id' => '42abc',
                 'marklane_attachment_ids' => '42abc,7,42',
+                'marklane_selected_upload_count' => '30abc',
             ),
             array(),
             array(
@@ -60,6 +61,7 @@ final class AdminRequestTest extends TestCase
         self::assertTrue($request->dry_run());
         self::assertSame(42, $request->get_attachment_id());
         self::assertSame(array(42, 7), $request->get_attachment_ids());
+        self::assertSame(30, $request->get_selected_upload_count());
     }
 
     public function test_it_treats_dry_run_button_as_submission(): void

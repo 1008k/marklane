@@ -179,6 +179,7 @@ class Marklane_Admin_Page
                                             <p id="marklane-dropzone-filename" data-default-message="<?php echo esc_attr($dropzone_message); ?>" style="margin:0 0 12px; color:#50575e;"><?php echo esc_html($dropzone_message); ?></p>
                                             <button type="button" class="button" id="marklane-select-file"><?php echo esc_html__('Open Media Library', 'marklane'); ?></button>
                                             <input type="hidden" id="marklane_attachment_ids" name="marklane_attachment_ids" value="<?php echo esc_attr(implode(',', array_map('strval', $selected_attachment_ids))); ?>">
+                                            <input type="hidden" id="marklane_selected_upload_count" name="marklane_selected_upload_count" value="0">
                                             <input type="hidden" id="marklane_execution_mode" name="marklane_execution_mode" value="import">
                                             <input
                                                 type="file"
@@ -367,6 +368,7 @@ class Marklane_Admin_Page
         $cached_uploads = $this->upload_helper->get_cached_uploads();
         $selected_attachments = $this->get_requested_attachments($request->get_attachment_ids());
         $request_files = $request->get_uploaded_files();
+        $selected_upload_count = $request->get_selected_upload_count();
 
         if (!empty($request_files)) {
             $this->upload_helper->cache_uploaded_files($request_files);
@@ -396,6 +398,12 @@ class Marklane_Admin_Page
             }
 
             $result = $this->process_markdown_files($markdown_files, $options);
+            $result = $this->append_upload_limit_warning(
+                $result,
+                $selected_upload_count,
+                count($request_files),
+                empty($selected_attachments)
+            );
 
             if (!empty($result['success']) && empty($result['dry_run'])) {
                 $this->upload_helper->clear_cached_uploads();
@@ -459,6 +467,45 @@ class Marklane_Admin_Page
             !empty($markdown_files) ? $markdown_files[0] : array(),
             $options
         );
+    }
+
+    /**
+     * @param array<string, mixed> $result
+     * @return array<string, mixed>
+     */
+    protected function append_upload_limit_warning(array $result, int $selected_upload_count, int $received_upload_count, bool $is_direct_upload): array
+    {
+        if (
+            !$is_direct_upload
+            || $selected_upload_count <= 0
+            || $received_upload_count <= 0
+            || $selected_upload_count <= $received_upload_count
+        ) {
+            return $result;
+        }
+
+        $max_file_uploads = $this->get_max_file_uploads();
+        if ($max_file_uploads > 0 && $selected_upload_count < $max_file_uploads) {
+            return $result;
+        }
+
+        $result['upload_limit_warning'] = array(
+            'selected_count' => $selected_upload_count,
+            'received_count' => $received_upload_count,
+            'max_file_uploads' => $max_file_uploads,
+        );
+
+        return $result;
+    }
+
+    protected function get_max_file_uploads(): int
+    {
+        $value = ini_get('max_file_uploads');
+        if ($value === false) {
+            return 0;
+        }
+
+        return max(0, (int) $value);
     }
 
     private function sanitize_status_mode(string $status_mode): string

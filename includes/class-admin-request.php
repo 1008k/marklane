@@ -98,6 +98,13 @@ final class Marklane_Admin_Request
             : 0;
     }
 
+    public function get_selected_upload_count(): int
+    {
+        return isset($this->post['marklane_selected_upload_count'])
+            ? absint(wp_unslash((string) $this->post['marklane_selected_upload_count']))
+            : 0;
+    }
+
     /**
      * @return array<int, int>
      */

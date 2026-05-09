@@ -10,6 +10,7 @@
     const button = document.getElementById('marklane-select-file');
     const filename = document.getElementById('marklane-dropzone-filename');
     const attachmentIds = document.getElementById('marklane_attachment_ids');
+    const selectedUploadCount = document.getElementById('marklane_selected_upload_count');
     const form = document.getElementById('marklane-import-form');
     const submitButtons = form ? Array.from(form.querySelectorAll('button[type="submit"], input[type="submit"]')) : [];
     const submitSpinner = document.getElementById('marklane-submit-spinner');
@@ -18,7 +19,7 @@
     const executionMode = document.getElementById('marklane_execution_mode');
     let mediaFrame = null;
 
-    if (!input || !dropzone || !button || !filename || !attachmentIds || !form || submitButtons.length === 0 || !submitSpinner || !submitStatus || !resultsContainer || !executionMode || !ajaxUrl) {
+    if (!input || !dropzone || !button || !filename || !attachmentIds || !selectedUploadCount || !form || submitButtons.length === 0 || !submitSpinner || !submitStatus || !resultsContainer || !executionMode || !ajaxUrl) {
         return;
     }
 
@@ -64,6 +65,7 @@
         const ids = attachments.map((attachment) => String(attachment.id || '')).filter(Boolean);
         const names = attachments.map((attachment) => attachment.name || '').filter(Boolean);
         attachmentIds.value = ids.join(',');
+        selectedUploadCount.value = String(attachments.length);
         filename.dataset.defaultMessage = names.length > 0
             ? formatLabel(i18n.selectedMediaLabel, names.join(', '))
             : i18n.selectPrompt;
@@ -117,6 +119,9 @@
     input.addEventListener('change', () => {
         if (input.files && input.files.length > 0) {
             updateAttachmentSelection([]);
+            selectedUploadCount.value = String(input.files.length);
+        } else {
+            selectedUploadCount.value = '0';
         }
 
         updateFilename();
@@ -146,6 +151,7 @@
 
         updateAttachmentSelection([]);
         input.files = files;
+        selectedUploadCount.value = String(files.length);
         updateFilename();
     });
 
