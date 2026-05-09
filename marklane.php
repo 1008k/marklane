@@ -3,7 +3,7 @@
  * Plugin Name: Marklane
  * Plugin URI: https://happas.jp/marklane/
  * Description: Publish structured Markdown drafts to WordPress without opening the post editor.
- * Version: 1.4.8
+ * Version: 1.4.9
  * Requires at least: 5.6
  * Tested up to: 6.9
  * Requires PHP: 8.0

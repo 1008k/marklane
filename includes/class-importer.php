@@ -1178,6 +1178,7 @@ final class Marklane_Importer
     private function apply_featured_image_mapping(int $post_id, array $featured_image): void
     {
         if (!empty($featured_image['attachment_id'])) {
+            $this->clear_external_featured_image_meta($post_id);
             set_post_thumbnail($post_id, (int) $featured_image['attachment_id']);
             return;
         }
@@ -1216,6 +1217,26 @@ final class Marklane_Importer
         }
 
         fifu_dev_set_image($post_id, $image_url);
+    }
+
+    private function clear_external_featured_image_meta(int $post_id): void
+    {
+        if (!function_exists('delete_post_meta')) {
+            return;
+        }
+
+        $meta_keys = apply_filters('marklane_fifu_meta_keys', array('fifu_image_url'), $post_id);
+        if (!is_array($meta_keys)) {
+            return;
+        }
+
+        foreach ($meta_keys as $meta_key) {
+            if (!is_string($meta_key) || $meta_key === '') {
+                continue;
+            }
+
+            delete_post_meta($post_id, $meta_key);
+        }
     }
 
     /**

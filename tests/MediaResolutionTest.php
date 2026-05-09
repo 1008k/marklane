@@ -77,6 +77,8 @@ final class MediaResolutionTest extends ImporterTestCase
 
     public function test_import_sets_post_thumbnail_from_relative_featured_image(): void
     {
+        $GLOBALS['Marklane_test_post_meta'][21]['fifu_image_url'] = 'https://cdn.example.com/old-hero.jpg';
+
         file_put_contents(
             $this->existingAttachmentPath,
             <<<MD
@@ -110,6 +112,7 @@ final class MediaResolutionTest extends ImporterTestCase
 
         self::assertTrue($result['success']);
         self::assertSame(701, $GLOBALS['Marklane_test_post_meta'][21]['_thumbnail_id']);
+        self::assertArrayNotHasKey('fifu_image_url', $GLOBALS['Marklane_test_post_meta'][21]);
     }
 
     public function test_dry_run_allows_external_featured_image_when_fifu_is_available(): void
@@ -191,6 +194,56 @@ final class MediaResolutionTest extends ImporterTestCase
         self::assertTrue($result['success']);
         self::assertSame('https://cdn.example.com/hero.jpg', $GLOBALS['Marklane_test_post_meta'][21]['fifu_image_url']);
         self::assertArrayNotHasKey('_thumbnail_id', $GLOBALS['Marklane_test_post_meta'][21]);
+    }
+
+    public function test_import_clears_filter_registered_fifu_meta_when_switching_to_local_thumbnail(): void
+    {
+        remove_all_filters('marklane_fifu_meta_keys');
+        add_filter(
+            'marklane_fifu_meta_keys',
+            static function (array $meta_keys): array {
+                $meta_keys[] = 'fifu_extra';
+                return $meta_keys;
+            }
+        );
+        $GLOBALS['Marklane_test_post_meta'][21]['fifu_image_url'] = 'https://cdn.example.com/old-hero.jpg';
+        $GLOBALS['Marklane_test_post_meta'][21]['fifu_extra'] = 'legacy';
+
+        file_put_contents(
+            $this->existingAttachmentPath,
+            <<<MD
+            ---
+            title: Sample Post
+            slug: sample-post
+            lang: ja
+            category:
+              - plugin
+            postType: post
+            featuredImage: ./hero.jpg
+            ---
+            Body
+            MD
+        );
+
+        $result = $this->createImporter()->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->existingAttachmentPath,
+                'error' => UPLOAD_ERR_OK,
+                'attachment_id' => 501,
+                'is_existing_attachment' => true,
+            ),
+            array(
+                'dry_run' => false,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertArrayNotHasKey('fifu_image_url', $GLOBALS['Marklane_test_post_meta'][21]);
+        self::assertArrayNotHasKey('fifu_extra', $GLOBALS['Marklane_test_post_meta'][21]);
+        remove_all_filters('marklane_fifu_meta_keys');
     }
 
     public function test_recovery_mode_ignores_invalid_featured_image_and_still_updates_existing_post(): void
