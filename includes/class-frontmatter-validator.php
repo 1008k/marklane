@@ -8,7 +8,7 @@ class Marklane_Frontmatter_Validator
 {
     /**
      * Standard validator for optional frontmatter structures.
-     * 
+     *
      * @param array<string, mixed> $frontmatter The full frontmatter array.
      * @param array<string, mixed> $whitelist   The current whitelist configuration.
      * @param Marklane_Logger      $logger      The logger instance.

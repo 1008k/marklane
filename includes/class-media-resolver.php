@@ -623,7 +623,7 @@ final class Marklane_Media_Resolver
                 break;
             }
 
-            $score++;
+            ++$score;
         }
 
         return $score;

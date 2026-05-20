@@ -1,0 +1,20 @@
+includes:
+    - vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+    level: 2
+    treatPhpDocTypesAsCertain: false
+    bootstrapFiles:
+        - phpstan-bootstrap.php
+    paths:
+        - marklane.php
+        - includes
+        - pro/marklane-pro.php
+        - pro/includes
+    excludePaths:
+        - tests
+        - vendor
+    parallel:
+        maximumNumberOfProcesses: 1
+    ignoreErrors:
+        - '#is_wp_error\(.*\) will always evaluate to false\.#'

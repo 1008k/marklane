@@ -1264,8 +1264,7 @@ final class Marklane_Importer
         array $image_warnings,
         array $extra_data,
         string $date_mode
-    ): array
-    {
+    ): array {
         return array(
             'mode' => $existing_post instanceof WP_Post ? 'update' : 'create',
             'mode_label' => $existing_post instanceof WP_Post
@@ -1588,6 +1587,5 @@ final class Marklane_Importer
 
         return false;
     }
-
 }
 // phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped
