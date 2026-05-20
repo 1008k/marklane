@@ -75,6 +75,7 @@ final class Marklane_Admin_Result_Renderer
             ? $preview['extra_data']
             : array();
         $this->render_admin_notice($summary_message, $summary_type);
+        $this->render_upload_limit_warning($result);
         ?>
         <?php if (!empty($preview)) : ?>
             <details class="marklane-accordion" open>

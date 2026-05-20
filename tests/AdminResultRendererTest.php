@@ -164,6 +164,36 @@ final class AdminResultRendererTest extends TestCase
         self::assertStringContainsString('max_file_uploads', $html);
     }
 
+    public function testRenderResultsMarkupForSingleResultIncludesUploadLimitWarning(): void
+    {
+        $html = $this->renderer->render_results_markup(
+            array(
+                'success' => true,
+                'action' => 'create',
+                'dry_run' => false,
+                'upload_limit_warning' => array(
+                    'selected_count' => 30,
+                    'received_count' => 20,
+                    'max_file_uploads' => 20,
+                ),
+                'preview' => array(
+                    'mode' => 'create',
+                    'mode_label' => 'Create new post',
+                    'title' => 'Sample Post',
+                    'slug' => 'sample-post',
+                    'post_type' => 'post',
+                    'post_status' => 'draft',
+                    'taxonomy_slugs' => array(),
+                    'resolved_terms' => array(),
+                ),
+            )
+        );
+
+        self::assertStringContainsString('New post created.', $html);
+        self::assertStringContainsString('You selected 30 files, but the server received only 20.', $html);
+        self::assertStringContainsString('max_file_uploads', $html);
+    }
+
     public function testBuildUnexpectedOutputMessageSanitizesMarkup(): void
     {
         $message = $this->renderer->build_unexpected_output_message("<b>Warning</b>\n\nextra");
