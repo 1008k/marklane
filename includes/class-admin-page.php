@@ -585,7 +585,7 @@ class Marklane_Admin_Page
                 'title' => __('Official site', 'marklane'),
                 'description' => __('Open the product page for release notes, documentation, and feature overview.', 'marklane'),
                 'url' => 'https://happas.jp/marklane/',
-                'label' => __('Visit happas.jp', 'marklane'),
+                'label' => __('Visit official site', 'marklane'),
             ),
             array(
                 'title' => __('YAML frontmatter example', 'marklane'),

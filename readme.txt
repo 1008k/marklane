@@ -2,7 +2,7 @@
 Contributors: cck23
 Tags: markdown, import, importer, yaml, frontmatter
 Requires at least: 5.6
-Tested up to: 6.9
+Tested up to: 7.0
 Requires PHP: 8.0
 Stable tag: 1.4.9
 License: GPLv2 or later
@@ -145,6 +145,7 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 == Changelog ==
 
 = 1.4.9 =
+* Add tested compatibility with WordPress 7.0.
 * Fix featured image re-assignment when switching from a FIFU external image to a local featured image.
 
 = 1.4.8 =

@@ -5,7 +5,7 @@
  * Description: Publish structured Markdown drafts to WordPress without opening the post editor.
  * Version: 1.4.9
  * Requires at least: 5.6
- * Tested up to: 6.9
+ * Tested up to: 7.0
  * Requires PHP: 8.0
  * Author: Kodo
  * Author URI: https://happas.jp/en/
