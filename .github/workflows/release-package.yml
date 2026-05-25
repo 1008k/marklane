@@ -1,9 +1,13 @@
 name: Release Package
 
 on:
-  release:
-    types:
-      - published
+  push:
+    tags:
+      - '*.*.*'
+
+concurrency:
+  group: release-package-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -25,18 +29,55 @@ jobs:
       - name: Install production dependencies
         run: composer install --no-dev --prefer-dist --no-progress --no-interaction
 
+      - name: Validate release metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          VERSION="${GITHUB_REF_NAME}"
+
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Expected a semantic version tag such as 1.4.5, got: $VERSION" >&2
+            exit 1
+          fi
+
+          composer check-meta
+
+          PLUGIN_VERSION="$(sed -n 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*//p' marklane.php | head -n1 | tr -d '\r')"
+          STABLE_TAG="$(sed -n 's/^Stable tag:[[:space:]]*//Ip' readme.txt | head -n1 | tr -d '\r')"
+          META_VERSION="$(php -r 'echo json_decode(file_get_contents("plugin-meta.json"), true)["version"];')"
+
+          if [[ "$PLUGIN_VERSION" != "$VERSION" ]]; then
+            echo "Plugin Version ($PLUGIN_VERSION) does not match tag version ($VERSION)." >&2
+            exit 1
+          fi
+
+          if [[ "$STABLE_TAG" != "$VERSION" ]]; then
+            echo "Stable tag ($STABLE_TAG) does not match tag version ($VERSION)." >&2
+            exit 1
+          fi
+
+          if [[ "$META_VERSION" != "$VERSION" ]]; then
+            echo "plugin-meta.json version ($META_VERSION) does not match tag version ($VERSION)." >&2
+            exit 1
+          fi
+
       - name: Build release package
         shell: bash
         run: |
           set -euo pipefail
           php tools/build-dist.php
           SLUG="$(php -r 'echo json_decode(file_get_contents("plugin-meta.json"), true)["slug"];')"
-          TAG_NAME="${{ github.event.release.tag_name }}"
+          TAG_NAME="${GITHUB_REF_NAME}"
           ZIP_NAME="${SLUG}-${TAG_NAME}.zip"
           cp "dist/${SLUG}.zip" "dist/${ZIP_NAME}"
           echo "zip_path=${GITHUB_WORKSPACE}/dist/${ZIP_NAME}" >> "$GITHUB_ENV"
 
-      - name: Upload release asset
+      - name: Create or update GitHub release
         uses: softprops/action-gh-release@v2
         with:
+          name: ${{ github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          generate_release_notes: true
+          overwrite_files: true
           files: ${{ env.zip_path }}
