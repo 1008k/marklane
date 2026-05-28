@@ -4,7 +4,7 @@ Tags: markdown, import, importer, yaml, frontmatter
 Requires at least: 5.6
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 1.4.9
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,6 +27,7 @@ Features:
 * Dry Run preview: review the planned create/update action, category and tag assignment, image resolution, warnings, and errors before saving
 * Media Library image resolution: resolve relative Markdown image paths and `featuredImage` against existing attachments
 * Polylang support: connect translated posts from `lang` and `translations` frontmatter
+* Optional Mermaid rendering: render ` ```mermaid ` code blocks as diagrams on the front end when enabled
 * CommonMark + GFM conversion: parse Markdown with `league/commonmark`
 
 For the most predictable image resolution behavior, it is recommended to disable WordPress's year/month based upload folders and to use fully unique filenames for Markdown files and image assets.
@@ -132,6 +133,12 @@ Yes. Marklane keeps `league/commonmark` as the Markdown converter and uses stric
 
 Advanced sites can replace the matching pattern with the `marklane_markdown_compatibility_strong_boundary_pattern` filter. For example, use a custom pattern for Japanese quoted text followed by a letter or number.
 
+= Can it render Mermaid diagrams? =
+
+Yes, optionally.
+
+Enable Mermaid rendering from `Tools > Marklane`, set a self-hosted Mermaid.js URL, and Marklane will load that script only on front-end pages that contain `language-mermaid` code blocks. The post content is still stored as a normal fenced code block, and advanced sites can replace the script URL with the `marklane_mermaid_script_src` filter.
+
 = Does it work with Polylang? =
 
 Yes.
@@ -143,6 +150,9 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 1. Import screen with Markdown upload, related image selection, post status options, Dry Run, and import controls.
 
 == Changelog ==
+
+= 1.5.0 =
+* Add optional Mermaid diagram rendering for `language-mermaid` code blocks with configurable script loading.
 
 = 1.4.9 =
 * Add tested compatibility with WordPress 7.0.

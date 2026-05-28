@@ -105,6 +105,13 @@ if (!function_exists('esc_url')) {
     }
 }
 
+if (!function_exists('esc_url_raw')) {
+    function esc_url_raw(string $url): string
+    {
+        return $url;
+    }
+}
+
 if (!function_exists('Marklane_translate')) {
     function Marklane_translate(string $text): string
     {
@@ -210,6 +217,22 @@ if (!function_exists('wp_json_encode')) {
     function wp_json_encode($value, int $flags = 0, int $depth = 512): string|false
     {
         return json_encode($value, $flags, $depth);
+    }
+}
+
+if (!function_exists('get_option')) {
+    function get_option(string $option, $default = false)
+    {
+        return $GLOBALS['Marklane_test_options'][$option] ?? $default;
+    }
+}
+
+if (!function_exists('update_option')) {
+    function update_option(string $option, $value, bool $autoload = null): bool
+    {
+        $GLOBALS['Marklane_test_options'][$option] = $value;
+
+        return true;
     }
 }
 
@@ -802,6 +825,38 @@ if (!function_exists('plugin_dir_url')) {
     }
 }
 
+if (!function_exists('wp_enqueue_script')) {
+    function wp_enqueue_script(string $handle, string $src = '', array $deps = array(), $ver = false, bool $in_footer = false): void
+    {
+        $GLOBALS['Marklane_test_enqueued_scripts'][$handle] = array(
+            'src' => $src,
+            'deps' => $deps,
+            'ver' => $ver,
+            'in_footer' => $in_footer,
+        );
+    }
+}
+
+if (!function_exists('wp_add_inline_script')) {
+    function wp_add_inline_script(string $handle, string $data, string $position = 'after'): bool
+    {
+        $GLOBALS['Marklane_test_inline_scripts'][$handle][] = array(
+            'data' => $data,
+            'position' => $position,
+        );
+
+        return true;
+    }
+}
+
+if (!defined('MARKLANE_PLUGIN_PATH')) {
+    define('MARKLANE_PLUGIN_PATH', dirname(__DIR__) . '/');
+}
+
+if (!defined('MARKLANE_PLUGIN_URL')) {
+    define('MARKLANE_PLUGIN_URL', 'https://example.com/plugins/marklane/');
+}
+
 require_once dirname(__DIR__) . '/includes/class-frontmatter-parser.php';
 require_once dirname(__DIR__) . '/includes/class-frontmatter-exception.php';
 require_once dirname(__DIR__) . '/includes/class-admin-request.php';
@@ -809,6 +864,7 @@ require_once dirname(__DIR__) . '/includes/class-admin-upload-helper.php';
 require_once dirname(__DIR__) . '/includes/class-admin-result-renderer.php';
 require_once dirname(__DIR__) . '/includes/class-logger.php';
 require_once dirname(__DIR__) . '/includes/class-markdown-converter.php';
+require_once dirname(__DIR__) . '/includes/class-mermaid-integration.php';
 require_once dirname(__DIR__) . '/includes/class-frontmatter-validator.php';
 require_once dirname(__DIR__) . '/includes/class-media-resolver.php';
 require_once dirname(__DIR__) . '/includes/class-post-mapper.php';

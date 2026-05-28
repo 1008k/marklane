@@ -3,7 +3,7 @@
  * Plugin Name: Marklane
  * Plugin URI: https://happas.jp/marklane/
  * Description: Publish structured Markdown drafts to WordPress without opening the post editor.
- * Version: 1.4.9
+ * Version: 1.5.0
  * Requires at least: 5.6
  * Tested up to: 7.0
  * Requires PHP: 8.0
@@ -31,6 +31,7 @@ require_once MARKLANE_PLUGIN_PATH . 'includes/class-logger.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-frontmatter-exception.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-frontmatter-parser.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-markdown-converter.php';
+require_once MARKLANE_PLUGIN_PATH . 'includes/class-mermaid-integration.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-frontmatter-validator.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-validator.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-post-mapper.php';
@@ -80,6 +81,7 @@ function marklane_register_admin_page(): void
 function marklane_bootstrap(): void
 {
     marklane_register_upload_hooks();
+    (new Marklane_Mermaid_Integration())->register();
 
     if (!is_admin()) {
         return;

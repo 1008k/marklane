@@ -73,6 +73,17 @@ class Marklane_Admin_Page
             wp_die(esc_html__('You do not have permission to access this page.', 'marklane'));
         }
 
+        $mermaid_settings_saved = false;
+        if ($this->is_mermaid_settings_submission()) {
+            check_admin_referer('marklane_save_mermaid_settings', 'marklane_mermaid_settings_nonce');
+            Marklane_Mermaid_Integration::update_enabled(!empty($_POST['marklane_enable_mermaid']));
+            $script_url = isset($_POST['marklane_mermaid_script_url'])
+                ? wp_unslash((string) $_POST['marklane_mermaid_script_url'])
+                : '';
+            Marklane_Mermaid_Integration::update_script_url($script_url);
+            $mermaid_settings_saved = true;
+        }
+
         wp_enqueue_media();
         $is_custom_processor_active = $this->is_custom_processor_active();
 
@@ -141,6 +152,12 @@ class Marklane_Admin_Page
         <div class="wrap">
             <h1><?php echo esc_html($this->get_page_title()); ?></h1>
             <p><?php echo esc_html($this->get_page_intro_text()); ?></p>
+
+            <?php if ($mermaid_settings_saved) : ?>
+                <div class="notice notice-success is-dismissible">
+                    <p><?php echo esc_html__('Mermaid settings saved.', 'marklane'); ?></p>
+                </div>
+            <?php endif; ?>
 
             <?php if (!empty($missing_dependencies)) : ?>
                 <div class="notice notice-error">
@@ -508,6 +525,11 @@ class Marklane_Admin_Page
         return max(0, (int) $value);
     }
 
+    private function is_mermaid_settings_submission(): bool
+    {
+        return isset($_POST['marklane_save_mermaid_settings']);
+    }
+
     private function sanitize_status_mode(string $status_mode): string
     {
         if (!in_array($status_mode, array('frontmatter', 'draft', 'publish'), true)) {
@@ -615,6 +637,43 @@ class Marklane_Admin_Page
                 esc_html($section['label'])
             );
         }
+        $markup .= '</section>';
+        $markup .= $this->render_mermaid_settings_card();
+
+        return $markup;
+    }
+
+    protected function render_mermaid_settings_card(): string
+    {
+        $enabled = Marklane_Mermaid_Integration::is_enabled();
+        $script_url = Marklane_Mermaid_Integration::get_script_url();
+
+        $markup = '<section class="marklane-side-card">';
+        $markup .= '<div class="marklane-side-card__section">';
+        $markup .= '<h2>' . esc_html__('Mermaid diagrams', 'marklane') . '</h2>';
+        $markup .= '<p>' . esc_html__('When enabled, Marklane loads Mermaid.js only on front-end pages where rendered content actually contains Mermaid code blocks and turns them into diagrams.', 'marklane') . '</p>';
+        $markup .= '<p>' . esc_html__('Markdown is still stored as ordinary fenced code blocks, so disabling this option returns the front end to plain code blocks.', 'marklane') . '</p>';
+        $markup .= '<p>' . esc_html__('Set a self-hosted Mermaid.js URL to avoid unexpected third-party requests. If the script URL is empty, Mermaid rendering stays disabled on the front end.', 'marklane') . '</p>';
+        $markup .= '<form method="post">';
+        $markup .= wp_nonce_field('marklane_save_mermaid_settings', 'marklane_mermaid_settings_nonce', true, false);
+        $markup .= '<label class="marklane-label-with-help">';
+        $markup .= sprintf(
+            '<input type="checkbox" name="marklane_enable_mermaid" value="1" %s>',
+            checked($enabled, true, false)
+        );
+        $markup .= '<span>' . esc_html__('Load Mermaid.js for Mermaid code blocks', 'marklane') . '</span>';
+        $markup .= '</label>';
+        $markup .= '<p style="margin-top:12px;">';
+        $markup .= '<label for="marklane_mermaid_script_url">' . esc_html__('Mermaid script URL', 'marklane') . '</label><br>';
+        $markup .= sprintf(
+            '<input type="url" class="regular-text" id="marklane_mermaid_script_url" name="marklane_mermaid_script_url" value="%s" placeholder="%s">',
+            esc_attr($script_url),
+            esc_attr__('https://example.com/wp-content/uploads/mermaid/mermaid.min.js', 'marklane')
+        );
+        $markup .= '</p>';
+        $markup .= '<p style="margin-top:12px;">' . get_submit_button(__('Save settings', 'marklane'), 'secondary', 'marklane_save_mermaid_settings', false) . '</p>';
+        $markup .= '</form>';
+        $markup .= '</div>';
         $markup .= '</section>';
 
         return $markup;

@@ -29,6 +29,7 @@
 - **Dry Runによる事前検証**: 作成/更新予定、タクソノミー割当、画像解決、警告、エラーを保存前に確認できます。
 - **Media Library画像の解決**: 本文中の相対パス画像や`featuredImage`を既存attachmentに解決します。
 - **Polylang連携**: `lang`や`translations`の指定により、多言語サイトの翻訳紐づけも自動化します。
+- **任意のMermaidレンダリング**: 設定を有効にすると、` ```mermaid ` コードブロックをフロント側で図として表示できます。
 
 ---
 
@@ -126,6 +127,10 @@ A: 現在のバージョンでは標準投稿項目とタクソノミーに特�
 **Q: 下書き状態のまま、内容だけを繰り返し更新することは可能ですか？**  
 A: はい、YAML frontmatterの `status` を `draft` に設定したまま、`slug` をキーにして内容のみを繰り返しインポートして更新いただけます。
 
+**Q: Mermaidの図は表示できますか？**
+
+A: はい、任意で対応できます。`ツール > Marklane` でMermaidレンダリングを有効にし、自己ホストしたMermaid.jsのURLを設定すると、`language-mermaid` コードブロックを含むフロントページだけでそのスクリプトを読み込みます。投稿内容自体は通常のfenced code blockのまま保存されます。
+
 **Q: 日本語文中の `**「強調」**続き` のような記法を強調表示できますか？**
 
 A: Marklaneは既定では `league/commonmark` による標準的なCommonMark挙動を使います。必要な場合は、テーマの `functions.php` などでMarkdown互換前処理を有効化できます。
@@ -142,6 +147,29 @@ add_filter(
     'marklane_markdown_compatibility_strong_boundary_pattern',
     static function (): string {
         return '/(?<!\*)\*\*((?=\S)(?:(?!\*\*)[^\n])*?[」』])\*\*(?=[\p{L}\p{N}])/u';
+    }
+);
+```
+
+### Mermaidレンダリング
+
+`ツール > Marklane` でMermaidレンダリングを有効にすると、次のようなMermaidコードブロックを含むフロントページでだけMermaid.jsを読み込みます。
+
+````md
+```mermaid
+graph TD
+  A[Markdown原稿] --> B[Marklane Import]
+  B --> C[公開済み投稿]
+```
+````
+
+既定では外部 CDN からは読み込みません。`ツール > Marklane` に自己ホストのMermaid.js URLを設定するか、必要なら次のfilterでスクリプトURLを差し替えられます。
+
+```php
+add_filter(
+    'marklane_mermaid_script_src',
+    static function (): string {
+        return content_url('uploads/marklane/mermaid.min.js');
     }
 );
 ```

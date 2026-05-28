@@ -30,6 +30,7 @@ Official site: <https://happas.jp/marklane/>
 - **Dry Run Preview**: Review the planned create/update action, taxonomy mapping, image resolution, warnings, and errors before saving.
 - **Media Library Image Resolution**: Resolve relative Markdown image paths and `featuredImage` against existing attachments.
 - **Polylang Support**: Connect translated posts from `lang` and `translations` frontmatter.
+- **Optional Mermaid Rendering**: Turn ` ```mermaid ` code blocks into diagrams on the front end when the setting is enabled.
 
 ---
 
@@ -118,6 +119,9 @@ A: The free plugin focuses on standard post fields, categories, tags, media, and
 **Q: Can I repeatedly update a post while keeping it as a draft?**  
 A: Yes. Keep the `status` as `draft` in your YAML frontmatter, and you can re-import and update the content as many times as you like before publishing.
 
+**Q: Can it render Mermaid diagrams?**  
+A: Yes, optionally. Enable Mermaid rendering from `Tools > Marklane`, then set a self-hosted Mermaid.js URL. Marklane will load that script only on front-end pages that contain `language-mermaid` code blocks. The post content is still stored as an ordinary fenced code block.
+
 ---
 
 ## Guidelines & Important Notes
@@ -144,6 +148,29 @@ add_filter(
     'marklane_markdown_compatibility_strong_boundary_pattern',
     static function (): string {
         return '/(?<!\*)\*\*((?=\S)(?:(?!\*\*)[^\n])*?[」』])\*\*(?=[\p{L}\p{N}])/u';
+    }
+);
+```
+
+### Mermaid Rendering
+
+If you enable Mermaid rendering from `Tools > Marklane`, Marklane will load Mermaid.js on front-end pages that contain Mermaid code blocks such as:
+
+````md
+```mermaid
+graph TD
+  A[Draft Markdown] --> B[Marklane Import]
+  B --> C[Published Post]
+```
+````
+
+By default, Marklane does not load Mermaid.js from any external source. Set a self-hosted Mermaid.js URL in `Tools > Marklane`, or replace the script URL with a filter:
+
+```php
+add_filter(
+    'marklane_mermaid_script_src',
+    static function (): string {
+        return content_url('uploads/marklane/mermaid.min.js');
     }
 );
 ```

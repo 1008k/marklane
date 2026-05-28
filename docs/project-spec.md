@@ -206,6 +206,10 @@ featuredImage: "./hero.jpg"
 - 画像解決は `Marklane_Media_Resolver` が担当し、canonical URL の採用、最適化後拡張子フォールバック、uploads 全体の basename フォールバックを含む
 - 変換後 HTML を `post_content` に保存し、表示時レンダリングは行わない
 - 保存前の HTML は `wp_kses_post()` を通す
+- 管理画面で `Mermaid` レンダリングを有効にした場合のみ、フロント側で `language-mermaid` コードブロックに対して Mermaid.js を読み込み、図として置換表示できる
+- `Mermaid` レンダリングは保存済み HTML を書き換えず、本文中のコードブロックをフロント側だけで描画する
+- `Mermaid` レンダリング用スクリプト URL は管理画面または filter で設定可能とし、既定では未設定とする
+- `Mermaid` レンダリングを有効にしても、スクリプト URL が未設定なら外部通信を発生させず、フロント表示は通常のコードブロックのままとする
 
 ## 12. インポート処理仕様
 
