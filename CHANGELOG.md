@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+## [1.5.1]
+- Mermaid関連の設定UIと配布まわりを改善
+
 ## [1.5.0]
 - `language-mermaid` コードブロックをフロント側で任意に図表示できる Mermaid レンダリング設定を追加
 

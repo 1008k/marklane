@@ -73,35 +73,46 @@ class Marklane_Admin_Page
             wp_die(esc_html__('You do not have permission to access this page.', 'marklane'));
         }
 
-        $mermaid_settings_saved = false;
-        if ($this->is_mermaid_settings_submission()) {
-            check_admin_referer('marklane_save_mermaid_settings', 'marklane_mermaid_settings_nonce');
+        $request = new Marklane_Admin_Request();
+        $settings_saved = false;
+        if ($this->is_settings_submission()) {
+            check_admin_referer($this->get_nonce_action(), 'marklane_nonce');
+            $this->save_form_preferences(
+                array(
+                    'status_mode' => $request->get_status_mode(),
+                    'date_mode' => $request->get_date_mode(),
+                    'allow_update' => $request->allow_update(),
+                    'recover_invalid_frontmatter' => $request->recover_invalid_frontmatter(),
+                )
+            );
             Marklane_Mermaid_Integration::update_enabled(!empty($_POST['marklane_enable_mermaid']));
-            $mermaid_settings_saved = true;
+            $settings_saved = true;
         }
 
         wp_enqueue_media();
         $is_custom_processor_active = $this->is_custom_processor_active();
 
-        $request = new Marklane_Admin_Request();
         $result = null;
         $preferences = $this->get_form_preferences();
         $status_mode = $preferences['status_mode'];
         $date_mode = $preferences['date_mode'];
         $allow_update = $preferences['allow_update'];
         $recover_invalid_frontmatter = $preferences['recover_invalid_frontmatter'];
+        $mermaid_enabled = Marklane_Mermaid_Integration::is_enabled();
         $cached_uploads = $this->upload_helper->get_cached_uploads();
         $cached_upload = $this->upload_helper->get_cached_markdown_upload($cached_uploads);
         $selected_attachments = array();
 
         if ($request->is_import_submission()) {
             check_admin_referer($this->get_nonce_action(), 'marklane_nonce');
+            Marklane_Mermaid_Integration::update_enabled(!empty($_POST['marklane_enable_mermaid']));
             $result = $this->process_import_request($request);
             $preferences = $this->get_form_preferences();
             $status_mode = $preferences['status_mode'];
             $date_mode = $preferences['date_mode'];
             $allow_update = $preferences['allow_update'];
             $recover_invalid_frontmatter = $preferences['recover_invalid_frontmatter'];
+            $mermaid_enabled = Marklane_Mermaid_Integration::is_enabled();
             $cached_uploads = $this->upload_helper->get_cached_uploads();
             $cached_upload = $this->upload_helper->get_cached_markdown_upload($cached_uploads);
             $selected_attachments = $this->get_requested_attachments($request->get_attachment_ids());
@@ -149,9 +160,9 @@ class Marklane_Admin_Page
             <h1><?php echo esc_html($this->get_page_title()); ?></h1>
             <p><?php echo esc_html($this->get_page_intro_text()); ?></p>
 
-            <?php if ($mermaid_settings_saved) : ?>
+            <?php if ($settings_saved) : ?>
                 <div class="notice notice-success is-dismissible">
-                    <p><?php echo esc_html__('Mermaid settings saved.', 'marklane'); ?></p>
+                    <p><?php echo esc_html__('Settings saved.', 'marklane'); ?></p>
                 </div>
             <?php endif; ?>
 
@@ -203,15 +214,6 @@ class Marklane_Admin_Page
                                                 style="position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;"
                                             >
                                         </div>
-                                        <p class="description" style="max-width:640px;">
-                                            <?php if (!empty($selected_attachment_names)) : ?>
-                                                <?php echo esc_html($is_custom_processor_active ? __('Using the Markdown files selected from the Media Library. To switch files, click the button again or drag and drop new files.', 'marklane') : __('Using the Markdown file selected from the Media Library. To switch files, click the button again or drag and drop a new file.', 'marklane')); ?>
-                                            <?php elseif ($cached_filename !== '') : ?>
-                                                <?php echo esc_html__('You can reuse these files after a dry run. To switch files, drag and drop new files or choose another file.', 'marklane'); ?>
-                                            <?php else : ?>
-                                                <?php echo esc_html($is_custom_processor_active ? __('Select existing Markdown files from the Media Library or drag and drop Markdown with related images.', 'marklane') : __('Select an existing Markdown file from the Media Library or drag and drop one Markdown file with related images.', 'marklane')); ?>
-                                            <?php endif; ?>
-                                        </p>
                                     </td>
                                 </tr>
                                 <tr>
@@ -235,46 +237,63 @@ class Marklane_Admin_Page
                                     </td>
                                 </tr>
                                 <tr>
-                                    <th scope="row"><?php echo esc_html($is_custom_processor_active ? __('Overwrite existing posts', 'marklane') : __('Overwrite existing post', 'marklane')); ?></th>
-                                    <td>
-                                        <label class="marklane-label-with-help">
-                                            <input type="checkbox" name="marklane_allow_update" value="1" <?php checked($allow_update); ?>>
-                                            <span><?php echo esc_html__('Enable overwrite', 'marklane'); ?></span>
+                                    <th scope="row">
+                                        <span class="marklane-label-with-help">
+                                            <span><?php echo esc_html($is_custom_processor_active ? __('Overwrite existing posts', 'marklane') : __('Overwrite existing post', 'marklane')); ?></span>
                                             <?php
                                             $allow_update_help_tip = $this->render_help_tip(
                                                 __('If a post with the same slug is found, update that post instead of stopping with an error.', 'marklane')
                                             );
                                             echo $allow_update_help_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
                                             ?>
-                                        </label>
+                                        </span>
+                                    </th>
+                                    <td>
+                                        <input type="checkbox" name="marklane_allow_update" value="1" <?php checked($allow_update); ?>>
                                     </td>
                                 </tr>
                                 <tr>
-                                    <th scope="row"><?php echo esc_html__('Ignore invalid frontmatter', 'marklane'); ?></th>
-                                    <td>
-                                        <label class="marklane-label-with-help">
-                                            <input type="checkbox" name="marklane_recover_invalid_frontmatter" value="1" <?php checked($recover_invalid_frontmatter); ?>>
-                                            <span><?php echo esc_html__('Ignore invalid frontmatter values', 'marklane'); ?></span>
+                                    <th scope="row">
+                                        <span class="marklane-label-with-help">
+                                            <span><?php echo esc_html__('Ignore invalid frontmatter', 'marklane'); ?></span>
                                             <?php
                                             $recover_frontmatter_help_tip = $this->render_help_tip(
                                                 __('If some frontmatter values are invalid, ignore only those keys and keep the valid ones. If the YAML block itself is invalid, import the Markdown body using the filename and first H1. Post status and date follow the selected import options.', 'marklane')
                                             );
                                             echo $recover_frontmatter_help_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
                                             ?>
-                                        </label>
+                                        </span>
+                                    </th>
+                                    <td>
+                                        <input type="checkbox" name="marklane_recover_invalid_frontmatter" value="1" <?php checked($recover_invalid_frontmatter); ?>>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">
+                                        <span class="marklane-label-with-help">
+                                            <span><?php echo esc_html__('Mermaid diagrams', 'marklane'); ?></span>
+                                            <?php
+                                            $mermaid_help_tip = $this->render_help_tip(
+                                                __('Load the bundled Mermaid.js asset only on front-end pages that contain Mermaid code blocks. Markdown stays stored as ordinary fenced code blocks, so disabling this returns the front end to plain code blocks.', 'marklane')
+                                            );
+                                            echo $mermaid_help_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
+                                            ?>
+                                        </span>
+                                    </th>
+                                    <td>
+                                        <input type="checkbox" name="marklane_enable_mermaid" value="1" <?php checked($mermaid_enabled); ?>>
                                     </td>
                                 </tr>
                             </tbody>
                         </table>
                         <div style="display:flex; align-items:center; gap:12px;">
+                            <?php submit_button(__('Save settings', 'marklane'), 'secondary', 'marklane_save_settings', false); ?>
                             <?php submit_button(__('Dry Run', 'marklane'), 'secondary', 'marklane_submit_dry_run', false); ?>
                             <?php submit_button(__('Import', 'marklane'), 'primary', 'marklane_submit_import', false); ?>
                             <span id="marklane-submit-spinner" class="spinner" aria-hidden="true"></span>
                             <span id="marklane-submit-status" style="color:#50575e;"></span>
                         </div>
                     </form>
-
-                    <?php echo $this->render_mermaid_settings_section(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup is escaped in render_mermaid_settings_section(). ?>
 
                     <div id="marklane-results-container" aria-live="polite">
                         <?php
@@ -320,6 +339,7 @@ class Marklane_Admin_Page
 
         try {
             check_ajax_referer($this->get_nonce_action(), 'marklane_nonce');
+            Marklane_Mermaid_Integration::update_enabled(!empty($_POST['marklane_enable_mermaid']));
 
             $result = $this->process_import_request($request);
             $html = $this->result_renderer->render_results_markup($result);
@@ -523,9 +543,10 @@ class Marklane_Admin_Page
         return max(0, (int) $value);
     }
 
-    private function is_mermaid_settings_submission(): bool
+    private function is_settings_submission(): bool
     {
-        return isset($_POST['marklane_save_mermaid_settings']);
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- This method only checks which submit button was pressed. Nonce verification happens before settings are processed.
+        return isset($_POST['marklane_save_settings']);
     }
 
     private function sanitize_status_mode(string $status_mode): string
@@ -635,32 +656,6 @@ class Marklane_Admin_Page
                 esc_html($section['label'])
             );
         }
-        $markup .= '</section>';
-
-        return $markup;
-    }
-
-    protected function render_mermaid_settings_section(): string
-    {
-        $enabled = Marklane_Mermaid_Integration::is_enabled();
-
-        $markup = '<section class="marklane-side-card" style="margin-top:24px;">';
-        $markup .= '<div class="marklane-side-card__section">';
-        $markup .= '<h2>' . esc_html__('Mermaid diagrams', 'marklane') . '</h2>';
-        $markup .= '<p>' . esc_html__('Enable this to load the bundled Mermaid.js asset on front-end pages that actually contain Mermaid code blocks.', 'marklane') . '</p>';
-        $markup .= '<p>' . esc_html__('Markdown is still stored as ordinary fenced code blocks, so disabling this option returns the front end to plain code blocks.', 'marklane') . '</p>';
-        $markup .= '<form method="post">';
-        $markup .= wp_nonce_field('marklane_save_mermaid_settings', 'marklane_mermaid_settings_nonce', true, false);
-        $markup .= '<label class="marklane-label-with-help">';
-        $markup .= sprintf(
-            '<input type="checkbox" name="marklane_enable_mermaid" value="1" %s>',
-            checked($enabled, true, false)
-        );
-        $markup .= '<span>' . esc_html__('Enable Mermaid.js rendering', 'marklane') . '</span>';
-        $markup .= '</label>';
-        $markup .= '<p style="margin-top:12px;">' . get_submit_button(__('Save settings', 'marklane'), 'secondary', 'marklane_save_mermaid_settings', false) . '</p>';
-        $markup .= '</form>';
-        $markup .= '</div>';
         $markup .= '</section>';
 
         return $markup;

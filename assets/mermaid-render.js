@@ -1,11 +1,27 @@
 (function () {
+  function resolveMermaidApi() {
+    if (window.mermaid) {
+      return window.mermaid;
+    }
+
+    if (
+      window.__esbuild_esm_mermaid_nm &&
+      window.__esbuild_esm_mermaid_nm.mermaid
+    ) {
+      return window.__esbuild_esm_mermaid_nm.mermaid;
+    }
+
+    return null;
+  }
+
   function boot() {
     var config = window.marklaneMermaidConfig || {};
     var selector = config.selector || 'pre code.language-mermaid';
     var blocks = document.querySelectorAll(selector);
     var replacements = [];
+    var mermaidApi = resolveMermaidApi();
 
-    if (!blocks.length || !window.mermaid) {
+    if (!blocks.length || !mermaidApi) {
       return;
     }
 
@@ -37,8 +53,8 @@
     }
 
     try {
-      window.mermaid.initialize(config.mermaidConfig || { startOnLoad: false });
-      var runResult = window.mermaid.run({
+      mermaidApi.initialize(config.mermaidConfig || { startOnLoad: false });
+      var runResult = mermaidApi.run({
         nodes: document.querySelectorAll('[data-marklane-mermaid="1"]')
       });
 

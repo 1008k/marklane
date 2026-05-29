@@ -15,7 +15,7 @@
 **MarkdownからすばやくWordPressへ公開。**
 
 `Marklane`は、YAML frontmatter付きのMarkdown原稿を、投稿編集画面へ手作業でコピーせずにWordPress投稿として公開・更新できるプラグインです。
-本文はMarkdownで書き、タイトル、slug、分類、タグ、アイキャッチ、公開状態をfrontmatterで整えておけば、`ツール > Marklane`から原稿と画像を取り込むだけで公開できます。
+本文はMarkdownで書き、タイトル、slug、分類、タグ、アイキャッチ、公開状態をfrontmatterで整えておけば、`ツール > Marklane`から原稿と画像を取り込むだけで公開できます。Mermaid記法を含むナレッジ記事や技術記事も、投稿本文は通常のコードブロックのまま保持しつつ、フロント側だけ図として表示できます。
 
 公式サイト: <https://happas.jp/marklane/>
 
@@ -30,6 +30,7 @@
 - **Media Library画像の解決**: 本文中の相対パス画像や`featuredImage`を既存attachmentに解決します。
 - **Polylang連携**: `lang`や`translations`の指定により、多言語サイトの翻訳紐づけも自動化します。
 - **任意のMermaidレンダリング**: 設定を有効にすると、` ```mermaid ` コードブロックをフロント側で図として表示できます。
+- **ローカル同梱で配信**: Mermaid.jsはプラグインに同梱されており、既定では外部CDNに依存しません。
 
 ---
 
@@ -129,7 +130,7 @@ A: はい、YAML frontmatterの `status` を `draft` に設定したまま、`sl
 
 **Q: Mermaidの図は表示できますか？**
 
-A: はい、任意で対応できます。`ツール > Marklane` でMermaidレンダリングを有効にすると、`language-mermaid` コードブロックを含むフロントページだけで、プラグイン同梱のローカルMermaid.jsを読み込みます。投稿内容自体は通常のfenced code blockのまま保存されます。
+A: はい、任意で対応できます。`ツール > Marklane` でMermaidレンダリングを有効にすると、`language-mermaid` コードブロックを含むフロントページだけで、プラグイン同梱のローカルMermaid.jsを読み込みます。投稿内容自体は通常のfenced code blockのまま保存されるので、無効化するとそのままコードブロック表示へ戻せます。
 
 **Q: 日本語文中の `**「強調」**続き` のような記法を強調表示できますか？**
 

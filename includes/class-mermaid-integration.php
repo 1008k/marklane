@@ -15,6 +15,8 @@ final class Marklane_Mermaid_Integration
 
     public function register(): void
     {
+        add_action('wp', array($this, 'detect_mermaid_in_main_query'));
+        add_action('wp_enqueue_scripts', array($this, 'enqueue_assets'), 20);
         add_filter('the_content', array($this, 'track_mermaid_usage_in_content'), 1);
         add_action('wp_footer', array($this, 'enqueue_assets'), 1);
     }
@@ -49,13 +51,14 @@ final class Marklane_Mermaid_Integration
             return;
         }
 
+        $mermaid_version = defined('MARKLANE_VERSION') ? MARKLANE_VERSION : false;
         $bridge_path = MARKLANE_PLUGIN_PATH . 'assets/mermaid-render.js';
 
         wp_enqueue_script(
             self::MERMAID_HANDLE,
             $mermaid_src,
             array(),
-            null,
+            $mermaid_version,
             true
         );
 
@@ -81,6 +84,21 @@ final class Marklane_Mermaid_Integration
             ) . ';',
             'before'
         );
+    }
+
+    public function detect_mermaid_in_main_query(): void
+    {
+        $posts = $this->get_main_query_posts();
+        foreach ($posts as $post) {
+            if (!isset($post->post_content) || !is_string($post->post_content)) {
+                continue;
+            }
+
+            if ($this->content_has_mermaid($post->post_content)) {
+                $this->detected_mermaid = true;
+                return;
+            }
+        }
     }
 
     public function should_enqueue_assets(): bool
@@ -113,5 +131,24 @@ final class Marklane_Mermaid_Integration
     private function has_local_script_asset(): bool
     {
         return file_exists(MARKLANE_PLUGIN_PATH . 'assets/vendor/mermaid.min.js');
+    }
+
+    /**
+     * @return array<int, WP_Post>
+     */
+    private function get_main_query_posts(): array
+    {
+        global $wp_query;
+
+        if (!isset($wp_query) || !($wp_query instanceof WP_Query) || empty($wp_query->posts) || !is_array($wp_query->posts)) {
+            return array();
+        }
+
+        return array_values(
+            array_filter(
+                $wp_query->posts,
+                static fn ($post): bool => $post instanceof WP_Post
+            )
+        );
     }
 }

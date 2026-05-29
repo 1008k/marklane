@@ -158,9 +158,13 @@
     updateFilename();
 
     form.addEventListener('submit', async (event) => {
+        const submitter = event.submitter;
+        if (submitter && submitter.getAttribute('name') === 'marklane_save_settings') {
+            return;
+        }
+
         event.preventDefault();
 
-        const submitter = event.submitter;
         const requestedMode = submitter && submitter.getAttribute('name') === 'marklane_submit_dry_run'
             ? 'dry_run'
             : 'import';

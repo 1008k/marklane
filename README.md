@@ -16,7 +16,7 @@
 
 Writing articles in Markdown is a joy, but opening the WordPress post editor just to copy content, set taxonomy terms, configure images, and publish can be a chore. Marklane turns a prepared Markdown file into a structured WordPress post without that manual editing pass.
 
-Write locally in Markdown, add YAML frontmatter for post settings, then import the file from `Tools > Marklane`. Marklane can create a new post or update an existing one by slug, apply categories, tags, dates, featured images, post status, and Polylang language links in one import. If frontmatter is omitted, it can still create a draft post using the filename and the first H1 heading.
+Write locally in Markdown, add YAML frontmatter for post settings, then import the file from `Tools > Marklane`. Marklane can create a new post or update an existing one by slug, apply categories, tags, dates, featured images, post status, and Polylang language links in one import. If frontmatter is omitted, it can still create a draft post using the filename and the first H1 heading. If your content includes Mermaid diagrams, Marklane can render them on the front end with the bundled local Mermaid.js asset while keeping the stored post content as ordinary Markdown code blocks.
 
 Official site: <https://happas.jp/marklane/>
 
@@ -31,6 +31,7 @@ Official site: <https://happas.jp/marklane/>
 - **Media Library Image Resolution**: Resolve relative Markdown image paths and `featuredImage` against existing attachments.
 - **Polylang Support**: Connect translated posts from `lang` and `translations` frontmatter.
 - **Optional Mermaid Rendering**: Turn ` ```mermaid ` code blocks into diagrams on the front end when the setting is enabled.
+- **Self-Hosted by Default**: Use the bundled local Mermaid.js asset instead of depending on an external CDN.
 
 ---
 
@@ -120,7 +121,7 @@ A: The free plugin focuses on standard post fields, categories, tags, media, and
 A: Yes. Keep the `status` as `draft` in your YAML frontmatter, and you can re-import and update the content as many times as you like before publishing.
 
 **Q: Can it render Mermaid diagrams?**  
-A: Yes, optionally. Enable Mermaid rendering from `Tools > Marklane`, and Marklane will load the bundled local Mermaid.js asset only on front-end pages that contain `language-mermaid` code blocks. The post content is still stored as an ordinary fenced code block.
+A: Yes, optionally. Enable Mermaid rendering from `Tools > Marklane`, and Marklane will load the bundled local Mermaid.js asset only on front-end pages that contain `language-mermaid` code blocks. The post content is still stored as an ordinary fenced code block, so disabling the option simply returns the front end to plain code blocks.
 
 ---
 

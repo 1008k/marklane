@@ -1,14 +1,14 @@
 === Marklane - Fast Publishing from Markdown. ===
 Contributors: cck23
-Tags: markdown, import, importer, yaml, frontmatter
+Tags: markdown, import, importer, frontmatter, mermaid
 Requires at least: 5.6
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Publish structured Markdown drafts to WordPress without opening the post editor.
+Publish structured Markdown drafts to WordPress, including Mermaid-ready knowledge posts, without opening the post editor.
 
 == Description ==
 
@@ -16,6 +16,7 @@ Marklane is built for fast publishing from Markdown. It helps editors turn local
 
 Write locally in Markdown, add YAML frontmatter for post settings, then import the file from `Tools > Marklane`. Marklane can create a new post or update an existing one by slug, apply categories, tags, dates, featured images, post status, and Polylang language links in one import. When frontmatter is omitted, it can derive a draft title and slug from the first H1 and filename.
 If you enable `Ignore invalid frontmatter`, the plugin ignores only the invalid frontmatter keys and keeps the valid ones. If the YAML block itself is broken, it falls back to the filename and first H1 while keeping the selected post status and date options.
+If you enable Mermaid rendering, Marklane can also turn ` ```mermaid ` code blocks into front-end diagrams while keeping the stored post content as ordinary Markdown code blocks.
 
 Plugin page: https://happas.jp/marklane/
 
@@ -28,6 +29,7 @@ Features:
 * Media Library image resolution: resolve relative Markdown image paths and `featuredImage` against existing attachments
 * Polylang support: connect translated posts from `lang` and `translations` frontmatter
 * Optional Mermaid rendering: render ` ```mermaid ` code blocks as diagrams on the front end when enabled
+* Bundled local Mermaid.js asset: keep Mermaid rendering self-hosted by default instead of relying on an external CDN
 * CommonMark + GFM conversion: parse Markdown with `league/commonmark`
 
 For the most predictable image resolution behavior, it is recommended to disable WordPress's year/month based upload folders and to use fully unique filenames for Markdown files and image assets.
@@ -137,7 +139,7 @@ Advanced sites can replace the matching pattern with the `marklane_markdown_comp
 
 Yes, optionally.
 
-Enable Mermaid rendering from `Tools > Marklane`, and Marklane will load the bundled local Mermaid.js asset only on front-end pages that contain `language-mermaid` code blocks. The post content is still stored as a normal fenced code block, and advanced sites can replace the script URL with the `marklane_mermaid_script_src` filter.
+Enable Mermaid rendering from `Tools > Marklane`, and Marklane will load the bundled local Mermaid.js asset only on front-end pages that contain `language-mermaid` code blocks. The post content is still stored as a normal fenced code block, so disabling the option simply returns the front end to plain code blocks. Advanced sites can replace the script URL with the `marklane_mermaid_script_src` filter.
 
 = Does it work with Polylang? =
 
@@ -150,6 +152,9 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 1. Import screen with Markdown upload, related image selection, post status options, Dry Run, and import controls.
 
 == Changelog ==
+
+= 1.5.1 =
+* Refine the Mermaid settings UI and packaging flow.
 
 = 1.5.0 =
 * Add optional Mermaid diagram rendering for `language-mermaid` code blocks with configurable script loading.
