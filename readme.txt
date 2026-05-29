@@ -137,7 +137,7 @@ Advanced sites can replace the matching pattern with the `marklane_markdown_comp
 
 Yes, optionally.
 
-Enable Mermaid rendering from `Tools > Marklane`, set a self-hosted Mermaid.js URL, and Marklane will load that script only on front-end pages that contain `language-mermaid` code blocks. The post content is still stored as a normal fenced code block, and advanced sites can replace the script URL with the `marklane_mermaid_script_src` filter.
+Enable Mermaid rendering from `Tools > Marklane`, and Marklane will load the bundled local Mermaid.js asset only on front-end pages that contain `language-mermaid` code blocks. The post content is still stored as a normal fenced code block, and advanced sites can replace the script URL with the `marklane_mermaid_script_src` filter.
 
 = Does it work with Polylang? =
 

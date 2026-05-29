@@ -31,7 +31,6 @@ final class MermaidIntegrationTest extends TestCase
     public function test_it_enqueues_assets_only_when_enabled_and_content_contains_mermaid(): void
     {
         Marklane_Mermaid_Integration::update_enabled(true);
-        Marklane_Mermaid_Integration::update_script_url('https://example.com/mermaid.min.js');
 
         $integration = new Marklane_Mermaid_Integration();
         $integration->track_mermaid_usage_in_content('<pre><code class="language-mermaid">graph TD;</code></pre>');
@@ -40,7 +39,7 @@ final class MermaidIntegrationTest extends TestCase
         self::assertArrayHasKey('marklane-mermaid', $GLOBALS['Marklane_test_enqueued_scripts']);
         self::assertArrayHasKey('marklane-mermaid-renderer', $GLOBALS['Marklane_test_enqueued_scripts']);
         self::assertSame(
-            'https://example.com/mermaid.min.js',
+            'https://example.com/plugins/marklane/assets/vendor/mermaid.min.js',
             $GLOBALS['Marklane_test_enqueued_scripts']['marklane-mermaid']['src']
         );
         self::assertNotEmpty($GLOBALS['Marklane_test_inline_scripts']['marklane-mermaid-renderer']);
@@ -49,7 +48,6 @@ final class MermaidIntegrationTest extends TestCase
     public function test_it_skips_assets_when_disabled_or_no_mermaid_exists(): void
     {
         $integration = new Marklane_Mermaid_Integration();
-        Marklane_Mermaid_Integration::update_script_url('https://example.com/mermaid.min.js');
 
         $integration->enqueue_assets();
         self::assertArrayNotHasKey('marklane-mermaid', $GLOBALS['Marklane_test_enqueued_scripts'] ?? array());
@@ -62,7 +60,6 @@ final class MermaidIntegrationTest extends TestCase
     public function test_mermaid_script_source_can_be_replaced(): void
     {
         Marklane_Mermaid_Integration::update_enabled(true);
-        Marklane_Mermaid_Integration::update_script_url('https://example.com/default-mermaid.min.js');
         add_filter('marklane_mermaid_script_src', static fn (): string => 'https://example.com/mermaid.min.js');
 
         $integration = new Marklane_Mermaid_Integration();
@@ -78,7 +75,6 @@ final class MermaidIntegrationTest extends TestCase
     public function test_filter_only_script_source_still_enqueues_assets(): void
     {
         Marklane_Mermaid_Integration::update_enabled(true);
-        Marklane_Mermaid_Integration::update_script_url('');
         add_filter('marklane_mermaid_script_src', static fn (): string => 'https://example.com/filter-only-mermaid.min.js');
 
         $integration = new Marklane_Mermaid_Integration();
@@ -91,15 +87,45 @@ final class MermaidIntegrationTest extends TestCase
         );
     }
 
-    public function test_it_requires_a_non_empty_script_url(): void
+    public function test_it_requires_the_local_mermaid_asset_file(): void
     {
         Marklane_Mermaid_Integration::update_enabled(true);
-        Marklane_Mermaid_Integration::update_script_url('');
+        $local_asset = MARKLANE_PLUGIN_PATH . 'assets/vendor/mermaid.min.js';
+        $temporary_asset = MARKLANE_PLUGIN_PATH . 'assets/vendor/mermaid.min.js.test-backup';
 
-        $integration = new Marklane_Mermaid_Integration();
-        $integration->track_mermaid_usage_in_content('<pre><code class="language-mermaid">graph TD;</code></pre>');
-        $integration->enqueue_assets();
+        rename($local_asset, $temporary_asset);
 
-        self::assertArrayNotHasKey('marklane-mermaid', $GLOBALS['Marklane_test_enqueued_scripts'] ?? array());
+        try {
+            $integration = new Marklane_Mermaid_Integration();
+            $integration->track_mermaid_usage_in_content('<pre><code class="language-mermaid">graph TD;</code></pre>');
+            $integration->enqueue_assets();
+
+            self::assertArrayNotHasKey('marklane-mermaid', $GLOBALS['Marklane_test_enqueued_scripts'] ?? array());
+        } finally {
+            rename($temporary_asset, $local_asset);
+        }
+    }
+
+    public function test_filter_override_still_works_without_the_local_mermaid_asset_file(): void
+    {
+        Marklane_Mermaid_Integration::update_enabled(true);
+        add_filter('marklane_mermaid_script_src', static fn (): string => 'https://example.com/override-mermaid.min.js');
+
+        $local_asset = MARKLANE_PLUGIN_PATH . 'assets/vendor/mermaid.min.js';
+        $temporary_asset = MARKLANE_PLUGIN_PATH . 'assets/vendor/mermaid.min.js.test-backup';
+        rename($local_asset, $temporary_asset);
+
+        try {
+            $integration = new Marklane_Mermaid_Integration();
+            $integration->track_mermaid_usage_in_content('<pre><code class="language-mermaid">graph TD;</code></pre>');
+            $integration->enqueue_assets();
+
+            self::assertSame(
+                'https://example.com/override-mermaid.min.js',
+                $GLOBALS['Marklane_test_enqueued_scripts']['marklane-mermaid']['src']
+            );
+        } finally {
+            rename($temporary_asset, $local_asset);
+        }
     }
 }

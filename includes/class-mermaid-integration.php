@@ -7,7 +7,6 @@ if (!defined('ABSPATH')) {
 final class Marklane_Mermaid_Integration
 {
     public const OPTION_KEY = 'marklane_enable_mermaid';
-    public const SCRIPT_URL_OPTION_KEY = 'marklane_mermaid_script_url';
 
     private const MERMAID_HANDLE = 'marklane-mermaid';
     private const BRIDGE_HANDLE = 'marklane-mermaid-renderer';
@@ -28,16 +27,6 @@ final class Marklane_Mermaid_Integration
     public static function update_enabled(bool $enabled): void
     {
         update_option(self::OPTION_KEY, $enabled ? '1' : '0');
-    }
-
-    public static function get_script_url(): string
-    {
-        return (string) get_option(self::SCRIPT_URL_OPTION_KEY, '');
-    }
-
-    public static function update_script_url(string $script_url): void
-    {
-        update_option(self::SCRIPT_URL_OPTION_KEY, esc_url_raw($script_url));
     }
 
     public function track_mermaid_usage_in_content(string $content): string
@@ -110,9 +99,19 @@ final class Marklane_Mermaid_Integration
 
     private function resolve_script_url(): string
     {
+        $default_script_url = '';
+        if ($this->has_local_script_asset()) {
+            $default_script_url = MARKLANE_PLUGIN_URL . 'assets/vendor/mermaid.min.js';
+        }
+
         return (string) apply_filters(
             'marklane_mermaid_script_src',
-            self::get_script_url()
+            $default_script_url
         );
+    }
+
+    private function has_local_script_asset(): bool
+    {
+        return file_exists(MARKLANE_PLUGIN_PATH . 'assets/vendor/mermaid.min.js');
     }
 }

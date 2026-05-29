@@ -120,7 +120,7 @@ A: The free plugin focuses on standard post fields, categories, tags, media, and
 A: Yes. Keep the `status` as `draft` in your YAML frontmatter, and you can re-import and update the content as many times as you like before publishing.
 
 **Q: Can it render Mermaid diagrams?**  
-A: Yes, optionally. Enable Mermaid rendering from `Tools > Marklane`, then set a self-hosted Mermaid.js URL. Marklane will load that script only on front-end pages that contain `language-mermaid` code blocks. The post content is still stored as an ordinary fenced code block.
+A: Yes, optionally. Enable Mermaid rendering from `Tools > Marklane`, and Marklane will load the bundled local Mermaid.js asset only on front-end pages that contain `language-mermaid` code blocks. The post content is still stored as an ordinary fenced code block.
 
 ---
 
@@ -164,7 +164,7 @@ graph TD
 ```
 ````
 
-By default, Marklane does not load Mermaid.js from any external source. Set a self-hosted Mermaid.js URL in `Tools > Marklane`, or replace the script URL with a filter:
+By default, Marklane uses the bundled local Mermaid.js asset from the plugin itself. Advanced sites can still replace the script URL with a filter if needed:
 
 ```php
 add_filter(

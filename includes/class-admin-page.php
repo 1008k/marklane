@@ -77,10 +77,6 @@ class Marklane_Admin_Page
         if ($this->is_mermaid_settings_submission()) {
             check_admin_referer('marklane_save_mermaid_settings', 'marklane_mermaid_settings_nonce');
             Marklane_Mermaid_Integration::update_enabled(!empty($_POST['marklane_enable_mermaid']));
-            $script_url = isset($_POST['marklane_mermaid_script_url'])
-                ? wp_unslash((string) $_POST['marklane_mermaid_script_url'])
-                : '';
-            Marklane_Mermaid_Integration::update_script_url($script_url);
             $mermaid_settings_saved = true;
         }
 
@@ -277,6 +273,8 @@ class Marklane_Admin_Page
                             <span id="marklane-submit-status" style="color:#50575e;"></span>
                         </div>
                     </form>
+
+                    <?php echo $this->render_mermaid_settings_section(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup is escaped in render_mermaid_settings_section(). ?>
 
                     <div id="marklane-results-container" aria-live="polite">
                         <?php
@@ -638,22 +636,19 @@ class Marklane_Admin_Page
             );
         }
         $markup .= '</section>';
-        $markup .= $this->render_mermaid_settings_card();
 
         return $markup;
     }
 
-    protected function render_mermaid_settings_card(): string
+    protected function render_mermaid_settings_section(): string
     {
         $enabled = Marklane_Mermaid_Integration::is_enabled();
-        $script_url = Marklane_Mermaid_Integration::get_script_url();
 
-        $markup = '<section class="marklane-side-card">';
+        $markup = '<section class="marklane-side-card" style="margin-top:24px;">';
         $markup .= '<div class="marklane-side-card__section">';
         $markup .= '<h2>' . esc_html__('Mermaid diagrams', 'marklane') . '</h2>';
-        $markup .= '<p>' . esc_html__('When enabled, Marklane loads Mermaid.js only on front-end pages where rendered content actually contains Mermaid code blocks and turns them into diagrams.', 'marklane') . '</p>';
+        $markup .= '<p>' . esc_html__('Enable this to load the bundled Mermaid.js asset on front-end pages that actually contain Mermaid code blocks.', 'marklane') . '</p>';
         $markup .= '<p>' . esc_html__('Markdown is still stored as ordinary fenced code blocks, so disabling this option returns the front end to plain code blocks.', 'marklane') . '</p>';
-        $markup .= '<p>' . esc_html__('Set a self-hosted Mermaid.js URL to avoid unexpected third-party requests. If the script URL is empty, Mermaid rendering stays disabled on the front end.', 'marklane') . '</p>';
         $markup .= '<form method="post">';
         $markup .= wp_nonce_field('marklane_save_mermaid_settings', 'marklane_mermaid_settings_nonce', true, false);
         $markup .= '<label class="marklane-label-with-help">';
@@ -661,16 +656,8 @@ class Marklane_Admin_Page
             '<input type="checkbox" name="marklane_enable_mermaid" value="1" %s>',
             checked($enabled, true, false)
         );
-        $markup .= '<span>' . esc_html__('Load Mermaid.js for Mermaid code blocks', 'marklane') . '</span>';
+        $markup .= '<span>' . esc_html__('Enable Mermaid.js rendering', 'marklane') . '</span>';
         $markup .= '</label>';
-        $markup .= '<p style="margin-top:12px;">';
-        $markup .= '<label for="marklane_mermaid_script_url">' . esc_html__('Mermaid script URL', 'marklane') . '</label><br>';
-        $markup .= sprintf(
-            '<input type="url" class="regular-text" id="marklane_mermaid_script_url" name="marklane_mermaid_script_url" value="%s" placeholder="%s">',
-            esc_attr($script_url),
-            esc_attr__('https://example.com/wp-content/uploads/mermaid/mermaid.min.js', 'marklane')
-        );
-        $markup .= '</p>';
         $markup .= '<p style="margin-top:12px;">' . get_submit_button(__('Save settings', 'marklane'), 'secondary', 'marklane_save_mermaid_settings', false) . '</p>';
         $markup .= '</form>';
         $markup .= '</div>';

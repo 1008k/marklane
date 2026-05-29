@@ -284,6 +284,8 @@ function resolve_build_variants(array $argv, string $root, string $dist_root): a
                 'composer.json',
                 'assets/admin-page.css',
                 'assets/admin-page.js',
+                'assets/mermaid-render.js',
+                'assets/vendor/mermaid.min.js',
             ),
             'directories_to_copy' => array(
                 'includes',

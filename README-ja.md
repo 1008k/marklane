@@ -129,7 +129,7 @@ A: はい、YAML frontmatterの `status` を `draft` に設定したまま、`sl
 
 **Q: Mermaidの図は表示できますか？**
 
-A: はい、任意で対応できます。`ツール > Marklane` でMermaidレンダリングを有効にし、自己ホストしたMermaid.jsのURLを設定すると、`language-mermaid` コードブロックを含むフロントページだけでそのスクリプトを読み込みます。投稿内容自体は通常のfenced code blockのまま保存されます。
+A: はい、任意で対応できます。`ツール > Marklane` でMermaidレンダリングを有効にすると、`language-mermaid` コードブロックを含むフロントページだけで、プラグイン同梱のローカルMermaid.jsを読み込みます。投稿内容自体は通常のfenced code blockのまま保存されます。
 
 **Q: 日本語文中の `**「強調」**続き` のような記法を強調表示できますか？**
 
@@ -163,7 +163,7 @@ graph TD
 ```
 ````
 
-既定では外部 CDN からは読み込みません。`ツール > Marklane` に自己ホストのMermaid.js URLを設定するか、必要なら次のfilterでスクリプトURLを差し替えられます。
+既定ではプラグイン同梱のローカルMermaid.jsを使い、外部 CDN からは読み込みません。必要なら次のfilterでスクリプトURLを差し替えられます。
 
 ```php
 add_filter(
