@@ -371,8 +371,8 @@ final class Marklane_Media_Resolver
         }
 
         return preg_match('#^(?:https?:)?//#i', $reference) !== 1
-            && !str_starts_with($reference, 'data:')
-            && !str_starts_with($reference, '#');
+            && strpos($reference, 'data:') !== 0
+            && strpos($reference, '#') !== 0;
     }
 
     private function is_fifu_available(): bool
@@ -645,7 +645,7 @@ final class Marklane_Media_Resolver
 
         $normalized_path = str_replace('\\', '/', $attachment_path);
         $normalized_base_dir = rtrim(str_replace('\\', '/', $base_dir), '/');
-        if (!str_starts_with($normalized_path, $normalized_base_dir . '/')) {
+        if (strpos($normalized_path, $normalized_base_dir . '/') !== 0) {
             return '';
         }
 

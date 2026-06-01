@@ -124,7 +124,7 @@ final class Marklane_Markdown_Converter
         }
 
         foreach ($matches[1] as $destination) {
-            if (preg_match('#^https?://#i', $destination) === 1 || str_starts_with($destination, 'data:')) {
+            if (preg_match('#^https?://#i', $destination) === 1 || strpos($destination, 'data:') === 0) {
                 continue;
             }
 

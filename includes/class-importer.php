@@ -1514,7 +1514,7 @@ final class Marklane_Importer
                 continue;
             }
 
-            if (str_starts_with($field, 'taxonomies.')) {
+            if (strpos($field, 'taxonomies.') === 0) {
                 $taxonomy = sanitize_key(substr($field, strlen('taxonomies.')));
                 if (
                     $taxonomy !== ''

@@ -101,7 +101,7 @@ final class Marklane_Frontmatter_Parser
 
     private function strip_utf8_bom(string $contents): string
     {
-        if (str_starts_with($contents, "\xEF\xBB\xBF")) {
+        if (strncmp($contents, "\xEF\xBB\xBF", 3) === 0) {
             return substr($contents, 3);
         }
 
