@@ -2,6 +2,48 @@
 
 final class ImporterTest extends ImporterTestCase
 {
+    public function test_import_preserves_backslashes_in_fenced_code_blocks(): void
+    {
+        file_put_contents(
+            $this->markdownPath,
+            <<<'MD'
+            ---
+            title: Cache Paths
+            slug: cache-paths
+            category:
+              - plugin
+            postType: post
+            ---
+            # Cache Paths
+
+            ```powershell
+            setx BUN_INSTALL_CACHE_DIR V:\cache\Bun
+            npm config set cache V:\cache\npm
+            pnpm config set store-dir V:\cache\pnpm
+            ```
+            MD
+        );
+
+        $result = $this->createImporter()->process(
+            array(
+                'name' => 'cache-paths.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => false,
+                'allow_update' => false,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        $content = $GLOBALS['Marklane_test_posts'][$result['post_id']]->post_content;
+        self::assertStringContainsString('V:\cache\Bun', $content);
+        self::assertStringContainsString('V:\cache\npm', $content);
+        self::assertStringContainsString('V:\cache\pnpm', $content);
+    }
+
     public function test_dry_run_matches_existing_post_by_language_and_lists_translation_targets(): void
     {
         $result = $this->createImporter()->process(

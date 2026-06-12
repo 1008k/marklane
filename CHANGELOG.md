@@ -4,6 +4,7 @@
 
 ## [1.6.0]
 - GitHub alertsやZenn messageなどのcallout記法を任意で整える拡張Markdown設定を追加
+- コードブロック内のWindowsパスなど、投稿保存時にバックスラッシュが消える問題を修正
 
 ## [1.5.1]
 - Mermaid関連の設定UIと配布まわりを改善

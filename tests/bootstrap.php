@@ -202,7 +202,22 @@ if (!function_exists('wp_is_writable')) {
 if (!function_exists('wp_unslash')) {
     function wp_unslash($value)
     {
+        if (is_array($value)) {
+            return array_map('wp_unslash', $value);
+        }
+
         return is_string($value) ? stripslashes($value) : $value;
+    }
+}
+
+if (!function_exists('wp_slash')) {
+    function wp_slash($value)
+    {
+        if (is_array($value)) {
+            return array_map('wp_slash', $value);
+        }
+
+        return is_string($value) ? addslashes($value) : $value;
     }
 }
 
@@ -462,6 +477,8 @@ if (!function_exists('delete_post_meta')) {
 if (!function_exists('wp_insert_post')) {
     function wp_insert_post(array $postarr, bool $wp_error = false, bool $fire_after_hooks = true)
     {
+        $postarr = wp_unslash($postarr);
+
         if (!empty($postarr['ID'])) {
             $post_id = (int) $postarr['ID'];
             $GLOBALS['Marklane_test_posts'][$post_id] = new WP_Post(

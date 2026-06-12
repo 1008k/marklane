@@ -162,6 +162,7 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 
 = 1.6.0 =
 * Add optional Extended Markdown rendering for common callout syntax.
+* Fix backslashes disappearing from saved post content, such as Windows paths inside code blocks.
 
 = 1.5.1 =
 * Refine the Mermaid settings UI and packaging flow.

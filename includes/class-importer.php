@@ -1145,7 +1145,7 @@ final class Marklane_Importer
             $post_data['ID'] = (int) $existing_post->ID;
         }
 
-        $post_id = wp_insert_post($post_data, true, false);
+        $post_id = wp_insert_post(wp_slash($post_data), true, false);
         if (is_wp_error($post_id)) {
             throw new RuntimeException(__('Failed to save the post.', 'marklane'));
         }
