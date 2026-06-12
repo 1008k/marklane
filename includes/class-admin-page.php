@@ -86,6 +86,7 @@ class Marklane_Admin_Page
                 )
             );
             Marklane_Mermaid_Integration::update_enabled(!empty($_POST['marklane_enable_mermaid']));
+            Marklane_Extended_Markdown_Integration::update_enabled(!empty($_POST['marklane_enable_extended_markdown']));
             $settings_saved = true;
         }
 
@@ -99,6 +100,7 @@ class Marklane_Admin_Page
         $allow_update = $preferences['allow_update'];
         $recover_invalid_frontmatter = $preferences['recover_invalid_frontmatter'];
         $mermaid_enabled = Marklane_Mermaid_Integration::is_enabled();
+        $extended_markdown_enabled = Marklane_Extended_Markdown_Integration::is_enabled();
         $cached_uploads = $this->upload_helper->get_cached_uploads();
         $cached_upload = $this->upload_helper->get_cached_markdown_upload($cached_uploads);
         $selected_attachments = array();
@@ -106,6 +108,7 @@ class Marklane_Admin_Page
         if ($request->is_import_submission()) {
             check_admin_referer($this->get_nonce_action(), 'marklane_nonce');
             Marklane_Mermaid_Integration::update_enabled(!empty($_POST['marklane_enable_mermaid']));
+            Marklane_Extended_Markdown_Integration::update_enabled(!empty($_POST['marklane_enable_extended_markdown']));
             $result = $this->process_import_request($request);
             $preferences = $this->get_form_preferences();
             $status_mode = $preferences['status_mode'];
@@ -113,6 +116,7 @@ class Marklane_Admin_Page
             $allow_update = $preferences['allow_update'];
             $recover_invalid_frontmatter = $preferences['recover_invalid_frontmatter'];
             $mermaid_enabled = Marklane_Mermaid_Integration::is_enabled();
+            $extended_markdown_enabled = Marklane_Extended_Markdown_Integration::is_enabled();
             $cached_uploads = $this->upload_helper->get_cached_uploads();
             $cached_upload = $this->upload_helper->get_cached_markdown_upload($cached_uploads);
             $selected_attachments = $this->get_requested_attachments($request->get_attachment_ids());
@@ -284,6 +288,22 @@ class Marklane_Admin_Page
                                         <input type="checkbox" name="marklane_enable_mermaid" value="1" <?php checked($mermaid_enabled); ?>>
                                     </td>
                                 </tr>
+                                <tr>
+                                    <th scope="row">
+                                        <span class="marklane-label-with-help">
+                                            <span><?php echo esc_html__('Extended Markdown', 'marklane'); ?></span>
+                                            <?php
+                                            $extended_markdown_help_tip = $this->render_help_tip(
+                                                __('Render common callout syntax such as GitHub alerts and Zenn messages. Colon-style callouts are normalized to blockquotes during import. External embeds are not expanded.', 'marklane')
+                                            );
+                                            echo $extended_markdown_help_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
+                                            ?>
+                                        </span>
+                                    </th>
+                                    <td>
+                                        <input type="checkbox" name="marklane_enable_extended_markdown" value="1" <?php checked($extended_markdown_enabled); ?>>
+                                    </td>
+                                </tr>
                             </tbody>
                         </table>
                         <div style="display:flex; align-items:center; gap:12px;">
@@ -340,6 +360,7 @@ class Marklane_Admin_Page
         try {
             check_ajax_referer($this->get_nonce_action(), 'marklane_nonce');
             Marklane_Mermaid_Integration::update_enabled(!empty($_POST['marklane_enable_mermaid']));
+            Marklane_Extended_Markdown_Integration::update_enabled(!empty($_POST['marklane_enable_extended_markdown']));
 
             $result = $this->process_import_request($request);
             $html = $this->result_renderer->render_results_markup($result);

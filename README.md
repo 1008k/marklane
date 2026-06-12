@@ -31,6 +31,7 @@ Official site: <https://happas.jp/marklane/>
 - **Media Library Image Resolution**: Resolve relative Markdown image paths and `featuredImage` against existing attachments.
 - **Polylang Support**: Connect translated posts from `lang` and `translations` frontmatter.
 - **Optional Mermaid Rendering**: Turn ` ```mermaid ` code blocks into diagrams on the front end when the setting is enabled.
+- **Optional Extended Markdown**: Render common callout syntax such as GitHub alerts and Zenn messages when enabled.
 - **Self-Hosted by Default**: Use the bundled local Mermaid.js asset instead of depending on an external CDN.
 
 ---
@@ -123,6 +124,9 @@ A: Yes. Keep the `status` as `draft` in your YAML frontmatter, and you can re-im
 **Q: Can it render Mermaid diagrams?**  
 A: Yes, optionally. Enable Mermaid rendering from `Tools > Marklane`, and Marklane will load the bundled local Mermaid.js asset only on front-end pages that contain `language-mermaid` code blocks. The post content is still stored as an ordinary fenced code block, so disabling the option simply returns the front end to plain code blocks.
 
+**Q: Can it render GitHub alerts or Zenn-style callouts?**
+A: Yes, optionally. Enable Extended Markdown from `Tools > Marklane`, and Marklane will render common callout syntax such as GitHub / Obsidian / GitLab blockquote alerts. Zenn / Docusaurus / Quarto `:::` callouts are normalized to GitHub-style blockquotes during import, then enhanced on the front end. External embed syntax such as tweets, cards, or videos is not expanded.
+
 ---
 
 ## Guidelines & Important Notes
@@ -172,6 +176,36 @@ add_filter(
     'marklane_mermaid_script_src',
     static function (): string {
         return content_url('uploads/marklane/mermaid.min.js');
+    }
+);
+```
+
+### Extended Markdown
+
+If you enable Extended Markdown from `Tools > Marklane`, common callout syntax is rendered on the front end. Zenn-style `:::` blocks are normalized to GitHub-style blockquotes during import, so the saved post content remains readable even when the option is disabled later:
+
+```md
+> [!NOTE]
+> A GitHub-style note.
+
+:::message alert
+A Zenn-style warning message.
+:::
+
+:::details More information
+Hidden details content.
+:::
+```
+
+`:::details` is treated as a regular info callout instead of a collapsible HTML details element.
+
+Advanced sites can limit the enabled compatibility profiles:
+
+```php
+add_filter(
+    'marklane_extended_markdown_profiles',
+    static function (): array {
+        return array('colon_callouts');
     }
 );
 ```

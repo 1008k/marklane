@@ -28,13 +28,281 @@ final class Marklane_Markdown_Converter
         );
 
         $warnings = $this->detect_local_asset_references($markdown);
-        $html = (string) $converter->convert($this->normalize_cjk_strong_boundaries($markdown));
+        $normalized_markdown = $this->normalize_cjk_strong_boundaries($markdown);
+        $normalized_markdown = $this->normalize_extended_markdown_blocks($normalized_markdown);
+        $html = (string) $converter->convert($normalized_markdown);
         $html = str_replace(self::STRONG_BOUNDARY_COMMENT, '', $html);
 
         return array(
             'html' => wp_kses_post($html),
             'warnings' => $warnings,
         );
+    }
+
+    private function normalize_extended_markdown_blocks(string $markdown): string
+    {
+        if (!class_exists(Marklane_Extended_Markdown_Integration::class) || !Marklane_Extended_Markdown_Integration::is_enabled()) {
+            return $markdown;
+        }
+
+        $profiles = apply_filters(
+            'marklane_extended_markdown_profiles',
+            array(
+                'colon_callouts',
+                'colon_details',
+            ),
+            $markdown
+        );
+        if (!is_array($profiles) || empty($profiles)) {
+            return $markdown;
+        }
+
+        $enabled_profiles = array_fill_keys(array_map('strval', $profiles), true);
+        $lines = preg_split('/\r\n|\r|\n/', $markdown);
+        if (!is_array($lines)) {
+            return $markdown;
+        }
+
+        $rendered = array();
+        $fence_marker = '';
+        $line_count = count($lines);
+
+        for ($index = 0; $index < $line_count; ++$index) {
+            $line = $lines[$index];
+
+            if ($fence_marker === '' && $this->is_fence_line($line)) {
+                $fence_marker = $this->get_fence_marker($line);
+                $rendered[] = $line;
+                continue;
+            }
+
+            if ($fence_marker !== '') {
+                $rendered[] = $line;
+                if ($this->is_matching_fence_line($line, $fence_marker)) {
+                    $fence_marker = '';
+                }
+                continue;
+            }
+
+            if (isset($enabled_profiles['colon_callouts']) || isset($enabled_profiles['colon_details'])) {
+                $container = $this->consume_colon_container($lines, $index, $enabled_profiles);
+                if ($container !== null) {
+                    $rendered[] = $container;
+                    continue;
+                }
+            }
+
+            $rendered[] = $line;
+        }
+
+        return implode("\n", $rendered);
+    }
+
+    /**
+     * @param array<int, string> $lines
+     * @param array<string, bool> $enabled_profiles
+     */
+    private function consume_colon_container(array $lines, int &$index, array $enabled_profiles): ?string
+    {
+        $line = $lines[$index];
+        if (preg_match('/^\s*:::\s*(.+?)\s*$/', $line, $matches) !== 1) {
+            return null;
+        }
+
+        $raw_directive = trim((string) $matches[1]);
+        if ($raw_directive === '') {
+            return null;
+        }
+
+        $parsed = $this->parse_colon_directive($raw_directive);
+        if ($parsed === null) {
+            return null;
+        }
+
+        $type = $parsed['type'];
+        if ($type === 'details' && !isset($enabled_profiles['colon_details'])) {
+            return null;
+        }
+        if ($type !== 'details' && !isset($enabled_profiles['colon_callouts'])) {
+            return null;
+        }
+
+        $body_lines = array();
+        $line_count = count($lines);
+        $fence_marker = '';
+
+        for ($next = $index + 1; $next < $line_count; ++$next) {
+            $body_line = $lines[$next];
+
+            if ($fence_marker === '' && trim($body_line) === ':::') {
+                break;
+            }
+
+            if ($fence_marker === '' && $this->is_fence_line($body_line)) {
+                $fence_marker = $this->get_fence_marker($body_line);
+            } elseif ($fence_marker !== '' && $this->is_matching_fence_line($body_line, $fence_marker)) {
+                $fence_marker = '';
+            }
+
+            $body_lines[] = $body_line;
+        }
+
+        if ($next >= $line_count || trim($lines[$next]) !== ':::') {
+            return null;
+        }
+
+        $index = $next;
+        $body = implode("\n", $body_lines);
+
+        if ($type === 'details') {
+            return $this->render_alert_blockquote_markdown(
+                'info',
+                $parsed['title'] !== '' ? $parsed['title'] : __('Details', 'marklane'),
+                $body
+            );
+        }
+
+        return $this->render_alert_blockquote_markdown(
+            $type,
+            $parsed['title'] !== '' ? $parsed['title'] : $this->get_callout_label($type),
+            $body
+        );
+    }
+
+    /**
+     * @return array{type: string, title: string}|null
+     */
+    private function parse_colon_directive(string $directive): ?array
+    {
+        if (preg_match('/^\{\s*\.callout-([A-Za-z_-]+)(.*?)\}$/', $directive, $matches) === 1) {
+            $title = '';
+            if (preg_match('/title="([^"]*)"/', (string) $matches[2], $title_match) === 1) {
+                $title = (string) $title_match[1];
+            }
+
+            return array(
+                'type' => $this->normalize_callout_type((string) $matches[1]),
+                'title' => $title,
+            );
+        }
+
+        if (preg_match('/^([A-Za-z_-]+)(?:\[([^\]]*)])?(?:\s+(.*))?$/', $directive, $matches) !== 1) {
+            return null;
+        }
+
+        $name = strtolower((string) $matches[1]);
+        $bracket_title = isset($matches[2]) ? trim((string) $matches[2]) : '';
+        $tail = isset($matches[3]) ? trim((string) $matches[3]) : '';
+
+        if ($name === 'message') {
+            return array(
+                'type' => $tail === 'alert' ? 'warning' : 'note',
+                'title' => $bracket_title,
+            );
+        }
+
+        if ($name === 'details') {
+            return array(
+                'type' => 'details',
+                'title' => $bracket_title !== '' ? $bracket_title : $tail,
+            );
+        }
+
+        $type = $this->normalize_callout_type($name);
+        if (!$this->is_supported_callout_type($type)) {
+            return null;
+        }
+
+        return array(
+            'type' => $type,
+            'title' => $bracket_title !== '' ? $bracket_title : $tail,
+        );
+    }
+
+    private function render_alert_blockquote_markdown(string $type, string $title, string $body): string
+    {
+        $heading = '> [!' . strtoupper($type) . ']';
+        if ($title !== '') {
+            $heading .= ' ' . $title;
+        }
+
+        $blockquote_lines = array($heading);
+        foreach (explode("\n", $body) as $line) {
+            $blockquote_lines[] = $line === '' ? '>' : '> ' . $line;
+        }
+
+        return "\n" . implode("\n", $blockquote_lines) . "\n";
+    }
+
+    private function normalize_callout_type(string $type): string
+    {
+        $normalized = strtolower(sanitize_key($type));
+        $aliases = array(
+            'abstract' => 'note',
+            'attention' => 'warning',
+            'bug' => 'danger',
+            'caution' => 'caution',
+            'danger' => 'danger',
+            'error' => 'danger',
+            'failure' => 'danger',
+            'fail' => 'danger',
+            'faq' => 'tip',
+            'help' => 'tip',
+            'hint' => 'tip',
+            'info' => 'info',
+            'important' => 'important',
+            'missing' => 'danger',
+            'note' => 'note',
+            'question' => 'tip',
+            'quote' => 'note',
+            'seealso' => 'info',
+            'success' => 'tip',
+            'summary' => 'note',
+            'tip' => 'tip',
+            'todo' => 'info',
+            'warning' => 'warning',
+        );
+
+        return $aliases[$normalized] ?? $normalized;
+    }
+
+    private function is_supported_callout_type(string $type): bool
+    {
+        return in_array($type, array('note', 'tip', 'info', 'important', 'warning', 'caution', 'danger'), true);
+    }
+
+    private function get_callout_label(string $type): string
+    {
+        $labels = array(
+            'note' => __('Note', 'marklane'),
+            'tip' => __('Tip', 'marklane'),
+            'info' => __('Info', 'marklane'),
+            'important' => __('Important', 'marklane'),
+            'warning' => __('Warning', 'marklane'),
+            'caution' => __('Caution', 'marklane'),
+            'danger' => __('Danger', 'marklane'),
+        );
+
+        return $labels[$type] ?? ucfirst($type);
+    }
+
+    private function is_fence_line(string $line): bool
+    {
+        return preg_match('/^\s*(`{3,}|~{3,})/', $line) === 1;
+    }
+
+    private function get_fence_marker(string $line): string
+    {
+        if (preg_match('/^\s*(`{3,}|~{3,})/', $line, $matches) !== 1) {
+            return '';
+        }
+
+        return (string) $matches[1][0];
+    }
+
+    private function is_matching_fence_line(string $line, string $marker): bool
+    {
+        return $marker !== '' && preg_match('/^\s*' . preg_quote($marker, '/') . '{3,}/', $line) === 1;
     }
 
     private function normalize_cjk_strong_boundaries(string $markdown): string

@@ -4,7 +4,7 @@ Tags: markdown, import, importer, frontmatter, mermaid
 Requires at least: 5.6
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 1.5.1
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,6 +29,7 @@ Features:
 * Media Library image resolution: resolve relative Markdown image paths and `featuredImage` against existing attachments
 * Polylang support: connect translated posts from `lang` and `translations` frontmatter
 * Optional Mermaid rendering: render ` ```mermaid ` code blocks as diagrams on the front end when enabled
+* Optional Extended Markdown: render common callout syntax such as GitHub alerts and Zenn messages when enabled
 * Bundled local Mermaid.js asset: keep Mermaid rendering self-hosted by default instead of relying on an external CDN
 * CommonMark + GFM conversion: parse Markdown with `league/commonmark`
 
@@ -141,6 +142,12 @@ Yes, optionally.
 
 Enable Mermaid rendering from `Tools > Marklane`, and Marklane will load the bundled local Mermaid.js asset only on front-end pages that contain `language-mermaid` code blocks. The post content is still stored as a normal fenced code block, so disabling the option simply returns the front end to plain code blocks. Advanced sites can replace the script URL with the `marklane_mermaid_script_src` filter.
 
+= Can it render GitHub alerts or Zenn-style callouts? =
+
+Yes, optionally.
+
+Enable Extended Markdown from `Tools > Marklane`, and Marklane will render common callout syntax such as GitHub / Obsidian / GitLab blockquote alerts. Zenn / Docusaurus / Quarto `:::` callouts are normalized to GitHub-style blockquotes during import, then enhanced on the front end. `:::details` is treated as a regular info callout instead of a collapsible HTML details element. External embed syntax such as tweets, cards, or videos is not expanded. Advanced sites can limit enabled normalization profiles with the `marklane_extended_markdown_profiles` filter.
+
 = Does it work with Polylang? =
 
 Yes.
@@ -152,6 +159,9 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 1. Import screen with Markdown upload, related image selection, post status options, Dry Run, and import controls.
 
 == Changelog ==
+
+= 1.6.0 =
+* Add optional Extended Markdown rendering for common callout syntax.
 
 = 1.5.1 =
 * Refine the Mermaid settings UI and packaging flow.

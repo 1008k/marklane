@@ -6,8 +6,11 @@ final class MarkdownConverterTest extends TestCase
 {
     protected function tearDown(): void
     {
+        unset($GLOBALS['Marklane_test_options']);
         remove_all_filters('marklane_enable_markdown_compatibility_preprocessing');
         remove_all_filters('marklane_markdown_compatibility_strong_boundary_pattern');
+        remove_all_filters('marklane_enable_extended_markdown');
+        remove_all_filters('marklane_extended_markdown_profiles');
     }
 
     public function test_it_converts_japanese_strong_text_followed_by_japanese_text(): void
@@ -86,5 +89,142 @@ final class MarkdownConverterTest extends TestCase
         $result = $converter->convert('など、**「新規」**場面では');
 
         self::assertStringContainsString('**「新規」**場面', $result['html']);
+    }
+
+    public function test_extended_markdown_is_disabled_by_default(): void
+    {
+        $converter = new Marklane_Markdown_Converter();
+
+        $result = $converter->convert(
+            <<<MD
+            > [!NOTE]
+            > Remember this.
+            MD
+        );
+
+        self::assertStringContainsString('[!NOTE]', $result['html']);
+        self::assertStringNotContainsString('marklane-callout', $result['html']);
+    }
+
+    public function test_it_converts_blockquote_alerts_when_extended_markdown_is_enabled(): void
+    {
+        Marklane_Extended_Markdown_Integration::update_enabled(true);
+        $converter = new Marklane_Markdown_Converter();
+
+        $result = $converter->convert(
+            <<<MD
+            > [!WARNING] Check this
+            > Use **carefully**.
+            MD
+        );
+
+        self::assertStringContainsString('<blockquote>', $result['html']);
+        self::assertStringContainsString('[!WARNING] Check this', $result['html']);
+        self::assertStringContainsString('Check this', $result['html']);
+        self::assertStringContainsString('<strong>carefully</strong>', $result['html']);
+        self::assertStringNotContainsString('marklane-callout', $result['html']);
+    }
+
+    public function test_it_converts_zenn_message_blocks_when_extended_markdown_is_enabled(): void
+    {
+        Marklane_Extended_Markdown_Integration::update_enabled(true);
+        $converter = new Marklane_Markdown_Converter();
+
+        $result = $converter->convert(
+            <<<MD
+            :::message alert
+            This is **important**.
+            :::
+            MD
+        );
+
+        self::assertStringContainsString('<blockquote>', $result['html']);
+        self::assertStringContainsString('[!WARNING] Warning', $result['html']);
+        self::assertStringContainsString('<strong>important</strong>', $result['html']);
+        self::assertStringNotContainsString(':::message', $result['html']);
+        self::assertStringNotContainsString('marklane-callout', $result['html']);
+    }
+
+    public function test_it_normalizes_details_blocks_to_info_blockquotes_when_extended_markdown_is_enabled(): void
+    {
+        Marklane_Extended_Markdown_Integration::update_enabled(true);
+        $converter = new Marklane_Markdown_Converter();
+
+        $result = $converter->convert(
+            <<<MD
+            :::details More info
+            Hidden **content**.
+            :::
+            MD
+        );
+
+        self::assertStringContainsString('<blockquote>', $result['html']);
+        self::assertStringContainsString('[!INFO] More info', $result['html']);
+        self::assertStringContainsString('<strong>content</strong>', $result['html']);
+        self::assertStringNotContainsString('<details', $result['html']);
+    }
+
+    public function test_it_converts_quarto_callout_blocks_when_extended_markdown_is_enabled(): void
+    {
+        Marklane_Extended_Markdown_Integration::update_enabled(true);
+        $converter = new Marklane_Markdown_Converter();
+
+        $result = $converter->convert(
+            <<<MD
+            ::: {.callout-tip title="Useful"}
+            This is a tip.
+            :::
+            MD
+        );
+
+        self::assertStringContainsString('<blockquote>', $result['html']);
+        self::assertStringContainsString('[!TIP] Useful', $result['html']);
+        self::assertStringContainsString('Useful', $result['html']);
+        self::assertStringNotContainsString('marklane-callout', $result['html']);
+    }
+
+    public function test_extended_markdown_does_not_transform_fenced_code_blocks(): void
+    {
+        Marklane_Extended_Markdown_Integration::update_enabled(true);
+        $converter = new Marklane_Markdown_Converter();
+
+        $result = $converter->convert(
+            <<<MD
+            ```md
+            > [!NOTE]
+            > Keep this literal.
+
+            :::message
+            Keep this literal too.
+            :::
+            ```
+            MD
+        );
+
+        self::assertStringContainsString('[!NOTE]', $result['html']);
+        self::assertStringContainsString(':::message', $result['html']);
+        self::assertStringNotContainsString('marklane-callout', $result['html']);
+    }
+
+    public function test_extended_markdown_profiles_can_be_limited(): void
+    {
+        Marklane_Extended_Markdown_Integration::update_enabled(true);
+        add_filter('marklane_extended_markdown_profiles', static fn (): array => array());
+        $converter = new Marklane_Markdown_Converter();
+
+        $result = $converter->convert(
+            <<<MD
+            > [!NOTE]
+            > Converted.
+
+            :::message
+            Not converted.
+            :::
+            MD
+        );
+
+        self::assertStringContainsString('[!NOTE]', $result['html']);
+        self::assertStringContainsString(':::message', $result['html']);
+        self::assertStringNotContainsString('marklane-callout', $result['html']);
     }
 }

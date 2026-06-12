@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+## [1.6.0]
+- GitHub alertsやZenn messageなどのcallout記法を任意で整える拡張Markdown設定を追加
+
 ## [1.5.1]
 - Mermaid関連の設定UIと配布まわりを改善
 

@@ -30,6 +30,7 @@
 - **Media Library画像の解決**: 本文中の相対パス画像や`featuredImage`を既存attachmentに解決します。
 - **Polylang連携**: `lang`や`translations`の指定により、多言語サイトの翻訳紐づけも自動化します。
 - **任意のMermaidレンダリング**: 設定を有効にすると、` ```mermaid ` コードブロックをフロント側で図として表示できます。
+- **任意の拡張Markdown**: 設定を有効にすると、GitHub alertsやZenn messageのようなcallout記法を整えて表示できます。
 - **ローカル同梱で配信**: Mermaid.jsはプラグインに同梱されており、既定では外部CDNに依存しません。
 
 ---
@@ -132,6 +133,10 @@ A: はい、YAML frontmatterの `status` を `draft` に設定したまま、`sl
 
 A: はい、任意で対応できます。`ツール > Marklane` でMermaidレンダリングを有効にすると、`language-mermaid` コードブロックを含むフロントページだけで、プラグイン同梱のローカルMermaid.jsを読み込みます。投稿内容自体は通常のfenced code blockのまま保存されるので、無効化するとそのままコードブロック表示へ戻せます。
 
+**Q: GitHub alertsやZenn風のcalloutは表示できますか？**
+
+A: はい、任意で対応できます。`ツール > Marklane` で拡張Markdownを有効にすると、GitHub / Obsidian / GitLab 系のblockquote alertsをフロント側で整えて表示します。Zenn / Docusaurus / Quarto 系の `:::` calloutは、インポート時にGitHub alert風のblockquoteへ正規化してから表示を整えます。tweet、card、videoのような外部埋め込み記法は展開しません。
+
 **Q: 日本語文中の `**「強調」**続き` のような記法を強調表示できますか？**
 
 A: Marklaneは既定では `league/commonmark` による標準的なCommonMark挙動を使います。必要な場合は、テーマの `functions.php` などでMarkdown互換前処理を有効化できます。
@@ -171,6 +176,36 @@ add_filter(
     'marklane_mermaid_script_src',
     static function (): string {
         return content_url('uploads/marklane/mermaid.min.js');
+    }
+);
+```
+
+### 拡張Markdown
+
+`ツール > Marklane` で拡張Markdownを有効にすると、次のようなcallout記法をフロント側で整えて表示できます。Zenn風の `:::` ブロックは、インポート時にGitHub alert風のblockquoteへ正規化されるため、後から設定を無効にしても投稿本文は読みやすいblockquoteとして残ります。
+
+```md
+> [!NOTE]
+> GitHub風の注記です。
+
+:::message alert
+Zenn風の警告メッセージです。
+:::
+
+:::details 詳細
+折りたたみ対象の本文です。
+:::
+```
+
+`:::details` は折りたたみHTMLではなく、通常のinfo calloutとして扱います。
+
+高度なサイトでは、対応プロファイルをfilterで絞れます。
+
+```php
+add_filter(
+    'marklane_extended_markdown_profiles',
+    static function (): array {
+        return array('colon_callouts');
     }
 );
 ```

@@ -3,7 +3,7 @@
  * Plugin Name: Marklane
  * Plugin URI: https://happas.jp/marklane/
  * Description: Publish structured Markdown drafts to WordPress without opening the post editor.
- * Version: 1.5.1
+ * Version: 1.6.0
  * Requires at least: 5.6
  * Tested up to: 7.0
  * Requires PHP: 8.0
@@ -21,7 +21,7 @@ if (!defined('ABSPATH')) {
 
 define('MARKLANE_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('MARKLANE_PLUGIN_URL', plugin_dir_url(__FILE__));
-define('MARKLANE_VERSION', '1.5.1');
+define('MARKLANE_VERSION', '1.6.0');
 
 $marklane_autoload = MARKLANE_PLUGIN_PATH . 'vendor/autoload.php';
 if (file_exists($marklane_autoload)) {
@@ -31,6 +31,7 @@ if (file_exists($marklane_autoload)) {
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-logger.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-frontmatter-exception.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-frontmatter-parser.php';
+require_once MARKLANE_PLUGIN_PATH . 'includes/class-extended-markdown-integration.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-markdown-converter.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-mermaid-integration.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-frontmatter-validator.php';
@@ -82,6 +83,7 @@ function marklane_register_admin_page(): void
 function marklane_bootstrap(): void
 {
     marklane_register_upload_hooks();
+    (new Marklane_Extended_Markdown_Integration())->register();
     (new Marklane_Mermaid_Integration())->register();
 
     if (!is_admin()) {

@@ -837,6 +837,18 @@ if (!function_exists('wp_enqueue_script')) {
     }
 }
 
+if (!function_exists('wp_enqueue_style')) {
+    function wp_enqueue_style(string $handle, string $src = '', array $deps = array(), $ver = false, string $media = 'all'): void
+    {
+        $GLOBALS['Marklane_test_enqueued_styles'][$handle] = array(
+            'src' => $src,
+            'deps' => $deps,
+            'ver' => $ver,
+            'media' => $media,
+        );
+    }
+}
+
 if (!function_exists('wp_add_inline_script')) {
     function wp_add_inline_script(string $handle, string $data, string $position = 'after'): bool
     {
@@ -863,6 +875,7 @@ require_once dirname(__DIR__) . '/includes/class-admin-request.php';
 require_once dirname(__DIR__) . '/includes/class-admin-upload-helper.php';
 require_once dirname(__DIR__) . '/includes/class-admin-result-renderer.php';
 require_once dirname(__DIR__) . '/includes/class-logger.php';
+require_once dirname(__DIR__) . '/includes/class-extended-markdown-integration.php';
 require_once dirname(__DIR__) . '/includes/class-markdown-converter.php';
 require_once dirname(__DIR__) . '/includes/class-mermaid-integration.php';
 require_once dirname(__DIR__) . '/includes/class-frontmatter-validator.php';

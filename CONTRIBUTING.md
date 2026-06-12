@@ -12,11 +12,43 @@
 
 ## Development Setup
 - PHP依存は `composer install` でインストールする
-- `wp-env` の依存は `bun install` でインストールする
+- 日常的な手動QAは WordPress Studio を推奨する
+- `wp-env` は WordPress 5.6 / PHP 8.0 の最低互換性確認用として残す
+- `wp-env` の依存が必要な場合は `bun install` でインストールする
 - このリポジトリでは `.wp-env.json` で `WordPress 5.6.14` と `PHP 8.0` を固定している
 - JavaScriptパッケージ管理は `Bun` を既定とするが、必要なら `npm` / `npx` に切り替えてよい
 
+### WordPress Studio
+- Studio でローカルサイトを作成する
+- このリポジトリを Studio サイトの `wp-content/plugins/marklane` に配置または同期する
+- 管理画面の `Plugins` で Marklane を有効化する
+- `Tools > Marklane` で Markdown import / Dry Run / Mermaid 表示を確認する
+- Studio は通常の手動QA向けとし、最低対応バージョン `WordPress 5.6+` の確認は `wp-env` または CI 系の別環境で行う
+
+Studio での手動QA項目:
+
+- `Plugins` で Marklane を有効化できる
+- `Tools > Marklane` の画面が表示される
+- frontmatter 付き Markdown で Dry Run が成功し、作成予定内容が表示される
+- 同じ Markdown を本実行でき、新規投稿が作成される
+- 同じ `slug` の Markdown を再実行すると既存投稿が更新される
+- frontmatter なし Markdown で、ファイル名または最初の H1 から下書き投稿を作成できる
+- 相対画像と `featuredImage` が既存 Media Library attachment に解決される
+- `Ignore invalid frontmatter` が有効な場合、救済可能な frontmatter エラーを警告として扱える
+- Mermaid rendering を有効化すると、`language-mermaid` コードブロックを含む投稿でフロント側に Mermaid 用アセットが読み込まれる
+- Polylang がない環境では、`lang` / `translations` に関する警告が出ても通常のインポートを継続できる
+
+Studio CLI が使える場合の確認例:
+
+```powershell
+studio site status
+studio site start
+studio wp plugin list
+studio wp plugin activate marklane
+```
+
 ### `wp-env`
+- Studio では確認しにくい `WordPress 5.6.14` / `PHP 8.0` の互換性確認に使う
 - 起動: `bun run wp-env:start`
 - 停止: `bun run wp-env:stop`
 - 破棄: `bun run wp-env:destroy`
@@ -27,6 +59,8 @@
 - メタデータ検証: `composer check-meta`
 - 配布物ビルド: `composer build-dist`
 - テスト: `vendor\\bin\\phpunit --configuration phpunit.xml.dist`
+- 静的解析: `composer phpstan`
+- コーディング規約: `composer lint`
 - 本番向け依存に絞る場合: `composer install --no-dev`
 
 ## Before Merging

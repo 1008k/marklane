@@ -1,0 +1,125 @@
+(function () {
+    function normalizeType(type) {
+        var aliases = {
+            abstract: 'note',
+            attention: 'warning',
+            bug: 'danger',
+            caution: 'caution',
+            danger: 'danger',
+            error: 'danger',
+            failure: 'danger',
+            fail: 'danger',
+            faq: 'tip',
+            help: 'tip',
+            hint: 'tip',
+            info: 'info',
+            important: 'important',
+            missing: 'danger',
+            note: 'note',
+            question: 'tip',
+            quote: 'note',
+            seealso: 'info',
+            success: 'tip',
+            summary: 'note',
+            tip: 'tip',
+            todo: 'info',
+            warning: 'warning'
+        };
+        var normalized = String(type || '').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+        return aliases[normalized] || normalized;
+    }
+
+    function isSupportedType(type) {
+        return ['note', 'tip', 'info', 'important', 'warning', 'caution', 'danger'].indexOf(type) !== -1;
+    }
+
+    function defaultTitle(type) {
+        var labels = {
+            note: 'Note',
+            tip: 'Tip',
+            info: 'Info',
+            important: 'Important',
+            warning: 'Warning',
+            caution: 'Caution',
+            danger: 'Danger'
+        };
+        return labels[type] || type;
+    }
+
+    function findMarker(paragraph) {
+        var walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
+        var node = walker.nextNode();
+        while (node) {
+            var match = node.nodeValue.match(/^\s*\[!([A-Za-z_-]+)\]([+-])?\s*(.*)$/);
+            if (match) {
+                return {
+                    node: node,
+                    type: normalizeType(match[1]),
+                    title: match[3] ? match[3].trim() : '',
+                    original: match[0]
+                };
+            }
+            if (node.nodeValue.trim() !== '') {
+                return null;
+            }
+            node = walker.nextNode();
+        }
+        return null;
+    }
+
+    function removeLeadingBreak(paragraph) {
+        var node = paragraph.firstChild;
+        while (node && node.nodeType === Node.TEXT_NODE && node.nodeValue.trim() === '') {
+            node = node.nextSibling;
+        }
+        if (node && node.nodeName === 'BR') {
+            paragraph.removeChild(node);
+        }
+    }
+
+    function enhanceBlockquote(blockquote) {
+        if (blockquote.classList.contains('marklane-callout')) {
+            return;
+        }
+
+        var firstParagraph = null;
+        for (var index = 0; index < blockquote.children.length; index += 1) {
+            if (blockquote.children[index].tagName === 'P') {
+                firstParagraph = blockquote.children[index];
+                break;
+            }
+        }
+
+        if (!firstParagraph) {
+            return;
+        }
+
+        var marker = findMarker(firstParagraph);
+        if (!marker || !isSupportedType(marker.type)) {
+            return;
+        }
+
+        marker.node.nodeValue = marker.node.nodeValue.replace(marker.original, '');
+        removeLeadingBreak(firstParagraph);
+
+        var title = document.createElement('p');
+        title.className = 'marklane-callout__title';
+        title.textContent = marker.title || defaultTitle(marker.type);
+
+        blockquote.classList.add('marklane-callout', 'marklane-callout-' + marker.type);
+        blockquote.insertBefore(title, blockquote.firstChild);
+    }
+
+    function enhanceAll() {
+        var blockquotes = document.querySelectorAll('blockquote');
+        for (var index = 0; index < blockquotes.length; index += 1) {
+            enhanceBlockquote(blockquotes[index]);
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', enhanceAll);
+    } else {
+        enhanceAll();
+    }
+})();
