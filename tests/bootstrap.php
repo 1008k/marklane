@@ -460,7 +460,7 @@ if (!function_exists('delete_user_meta')) {
 if (!function_exists('update_post_meta')) {
     function update_post_meta(int $post_id, string $key, $value): bool
     {
-        $GLOBALS['Marklane_test_post_meta'][$post_id][$key] = $value;
+        $GLOBALS['Marklane_test_post_meta'][$post_id][$key] = wp_unslash($value);
         return true;
     }
 }

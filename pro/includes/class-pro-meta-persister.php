@@ -16,7 +16,7 @@ class Marklane_Pro_Meta_Persister
             : array();
 
         foreach ($meta as $meta_key => $value) {
-            update_post_meta($post_id, sanitize_key((string) $meta_key), $value);
+            update_post_meta($post_id, sanitize_key((string) $meta_key), wp_slash($value));
         }
     }
 }

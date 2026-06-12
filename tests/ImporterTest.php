@@ -1145,6 +1145,56 @@ final class ImporterTest extends ImporterTestCase
         self::assertTrue($result['success']);
     }
 
+    public function test_pro_meta_persister_preserves_backslashes_in_string_and_list_values(): void
+    {
+        file_put_contents(
+            $this->markdownPath,
+            <<<'MD'
+            ---
+            title: Sample Post
+            slug: sample-post
+            category:
+              - plugin
+            postType: post
+            lang: ja
+            meta:
+              cache_path: 'V:\cache\npm'
+              cache_paths:
+                - 'V:\cache\Bun'
+                - 'V:\cache\pnpm'
+            ---
+            # Heading
+            Body
+            MD
+        );
+
+        $result = $this->createImporter(
+            new Marklane_Pro_Meta_Validator(),
+            null,
+            static function (int $post_id, array $extra_data): void {
+                (new Marklane_Pro_Meta_Persister())->persist($post_id, $extra_data);
+            }
+        )->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => false,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame('V:\cache\npm', $GLOBALS['Marklane_test_post_meta'][21]['cache_path']);
+        self::assertSame(
+            array('V:\cache\Bun', 'V:\cache\pnpm'),
+            $GLOBALS['Marklane_test_post_meta'][21]['cache_paths']
+        );
+    }
+
     public function test_import_continues_with_warning_when_polylang_is_not_active(): void
     {
         $GLOBALS['Marklane_test_polylang_available'] = false;

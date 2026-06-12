@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+## [1.6.0-pro]
+- custom field保存時にWindowsパスなどのバックスラッシュが消える問題を修正
+
 ## [1.4.9-pro]
 - 複数MarkdownアップロードがPHPの同時アップロード上限に達した可能性を警告表示
 
