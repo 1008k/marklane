@@ -28,10 +28,14 @@ final class Marklane_Markdown_Converter
         );
 
         $warnings = $this->detect_local_asset_references($markdown);
+        $enabled_profiles = $this->get_enabled_extended_markdown_profiles($markdown);
         $normalized_markdown = $this->normalize_cjk_strong_boundaries($markdown);
-        $normalized_markdown = $this->normalize_extended_markdown_blocks($normalized_markdown);
+        $normalized_markdown = $this->normalize_extended_markdown_blocks($normalized_markdown, $enabled_profiles);
         $html = (string) $converter->convert($normalized_markdown);
         $html = str_replace(self::STRONG_BOUNDARY_COMMENT, '', $html);
+        if (isset($enabled_profiles['blockquote_alerts'])) {
+            $html = $this->enhance_alert_blockquotes($html);
+        }
 
         return array(
             'html' => wp_kses_post($html),
@@ -39,25 +43,40 @@ final class Marklane_Markdown_Converter
         );
     }
 
-    private function normalize_extended_markdown_blocks(string $markdown): string
+    /**
+     * @return array<string, bool>
+     */
+    private function get_enabled_extended_markdown_profiles(string $markdown): array
     {
         if (!class_exists(Marklane_Extended_Markdown_Integration::class) || !Marklane_Extended_Markdown_Integration::is_enabled()) {
-            return $markdown;
+            return array();
         }
 
         $profiles = apply_filters(
             'marklane_extended_markdown_profiles',
             array(
+                'blockquote_alerts',
                 'colon_callouts',
                 'colon_details',
             ),
             $markdown
         );
         if (!is_array($profiles) || empty($profiles)) {
+            return array();
+        }
+
+        return array_fill_keys(array_map('strval', $profiles), true);
+    }
+
+    /**
+     * @param array<string, bool> $enabled_profiles
+     */
+    private function normalize_extended_markdown_blocks(string $markdown, array $enabled_profiles): string
+    {
+        if (empty($enabled_profiles)) {
             return $markdown;
         }
 
-        $enabled_profiles = array_fill_keys(array_map('strval', $profiles), true);
         $lines = preg_split('/\r\n|\r|\n/', $markdown);
         if (!is_array($lines)) {
             return $markdown;
@@ -96,6 +115,135 @@ final class Marklane_Markdown_Converter
         }
 
         return implode("\n", $rendered);
+    }
+
+    private function enhance_alert_blockquotes(string $html): string
+    {
+        if (!class_exists(DOMDocument::class)) {
+            return $html;
+        }
+
+        $document = new DOMDocument('1.0', 'UTF-8');
+        $previous_errors = libxml_use_internal_errors(true);
+        $loaded = $document->loadHTML(
+            '<?xml encoding="UTF-8"><div id="marklane-html-root">' . $html . '</div>',
+            LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD
+        );
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous_errors);
+        if (!$loaded) {
+            return $html;
+        }
+
+        $root = $document->getElementById('marklane-html-root');
+        if (!$root instanceof DOMElement) {
+            return $html;
+        }
+
+        $blockquotes = array();
+        foreach ($document->getElementsByTagName('blockquote') as $blockquote) {
+            $blockquotes[] = $blockquote;
+        }
+
+        foreach ($blockquotes as $blockquote) {
+            if ($blockquote instanceof DOMElement) {
+                $this->enhance_alert_blockquote($document, $blockquote);
+            }
+        }
+
+        $rendered = '';
+        foreach ($root->childNodes as $child) {
+            $rendered .= (string) $document->saveHTML($child);
+        }
+
+        return $rendered;
+    }
+
+    private function enhance_alert_blockquote(DOMDocument $document, DOMElement $blockquote): void
+    {
+        if (strpos(' ' . $blockquote->getAttribute('class') . ' ', ' marklane-callout ') !== false) {
+            return;
+        }
+
+        $first_paragraph = $this->get_first_child_element($blockquote, 'p');
+        if (!$first_paragraph instanceof DOMElement) {
+            return;
+        }
+
+        $marker = $this->find_alert_marker($first_paragraph);
+        if ($marker === null || !$this->is_supported_callout_type($marker['type'])) {
+            return;
+        }
+
+        $marker['node']->nodeValue = str_replace($marker['original'], '', $marker['node']->nodeValue);
+        $this->remove_leading_break($first_paragraph);
+
+        $title = $document->createElement('div');
+        $title->setAttribute('class', 'marklane-callout__title');
+        $title->appendChild($document->createTextNode($marker['title'] !== '' ? $marker['title'] : $this->get_callout_label($marker['type'])));
+
+        $classes = trim($blockquote->getAttribute('class') . ' marklane-callout marklane-callout-' . $marker['type']);
+        $blockquote->setAttribute('class', $classes);
+        $blockquote->insertBefore($title, $blockquote->firstChild);
+
+        if (trim($first_paragraph->textContent) === '') {
+            $blockquote->removeChild($first_paragraph);
+        }
+    }
+
+    private function get_first_child_element(DOMElement $element, string $tag_name): ?DOMElement
+    {
+        foreach ($element->childNodes as $child) {
+            if ($child instanceof DOMElement && strtolower($child->tagName) === $tag_name) {
+                return $child;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return array{node: DOMText, type: string, title: string, original: string}|null
+     */
+    private function find_alert_marker(DOMNode $node): ?array
+    {
+        foreach ($node->childNodes as $child) {
+            if ($child instanceof DOMText) {
+                if (preg_match('/^\s*\[!([A-Za-z_-]+)\]([+-])?[ \t]*(.*?)(?:\r?\n|$)/', $child->nodeValue, $matches) === 1) {
+                    return array(
+                        'node' => $child,
+                        'type' => $this->normalize_callout_type((string) $matches[1]),
+                        'title' => isset($matches[3]) ? trim((string) $matches[3]) : '',
+                        'original' => (string) $matches[0],
+                    );
+                }
+
+                if (trim($child->nodeValue) !== '') {
+                    return null;
+                }
+            }
+
+            if ($child->hasChildNodes()) {
+                $marker = $this->find_alert_marker($child);
+                if ($marker !== null) {
+                    return $marker;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private function remove_leading_break(DOMElement $paragraph): void
+    {
+        $node = $paragraph->firstChild;
+        while ($node instanceof DOMText && trim($node->nodeValue) === '') {
+            $node = $node->nextSibling;
+        }
+
+        if ($node instanceof DOMElement && strtolower($node->tagName) === 'br') {
+            $paragraph->removeChild($node);
+        }
     }
 
     /**

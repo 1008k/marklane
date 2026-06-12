@@ -118,11 +118,29 @@ final class MarkdownConverterTest extends TestCase
             MD
         );
 
-        self::assertStringContainsString('<blockquote>', $result['html']);
-        self::assertStringContainsString('[!WARNING] Check this', $result['html']);
+        self::assertStringContainsString('<blockquote class="marklane-callout marklane-callout-warning">', $result['html']);
+        self::assertStringContainsString('<div class="marklane-callout__title">Check this</div>', $result['html']);
+        self::assertStringNotContainsString('[!WARNING]', $result['html']);
         self::assertStringContainsString('Check this', $result['html']);
         self::assertStringContainsString('<strong>carefully</strong>', $result['html']);
-        self::assertStringNotContainsString('marklane-callout', $result['html']);
+    }
+
+    public function test_it_converts_note_alerts_with_default_titles_when_extended_markdown_is_enabled(): void
+    {
+        Marklane_Extended_Markdown_Integration::update_enabled(true);
+        $converter = new Marklane_Markdown_Converter();
+
+        $result = $converter->convert(
+            <<<MD
+            > [!NOTE]
+            > Remember this.
+            MD
+        );
+
+        self::assertStringContainsString('<blockquote class="marklane-callout marklane-callout-note">', $result['html']);
+        self::assertStringContainsString('<div class="marklane-callout__title">Note</div>', $result['html']);
+        self::assertStringContainsString('<p>Remember this.</p>', $result['html']);
+        self::assertStringNotContainsString('[!NOTE]', $result['html']);
     }
 
     public function test_it_converts_zenn_message_blocks_when_extended_markdown_is_enabled(): void
@@ -138,11 +156,11 @@ final class MarkdownConverterTest extends TestCase
             MD
         );
 
-        self::assertStringContainsString('<blockquote>', $result['html']);
-        self::assertStringContainsString('[!WARNING] Warning', $result['html']);
+        self::assertStringContainsString('<blockquote class="marklane-callout marklane-callout-warning">', $result['html']);
+        self::assertStringContainsString('<div class="marklane-callout__title">Warning</div>', $result['html']);
+        self::assertStringNotContainsString('[!WARNING]', $result['html']);
         self::assertStringContainsString('<strong>important</strong>', $result['html']);
         self::assertStringNotContainsString(':::message', $result['html']);
-        self::assertStringNotContainsString('marklane-callout', $result['html']);
     }
 
     public function test_it_normalizes_details_blocks_to_info_blockquotes_when_extended_markdown_is_enabled(): void
@@ -158,8 +176,9 @@ final class MarkdownConverterTest extends TestCase
             MD
         );
 
-        self::assertStringContainsString('<blockquote>', $result['html']);
-        self::assertStringContainsString('[!INFO] More info', $result['html']);
+        self::assertStringContainsString('<blockquote class="marklane-callout marklane-callout-info">', $result['html']);
+        self::assertStringContainsString('<div class="marklane-callout__title">More info</div>', $result['html']);
+        self::assertStringNotContainsString('[!INFO]', $result['html']);
         self::assertStringContainsString('<strong>content</strong>', $result['html']);
         self::assertStringNotContainsString('<details', $result['html']);
     }
@@ -177,10 +196,10 @@ final class MarkdownConverterTest extends TestCase
             MD
         );
 
-        self::assertStringContainsString('<blockquote>', $result['html']);
-        self::assertStringContainsString('[!TIP] Useful', $result['html']);
+        self::assertStringContainsString('<blockquote class="marklane-callout marklane-callout-tip">', $result['html']);
+        self::assertStringContainsString('<div class="marklane-callout__title">Useful</div>', $result['html']);
+        self::assertStringNotContainsString('[!TIP]', $result['html']);
         self::assertStringContainsString('Useful', $result['html']);
-        self::assertStringNotContainsString('marklane-callout', $result['html']);
     }
 
     public function test_extended_markdown_does_not_transform_fenced_code_blocks(): void

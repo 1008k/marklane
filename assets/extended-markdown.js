@@ -102,7 +102,7 @@
         marker.node.nodeValue = marker.node.nodeValue.replace(marker.original, '');
         removeLeadingBreak(firstParagraph);
 
-        var title = document.createElement('p');
+        var title = document.createElement('div');
         title.className = 'marklane-callout__title';
         title.textContent = marker.title || defaultTitle(marker.type);
 
