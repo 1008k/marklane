@@ -32,6 +32,7 @@ require_once MARKLANE_PLUGIN_PATH . 'includes/class-logger.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-frontmatter-exception.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-frontmatter-parser.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-extended-markdown-integration.php';
+require_once MARKLANE_PLUGIN_PATH . 'includes/class-math-integration.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-markdown-converter.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-mermaid-integration.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-frontmatter-validator.php';
@@ -84,6 +85,7 @@ function marklane_bootstrap(): void
 {
     marklane_register_upload_hooks();
     (new Marklane_Extended_Markdown_Integration())->register();
+    (new Marklane_Math_Integration())->register();
     (new Marklane_Mermaid_Integration())->register();
 
     if (!is_admin()) {

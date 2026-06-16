@@ -31,10 +31,12 @@ final class ExtendedMarkdownIntegrationTest extends TestCase
             'https://example.com/plugins/marklane/assets/extended-markdown.css',
             $GLOBALS['Marklane_test_enqueued_styles']['marklane-extended-markdown']['src']
         );
+        self::assertSame(array(), $GLOBALS['Marklane_test_enqueued_styles']['marklane-extended-markdown']['deps']);
         self::assertArrayHasKey('marklane-extended-markdown', $GLOBALS['Marklane_test_enqueued_scripts']);
         self::assertSame(
             'https://example.com/plugins/marklane/assets/extended-markdown.js',
             $GLOBALS['Marklane_test_enqueued_scripts']['marklane-extended-markdown']['src']
         );
+        self::assertSame(array(), $GLOBALS['Marklane_test_enqueued_scripts']['marklane-extended-markdown']['deps']);
     }
 }

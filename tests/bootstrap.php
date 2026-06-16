@@ -893,6 +893,7 @@ require_once dirname(__DIR__) . '/includes/class-admin-upload-helper.php';
 require_once dirname(__DIR__) . '/includes/class-admin-result-renderer.php';
 require_once dirname(__DIR__) . '/includes/class-logger.php';
 require_once dirname(__DIR__) . '/includes/class-extended-markdown-integration.php';
+require_once dirname(__DIR__) . '/includes/class-math-integration.php';
 require_once dirname(__DIR__) . '/includes/class-markdown-converter.php';
 require_once dirname(__DIR__) . '/includes/class-mermaid-integration.php';
 require_once dirname(__DIR__) . '/includes/class-frontmatter-validator.php';

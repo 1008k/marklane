@@ -2,6 +2,8 @@ node_modules/
 dist/
 coverage/
 vendor/
+!assets/vendor/
+!assets/vendor/temml.min.js
 .phpunit.result.cache
 .test-php.ini
 .wp-env.override.json

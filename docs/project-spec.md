@@ -207,9 +207,10 @@ featuredImage: "./hero.jpg"
 - `:::details` は折りたたみHTMLへは変換せず、通常の info callout として扱う
 - `Extended Markdown` は既定で無効とし、外部埋め込み記法や外部 URL の展開は行わない
 - `Extended Markdown` の対応プロファイルは filter で絞り込めること
+- 管理画面で `Math rendering` を有効にした場合のみ、`$$...$$` の display math をローカル同梱の Temml とブラウザ標準の MathML でフロント側表示できる。追加アセットは数式ブロックを含むフロントページだけで読み込み、inline math は通常文中の通貨表記との衝突を避けるため展開しない
 - 相対パス画像は Markdown attachment と同じディレクトリにある Media Library 画像 attachment を探し、見つかった場合はその URL に置換する
 - 画像解決は `Marklane_Media_Resolver` が担当し、canonical URL の採用、最適化後拡張子フォールバック、uploads 全体の basename フォールバックを含む
-- 変換後 HTML を `post_content` に保存し、表示時レンダリングは行わない
+- 変換後 HTML を `post_content` に保存し、通常本文の表示時レンダリングは行わない。ただし `Math rendering` 有効時の数式ブロックは、保存済みの軽いラッパーHTMLをフロント側で MathML 表示へ変換する
 - 保存前の HTML は `wp_kses_post()` を通す
 - 管理画面で `Mermaid` レンダリングを有効にした場合のみ、フロント側で `language-mermaid` コードブロックに対して Mermaid.js を読み込み、図として置換表示できる
 - `Mermaid` レンダリングは保存済み HTML を書き換えず、本文中のコードブロックをフロント側だけで描画する

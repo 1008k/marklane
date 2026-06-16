@@ -29,8 +29,9 @@ final class Marklane_Markdown_Converter
 
         $warnings = $this->detect_local_asset_references($markdown);
         $enabled_profiles = $this->get_enabled_extended_markdown_profiles($markdown);
+        $math_enabled = class_exists(Marklane_Math_Integration::class) && Marklane_Math_Integration::is_enabled();
         $normalized_markdown = $this->normalize_cjk_strong_boundaries($markdown);
-        $normalized_markdown = $this->normalize_extended_markdown_blocks($normalized_markdown, $enabled_profiles);
+        $normalized_markdown = $this->normalize_extended_markdown_blocks($normalized_markdown, $enabled_profiles, $math_enabled);
         $html = (string) $converter->convert($normalized_markdown);
         $html = str_replace(self::STRONG_BOUNDARY_COMMENT, '', $html);
         if (isset($enabled_profiles['blockquote_alerts'])) {
@@ -71,9 +72,9 @@ final class Marklane_Markdown_Converter
     /**
      * @param array<string, bool> $enabled_profiles
      */
-    private function normalize_extended_markdown_blocks(string $markdown, array $enabled_profiles): string
+    private function normalize_extended_markdown_blocks(string $markdown, array $enabled_profiles, bool $math_enabled): string
     {
-        if (empty($enabled_profiles)) {
+        if (empty($enabled_profiles) && !$math_enabled) {
             return $markdown;
         }
 
@@ -111,10 +112,56 @@ final class Marklane_Markdown_Converter
                 }
             }
 
+            if ($math_enabled) {
+                $math_block = $this->consume_math_block($lines, $index);
+                if ($math_block !== null) {
+                    $rendered[] = $math_block;
+                    continue;
+                }
+            }
+
             $rendered[] = $line;
         }
 
         return implode("\n", $rendered);
+    }
+
+    /**
+     * @param array<int, string> $lines
+     */
+    private function consume_math_block(array $lines, int &$index): ?string
+    {
+        $current_line = trim($lines[$index]);
+        if (str_starts_with($current_line, '$$') && str_ends_with($current_line, '$$') && strlen($current_line) > 4) {
+            return $this->render_math_block(substr($current_line, 2, -2));
+        }
+
+        if ($current_line !== '$$') {
+            return null;
+        }
+
+        $body_lines = array();
+        $line_count = count($lines);
+        for ($next = $index + 1; $next < $line_count; ++$next) {
+            if (trim($lines[$next]) === '$$') {
+                $index = $next;
+                return $this->render_math_block(implode("\n", $body_lines));
+            }
+
+            $body_lines[] = $lines[$next];
+        }
+
+        return null;
+    }
+
+    private function render_math_block(string $math): ?string
+    {
+        $math = trim($math);
+        if ($math === '') {
+            return null;
+        }
+
+        return '<div class="marklane-math marklane-math-display">' . htmlspecialchars($math, ENT_NOQUOTES, 'UTF-8') . '</div>';
     }
 
     private function enhance_alert_blockquotes(string $html): string

@@ -30,9 +30,10 @@ Official site: <https://happas.jp/marklane/>
 - **Dry Run Preview**: Review the planned create/update action, taxonomy mapping, image resolution, warnings, and errors before saving.
 - **Media Library Image Resolution**: Resolve relative Markdown image paths and `featuredImage` against existing attachments.
 - **Polylang Support**: Connect translated posts from `lang` and `translations` frontmatter.
-- **Optional Mermaid Rendering**: Turn ` ```mermaid ` code blocks into diagrams on the front end when the setting is enabled.
+- **Optional Mermaid Rendering**: Turn ` ```mermaid ` code blocks into diagrams on pages that contain them when enabled.
 - **Optional Extended Markdown**: Render common callout syntax such as GitHub alerts and Zenn messages when enabled.
-- **Self-Hosted by Default**: Use the bundled local Mermaid.js asset instead of depending on an external CDN.
+- **Optional Math Rendering**: Render `$$...$$` display formulas on pages that contain them when enabled.
+- **Light Front-End Loading**: Mermaid and math assets are loaded only on pages that contain matching content.
 
 ---
 
@@ -122,10 +123,16 @@ A: The free plugin focuses on standard post fields, categories, tags, media, and
 A: Yes. Keep the `status` as `draft` in your YAML frontmatter, and you can re-import and update the content as many times as you like before publishing.
 
 **Q: Can it render Mermaid diagrams?**  
-A: Yes, optionally. Enable Mermaid rendering from `Tools > Marklane`, and Marklane will load the bundled local Mermaid.js asset only on front-end pages that contain `language-mermaid` code blocks. The post content is still stored as an ordinary fenced code block, so disabling the option simply returns the front end to plain code blocks.
+A: Yes, optionally. Enable Mermaid rendering from `Tools > Marklane`, and Marklane will load the diagram renderer only on front-end pages that contain `language-mermaid` code blocks. The post content is still stored as an ordinary fenced code block, so disabling the option simply returns the front end to plain code blocks.
 
 **Q: Can it render GitHub alerts or Zenn-style callouts?**
 A: Yes, optionally. Enable Extended Markdown from `Tools > Marklane`, and Marklane will render common callout syntax such as GitHub / Obsidian / GitLab blockquote alerts. Zenn / Docusaurus / Quarto `:::` callouts are normalized to GitHub-style blockquotes during import, then enhanced on the front end. External embed syntax such as tweets, cards, or videos is not expanded.
+
+**Q: Can it render math formulas?**
+A: Yes, optionally. Enable Math rendering from `Tools > Marklane`, and Marklane will render display formulas written as `$$...$$` only on front-end pages that contain math blocks. Inline math is not expanded. Under the hood, Marklane converts the formulas to browser-native MathML with a bundled local renderer.
+
+**Q: Can my theme override these styles?**
+A: Yes. Extended Markdown callouts and Math rendering use ordinary HTML and CSS classes, so themes can override them with their own CSS. Marklane outputs classes such as `marklane-callout`, `marklane-callout__title`, `marklane-callout-note`, `marklane-callout-tip`, `marklane-callout-info`, `marklane-callout-important`, `marklane-callout-warning`, `marklane-callout-caution`, `marklane-callout-danger`, `marklane-math`, and `marklane-math-display`. If your theme stylesheet loads after Marklane's stylesheet, the same selectors can override the defaults. Otherwise, use a more specific selector such as `.entry-content .marklane-callout`.
 
 ---
 
@@ -169,7 +176,7 @@ graph TD
 ```
 ````
 
-By default, Marklane uses the bundled local Mermaid.js asset from the plugin itself. Advanced sites can still replace the script URL with a filter if needed:
+Marklane loads the Mermaid renderer only on front-end pages that contain Mermaid code blocks. Advanced sites can replace the script URL with a filter if needed:
 
 ```php
 add_filter(
@@ -195,6 +202,7 @@ A Zenn-style warning message.
 :::details More information
 Hidden details content.
 :::
+
 ```
 
 `:::details` is treated as a regular info callout instead of a collapsible HTML details element.
@@ -209,6 +217,43 @@ add_filter(
     }
 );
 ```
+
+Themes can override these styles because Marklane outputs ordinary HTML classes:
+
+- `marklane-callout`
+- `marklane-callout__title`
+- `marklane-callout-note`
+- `marklane-callout-tip`
+- `marklane-callout-info`
+- `marklane-callout-important`
+- `marklane-callout-warning`
+- `marklane-callout-caution`
+- `marklane-callout-danger`
+- `marklane-math`
+- `marklane-math-display`
+
+If your theme stylesheet loads after Marklane's stylesheet, the same selectors can override the defaults. Otherwise, use a more specific selector:
+
+```css
+.entry-content .marklane-callout {
+  border-left-color: currentColor;
+  background: transparent;
+}
+```
+
+### Math Rendering
+
+If you enable Math rendering from `Tools > Marklane`, display formula blocks are rendered only on front-end pages that contain math blocks:
+
+```md
+$$
+\text{JPY payment} = \text{foreign amount} \times \text{exchange rate}
+$$
+```
+
+Inline math is not expanded, which avoids conflicts with currency notation in ordinary prose.
+
+Under the hood, Marklane uses a bundled local renderer to convert formulas to browser-native MathML.
 
 ---
 

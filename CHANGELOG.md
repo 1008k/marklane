@@ -5,6 +5,7 @@
 ## [1.6.0]
 - GitHub alertsやZenn messageなどのcallout記法を任意で整える拡張Markdown設定を追加
 - GitHub alertsなどのblockquote calloutが保存HTML上でも整形されるように改善
+- `$$...$$` のdisplay mathを任意で表示できる Math rendering 設定を追加し、数式を含むページだけ追加アセットを読み込むように対応
 - コードブロック内のWindowsパスなど、投稿保存時にバックスラッシュが消える問題を修正
 
 ## [1.5.1]

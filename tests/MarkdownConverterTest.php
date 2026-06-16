@@ -11,6 +11,7 @@ final class MarkdownConverterTest extends TestCase
         remove_all_filters('marklane_markdown_compatibility_strong_boundary_pattern');
         remove_all_filters('marklane_enable_extended_markdown');
         remove_all_filters('marklane_extended_markdown_profiles');
+        remove_all_filters('marklane_enable_math');
     }
 
     public function test_it_converts_japanese_strong_text_followed_by_japanese_text(): void
@@ -141,6 +142,56 @@ final class MarkdownConverterTest extends TestCase
         self::assertStringContainsString('<div class="marklane-callout__title">Note</div>', $result['html']);
         self::assertStringContainsString('<p>Remember this.</p>', $result['html']);
         self::assertStringNotContainsString('[!NOTE]', $result['html']);
+    }
+
+    public function test_it_converts_display_math_blocks_when_math_rendering_is_enabled(): void
+    {
+        Marklane_Math_Integration::update_enabled(true);
+        $converter = new Marklane_Markdown_Converter();
+
+        $result = $converter->convert(
+            <<<'MD'
+            $$
+            \text{円換算支払額} = \text{決済外貨額} \times \text{基準為替レート} \times (1 + \text{海外事務手数料率})
+            $$
+            MD
+        );
+
+        self::assertStringContainsString('<div class="marklane-math marklane-math-display">', $result['html']);
+        self::assertStringContainsString('\text{円換算支払額}', $result['html']);
+        self::assertStringNotContainsString('<p>$$', $result['html']);
+    }
+
+    public function test_it_converts_single_line_display_math_blocks_when_math_rendering_is_enabled(): void
+    {
+        Marklane_Math_Integration::update_enabled(true);
+        $converter = new Marklane_Markdown_Converter();
+
+        $result = $converter->convert(
+            <<<'MD'
+            $$\text{円換算支払額} = \text{決済外貨額} \times \text{基準為替レート}$$
+            MD
+        );
+
+        self::assertStringContainsString('<div class="marklane-math marklane-math-display">', $result['html']);
+        self::assertStringContainsString('\text{円換算支払額}', $result['html']);
+        self::assertStringNotContainsString('$$', $result['html']);
+    }
+
+    public function test_display_math_blocks_are_disabled_by_default(): void
+    {
+        $converter = new Marklane_Markdown_Converter();
+
+        $result = $converter->convert(
+            <<<MD
+            $$
+            x = y
+            $$
+            MD
+        );
+
+        self::assertStringContainsString('$$', $result['html']);
+        self::assertStringNotContainsString('marklane-math-display', $result['html']);
     }
 
     public function test_it_converts_zenn_message_blocks_when_extended_markdown_is_enabled(): void

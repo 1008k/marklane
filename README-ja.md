@@ -29,9 +29,10 @@
 - **Dry Runによる事前検証**: 作成/更新予定、タクソノミー割当、画像解決、警告、エラーを保存前に確認できます。
 - **Media Library画像の解決**: 本文中の相対パス画像や`featuredImage`を既存attachmentに解決します。
 - **Polylang連携**: `lang`や`translations`の指定により、多言語サイトの翻訳紐づけも自動化します。
-- **任意のMermaidレンダリング**: 設定を有効にすると、` ```mermaid ` コードブロックをフロント側で図として表示できます。
+- **任意のMermaidレンダリング**: 設定を有効にすると、` ```mermaid ` コードブロックを含むフロントページで図として表示できます。
 - **任意の拡張Markdown**: 設定を有効にすると、GitHub alertsやZenn messageのようなcallout記法を整えて表示できます。
-- **ローカル同梱で配信**: Mermaid.jsはプラグインに同梱されており、既定では外部CDNに依存しません。
+- **任意のMathレンダリング**: 設定を有効にすると、`$$...$$` の数式ブロックを含むフロントページで数式として表示できます。
+- **軽量なフロント読み込み**: MermaidとMathの追加アセットは、対応する本文を含むページでだけ読み込みます。
 
 ---
 
@@ -131,11 +132,19 @@ A: はい、YAML frontmatterの `status` を `draft` に設定したまま、`sl
 
 **Q: Mermaidの図は表示できますか？**
 
-A: はい、任意で対応できます。`ツール > Marklane` でMermaidレンダリングを有効にすると、`language-mermaid` コードブロックを含むフロントページだけで、プラグイン同梱のローカルMermaid.jsを読み込みます。投稿内容自体は通常のfenced code blockのまま保存されるので、無効化するとそのままコードブロック表示へ戻せます。
+A: はい、任意で対応できます。`ツール > Marklane` でMermaidレンダリングを有効にすると、`language-mermaid` コードブロックを含むフロントページだけで図のレンダラーを読み込みます。投稿内容自体は通常のfenced code blockのまま保存されるので、無効化するとそのままコードブロック表示へ戻せます。
 
 **Q: GitHub alertsやZenn風のcalloutは表示できますか？**
 
 A: はい、任意で対応できます。`ツール > Marklane` で拡張Markdownを有効にすると、GitHub / Obsidian / GitLab 系のblockquote alertsをフロント側で整えて表示します。Zenn / Docusaurus / Quarto 系の `:::` calloutは、インポート時にGitHub alert風のblockquoteへ正規化してから表示を整えます。tweet、card、videoのような外部埋め込み記法は展開しません。
+
+**Q: 数式は表示できますか？**
+
+A: はい、任意で対応できます。`ツール > Marklane` でMathレンダリングを有効にすると、`$$...$$` の数式ブロックを含むフロントページだけで数式として表示します。inline mathは展開しません。内部的には、Marklane同梱のローカルレンダラーでブラウザ標準のMathMLへ変換します。
+
+**Q: テーマ側でこれらのスタイルを上書きできますか？**
+
+A: はい。拡張MarkdownのcalloutとMathレンダリングは通常のHTMLとCSSクラスで出力されるため、テーマ側のCSSで上書きできます。Marklaneは `marklane-callout`, `marklane-callout__title`, `marklane-callout-note`, `marklane-callout-tip`, `marklane-callout-info`, `marklane-callout-important`, `marklane-callout-warning`, `marklane-callout-caution`, `marklane-callout-danger`, `marklane-math`, `marklane-math-display` などのクラスを出力します。テーマのCSSがMarklaneのCSSより後に読み込まれる場合は同じセレクタで上書きできます。そうでない場合は `.entry-content .marklane-callout` のように少し具体度を上げてください。
 
 **Q: 日本語文中の `**「強調」**続き` のような記法を強調表示できますか？**
 
@@ -169,7 +178,7 @@ graph TD
 ```
 ````
 
-既定ではプラグイン同梱のローカルMermaid.jsを使い、外部 CDN からは読み込みません。必要なら次のfilterでスクリプトURLを差し替えられます。
+Mermaidのレンダラーは、Mermaidコードブロックを含むフロントページでだけ読み込みます。必要なら次のfilterでスクリプトURLを差し替えられます。
 
 ```php
 add_filter(
@@ -195,6 +204,7 @@ Zenn風の警告メッセージです。
 :::details 詳細
 折りたたみ対象の本文です。
 :::
+
 ```
 
 `:::details` は折りたたみHTMLではなく、通常のinfo calloutとして扱います。
@@ -209,6 +219,43 @@ add_filter(
     }
 );
 ```
+
+これらの見た目はテーマ側のCSSで上書きできます。Marklaneは次のような通常のCSSクラスを出力します。
+
+- `marklane-callout`
+- `marklane-callout__title`
+- `marklane-callout-note`
+- `marklane-callout-tip`
+- `marklane-callout-info`
+- `marklane-callout-important`
+- `marklane-callout-warning`
+- `marklane-callout-caution`
+- `marklane-callout-danger`
+- `marklane-math`
+- `marklane-math-display`
+
+テーマのCSSがMarklaneのCSSより後に読み込まれる場合は同じセレクタで上書きできます。そうでない場合は、少し具体度を上げてください。
+
+```css
+.entry-content .marklane-callout {
+  border-left-color: currentColor;
+  background: transparent;
+}
+```
+
+### Mathレンダリング
+
+`ツール > Marklane` でMathレンダリングを有効にすると、次のような数式ブロックを含むフロントページでだけ数式として表示します。
+
+```md
+$$
+\text{円換算支払額} = \text{決済外貨額} \times \text{基準為替レート}
+$$
+```
+
+通常文中の通貨表記と衝突しやすいため、inline mathは展開しません。
+
+内部的には、Marklane同梱のローカルレンダラーでブラウザ標準のMathMLへ変換します。
 
 ---
 
