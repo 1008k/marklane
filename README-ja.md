@@ -144,7 +144,7 @@ A: はい、任意で対応できます。`ツール > Marklane` でMathレン�
 
 **Q: テーマ側でこれらのスタイルを上書きできますか？**
 
-A: はい。拡張MarkdownのcalloutとMathレンダリングは通常のHTMLとCSSクラスで出力されるため、テーマ側のCSSで上書きできます。Marklaneは `marklane-callout`, `marklane-callout__title`, `marklane-callout-note`, `marklane-callout-tip`, `marklane-callout-info`, `marklane-callout-important`, `marklane-callout-warning`, `marklane-callout-caution`, `marklane-callout-danger`, `marklane-math`, `marklane-math-display` などのクラスを出力します。テーマのCSSがMarklaneのCSSより後に読み込まれる場合は同じセレクタで上書きできます。そうでない場合は `.entry-content .marklane-callout` のように少し具体度を上げてください。
+A: はい。拡張Markdownのcallout、Mermaidレンダリング、Mathレンダリングは通常のHTMLとCSSクラスで出力されるため、テーマ側のCSSで上書きできます。Marklaneは `marklane-callout`, `marklane-rendered-block`, `marklane-mermaid`, `marklane-math`, `marklane-math-display` などのクラスを出力します。テーマのCSSがMarklaneのCSSより後に読み込まれる場合は同じセレクタで上書きできます。そうでない場合は `.entry-content .marklane-callout` のように少し具体度を上げてください。
 
 **Q: 日本語文中の `**「強調」**続き` のような記法を強調表示できますか？**
 
@@ -231,12 +231,18 @@ add_filter(
 - `marklane-callout-warning`
 - `marklane-callout-caution`
 - `marklane-callout-danger`
+- `marklane-rendered-block`
+- `marklane-mermaid`
 - `marklane-math`
 - `marklane-math-display`
 
 テーマのCSSがMarklaneのCSSより後に読み込まれる場合は同じセレクタで上書きできます。そうでない場合は、少し具体度を上げてください。
 
 ```css
+.entry-content .marklane-rendered-block {
+  margin-block: 1.5em;
+}
+
 .entry-content .marklane-callout {
   border-left-color: currentColor;
   background: transparent;

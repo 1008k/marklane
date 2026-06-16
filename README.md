@@ -132,7 +132,7 @@ A: Yes, optionally. Enable Extended Markdown from `Tools > Marklane`, and Markla
 A: Yes, optionally. Enable Math rendering from `Tools > Marklane`, and Marklane will render display formulas written as `$$...$$` only on front-end pages that contain math blocks. Inline math is not expanded. Under the hood, Marklane converts the formulas to browser-native MathML with a bundled local renderer.
 
 **Q: Can my theme override these styles?**
-A: Yes. Extended Markdown callouts and Math rendering use ordinary HTML and CSS classes, so themes can override them with their own CSS. Marklane outputs classes such as `marklane-callout`, `marklane-callout__title`, `marklane-callout-note`, `marklane-callout-tip`, `marklane-callout-info`, `marklane-callout-important`, `marklane-callout-warning`, `marklane-callout-caution`, `marklane-callout-danger`, `marklane-math`, and `marklane-math-display`. If your theme stylesheet loads after Marklane's stylesheet, the same selectors can override the defaults. Otherwise, use a more specific selector such as `.entry-content .marklane-callout`.
+A: Yes. Extended Markdown callouts, Mermaid rendering, and Math rendering use ordinary HTML and CSS classes, so themes can override them with their own CSS. Marklane outputs classes such as `marklane-callout`, `marklane-rendered-block`, `marklane-mermaid`, `marklane-math`, and `marklane-math-display`. If your theme stylesheet loads after Marklane's stylesheet, the same selectors can override the defaults. Otherwise, use a more specific selector such as `.entry-content .marklane-callout`.
 
 ---
 
@@ -229,12 +229,18 @@ Themes can override these styles because Marklane outputs ordinary HTML classes:
 - `marklane-callout-warning`
 - `marklane-callout-caution`
 - `marklane-callout-danger`
+- `marklane-rendered-block`
+- `marklane-mermaid`
 - `marklane-math`
 - `marklane-math-display`
 
 If your theme stylesheet loads after Marklane's stylesheet, the same selectors can override the defaults. Otherwise, use a more specific selector:
 
 ```css
+.entry-content .marklane-rendered-block {
+  margin-block: 1.5em;
+}
+
 .entry-content .marklane-callout {
   border-left-color: currentColor;
   background: transparent;

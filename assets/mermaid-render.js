@@ -32,7 +32,7 @@
       }
 
       var container = document.createElement('div');
-      container.className = 'mermaid';
+      container.className = 'marklane-rendered-block marklane-mermaid mermaid';
       container.textContent = codeBlock.textContent || '';
       container.setAttribute('data-marklane-mermaid', '1');
       container.id = 'marklane-mermaid-' + index;

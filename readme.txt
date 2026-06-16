@@ -155,7 +155,7 @@ Yes, optionally. Enable Math rendering from `Tools > Marklane`, and Marklane wil
 
 = Can my theme override these styles? =
 
-Yes. Extended Markdown callouts and Math rendering use ordinary HTML and CSS classes, so themes can override them with their own CSS. Marklane outputs classes such as `marklane-callout`, `marklane-callout__title`, `marklane-callout-note`, `marklane-callout-tip`, `marklane-callout-info`, `marklane-callout-important`, `marklane-callout-warning`, `marklane-callout-caution`, `marklane-callout-danger`, `marklane-math`, and `marklane-math-display`. If your theme stylesheet loads after Marklane's stylesheet, the same selectors can override the defaults. Otherwise, use a more specific selector, for example `.entry-content .marklane-callout`.
+Yes. Extended Markdown callouts, Mermaid rendering, and Math rendering use ordinary HTML and CSS classes, so themes can override them with their own CSS. Marklane outputs classes such as `marklane-callout`, `marklane-rendered-block`, `marklane-mermaid`, `marklane-math`, and `marklane-math-display`. If your theme stylesheet loads after Marklane's stylesheet, the same selectors can override the defaults. Otherwise, use a more specific selector, for example `.entry-content .marklane-callout`.
 
 = Does it work with Polylang? =
 

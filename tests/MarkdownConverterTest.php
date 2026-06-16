@@ -157,7 +157,7 @@ final class MarkdownConverterTest extends TestCase
             MD
         );
 
-        self::assertStringContainsString('<div class="marklane-math marklane-math-display">', $result['html']);
+        self::assertStringContainsString('<div class="marklane-rendered-block marklane-math marklane-math-display">', $result['html']);
         self::assertStringContainsString('\text{円換算支払額}', $result['html']);
         self::assertStringNotContainsString('<p>$$', $result['html']);
     }
@@ -173,7 +173,7 @@ final class MarkdownConverterTest extends TestCase
             MD
         );
 
-        self::assertStringContainsString('<div class="marklane-math marklane-math-display">', $result['html']);
+        self::assertStringContainsString('<div class="marklane-rendered-block marklane-math marklane-math-display">', $result['html']);
         self::assertStringContainsString('\text{円換算支払額}', $result['html']);
         self::assertStringNotContainsString('$$', $result['html']);
     }
@@ -192,7 +192,7 @@ final class MarkdownConverterTest extends TestCase
         );
 
         self::assertStringContainsString('<blockquote class="marklane-callout marklane-callout-note">', $result['html']);
-        self::assertStringContainsString('<div class="marklane-math marklane-math-display">', $result['html']);
+        self::assertStringContainsString('<div class="marklane-rendered-block marklane-math marklane-math-display">', $result['html']);
         self::assertStringContainsString('\text{実質負担コスト}', $result['html']);
         self::assertStringNotContainsString('$$', $result['html']);
     }
@@ -212,7 +212,7 @@ final class MarkdownConverterTest extends TestCase
         );
 
         self::assertStringContainsString('<blockquote class="marklane-callout marklane-callout-note">', $result['html']);
-        self::assertStringContainsString('<div class="marklane-math marklane-math-display">', $result['html']);
+        self::assertStringContainsString('<div class="marklane-rendered-block marklane-math marklane-math-display">', $result['html']);
         self::assertStringContainsString('\text{実質負担コスト}', $result['html']);
         self::assertStringNotContainsString('$$', $result['html']);
         self::assertStringNotContainsString(':::message', $result['html']);

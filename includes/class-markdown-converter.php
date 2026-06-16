@@ -31,7 +31,7 @@ final class Marklane_Markdown_Converter
         $enabled_profiles = $this->get_enabled_extended_markdown_profiles($markdown);
         $math_enabled = class_exists(Marklane_Math_Integration::class) && Marklane_Math_Integration::is_enabled();
         $normalized_markdown = $this->normalize_cjk_strong_boundaries($markdown);
-        $normalized_markdown = $this->normalize_extended_markdown_blocks($normalized_markdown, $enabled_profiles, $math_enabled);
+        $normalized_markdown = $this->normalize_optional_markdown_blocks($normalized_markdown, $enabled_profiles, $math_enabled);
         $html = (string) $converter->convert($normalized_markdown);
         $html = str_replace(self::STRONG_BOUNDARY_COMMENT, '', $html);
         if (isset($enabled_profiles['blockquote_alerts'])) {
@@ -72,7 +72,7 @@ final class Marklane_Markdown_Converter
     /**
      * @param array<string, bool> $enabled_profiles
      */
-    private function normalize_extended_markdown_blocks(string $markdown, array $enabled_profiles, bool $math_enabled): string
+    private function normalize_optional_markdown_blocks(string $markdown, array $enabled_profiles, bool $math_enabled): string
     {
         if (empty($enabled_profiles) && !$math_enabled) {
             return $markdown;
@@ -133,7 +133,7 @@ final class Marklane_Markdown_Converter
     {
         $parsed_line = $this->parse_blockquote_prefixed_line($lines[$index]);
         $current_line = trim($parsed_line['content']);
-        if (str_starts_with($current_line, '$$') && str_ends_with($current_line, '$$') && strlen($current_line) > 4) {
+        if (strlen($current_line) > 4 && substr($current_line, 0, 2) === '$$' && substr($current_line, -2) === '$$') {
             return $this->prefix_blockquote_line($parsed_line['prefix'], $this->render_math_block(substr($current_line, 2, -2)));
         }
 
@@ -163,7 +163,7 @@ final class Marklane_Markdown_Converter
             return null;
         }
 
-        return '<div class="marklane-math marklane-math-display">' . htmlspecialchars($math, ENT_NOQUOTES, 'UTF-8') . '</div>';
+        return '<div class="marklane-rendered-block marklane-math marklane-math-display">' . htmlspecialchars($math, ENT_NOQUOTES, 'UTF-8') . '</div>';
     }
 
     /**
@@ -453,7 +453,7 @@ final class Marklane_Markdown_Converter
         }
 
         if ($math_enabled) {
-            $body = $this->normalize_extended_markdown_blocks($body, array(), true);
+            $body = $this->normalize_optional_markdown_blocks($body, array(), true);
         }
 
         $blockquote_lines = array($heading);
