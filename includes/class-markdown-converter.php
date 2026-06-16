@@ -105,7 +105,7 @@ final class Marklane_Markdown_Converter
             }
 
             if (isset($enabled_profiles['colon_callouts']) || isset($enabled_profiles['colon_details'])) {
-                $container = $this->consume_colon_container($lines, $index, $enabled_profiles);
+                $container = $this->consume_colon_container($lines, $index, $enabled_profiles, $math_enabled);
                 if ($container !== null) {
                     $rendered[] = $container;
                     continue;
@@ -131,9 +131,10 @@ final class Marklane_Markdown_Converter
      */
     private function consume_math_block(array $lines, int &$index): ?string
     {
-        $current_line = trim($lines[$index]);
+        $parsed_line = $this->parse_blockquote_prefixed_line($lines[$index]);
+        $current_line = trim($parsed_line['content']);
         if (str_starts_with($current_line, '$$') && str_ends_with($current_line, '$$') && strlen($current_line) > 4) {
-            return $this->render_math_block(substr($current_line, 2, -2));
+            return $this->prefix_blockquote_line($parsed_line['prefix'], $this->render_math_block(substr($current_line, 2, -2)));
         }
 
         if ($current_line !== '$$') {
@@ -143,12 +144,13 @@ final class Marklane_Markdown_Converter
         $body_lines = array();
         $line_count = count($lines);
         for ($next = $index + 1; $next < $line_count; ++$next) {
-            if (trim($lines[$next]) === '$$') {
+            $next_line = $this->parse_blockquote_prefixed_line($lines[$next]);
+            if (trim($next_line['content']) === '$$') {
                 $index = $next;
-                return $this->render_math_block(implode("\n", $body_lines));
+                return $this->prefix_blockquote_line($parsed_line['prefix'], $this->render_math_block(implode("\n", $body_lines)));
             }
 
-            $body_lines[] = $lines[$next];
+            $body_lines[] = $next_line['content'];
         }
 
         return null;
@@ -162,6 +164,33 @@ final class Marklane_Markdown_Converter
         }
 
         return '<div class="marklane-math marklane-math-display">' . htmlspecialchars($math, ENT_NOQUOTES, 'UTF-8') . '</div>';
+    }
+
+    /**
+     * @return array{prefix: string, content: string}
+     */
+    private function parse_blockquote_prefixed_line(string $line): array
+    {
+        if (preg_match('/^(\s*(?:>\s*)+)(.*)$/', $line, $matches) !== 1) {
+            return array(
+                'prefix' => '',
+                'content' => $line,
+            );
+        }
+
+        return array(
+            'prefix' => (string) $matches[1],
+            'content' => (string) $matches[2],
+        );
+    }
+
+    private function prefix_blockquote_line(string $prefix, ?string $line): ?string
+    {
+        if ($line === null || $prefix === '') {
+            return $line;
+        }
+
+        return $prefix . $line;
     }
 
     private function enhance_alert_blockquotes(string $html): string
@@ -297,7 +326,7 @@ final class Marklane_Markdown_Converter
      * @param array<int, string> $lines
      * @param array<string, bool> $enabled_profiles
      */
-    private function consume_colon_container(array $lines, int &$index, array $enabled_profiles): ?string
+    private function consume_colon_container(array $lines, int &$index, array $enabled_profiles, bool $math_enabled): ?string
     {
         $line = $lines[$index];
         if (preg_match('/^\s*:::\s*(.+?)\s*$/', $line, $matches) !== 1) {
@@ -353,14 +382,16 @@ final class Marklane_Markdown_Converter
             return $this->render_alert_blockquote_markdown(
                 'info',
                 $parsed['title'] !== '' ? $parsed['title'] : __('Details', 'marklane'),
-                $body
+                $body,
+                $math_enabled
             );
         }
 
         return $this->render_alert_blockquote_markdown(
             $type,
             $parsed['title'] !== '' ? $parsed['title'] : $this->get_callout_label($type),
-            $body
+            $body,
+            $math_enabled
         );
     }
 
@@ -414,11 +445,15 @@ final class Marklane_Markdown_Converter
         );
     }
 
-    private function render_alert_blockquote_markdown(string $type, string $title, string $body): string
+    private function render_alert_blockquote_markdown(string $type, string $title, string $body, bool $math_enabled): string
     {
         $heading = '> [!' . strtoupper($type) . ']';
         if ($title !== '') {
             $heading .= ' ' . $title;
+        }
+
+        if ($math_enabled) {
+            $body = $this->normalize_extended_markdown_blocks($body, array(), true);
         }
 
         $blockquote_lines = array($heading);

@@ -178,6 +178,46 @@ final class MarkdownConverterTest extends TestCase
         self::assertStringNotContainsString('$$', $result['html']);
     }
 
+    public function test_it_converts_display_math_inside_github_alerts_when_math_rendering_is_enabled(): void
+    {
+        Marklane_Extended_Markdown_Integration::update_enabled(true);
+        Marklane_Math_Integration::update_enabled(true);
+        $converter = new Marklane_Markdown_Converter();
+
+        $result = $converter->convert(
+            <<<'MD'
+            > [!NOTE]
+            > $$\text{実質負担コスト} = \text{海外事務手数料} - \text{ポイント還元率}$$
+            MD
+        );
+
+        self::assertStringContainsString('<blockquote class="marklane-callout marklane-callout-note">', $result['html']);
+        self::assertStringContainsString('<div class="marklane-math marklane-math-display">', $result['html']);
+        self::assertStringContainsString('\text{実質負担コスト}', $result['html']);
+        self::assertStringNotContainsString('$$', $result['html']);
+    }
+
+    public function test_it_converts_display_math_inside_colon_callouts_when_math_rendering_is_enabled(): void
+    {
+        Marklane_Extended_Markdown_Integration::update_enabled(true);
+        Marklane_Math_Integration::update_enabled(true);
+        $converter = new Marklane_Markdown_Converter();
+
+        $result = $converter->convert(
+            <<<'MD'
+            :::message
+            $$\text{実質負担コスト} = \text{海外事務手数料} - \text{ポイント還元率}$$
+            :::
+            MD
+        );
+
+        self::assertStringContainsString('<blockquote class="marklane-callout marklane-callout-note">', $result['html']);
+        self::assertStringContainsString('<div class="marklane-math marklane-math-display">', $result['html']);
+        self::assertStringContainsString('\text{実質負担コスト}', $result['html']);
+        self::assertStringNotContainsString('$$', $result['html']);
+        self::assertStringNotContainsString(':::message', $result['html']);
+    }
+
     public function test_display_math_blocks_are_disabled_by_default(): void
     {
         $converter = new Marklane_Markdown_Converter();
