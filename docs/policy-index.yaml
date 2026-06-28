@@ -10,6 +10,7 @@ sources:
   changelog_pro: CHANGELOG-pro.md
   feature_ideas: docs/feature-ideas.md
   coding_rules: docs/rules-coding.md
+  ux_rules: docs/rules-ux.md
   writing_rules: docs/rules-writing.md
   project_spec: docs/project-spec.md
   pro_spec: docs/pro-spec.md
@@ -24,6 +25,7 @@ policy:
     project_metadata_source: docs/project-metadata.yaml
     specification_source: docs/project-spec.md
     implementation_rules_source: docs/rules-coding.md
+    ux_rules_source: docs/rules-ux.md
     writing_rules_source: docs/rules-writing.md
     target_scope_source: README.md
     precedence:
@@ -31,6 +33,7 @@ policy:
       - docs/project-metadata.yaml
       - docs/project-spec.md
       - docs/rules-coding.md
+      - docs/rules-ux.md
       - docs/rules-writing.md
       - README.md
       - ARCHITECTURE.md
@@ -49,6 +52,7 @@ policy:
       - AGENTS.md
       - docs/project-spec.md
       - docs/rules-coding.md
+      - docs/rules-ux.md
       - docs/rules-writing.md
       - README.md
       - ARCHITECTURE.md
@@ -71,6 +75,7 @@ policy:
     - docs/project-metadata.yaml
     - docs/project-spec.md
     - docs/rules-coding.md
+    - docs/rules-ux.md
     - docs/rules-writing.md
     - docs/adr/
 
@@ -78,6 +83,22 @@ policy:
     - CHANGELOG.md
     - CHANGELOG-pro.md
     - docs/feature-ideas.md
+
+  shared_agent_rules:
+    lock_file: .agents/shared-rules.lock.yaml
+    source_repo: https://github.com/1008k/agent-rules.git
+    managed_paths:
+      - docs/integrations/
+      - .agents/skills/
+      - .agents/shared-rules/
+    local_override_documents:
+      - docs/rules-coding.md
+      - docs/rules-ux.md
+      - docs/rules-writing.md
+      - docs/project-spec.md
+    do_not_edit_managed_files_directly: true
+    propose_change_command: scripts/propose-shared-rule-change.ps1
+    sync_command: scripts/sync-agent-rules.ps1
 
   checks:
     file_case: kebab-case
