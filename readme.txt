@@ -4,7 +4,7 @@ Tags: markdown, import, importer, frontmatter, mermaid
 Requires at least: 5.6
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 1.6.0
+Stable tag: 1.6.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -147,7 +147,7 @@ Enable Mermaid rendering from `Tools > Marklane`, and Marklane will load the dia
 
 Yes, optionally.
 
-Enable Extended Markdown from `Tools > Marklane`, and Marklane will render common callout syntax such as GitHub / Obsidian / GitLab blockquote alerts. Zenn / Docusaurus / Quarto `:::` callouts are normalized to GitHub-style blockquotes during import, then enhanced on the front end. `:::details` is treated as a regular info callout instead of a collapsible HTML details element. External embed syntax such as tweets, cards, or videos is not expanded. Advanced sites can limit enabled normalization profiles with the `marklane_extended_markdown_profiles` filter.
+Enable Extended Markdown from `Tools > Marklane`, and Marklane will render common callout syntax such as GitHub / Obsidian / GitLab blockquote alerts. Zenn / Docusaurus / Quarto `:::` callouts are normalized during import, then enhanced on the front end. `:::details` is rendered as a native collapsible details element without JavaScript. External embed syntax such as tweets, cards, or videos is not expanded. Advanced sites can limit enabled normalization profiles with the `marklane_extended_markdown_profiles` filter.
 
 = Can it render math formulas? =
 
@@ -155,7 +155,7 @@ Yes, optionally. Enable Math rendering from `Tools > Marklane`, and Marklane wil
 
 = Can my theme override these styles? =
 
-Yes. Extended Markdown callouts, Mermaid rendering, and Math rendering use ordinary HTML and CSS classes, so themes can override them with their own CSS. Marklane outputs classes such as `marklane-callout`, `marklane-rendered-block`, `marklane-mermaid`, `marklane-math`, and `marklane-math-display`. If your theme stylesheet loads after Marklane's stylesheet, the same selectors can override the defaults. Otherwise, use a more specific selector, for example `.entry-content .marklane-callout`.
+Yes. Extended Markdown callouts, Mermaid rendering, and Math rendering use ordinary HTML and CSS classes, so themes can override them with their own CSS. Marklane outputs classes such as `marklane-callout`, `marklane-rendered-block`, `marklane-mermaid`, `marklane-math`, and `marklane-math-display`. Each callout type exposes one color variable, such as `--marklane-callout-color-note` or `--marklane-callout-color-warning`; Marklane derives its background and border colors with `color-mix()`.
 
 = Does it work with Polylang? =
 
@@ -168,6 +168,10 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 1. Import screen with Markdown upload, related image selection, post status options, Dry Run, and import controls.
 
 == Changelog ==
+
+= 1.6.1 =
+* Render `:::details` as a native collapsible details element without JavaScript.
+* Add type-specific callout colors and theme-overridable CSS variables.
 
 = 1.6.0 =
 * Add optional Extended Markdown rendering for common callout syntax.

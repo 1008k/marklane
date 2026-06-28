@@ -13,3 +13,4 @@ vendor/
 *.key
 *.log
 composer.phar
+.serena/

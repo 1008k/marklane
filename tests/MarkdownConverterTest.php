@@ -254,7 +254,7 @@ final class MarkdownConverterTest extends TestCase
         self::assertStringNotContainsString(':::message', $result['html']);
     }
 
-    public function test_it_normalizes_details_blocks_to_info_blockquotes_when_extended_markdown_is_enabled(): void
+    public function test_it_converts_details_blocks_to_native_accordions_when_extended_markdown_is_enabled(): void
     {
         Marklane_Extended_Markdown_Integration::update_enabled(true);
         $converter = new Marklane_Markdown_Converter();
@@ -267,11 +267,31 @@ final class MarkdownConverterTest extends TestCase
             MD
         );
 
-        self::assertStringContainsString('<blockquote class="marklane-callout marklane-callout-info">', $result['html']);
-        self::assertStringContainsString('<div class="marklane-callout__title">More info</div>', $result['html']);
-        self::assertStringNotContainsString('[!INFO]', $result['html']);
+        self::assertStringContainsString('<details class="marklane-rendered-block marklane-details">', $result['html']);
+        self::assertStringContainsString('<summary class="marklane-details__summary">More info</summary>', $result['html']);
+        self::assertStringContainsString('<div class="marklane-details__content">', $result['html']);
         self::assertStringContainsString('<strong>content</strong>', $result['html']);
-        self::assertStringNotContainsString('<details', $result['html']);
+        self::assertStringContainsString('</details>', $result['html']);
+        self::assertStringNotContainsString(':::details', $result['html']);
+    }
+
+    public function test_it_converts_display_math_inside_details_when_math_rendering_is_enabled(): void
+    {
+        Marklane_Extended_Markdown_Integration::update_enabled(true);
+        Marklane_Math_Integration::update_enabled(true);
+        $converter = new Marklane_Markdown_Converter();
+
+        $result = $converter->convert(
+            <<<'MD'
+            :::details Formula
+            $$x = y$$
+            :::
+            MD
+        );
+
+        self::assertStringContainsString('<details class="marklane-rendered-block marklane-details">', $result['html']);
+        self::assertStringContainsString('<div class="marklane-rendered-block marklane-math marklane-math-display">x = y</div>', $result['html']);
+        self::assertStringNotContainsString('$$', $result['html']);
     }
 
     public function test_it_converts_quarto_callout_blocks_when_extended_markdown_is_enabled(): void

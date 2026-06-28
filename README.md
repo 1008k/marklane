@@ -205,7 +205,7 @@ Hidden details content.
 
 ```
 
-`:::details` is treated as a regular info callout instead of a collapsible HTML details element.
+`:::details` is rendered as a native collapsible `<details>` element. It works without JavaScript and remains closed until the reader opens it.
 
 Advanced sites can limit the enabled compatibility profiles:
 
@@ -218,7 +218,7 @@ add_filter(
 );
 ```
 
-Themes can override these styles because Marklane outputs ordinary HTML classes:
+Themes can override these styles because Marklane outputs ordinary HTML classes. Each callout type also exposes one color custom property. Marklane derives the background and border from it with `color-mix()`:
 
 - `marklane-callout`
 - `marklane-callout__title`
@@ -229,6 +229,9 @@ Themes can override these styles because Marklane outputs ordinary HTML classes:
 - `marklane-callout-warning`
 - `marklane-callout-caution`
 - `marklane-callout-danger`
+- `marklane-details`
+- `marklane-details__summary`
+- `marklane-details__content`
 - `marklane-rendered-block`
 - `marklane-mermaid`
 - `marklane-math`
@@ -237,15 +240,21 @@ Themes can override these styles because Marklane outputs ordinary HTML classes:
 If your theme stylesheet loads after Marklane's stylesheet, the same selectors can override the defaults. Otherwise, use a more specific selector:
 
 ```css
+:root {
+  --marklane-callout-color-note: #3157b7;
+  --marklane-callout-color-warning: #9a6700;
+}
+
 .entry-content .marklane-rendered-block {
   margin-block: 1.5em;
 }
 
 .entry-content .marklane-callout {
-  border-left-color: currentColor;
-  background: transparent;
+  border-radius: 0;
 }
 ```
+
+Replace `note` or `warning` in these variable names with `tip`, `info`, `important`, `caution`, or `danger` to customize another type.
 
 ### Math Rendering
 

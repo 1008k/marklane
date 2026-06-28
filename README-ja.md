@@ -207,7 +207,7 @@ Zenn風の警告メッセージです。
 
 ```
 
-`:::details` は折りたたみHTMLではなく、通常のinfo calloutとして扱います。
+`:::details` はブラウザ標準の折りたたみ可能な `<details>` 要素として表示します。JavaScriptは不要で、読者が開くまで閉じた状態になります。
 
 高度なサイトでは、対応プロファイルをfilterで絞れます。
 
@@ -220,7 +220,7 @@ add_filter(
 );
 ```
 
-これらの見た目はテーマ側のCSSで上書きできます。Marklaneは次のような通常のCSSクラスを出力します。
+これらの見た目はテーマ側のCSSで上書きできます。calloutの種類ごとに1つの色変数を用意し、背景色と枠線色は `color-mix()` で生成します。Marklaneは次のような通常のCSSクラスを出力します。
 
 - `marklane-callout`
 - `marklane-callout__title`
@@ -231,6 +231,9 @@ add_filter(
 - `marklane-callout-warning`
 - `marklane-callout-caution`
 - `marklane-callout-danger`
+- `marklane-details`
+- `marklane-details__summary`
+- `marklane-details__content`
 - `marklane-rendered-block`
 - `marklane-mermaid`
 - `marklane-math`
@@ -239,15 +242,21 @@ add_filter(
 テーマのCSSがMarklaneのCSSより後に読み込まれる場合は同じセレクタで上書きできます。そうでない場合は、少し具体度を上げてください。
 
 ```css
+:root {
+  --marklane-callout-color-note: #3157b7;
+  --marklane-callout-color-warning: #9a6700;
+}
+
 .entry-content .marklane-rendered-block {
   margin-block: 1.5em;
 }
 
 .entry-content .marklane-callout {
-  border-left-color: currentColor;
-  background: transparent;
+  border-radius: 0;
 }
 ```
+
+変数名の `note` または `warning` を `tip`, `info`, `important`, `caution`, `danger` に置き換えると、それぞれの種類を変更できます。
 
 ### Mathレンダリング
 

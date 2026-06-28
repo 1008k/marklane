@@ -32,12 +32,15 @@
     "scripts": {
         "sync-meta": "php tools/sync-plugin-meta.php",
         "check-meta": "php tools/sync-plugin-meta.php --check",
-        "build-dist": [
-            "@sync-meta",
-            "php tools/build-dist.php"
-        ],
+        "build-dist": "php tools/build-dist.php",
         "test": "phpunit --configuration phpunit.xml.dist",
         "lint": "phpcs",
-        "phpstan": "phpstan analyse --memory-limit=-1"
+        "phpstan": "phpstan analyse --memory-limit=-1",
+        "check": [
+            "@check-meta",
+            "@test",
+            "@lint",
+            "@phpstan"
+        ]
     }
 }

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.6.1]
+- `:::details` をJavaScript不要のネイティブな折りたたみ要素として表示
+- calloutの種類別配色と、テーマから上書きできるCSS変数を追加
+
 ## [1.6.0]
 - GitHub alertsやZenn messageなどのcallout記法を任意で整える拡張Markdown設定を追加
 - GitHub alertsなどのblockquote calloutが保存HTML上でも整形されるように改善

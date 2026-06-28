@@ -227,6 +227,7 @@ final class Marklane_Markdown_Converter
             }
         }
 
+        // phpcs:disable WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHP DOM extension property names are fixed by the platform API.
         $rendered = '';
         foreach ($root->childNodes as $child) {
             $rendered .= (string) $document->saveHTML($child);
@@ -321,6 +322,7 @@ final class Marklane_Markdown_Converter
             $paragraph->removeChild($node);
         }
     }
+    // phpcs:enable WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 
     /**
      * @param array<int, string> $lines
@@ -379,8 +381,7 @@ final class Marklane_Markdown_Converter
         $body = implode("\n", $body_lines);
 
         if ($type === 'details') {
-            return $this->render_alert_blockquote_markdown(
-                'info',
+            return $this->render_details_markdown(
                 $parsed['title'] !== '' ? $parsed['title'] : __('Details', 'marklane'),
                 $body,
                 $math_enabled
@@ -462,6 +463,23 @@ final class Marklane_Markdown_Converter
         }
 
         return "\n" . implode("\n", $blockquote_lines) . "\n";
+    }
+
+    private function render_details_markdown(string $title, string $body, bool $math_enabled): string
+    {
+        if ($math_enabled) {
+            $body = $this->normalize_optional_markdown_blocks($body, array(), true);
+        }
+
+        $summary = htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
+        return "\n"
+            . '<details class="marklane-rendered-block marklane-details">' . "\n"
+            . '<summary class="marklane-details__summary">' . $summary . '</summary>' . "\n"
+            . '<div class="marklane-details__content">' . "\n\n"
+            . $body . "\n\n"
+            . '</div>' . "\n"
+            . '</details>' . "\n";
     }
 
     private function normalize_callout_type(string $type): string

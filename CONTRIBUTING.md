@@ -58,9 +58,10 @@ studio wp plugin activate marklane
 - メタデータ同期: `composer sync-meta`
 - メタデータ検証: `composer check-meta`
 - 配布物ビルド: `composer build-dist`
-- テスト: `vendor\\bin\\phpunit --configuration phpunit.xml.dist`
+- テスト: `composer test`
 - 静的解析: `composer phpstan`
 - コーディング規約: `composer lint`
+- 一括チェック: `composer check`
 - 本番向け依存に絞る場合: `composer install --no-dev`
 
 ## Before Merging
