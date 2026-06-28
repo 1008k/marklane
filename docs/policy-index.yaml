@@ -88,9 +88,10 @@ policy:
     lock_file: .agents/shared-rules.lock.yaml
     source_repo: https://github.com/1008k/agent-rules.git
     managed_paths:
-      - docs/integrations/
       - .agents/skills/
       - .agents/shared-rules/
+    disabled_shared_paths:
+      - docs/integrations/
     local_override_documents:
       - docs/rules-coding.md
       - docs/rules-ux.md
