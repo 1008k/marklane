@@ -1,6 +1,6 @@
 # 文書表記ルール
 
-共通の文書表記ルールは `.agents/shared-rules/rules-writing.md` を先に参照してください。この文書にはMarklane固有の上書きだけを置きます。
+共有ルールは `.shared/docs/rules-writing.md` を基本として参照します。この文書にはMarklane固有の上書きだけを置きます。
 
 ## Marklane固有の表記
 - 和文では `WordPressプラグイン`, `frontmatterの値`, `README.mdを参照する` のように、英数字の前後に機械的な空白を入れない。

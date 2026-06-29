@@ -17,6 +17,8 @@ sources:
   initial_brief: docs/initial-brief.md
   project_metadata: docs/project-metadata.yaml
   adr_directory: docs/adr/
+  shared_reference_index: .shared/shared-index.yaml
+  shared_reference_lock: .shared/shared-reference.lock.yaml
 
 policy:
   authority:
@@ -84,22 +86,23 @@ policy:
     - CHANGELOG-pro.md
     - docs/feature-ideas.md
 
-  shared_agent_rules:
-    lock_file: .agents/shared-rules.lock.yaml
-    source_repo: https://github.com/1008k/agent-rules.git
+  shared_reference:
+    index_file: .shared/shared-index.yaml
+    lock_file: .shared/shared-reference.lock.yaml
+    source_repo: https://github.com/1008k/shared-reference.git
+    precedence: lower-than-project-docs
     managed_paths:
-      - .agents/skills/
-      - .agents/shared-rules/
-    disabled_shared_paths:
-      - docs/integrations/
+      - .shared/shared-index.yaml
+      - .shared/docs/
+      - .shared/skills/
     local_override_documents:
       - docs/rules-coding.md
       - docs/rules-ux.md
       - docs/rules-writing.md
       - docs/project-spec.md
     do_not_edit_managed_files_directly: true
-    propose_change_command: scripts/propose-shared-rule-change.ps1
-    sync_command: scripts/sync-agent-rules.ps1
+    propose_change_command: scripts/propose-shared-reference-change.ps1
+    sync_command: scripts/sync-shared-reference.ps1
 
   checks:
     file_case: kebab-case

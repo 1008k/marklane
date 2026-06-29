@@ -8,10 +8,9 @@
 - 互換性、依存、既定値は `docs/project-metadata.yaml` を正本とします。
 
 ## 共有ルール運用
-- `.agents/skills/` と `.agents/shared-rules/` は `https://github.com/1008k/agent-rules.git` 由来の共有管理対象です。
-- `docs/integrations/` は共有repo側の内容を参照し、このプロジェクトには必要なローカル補足がある場合だけ追加します。
-- 共有管理ファイルは直接編集せず、変更提案は `scripts/propose-shared-rule-change.ps1` で共有repo側の正本へ送ってください。
-- 共有ルールを更新する場合は `scripts/sync-agent-rules.ps1` を使い、`.agents/shared-rules.lock.yaml` の参照commitと同期状態を保ってください。
+- `.shared/` は `https://github.com/1008k/shared-reference.git` 由来の共有管理対象です。
+- 共有管理ファイルは直接編集せず、変更提案は `scripts/propose-shared-reference-change.ps1` で共有repo側の正本へ送ってください。
+- 共有参照を更新する場合は `scripts/sync-shared-reference.ps1` を使い、`.shared/shared-reference.lock.yaml` の参照commitと同期状態を保ってください。
 
 ## プロジェクト固有の注意
 - 外部ガイダンスを参照する場合も、このプロジェクトの `WordPress 5.6+` と `PHP 8.0+` を優先します。

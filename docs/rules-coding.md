@@ -1,6 +1,6 @@
 # コーディングルール
 
-共通の実装ルールは `.agents/shared-rules/rules-coding.md` を先に参照してください。この文書にはMarklane固有の上書きだけを置きます。固定情報は `docs/project-metadata.yaml`、仕様判断は `docs/project-spec.md` が正本です。
+共有ルールは `.shared/docs/rules-coding.md` を基本として参照します。この文書にはMarklane固有の上書きだけを置きます。固定情報は `docs/project-metadata.yaml`、仕様判断は `docs/project-spec.md` が正本です。
 
 ## Marklane固有の実装判断
 - WordPress管理画面内のインポーターとして実装し、既存の管理画面UI、権限、保存APIから外れない。

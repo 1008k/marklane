@@ -1,6 +1,6 @@
 # UI/UXルール
 
-共通のUI/UXルールは `.agents/shared-rules/rules-ux.md` を先に参照してください。この文書にはMarklane固有の上書きだけを置きます。
+共有ルールは `.shared/docs/rules-ux.md` を基本として参照します。この文書にはMarklane固有の上書きだけを置きます。
 
 ## Marklane固有のUX方針
 - 対象UIはWordPress管理画面内のインポーターとして扱い、既存の管理画面UI、文言、操作感から大きく外さない。
