@@ -100,6 +100,7 @@ policy:
       - docs/rules-ux.md
       - docs/rules-writing.md
       - docs/project-spec.md
+    project_specific_skills: .agents/skills/
     do_not_edit_managed_files_directly: true
     propose_change_command: scripts/propose-shared-reference-change.ps1
     sync_command: scripts/sync-shared-reference.ps1
