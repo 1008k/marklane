@@ -17,6 +17,7 @@ sources:
   initial_brief: docs/initial-brief.md
   project_metadata: docs/project-metadata.yaml
   adr_directory: docs/adr/
+  shared_reference_note: docs/shared-reference.md
   shared_reference_index: .shared/shared-index.yaml
   shared_reference_lock: .shared/shared-reference.lock.yaml
 
@@ -79,6 +80,7 @@ policy:
     - docs/rules-coding.md
     - docs/rules-ux.md
     - docs/rules-writing.md
+    - docs/shared-reference.md
     - docs/adr/
 
   optional_templates:
@@ -95,6 +97,7 @@ policy:
       - .shared/shared-index.yaml
       - .shared/docs/
       - .shared/skills/
+    shared_skills_index: .shared/skills/skills-index.md
     local_override_documents:
       - docs/rules-coding.md
       - docs/rules-ux.md
@@ -104,6 +107,7 @@ policy:
     do_not_edit_managed_files_directly: true
     propose_change_command: scripts/propose-shared-reference-change.ps1
     sync_command: scripts/sync-shared-reference.ps1
+    setup_skill_links_command: scripts/setup-agent-skill-links.ps1
 
   checks:
     file_case: kebab-case
