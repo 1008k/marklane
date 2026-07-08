@@ -74,7 +74,7 @@ final class Marklane_Mermaid_Integration
             self::BRIDGE_HANDLE,
             'window.marklaneMermaidConfig = ' . wp_json_encode(
                 array(
-                    'selector' => 'pre code.language-mermaid',
+                    'selector' => 'pre code.language-mermaid, pre.language-mermaid',
                     'mermaidConfig' => array(
                         'startOnLoad' => false,
                         'securityLevel' => 'strict',
@@ -112,7 +112,11 @@ final class Marklane_Mermaid_Integration
 
     public function content_has_mermaid(string $content): bool
     {
-        return $content !== '' && preg_match('/<code[^>]*class="[^"]*\blanguage-mermaid\b[^"]*"[^>]*>/i', $content) === 1;
+        if ($content === '') {
+            return false;
+        }
+
+        return preg_match('/<(pre|code)\b[^>]*\bclass\s*=\s*["\'][^"\']*\blanguage-mermaid\b[^"\']*["\'][^>]*>/i', $content) === 1;
     }
 
     private function resolve_script_url(): string

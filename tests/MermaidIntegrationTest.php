@@ -23,6 +23,12 @@ final class MermaidIntegrationTest extends TestCase
         self::assertTrue(
             $integration->content_has_mermaid('<pre><code class="language-mermaid">graph TD;</code></pre>')
         );
+        self::assertTrue(
+            $integration->content_has_mermaid("<pre><code class='language-mermaid'>graph TD;</code></pre>")
+        );
+        self::assertTrue(
+            $integration->content_has_mermaid('<pre class="wp-block-code language-mermaid"><code>graph TD;</code></pre>')
+        );
         self::assertFalse(
             $integration->content_has_mermaid('<pre><code class="language-php">echo "hello";</code></pre>')
         );
@@ -43,6 +49,10 @@ final class MermaidIntegrationTest extends TestCase
             $GLOBALS['Marklane_test_enqueued_scripts']['marklane-mermaid']['src']
         );
         self::assertNotEmpty($GLOBALS['Marklane_test_inline_scripts']['marklane-mermaid-renderer']);
+        self::assertStringContainsString(
+            'pre code.language-mermaid, pre.language-mermaid',
+            $GLOBALS['Marklane_test_inline_scripts']['marklane-mermaid-renderer'][0]['data']
+        );
     }
 
     public function test_it_skips_assets_when_disabled_or_no_mermaid_exists(): void

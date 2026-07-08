@@ -16,7 +16,7 @@
 
   function boot() {
     var config = window.marklaneMermaidConfig || {};
-    var selector = config.selector || 'pre code.language-mermaid';
+    var selector = config.selector || 'pre code.language-mermaid, pre.language-mermaid';
     var blocks = document.querySelectorAll(selector);
     var replacements = [];
     var mermaidApi = resolveMermaidApi();
@@ -25,15 +25,19 @@
       return;
     }
 
-    blocks.forEach(function (codeBlock, index) {
-      var pre = codeBlock.parentElement;
+    blocks.forEach(function (block, index) {
+      var pre = block.tagName === 'PRE' ? block : block.parentElement;
       if (!pre || pre.tagName !== 'PRE') {
         return;
       }
+      if (!pre.isConnected) {
+        return;
+      }
 
+      var codeBlock = block.tagName === 'CODE' ? block : pre.querySelector('code');
       var container = document.createElement('div');
       container.className = 'marklane-rendered-block marklane-mermaid mermaid';
-      container.textContent = codeBlock.textContent || '';
+      container.textContent = codeBlock ? codeBlock.textContent || '' : pre.textContent || '';
       container.setAttribute('data-marklane-mermaid', '1');
       container.id = 'marklane-mermaid-' + index;
 
