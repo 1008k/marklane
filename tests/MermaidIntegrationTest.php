@@ -50,7 +50,7 @@ final class MermaidIntegrationTest extends TestCase
         );
         self::assertNotEmpty($GLOBALS['Marklane_test_inline_scripts']['marklane-mermaid-renderer']);
         self::assertStringContainsString(
-            'pre code.language-mermaid, pre.language-mermaid',
+            '.language-mermaid',
             $GLOBALS['Marklane_test_inline_scripts']['marklane-mermaid-renderer'][0]['data']
         );
     }

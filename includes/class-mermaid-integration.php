@@ -74,7 +74,7 @@ final class Marklane_Mermaid_Integration
             self::BRIDGE_HANDLE,
             'window.marklaneMermaidConfig = ' . wp_json_encode(
                 array(
-                    'selector' => 'pre code.language-mermaid, pre.language-mermaid',
+                    'selector' => '.language-mermaid',
                     'mermaidConfig' => array(
                         'startOnLoad' => false,
                         'securityLevel' => 'strict',

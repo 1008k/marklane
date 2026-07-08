@@ -15,27 +15,32 @@
   }
 
   function boot() {
-    var config = window.marklaneMermaidConfig || {};
-    var selector = config.selector || 'pre code.language-mermaid, pre.language-mermaid';
-    var blocks = document.querySelectorAll(selector);
-    var replacements = [];
-    var mermaidApi = resolveMermaidApi();
+    const config = window.marklaneMermaidConfig || {};
+    const selector = config.selector || '.language-mermaid';
+    const blocks = document.querySelectorAll(selector);
+    const replacements = [];
+    const processedBlocks = new Set();
+    const mermaidApi = resolveMermaidApi();
 
     if (!blocks.length || !mermaidApi) {
       return;
     }
 
     blocks.forEach(function (block, index) {
-      var pre = block.tagName === 'PRE' ? block : block.parentElement;
+      const pre = block.tagName === 'PRE' ? block : block.parentElement;
       if (!pre || pre.tagName !== 'PRE') {
         return;
       }
       if (!pre.isConnected) {
         return;
       }
+      if (processedBlocks.has(pre)) {
+        return;
+      }
+      processedBlocks.add(pre);
 
-      var codeBlock = block.tagName === 'CODE' ? block : pre.querySelector('code');
-      var container = document.createElement('div');
+      const codeBlock = block.tagName === 'CODE' ? block : pre.querySelector('code');
+      const container = document.createElement('div');
       container.className = 'marklane-rendered-block marklane-mermaid mermaid';
       container.textContent = codeBlock ? codeBlock.textContent || '' : pre.textContent || '';
       container.setAttribute('data-marklane-mermaid', '1');
@@ -58,7 +63,7 @@
 
     try {
       mermaidApi.initialize(config.mermaidConfig || { startOnLoad: false });
-      var runResult = mermaidApi.run({
+      const runResult = mermaidApi.run({
         nodes: document.querySelectorAll('[data-marklane-mermaid="1"]')
       });
 
