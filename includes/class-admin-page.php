@@ -298,7 +298,7 @@ class Marklane_Admin_Page
                                             <span><?php echo esc_html__('Extended Markdown', 'marklane'); ?></span>
                                             <?php
                                             $extended_markdown_help_tip = $this->render_help_tip(
-                                                __('Render common callout syntax such as GitHub alerts and Zenn messages. Colon-style callouts are normalized to blockquotes during import. External embeds are not expanded.', 'marklane')
+                                                __('Render common callout syntax such as GitHub alerts and Zenn messages only on front-end pages that contain callouts. Colon-style callouts are normalized to blockquotes during import. External embeds are not expanded.', 'marklane')
                                             );
                                             echo $extended_markdown_help_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
                                             ?>

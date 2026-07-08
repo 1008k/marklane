@@ -33,7 +33,7 @@ Official site: <https://happas.jp/marklane/>
 - **Optional Mermaid Rendering**: Turn ` ```mermaid ` code blocks into diagrams on pages that contain them when enabled.
 - **Optional Extended Markdown**: Render common callout syntax such as GitHub alerts and Zenn messages when enabled.
 - **Optional Math Rendering**: Render `$$...$$` display formulas on pages that contain them when enabled.
-- **Light Front-End Loading**: Mermaid and math assets are loaded only on pages that contain matching content.
+- **Light Front-End Loading**: Extended Markdown, Mermaid, and math assets are loaded only on pages that contain matching content.
 
 ---
 
@@ -126,7 +126,7 @@ A: Yes. Keep the `status` as `draft` in your YAML frontmatter, and you can re-im
 A: Yes, optionally. Enable Mermaid rendering from `Tools > Marklane`, and Marklane will load the diagram renderer only on front-end pages that contain `language-mermaid` code blocks. The post content is still stored as an ordinary fenced code block, so disabling the option simply returns the front end to plain code blocks.
 
 **Q: Can it render GitHub alerts or Zenn-style callouts?**
-A: Yes, optionally. Enable Extended Markdown from `Tools > Marklane`, and Marklane will render common callout syntax such as GitHub / Obsidian / GitLab blockquote alerts. Zenn / Docusaurus / Quarto `:::` callouts are normalized to GitHub-style blockquotes during import, then enhanced on the front end. External embed syntax such as tweets, cards, or videos is not expanded.
+A: Yes, optionally. Enable Extended Markdown from `Tools > Marklane`, and Marklane will render common callout syntax such as GitHub / Obsidian / GitLab blockquote alerts on front-end pages that contain callouts. Zenn / Docusaurus / Quarto `:::` callouts are normalized to GitHub-style blockquotes during import, then enhanced on the front end. External embed syntax such as tweets, cards, or videos is not expanded.
 
 **Q: Can it render math formulas?**
 A: Yes, optionally. Enable Math rendering from `Tools > Marklane`, and Marklane will render display formulas written as `$$...$$` only on front-end pages that contain math blocks. Inline math is not expanded. Under the hood, Marklane converts the formulas to browser-native MathML with a bundled local renderer.
@@ -189,7 +189,7 @@ add_filter(
 
 ### Extended Markdown
 
-If you enable Extended Markdown from `Tools > Marklane`, common callout syntax is rendered on the front end. Zenn-style `:::` blocks are normalized to GitHub-style blockquotes during import, so the saved post content remains readable even when the option is disabled later:
+If you enable Extended Markdown from `Tools > Marklane`, common callout syntax is rendered on front-end pages that contain callouts. Zenn-style `:::` blocks are normalized to GitHub-style blockquotes during import, so the saved post content remains readable even when the option is disabled later:
 
 ```md
 > [!NOTE]

@@ -202,7 +202,7 @@ featuredImage: "./hero.jpg"
 - Markdown 変換は `CommonMark Core + GFM` 拡張を有効にする
 - 対応構文は見出し、段落、箇条書き、番号付きリスト、リンク、画像、コードブロック、水平線とする
 - Markdown 内の生 HTML は入力として受け付けるが、保存前に WordPress 側のサニタイズを通す
-- 管理画面で `Extended Markdown` を有効にした場合のみ、GitHub / Obsidian / GitLab 系の blockquote alert をフロント側で整形できる
+- 管理画面で `Extended Markdown` を有効にした場合のみ、GitHub / Obsidian / GitLab 系の blockquote alert をフロント側で整形できる。追加アセットは callout を含むフロントページだけで読み込む
 - `Extended Markdown` 有効時、Zenn / Docusaurus / Quarto 系の `:::` callout と Zenn `:::details` は保存前に GitHub alert 風の blockquote Markdown へ正規化する
 - `:::details` は折りたたみHTMLへは変換せず、通常の info callout として扱う
 - `Extended Markdown` は既定で無効とし、外部埋め込み記法や外部 URL の展開は行わない

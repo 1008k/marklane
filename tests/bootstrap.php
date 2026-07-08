@@ -38,6 +38,22 @@ if (!class_exists('WP_Post')) {
     }
 }
 
+if (!class_exists('WP_Query')) {
+    class WP_Query
+    {
+        /** @var array<int, WP_Post> */
+        public array $posts;
+
+        /**
+         * @param array<int, WP_Post> $posts
+         */
+        public function __construct(array $posts = array())
+        {
+            $this->posts = $posts;
+        }
+    }
+}
+
 if (!class_exists('WP_Term')) {
     class WP_Term
     {
