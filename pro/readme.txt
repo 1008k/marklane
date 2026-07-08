@@ -4,7 +4,7 @@ Tags: markdown, import, importer, yaml, frontmatter
 Requires at least: 5.6
 Tested up to: 6.9
 Requires PHP: 8.0
-Stable tag: 1.6.1
+Stable tag: 1.6.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -77,6 +77,10 @@ These value types are supported:
 Nested arrays and object-like structures are not supported in the current release.
 
 == Changelog ==
+
+= 1.6.2 =
+* Load shared Extended Markdown assets only on pages that contain callouts.
+* Fix shared callout detection so markers outside blockquotes do not trigger unnecessary assets.
 
 = 1.6.1 =
 * Render shared `:::details` blocks as native collapsible details elements.

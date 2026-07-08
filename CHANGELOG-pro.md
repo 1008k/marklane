@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.6.2-pro]
+- 共有Extended Markdownアセットをcalloutを含むページだけで読み込むように改善
+- 共有callout検出がblockquote外のmarkerを拾って不要配信する場合がある問題を修正
+
 ## [1.6.1-pro]
 - 共有レンダラーの `:::details` をネイティブな折りたたみ要素として表示
 - 共有calloutスタイルに種類別配色とCSS変数を追加

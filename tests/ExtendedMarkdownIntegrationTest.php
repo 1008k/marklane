@@ -24,6 +24,9 @@ final class ExtendedMarkdownIntegrationTest extends TestCase
             $integration->content_has_callout('<blockquote class="marklane-callout marklane-callout-note"><p>Note</p></blockquote>')
         );
         self::assertTrue(
+            $integration->content_has_callout("<blockquote class='marklane-callout marklane-callout-note'><p>Note</p></blockquote>")
+        );
+        self::assertTrue(
             $integration->content_has_callout('<blockquote><p>[!WARNING] Careful</p><p>Body</p></blockquote>')
         );
         self::assertTrue(
@@ -34,6 +37,9 @@ final class ExtendedMarkdownIntegrationTest extends TestCase
         );
         self::assertFalse(
             $integration->content_has_callout('<blockquote><p>[!UNKNOWN] Regular quote</p></blockquote>')
+        );
+        self::assertFalse(
+            $integration->content_has_callout('<blockquote><p>Regular quote</p></blockquote><p>[!NOTE] Not a blockquote callout</p>')
         );
     }
 

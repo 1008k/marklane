@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.6.2]
+- Extended Markdownの追加アセットをcalloutを含むページだけで読み込むように改善
+- callout検出がblockquote外のmarkerを拾って不要配信する場合がある問題を修正
+
 ## [1.6.1]
 - `:::details` をJavaScript不要のネイティブな折りたたみ要素として表示
 - calloutの種類別配色と、テーマから上書きできるCSS変数を追加

@@ -94,11 +94,11 @@ final class Marklane_Extended_Markdown_Integration
             return false;
         }
 
-        if (preg_match('/class="[^"]*\bmarklane-callout\b[^"]*"/i', $content) === 1) {
+        if (preg_match('/\bclass\s*=\s*["\'][^"\']*\bmarklane-callout\b[^"\']*["\']/i', $content) === 1) {
             return true;
         }
 
-        if (preg_match_all('/<blockquote\b[^>]*>[\s\S]*?\[!([A-Za-z_-]+)\]/i', $content, $matches) !== false) {
+        if (preg_match_all('/<blockquote\b[^>]*>(?:(?!<\/blockquote>).)*\[!([A-Za-z_-]+)\]/is', $content, $matches) !== false) {
             foreach ($matches[1] as $type) {
                 if ($this->is_supported_callout_type($this->normalize_callout_type((string) $type))) {
                     return true;

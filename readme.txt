@@ -4,7 +4,7 @@ Tags: markdown, import, importer, frontmatter, mermaid
 Requires at least: 5.6
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 1.6.1
+Stable tag: 1.6.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -168,6 +168,10 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 1. Import screen with Markdown upload, related image selection, post status options, Dry Run, and import controls.
 
 == Changelog ==
+
+= 1.6.2 =
+* Load Extended Markdown assets only on pages that contain callouts.
+* Fix callout detection so markers outside blockquotes do not trigger unnecessary assets.
 
 = 1.6.1 =
 * Render `:::details` as a native collapsible details element without JavaScript.
