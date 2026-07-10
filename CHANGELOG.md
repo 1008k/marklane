@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.6.3]
+- 管理画面とMermaidレンダラーのインラインJavaScript設定を削除し、最適化プラグインで読み込み順が変わる場合の耐性を改善
+- Mermaidと数式レンダラーが依存ライブラリの遅延読み込みに短時間リトライするように改善
+
 ## [1.6.2]
 - Extended Markdownの追加アセットをcalloutを含むページだけで読み込むように改善
 - callout検出がblockquote外のmarkerを拾って不要配信する場合がある問題を修正

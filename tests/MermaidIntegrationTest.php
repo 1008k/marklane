@@ -48,10 +48,9 @@ final class MermaidIntegrationTest extends TestCase
             'https://example.com/plugins/marklane/assets/vendor/mermaid.min.js',
             $GLOBALS['Marklane_test_enqueued_scripts']['marklane-mermaid']['src']
         );
-        self::assertNotEmpty($GLOBALS['Marklane_test_inline_scripts']['marklane-mermaid-renderer']);
-        self::assertStringContainsString(
-            '.language-mermaid',
-            $GLOBALS['Marklane_test_inline_scripts']['marklane-mermaid-renderer'][0]['data']
+        self::assertArrayNotHasKey(
+            'marklane-mermaid-renderer',
+            $GLOBALS['Marklane_test_inline_scripts'] ?? array()
         );
     }
 

@@ -69,21 +69,6 @@ final class Marklane_Mermaid_Integration
             file_exists($bridge_path) ? (string) filemtime($bridge_path) : false,
             true
         );
-
-        wp_add_inline_script(
-            self::BRIDGE_HANDLE,
-            'window.marklaneMermaidConfig = ' . wp_json_encode(
-                array(
-                    'selector' => '.language-mermaid',
-                    'mermaidConfig' => array(
-                        'startOnLoad' => false,
-                        'securityLevel' => 'strict',
-                    ),
-                ),
-                JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE
-            ) . ';',
-            'before'
-        );
     }
 
     public function detect_mermaid_in_main_query(): void

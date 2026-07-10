@@ -1,4 +1,15 @@
 (function () {
+  const maxBootAttempts = 20;
+  const bootRetryDelay = 100;
+  const defaultConfig = {
+    selector: '.language-mermaid',
+    mermaidConfig: {
+      startOnLoad: false,
+      securityLevel: 'strict'
+    }
+  };
+  let bootAttempts = 0;
+
   function resolveMermaidApi() {
     if (window.mermaid) {
       return window.mermaid;
@@ -15,16 +26,26 @@
   }
 
   function boot() {
-    const config = window.marklaneMermaidConfig || {};
+    const config = defaultConfig;
     const selector = config.selector || '.language-mermaid';
     const blocks = document.querySelectorAll(selector);
     const replacements = [];
     const processedBlocks = new Set();
     const mermaidApi = resolveMermaidApi();
 
-    if (!blocks.length || !mermaidApi) {
+    if (!blocks.length) {
       return;
     }
+
+    if (!mermaidApi) {
+      bootAttempts += 1;
+      if (bootAttempts < maxBootAttempts) {
+        window.setTimeout(boot, bootRetryDelay);
+      }
+      return;
+    }
+
+    bootAttempts = 0;
 
     blocks.forEach(function (block, index) {
       const pre = block.tagName === 'PRE' ? block : block.parentElement;

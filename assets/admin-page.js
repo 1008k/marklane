@@ -1,217 +1,237 @@
 (() => {
-    const config = window.marklaneAdminPage || {};
-    const i18n = config.i18n || {};
-    const ajaxUrl = config.ajaxUrl || '';
-    const ajaxAction = config.ajaxAction || 'marklane_import_markdown';
-    const isCustomProcessorActive = !!config.isCustomProcessorActive;
-    const batchImportEnabled = isCustomProcessorActive;
-    const input = document.getElementById('marklane_markdown_file');
-    const dropzone = document.getElementById('marklane-dropzone');
-    const button = document.getElementById('marklane-select-file');
-    const filename = document.getElementById('marklane-dropzone-filename');
-    const attachmentIds = document.getElementById('marklane_attachment_ids');
-    const selectedUploadCount = document.getElementById('marklane_selected_upload_count');
-    const form = document.getElementById('marklane-import-form');
-    const submitButtons = form ? Array.from(form.querySelectorAll('button[type="submit"], input[type="submit"]')) : [];
-    const submitSpinner = document.getElementById('marklane-submit-spinner');
-    const submitStatus = document.getElementById('marklane-submit-status');
-    const resultsContainer = document.getElementById('marklane-results-container');
-    const executionMode = document.getElementById('marklane_execution_mode');
-    let mediaFrame = null;
+    const boot = () => {
+        const form = document.getElementById('marklane-import-form');
+        const config = form ? form.dataset : {};
+        const i18n = {
+            selectPrompt: config.selectPrompt || '',
+            selectedLabel: config.selectedLabel || '',
+            selectedMediaLabel: config.selectedMediaLabel || '',
+            mediaTitle: config.mediaTitle || '',
+            mediaButton: config.mediaButton || '',
+            invalidFileAlert: config.invalidFileAlert || '',
+            processing: config.processing || '',
+            processingHint: config.processingHint || '',
+            requestFailed: config.requestFailed || '',
+            resultsHeading: config.resultsHeading || ''
+        };
+        const ajaxUrl = config.ajaxUrl || '';
+        const ajaxAction = config.ajaxAction || 'marklane_import_markdown';
+        const isCustomProcessorActive = config.customProcessorActive === '1';
+        const batchImportEnabled = isCustomProcessorActive;
+        const input = document.getElementById('marklane_markdown_file');
+        const dropzone = document.getElementById('marklane-dropzone');
+        const button = document.getElementById('marklane-select-file');
+        const filename = document.getElementById('marklane-dropzone-filename');
+        const attachmentIds = document.getElementById('marklane_attachment_ids');
+        const selectedUploadCount = document.getElementById('marklane_selected_upload_count');
+        const submitButtons = form ? Array.from(form.querySelectorAll('button[type="submit"], input[type="submit"]')) : [];
+        const submitSpinner = document.getElementById('marklane-submit-spinner');
+        const submitStatus = document.getElementById('marklane-submit-status');
+        const resultsContainer = document.getElementById('marklane-results-container');
+        const executionMode = document.getElementById('marklane_execution_mode');
+        let mediaFrame = null;
 
-    if (!input || !dropzone || !button || !filename || !attachmentIds || !selectedUploadCount || !form || submitButtons.length === 0 || !submitSpinner || !submitStatus || !resultsContainer || !executionMode || !ajaxUrl) {
+        if (!input || !dropzone || !button || !filename || !attachmentIds || !selectedUploadCount || !form || submitButtons.length === 0 || !submitSpinner || !submitStatus || !resultsContainer || !executionMode || !ajaxUrl) {
+            return;
+        }
+
+        const formatLabel = (label, value) => `${label} ${value}`;
+        const countMarkdownFiles = (files) => files.filter((file) => /\.md$/i.test(file.name || '')).length;
+        const escapeHtml = (value) => String(value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+        const setSubmitting = (isSubmitting, message = '') => {
+            submitButtons.forEach((submitButton) => {
+                submitButton.disabled = isSubmitting;
+            });
+            submitSpinner.classList.toggle('is-active', isSubmitting);
+            submitStatus.textContent = message;
+        };
+
+        const renderRequestError = (message) => {
+            resultsContainer.innerHTML = `
+                <hr style="margin:24px 0;">
+                <section aria-labelledby="marklane-results-heading">
+                    <h2 id="marklane-results-heading">${escapeHtml(i18n.resultsHeading)}</h2>
+                    <div class="notice notice-error inline"><p>${escapeHtml(message)}</p></div>
+                </section>
+            `;
+        };
+
+        const updateFilename = () => {
+            const files = input.files ? Array.from(input.files) : [];
+            if (files.length === 0) {
+                filename.textContent = filename.dataset.defaultMessage || i18n.selectPrompt;
+                return;
+            }
+
+            const displayFiles = batchImportEnabled ? files : [files[0]];
+            const names = displayFiles.map((file) => file.name).join(', ');
+            filename.textContent = formatLabel(i18n.selectedLabel, names);
+        };
+
+        const updateAttachmentSelection = (attachments) => {
+            const ids = attachments.map((attachment) => String(attachment.id || '')).filter(Boolean);
+            const names = attachments.map((attachment) => attachment.name || '').filter(Boolean);
+            attachmentIds.value = ids.join(',');
+            selectedUploadCount.value = String(attachments.length);
+            filename.dataset.defaultMessage = names.length > 0
+                ? formatLabel(i18n.selectedMediaLabel, names.join(', '))
+                : i18n.selectPrompt;
+            updateFilename();
+        };
+
+        button.addEventListener('click', () => {
+            if (!window.wp || !window.wp.media) {
+                input.click();
+                return;
+            }
+
+            if (!mediaFrame) {
+                mediaFrame = window.wp.media({
+                    title: i18n.mediaTitle,
+                    button: {
+                        text: i18n.mediaButton,
+                    },
+                    multiple: isCustomProcessorActive ? 'add' : false,
+                    library: {
+                        type: ['text/plain', 'text/markdown', 'text/x-markdown', 'image'],
+                    },
+                });
+
+                mediaFrame.on('select', () => {
+                    const selection = mediaFrame.state().get('selection').toJSON();
+                    const attachments = selection
+                        .map((attachment) => ({
+                            id: attachment.id,
+                            name: attachment.filename || attachment.title || '',
+                        }))
+                        .filter((attachment) => attachment.name && /\.(md|jpe?g|png|gif|webp|avif)$/i.test(attachment.name));
+
+                    if (attachments.length === 0) {
+                        window.alert(i18n.invalidFileAlert);
+                        return;
+                    }
+
+                    if (!batchImportEnabled && attachments.length > 1) {
+                        attachments.splice(1);
+                    }
+
+                    input.value = '';
+                    updateAttachmentSelection(attachments);
+                });
+            }
+
+            mediaFrame.open();
+        });
+
+        input.addEventListener('change', () => {
+            if (input.files && input.files.length > 0) {
+                updateAttachmentSelection([]);
+                selectedUploadCount.value = String(input.files.length);
+            } else {
+                selectedUploadCount.value = '0';
+            }
+
+            updateFilename();
+        });
+
+        ['dragenter', 'dragover'].forEach((eventName) => {
+            dropzone.addEventListener(eventName, (event) => {
+                event.preventDefault();
+                dropzone.style.borderColor = '#2271b1';
+                dropzone.style.background = '#f0f6fc';
+            });
+        });
+
+        ['dragleave', 'dragend', 'drop'].forEach((eventName) => {
+            dropzone.addEventListener(eventName, (event) => {
+                event.preventDefault();
+                dropzone.style.borderColor = '#8c8f94';
+                dropzone.style.background = '#fff';
+            });
+        });
+
+        dropzone.addEventListener('drop', (event) => {
+            const files = event.dataTransfer && event.dataTransfer.files;
+            if (!files || files.length === 0) {
+                return;
+            }
+
+            updateAttachmentSelection([]);
+            input.files = files;
+            selectedUploadCount.value = String(files.length);
+            updateFilename();
+        });
+
+        updateFilename();
+
+        form.addEventListener('submit', async (event) => {
+            const submitter = event.submitter;
+            if (submitter && submitter.getAttribute('name') === 'marklane_save_settings') {
+                return;
+            }
+
+            event.preventDefault();
+
+            const requestedMode = submitter && submitter.getAttribute('name') === 'marklane_submit_dry_run'
+                ? 'dry_run'
+                : 'import';
+            executionMode.value = requestedMode;
+
+            const formData = new FormData(form);
+            formData.append('action', ajaxAction);
+
+            setSubmitting(true, i18n.processing);
+            resultsContainer.innerHTML = `
+                <hr style="margin:24px 0;">
+                <section aria-labelledby="marklane-results-heading">
+                    <h2 id="marklane-results-heading">${escapeHtml(i18n.resultsHeading)}</h2>
+                    <div class="notice notice-info inline"><p>${escapeHtml(i18n.processing)}</p><p>${escapeHtml(i18n.processingHint)}</p></div>
+                </section>
+            `;
+
+            try {
+                const response = await window.fetch(ajaxUrl, {
+                    method: 'POST',
+                    body: formData,
+                    credentials: 'same-origin',
+                });
+                const responseText = await response.text();
+                let payload = null;
+
+                try {
+                    payload = JSON.parse(responseText);
+                } catch (parseError) {
+                    const strippedResponse = responseText
+                        .replace(/<[^>]+>/g, ' ')
+                        .replace(/\s+/g, ' ')
+                        .trim();
+                    const fallbackMessage = strippedResponse || i18n.requestFailed;
+                    throw new Error(fallbackMessage);
+                }
+
+                if (!response.ok || !payload || !payload.success || !payload.data || !payload.data.html) {
+                    throw new Error((payload && payload.data && payload.data.message) || i18n.requestFailed);
+                }
+
+                resultsContainer.innerHTML = payload.data.html;
+            } catch (error) {
+                const message = error instanceof Error ? error.message : i18n.requestFailed;
+                renderRequestError(message);
+            } finally {
+                setSubmitting(false, '');
+            }
+        });
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
         return;
     }
 
-    const formatLabel = (label, value) => `${label} ${value}`;
-    const countMarkdownFiles = (files) => files.filter((file) => /\.md$/i.test(file.name || '')).length;
-    const escapeHtml = (value) => String(value)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    const setSubmitting = (isSubmitting, message = '') => {
-        submitButtons.forEach((submitButton) => {
-            submitButton.disabled = isSubmitting;
-        });
-        submitSpinner.classList.toggle('is-active', isSubmitting);
-        submitStatus.textContent = message;
-    };
-
-    const renderRequestError = (message) => {
-        resultsContainer.innerHTML = `
-            <hr style="margin:24px 0;">
-            <section aria-labelledby="marklane-results-heading">
-                <h2 id="marklane-results-heading">${escapeHtml(i18n.resultsHeading)}</h2>
-                <div class="notice notice-error inline"><p>${escapeHtml(message)}</p></div>
-            </section>
-        `;
-    };
-
-    const updateFilename = () => {
-        const files = input.files ? Array.from(input.files) : [];
-        if (files.length === 0) {
-            filename.textContent = filename.dataset.defaultMessage || i18n.selectPrompt;
-            return;
-        }
-
-        const displayFiles = batchImportEnabled ? files : [files[0]];
-        const names = displayFiles.map((file) => file.name).join(', ');
-        filename.textContent = formatLabel(i18n.selectedLabel, names);
-    };
-
-    const updateAttachmentSelection = (attachments) => {
-        const ids = attachments.map((attachment) => String(attachment.id || '')).filter(Boolean);
-        const names = attachments.map((attachment) => attachment.name || '').filter(Boolean);
-        attachmentIds.value = ids.join(',');
-        selectedUploadCount.value = String(attachments.length);
-        filename.dataset.defaultMessage = names.length > 0
-            ? formatLabel(i18n.selectedMediaLabel, names.join(', '))
-            : i18n.selectPrompt;
-        updateFilename();
-    };
-
-    button.addEventListener('click', () => {
-        if (!window.wp || !window.wp.media) {
-            input.click();
-            return;
-        }
-
-        if (!mediaFrame) {
-            mediaFrame = window.wp.media({
-                title: i18n.mediaTitle,
-                button: {
-                    text: i18n.mediaButton,
-                },
-                multiple: isCustomProcessorActive ? 'add' : false,
-                library: {
-                    type: ['text/plain', 'text/markdown', 'text/x-markdown', 'image'],
-                },
-            });
-
-            mediaFrame.on('select', () => {
-                const selection = mediaFrame.state().get('selection').toJSON();
-                const attachments = selection
-                    .map((attachment) => ({
-                        id: attachment.id,
-                        name: attachment.filename || attachment.title || '',
-                    }))
-                    .filter((attachment) => attachment.name && /\.(md|jpe?g|png|gif|webp|avif)$/i.test(attachment.name));
-
-                if (attachments.length === 0) {
-                    window.alert(i18n.invalidFileAlert);
-                    return;
-                }
-
-                if (!batchImportEnabled && attachments.length > 1) {
-                    attachments.splice(1);
-                }
-
-                input.value = '';
-                updateAttachmentSelection(attachments);
-            });
-        }
-
-        mediaFrame.open();
-    });
-
-    input.addEventListener('change', () => {
-        if (input.files && input.files.length > 0) {
-            updateAttachmentSelection([]);
-            selectedUploadCount.value = String(input.files.length);
-        } else {
-            selectedUploadCount.value = '0';
-        }
-
-        updateFilename();
-    });
-
-    ['dragenter', 'dragover'].forEach((eventName) => {
-        dropzone.addEventListener(eventName, (event) => {
-            event.preventDefault();
-            dropzone.style.borderColor = '#2271b1';
-            dropzone.style.background = '#f0f6fc';
-        });
-    });
-
-    ['dragleave', 'dragend', 'drop'].forEach((eventName) => {
-        dropzone.addEventListener(eventName, (event) => {
-            event.preventDefault();
-            dropzone.style.borderColor = '#8c8f94';
-            dropzone.style.background = '#fff';
-        });
-    });
-
-    dropzone.addEventListener('drop', (event) => {
-        const files = event.dataTransfer && event.dataTransfer.files;
-        if (!files || files.length === 0) {
-            return;
-        }
-
-        updateAttachmentSelection([]);
-        input.files = files;
-        selectedUploadCount.value = String(files.length);
-        updateFilename();
-    });
-
-    updateFilename();
-
-    form.addEventListener('submit', async (event) => {
-        const submitter = event.submitter;
-        if (submitter && submitter.getAttribute('name') === 'marklane_save_settings') {
-            return;
-        }
-
-        event.preventDefault();
-
-        const requestedMode = submitter && submitter.getAttribute('name') === 'marklane_submit_dry_run'
-            ? 'dry_run'
-            : 'import';
-        executionMode.value = requestedMode;
-
-        const formData = new FormData(form);
-        formData.append('action', ajaxAction);
-
-        setSubmitting(true, i18n.processing);
-        resultsContainer.innerHTML = `
-            <hr style="margin:24px 0;">
-            <section aria-labelledby="marklane-results-heading">
-                <h2 id="marklane-results-heading">${escapeHtml(i18n.resultsHeading)}</h2>
-                <div class="notice notice-info inline"><p>${escapeHtml(i18n.processing)}</p><p>${escapeHtml(i18n.processingHint)}</p></div>
-            </section>
-        `;
-
-        try {
-            const response = await window.fetch(ajaxUrl, {
-                method: 'POST',
-                body: formData,
-                credentials: 'same-origin',
-            });
-            const responseText = await response.text();
-            let payload = null;
-
-            try {
-                payload = JSON.parse(responseText);
-            } catch (parseError) {
-                const strippedResponse = responseText
-                    .replace(/<[^>]+>/g, ' ')
-                    .replace(/\s+/g, ' ')
-                    .trim();
-                const fallbackMessage = strippedResponse || i18n.requestFailed;
-                throw new Error(fallbackMessage);
-            }
-
-            if (!response.ok || !payload || !payload.success || !payload.data || !payload.data.html) {
-                throw new Error((payload && payload.data && payload.data.message) || i18n.requestFailed);
-            }
-
-            resultsContainer.innerHTML = payload.data.html;
-        } catch (error) {
-            const message = error instanceof Error ? error.message : i18n.requestFailed;
-            renderRequestError(message);
-        } finally {
-            setSubmitting(false, '');
-        }
-    });
+    boot();
 })();

@@ -131,38 +131,6 @@ class Marklane_Admin_Page
         $selected_attachment_names = $this->extract_attachment_names($selected_attachments);
         $cached_filename = isset($cached_upload['name']) ? (string) $cached_upload['name'] : '';
         $dropzone_message = $this->build_selector_message($selected_attachment_names, $cached_filename, $cached_uploads);
-        $script_i18n = array(
-            'selectPrompt' => $is_custom_processor_active
-                ? __('Open Media Library or drag and drop Markdown files with related images here', 'marklane')
-                : __('Open Media Library or drag and drop one Markdown file with related images here', 'marklane'),
-            'selectedLabel' => __('Selected:', 'marklane'),
-            'selectedMediaLabel' => __('Selected from Media Library:', 'marklane'),
-            'mediaTitle' => $is_custom_processor_active
-                ? __('Select Markdown files and images', 'marklane')
-                : __('Select Markdown and images', 'marklane'),
-            'mediaButton' => $is_custom_processor_active
-                ? __('Use selected files', 'marklane')
-                : __('Use selected file', 'marklane'),
-            'invalidFileAlert' => __('Please include at least one `.md` file.', 'marklane'),
-            'processing' => __('Processing import...', 'marklane'),
-            'processingHint' => __('The preview and execution log will appear below when the import finishes.', 'marklane'),
-            'requestFailed' => __('The import request failed. Please try again.', 'marklane'),
-            'resultsHeading' => __('Results', 'marklane'),
-        );
-
-        wp_add_inline_script(
-            self::SCRIPT_HANDLE,
-            'window.marklaneAdminPage = ' . wp_json_encode(
-                array(
-                    'i18n' => $script_i18n,
-                    'ajaxUrl' => admin_url('admin-ajax.php'),
-                    'ajaxAction' => $this->get_ajax_action(),
-                    'isCustomProcessorActive' => $is_custom_processor_active,
-                ),
-                JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE
-            ) . ';',
-            'before'
-        );
         ?>
         <div class="wrap">
             <h1><?php echo esc_html($this->get_page_title()); ?></h1>
@@ -187,7 +155,24 @@ class Marklane_Admin_Page
 
             <div class="marklane-admin-layout">
                 <div class="marklane-admin-main">
-                    <form method="post" enctype="multipart/form-data" id="marklane-import-form">
+                    <form
+                        method="post"
+                        enctype="multipart/form-data"
+                        id="marklane-import-form"
+                        data-ajax-url="<?php echo esc_url(admin_url('admin-ajax.php')); ?>"
+                        data-ajax-action="<?php echo esc_attr($this->get_ajax_action()); ?>"
+                        data-custom-processor-active="<?php echo $is_custom_processor_active ? '1' : '0'; ?>"
+                        data-select-prompt="<?php echo esc_attr($is_custom_processor_active ? __('Open Media Library or drag and drop Markdown files with related images here', 'marklane') : __('Open Media Library or drag and drop one Markdown file with related images here', 'marklane')); ?>"
+                        data-selected-label="<?php echo esc_attr__('Selected:', 'marklane'); ?>"
+                        data-selected-media-label="<?php echo esc_attr__('Selected from Media Library:', 'marklane'); ?>"
+                        data-media-title="<?php echo esc_attr($is_custom_processor_active ? __('Select Markdown files and images', 'marklane') : __('Select Markdown and images', 'marklane')); ?>"
+                        data-media-button="<?php echo esc_attr($is_custom_processor_active ? __('Use selected files', 'marklane') : __('Use selected file', 'marklane')); ?>"
+                        data-invalid-file-alert="<?php echo esc_attr__('Please include at least one `.md` file.', 'marklane'); ?>"
+                        data-processing="<?php echo esc_attr__('Processing import...', 'marklane'); ?>"
+                        data-processing-hint="<?php echo esc_attr__('The preview and execution log will appear below when the import finishes.', 'marklane'); ?>"
+                        data-request-failed="<?php echo esc_attr__('The import request failed. Please try again.', 'marklane'); ?>"
+                        data-results-heading="<?php echo esc_attr__('Results', 'marklane'); ?>"
+                    >
                         <?php wp_nonce_field($this->get_nonce_action(), 'marklane_nonce'); ?>
                         <table class="form-table" role="presentation">
                             <tbody>
