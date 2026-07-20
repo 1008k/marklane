@@ -102,6 +102,12 @@
     margin: 0;
 }
 
+.marklane-accordion__body .notice.inline {
+    border-left-color: #c3c4c7;
+    border-left-width: 1px;
+    padding-left: 15px;
+}
+
 .marklane-accordion__body .widefat {
     border: 0;
     box-shadow: none;
