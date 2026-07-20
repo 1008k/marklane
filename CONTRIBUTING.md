@@ -12,10 +12,8 @@
 
 ## Development Setup
 - PHP依存は `composer install` でインストールする
-- 日常的な手動QAは WordPress Studio を推奨する
-- `wp-env` は WordPress 5.6 / PHP 8.0 の最低互換性確認用として残す
-- `wp-env` の依存が必要な場合は `bun install` でインストールする
-- このリポジトリでは `.wp-env.json` で `WordPress 5.6.14` と `PHP 8.0` を固定している
+- ローカルの手動QAは WordPress Studio を使う
+- WordPress 5.6+ / PHP 8.0+ の対応は、実装で利用するWordPress APIとPHP APIの互換性を維持することで担保する。ローカルQAで特定の旧バージョンを固定する必要はない
 - JavaScriptパッケージ管理は `Bun` を既定とするが、必要なら `npm` / `npx` に切り替えてよい
 
 ### WordPress Studio
@@ -23,7 +21,6 @@
 - このリポジトリを Studio サイトの `wp-content/plugins/marklane` に配置または同期する
 - 管理画面の `Plugins` で Marklane を有効化する
 - `Tools > Marklane` で Markdown import / Dry Run / Mermaid 表示を確認する
-- Studio は通常の手動QA向けとし、最低対応バージョン `WordPress 5.6+` の確認は `wp-env` または CI 系の別環境で行う
 
 Studio での手動QA項目:
 
@@ -46,13 +43,6 @@ studio site start
 studio wp plugin list
 studio wp plugin activate marklane
 ```
-
-### `wp-env`
-- Studio では確認しにくい `WordPress 5.6.14` / `PHP 8.0` の互換性確認に使う
-- 起動: `bun run wp-env:start`
-- 停止: `bun run wp-env:stop`
-- 破棄: `bun run wp-env:destroy`
-- Dockerキャッシュの掃除: `bun run wp-env:clean`
 
 ### Quality Checks
 - メタデータ同期: `composer sync-meta`
