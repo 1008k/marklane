@@ -17,6 +17,12 @@
     color: var(--marklane-callout-color);
 }
 
+.marklane-callout > .marklane-callout {
+    margin-top: 0.85em;
+    border-left-width: 0;
+    padding-left: calc(1em + 5px);
+}
+
 .marklane-callout > :last-child {
     margin-bottom: 0;
 }
