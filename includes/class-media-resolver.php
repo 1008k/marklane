@@ -8,6 +8,16 @@ if (!defined('ABSPATH')) {
 final class Marklane_Media_Resolver
 {
     /**
+     * @var array{by_path: array<string, int>, by_url: array<string, int>, by_basename: array<string, array<int, array{attachment_id: int, path: string, directory: string}>>}|null
+     */
+    private ?array $attachment_index = null;
+
+    /**
+     * @var array<string, array<int, string>>|null
+     */
+    private ?array $upload_file_index = null;
+
+    /**
      * @param array<string, mixed> $uploaded_file
      */
     public function guess_markdown_source_path(array $uploaded_file, ?WP_Post $existing_post): string
@@ -285,8 +295,34 @@ final class Marklane_Media_Resolver
             );
         }
 
+        if (!$this->is_safe_relative_media_path($reference)) {
+            return array(
+                'reference' => $reference,
+                'status' => 'invalid',
+            );
+        }
+
+        $real_base_dir = realpath($base_dir);
+        if (!is_string($real_base_dir) || $real_base_dir === '') {
+            return array(
+                'reference' => $reference,
+                'status' => 'source_unavailable',
+            );
+        }
+
         $candidate_path = $this->normalize_filesystem_path($base_dir . DIRECTORY_SEPARATOR . $reference);
         $real_candidate_path = realpath($candidate_path);
+        if (
+            is_string($real_candidate_path)
+            && $real_candidate_path !== ''
+            && !$this->is_path_within_directory($real_candidate_path, $real_base_dir)
+        ) {
+            return array(
+                'reference' => $reference,
+                'status' => 'invalid',
+            );
+        }
+
         if (!is_string($real_candidate_path) || $real_candidate_path === '' || !file_exists($real_candidate_path)) {
             $fallback_upload_path = $this->find_upload_file_by_basename(basename($reference), $base_dir);
             if ($fallback_upload_path !== '') {
@@ -375,6 +411,37 @@ final class Marklane_Media_Resolver
             && strpos($reference, '#') !== 0;
     }
 
+    private function is_safe_relative_media_path(string $reference): bool
+    {
+        $normalized_reference = str_replace('\\', '/', trim($reference));
+        if (
+            $normalized_reference === ''
+            || strpos($normalized_reference, '/') === 0
+            || preg_match('#^[a-z]:/#i', $normalized_reference) === 1
+            || strpos($normalized_reference, '//') === 0
+        ) {
+            return false;
+        }
+
+        return !in_array('..', explode('/', $normalized_reference), true);
+    }
+
+    private function is_path_within_directory(string $path, string $directory): bool
+    {
+        $normalized_path = rtrim(wp_normalize_path($path), '/');
+        $normalized_directory = rtrim(wp_normalize_path($directory), '/');
+        if ($normalized_path === '' || $normalized_directory === '') {
+            return false;
+        }
+
+        if (DIRECTORY_SEPARATOR === '\\') {
+            $normalized_path = strtolower($normalized_path);
+            $normalized_directory = strtolower($normalized_directory);
+        }
+
+        return strpos($normalized_path, $normalized_directory . '/') === 0;
+    }
+
     private function is_fifu_available(): bool
     {
         if (array_key_exists('Marklane_test_fifu_available', $GLOBALS)) {
@@ -395,56 +462,17 @@ final class Marklane_Media_Resolver
 
     private function find_attachment_by_path(string $path): int
     {
-        $attachments = get_posts(
-            array(
-                'post_type' => 'attachment',
-                'post_status' => 'inherit',
-                'posts_per_page' => -1,
-            )
-        );
-
         $normalized_path = $this->normalize_filesystem_path($path);
-        foreach ($attachments as $attachment) {
-            if (!$attachment instanceof WP_Post) {
-                continue;
-            }
+        $attachment_index = $this->get_attachment_index();
 
-            $attachment_path = get_attached_file($attachment->ID);
-            if (!is_string($attachment_path) || $attachment_path === '') {
-                continue;
-            }
-
-            if ($this->normalize_filesystem_path($attachment_path) === $normalized_path) {
-                return (int) $attachment->ID;
-            }
-        }
-
-        return 0;
+        return $attachment_index['by_path'][$normalized_path] ?? 0;
     }
 
     private function find_attachment_by_url(string $url): int
     {
-        $attachments = get_posts(
-            array(
-                'post_type' => 'attachment',
-                'post_status' => 'inherit',
-                'posts_per_page' => -1,
-            )
-        );
+        $attachment_index = $this->get_attachment_index();
 
-        foreach ($attachments as $attachment) {
-            if (!$attachment instanceof WP_Post) {
-                continue;
-            }
-
-            $attachment_url = wp_get_attachment_url($attachment->ID);
-            $canonical_url = $this->get_canonical_attachment_url((int) $attachment->ID);
-            if ($attachment_url === $url || $canonical_url === $url) {
-                return (int) $attachment->ID;
-            }
-        }
-
-        return 0;
+        return $attachment_index['by_url'][$url] ?? 0;
     }
 
     private function find_attachment_by_basename(string $filename, string $preferred_directory = ''): int
@@ -453,44 +481,24 @@ final class Marklane_Media_Resolver
             return 0;
         }
 
-        $attachments = get_posts(
-            array(
-                'post_type' => 'attachment',
-                'post_status' => 'inherit',
-                'posts_per_page' => -1,
-            )
-        );
-
         $matches = array();
         $normalized_preferred_directory = $preferred_directory !== ''
             ? rtrim(str_replace('\\', '/', $preferred_directory), '/')
             : '';
 
         $candidate_filenames = $this->build_media_filename_candidates($filename);
-        foreach ($attachments as $attachment) {
-            if (!$attachment instanceof WP_Post) {
-                continue;
-            }
-
-            $attachment_path = get_attached_file($attachment->ID);
-            if (!is_string($attachment_path) || $attachment_path === '') {
-                continue;
-            }
-
-            $attachment_filename = basename($attachment_path);
-            $filename_rank = array_search(strtolower($attachment_filename), $candidate_filenames, true);
-            if ($filename_rank !== false) {
-                $normalized_attachment_path = str_replace('\\', '/', $attachment_path);
-                $normalized_attachment_directory = rtrim(str_replace('\\', '/', dirname($attachment_path)), '/');
+        $attachment_index = $this->get_attachment_index();
+        foreach ($candidate_filenames as $filename_rank => $candidate_filename) {
+            foreach ($attachment_index['by_basename'][$candidate_filename] ?? array() as $attachment) {
                 $score = $normalized_preferred_directory !== ''
-                    ? $this->calculate_directory_match_score($normalized_preferred_directory, $normalized_attachment_directory)
+                    ? $this->calculate_directory_match_score($normalized_preferred_directory, $attachment['directory'])
                     : 0;
 
                 $matches[] = array(
-                    'attachment_id' => (int) $attachment->ID,
+                    'attachment_id' => $attachment['attachment_id'],
                     'score' => $score,
                     'filename_rank' => (int) $filename_rank,
-                    'path' => $normalized_attachment_path,
+                    'path' => $attachment['path'],
                 );
             }
         }
@@ -517,6 +525,65 @@ final class Marklane_Media_Resolver
         return (int) $matches[0]['attachment_id'];
     }
 
+    /**
+     * @return array{by_path: array<string, int>, by_url: array<string, int>, by_basename: array<string, array<int, array{attachment_id: int, path: string, directory: string}>>}
+     */
+    private function get_attachment_index(): array
+    {
+        if ($this->attachment_index !== null) {
+            return $this->attachment_index;
+        }
+
+        $attachments = get_posts(
+            array(
+                'post_type' => 'attachment',
+                'post_status' => 'inherit',
+                'posts_per_page' => -1,
+            )
+        );
+        $this->attachment_index = array(
+            'by_path' => array(),
+            'by_url' => array(),
+            'by_basename' => array(),
+        );
+        foreach ($attachments as $attachment) {
+            if (!$attachment instanceof WP_Post) {
+                continue;
+            }
+
+            $attachment_id = (int) $attachment->ID;
+            $attachment_url = wp_get_attachment_url($attachment_id);
+            if (is_string($attachment_url) && $attachment_url !== '' && !isset($this->attachment_index['by_url'][$attachment_url])) {
+                $this->attachment_index['by_url'][$attachment_url] = $attachment_id;
+            }
+
+            $attachment_path = get_attached_file($attachment_id);
+            if (!is_string($attachment_path) || $attachment_path === '') {
+                continue;
+            }
+
+            $normalized_filesystem_path = $this->normalize_filesystem_path($attachment_path);
+            if (!isset($this->attachment_index['by_path'][$normalized_filesystem_path])) {
+                $this->attachment_index['by_path'][$normalized_filesystem_path] = $attachment_id;
+            }
+
+            $canonical_url = $this->get_canonical_attachment_url($attachment_id);
+            if ($canonical_url !== '' && !isset($this->attachment_index['by_url'][$canonical_url])) {
+                $this->attachment_index['by_url'][$canonical_url] = $attachment_id;
+            }
+
+            $normalized_path = str_replace('\\', '/', $attachment_path);
+            $basename = strtolower(basename($normalized_path));
+            $this->attachment_index['by_basename'][$basename][] = array(
+                'attachment_id' => $attachment_id,
+                'path' => $normalized_path,
+                'directory' => rtrim(str_replace('\\', '/', dirname($attachment_path)), '/'),
+            );
+        }
+
+        return $this->attachment_index;
+    }
+
     private function find_upload_file_by_basename(string $filename, string $preferred_directory = ''): string
     {
         if ($filename === '') {
@@ -533,37 +600,21 @@ final class Marklane_Media_Resolver
         $normalized_preferred_directory = $preferred_directory !== ''
             ? rtrim(str_replace('\\', '/', $preferred_directory), '/')
             : '';
-        $iterator = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($base_dir, FilesystemIterator::SKIP_DOTS)
-        );
-
         $candidate_filenames = $this->build_media_filename_candidates($filename);
-        foreach ($iterator as $file_info) {
-            if (!$file_info instanceof SplFileInfo || !$file_info->isFile()) {
-                continue;
+        $upload_file_index = $this->get_upload_file_index($base_dir);
+        foreach ($candidate_filenames as $filename_rank => $candidate_filename) {
+            foreach ($upload_file_index[$candidate_filename] ?? array() as $normalized_full_path) {
+                $normalized_directory = rtrim(str_replace('\\', '/', dirname($normalized_full_path)), '/');
+                $score = $normalized_preferred_directory !== ''
+                    ? $this->calculate_directory_match_score($normalized_preferred_directory, $normalized_directory)
+                    : 0;
+
+                $matches[] = array(
+                    'path' => $normalized_full_path,
+                    'score' => $score,
+                    'filename_rank' => (int) $filename_rank,
+                );
             }
-
-            $filename_rank = array_search(strtolower($file_info->getFilename()), $candidate_filenames, true);
-            if ($filename_rank === false) {
-                continue;
-            }
-
-            $full_path = $file_info->getRealPath();
-            if (!is_string($full_path) || $full_path === '') {
-                continue;
-            }
-
-            $normalized_full_path = str_replace('\\', '/', $full_path);
-            $normalized_directory = rtrim(str_replace('\\', '/', dirname($full_path)), '/');
-            $score = $normalized_preferred_directory !== ''
-                ? $this->calculate_directory_match_score($normalized_preferred_directory, $normalized_directory)
-                : 0;
-
-            $matches[] = array(
-                'path' => $normalized_full_path,
-                'score' => $score,
-                'filename_rank' => (int) $filename_rank,
-            );
         }
 
         if (count($matches) === 0) {
@@ -586,6 +637,36 @@ final class Marklane_Media_Resolver
         );
 
         return (string) $matches[0]['path'];
+    }
+
+    /**
+     * @return array<string, array<int, string>>
+     */
+    private function get_upload_file_index(string $base_dir): array
+    {
+        if ($this->upload_file_index !== null) {
+            return $this->upload_file_index;
+        }
+
+        $this->upload_file_index = array();
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($base_dir, FilesystemIterator::SKIP_DOTS)
+        );
+        foreach ($iterator as $file_info) {
+            if (!$file_info instanceof SplFileInfo || !$file_info->isFile()) {
+                continue;
+            }
+
+            $full_path = $file_info->getRealPath();
+            if (!is_string($full_path) || $full_path === '') {
+                continue;
+            }
+
+            $filename = strtolower($file_info->getFilename());
+            $this->upload_file_index[$filename][] = str_replace('\\', '/', $full_path);
+        }
+
+        return $this->upload_file_index;
     }
 
     /**

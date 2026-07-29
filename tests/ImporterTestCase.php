@@ -40,6 +40,8 @@ abstract class ImporterTestCase extends TestCase
         $GLOBALS['Marklane_test_polylang_translations'] = array();
         $GLOBALS['Marklane_test_polylang_available'] = true;
         $GLOBALS['Marklane_test_fifu_available'] = false;
+        $GLOBALS['Marklane_test_capabilities'] = array();
+        $GLOBALS['Marklane_test_get_posts_call_count'] = 0;
         unset($GLOBALS['Marklane_test_get_posts_override']);
         $GLOBALS['Marklane_test_post_meta'] = array();
         $GLOBALS['Marklane_test_next_post_id'] = 200;

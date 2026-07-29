@@ -12,6 +12,7 @@ final class Marklane_Importer
     private Marklane_Validator $validator;
     private Marklane_Post_Mapper $mapper;
     private Marklane_Media_Resolver $media_resolver;
+    private Marklane_Capability_Guard $capability_guard;
 
     /**
      * @var array<string, mixed>
@@ -32,7 +33,8 @@ final class Marklane_Importer
         Marklane_Post_Mapper $mapper,
         array $whitelist,
         ?Marklane_Media_Resolver $media_resolver = null,
-        $extra_data_persister = null
+        $extra_data_persister = null,
+        ?Marklane_Capability_Guard $capability_guard = null
     ) {
         $this->parser = $parser;
         $this->converter = $converter;
@@ -41,6 +43,7 @@ final class Marklane_Importer
         $this->whitelist = $whitelist;
         $this->media_resolver = $media_resolver ?? new Marklane_Media_Resolver();
         $this->extra_data_persister = is_callable($extra_data_persister) ? $extra_data_persister : null;
+        $this->capability_guard = $capability_guard ?? new Marklane_Capability_Guard();
     }
 
     /**
@@ -83,6 +86,7 @@ final class Marklane_Importer
             $settings = $context['settings'];
             $dry_run = $settings['dry_run'];
             $existing_post = $context['existing_post'];
+            $this->capability_guard->assert_can_save_post($context['mapping']['post'], $existing_post);
             $initial_preview = $this->build_initial_preview($context);
 
             if ($existing_post instanceof WP_Post && !$settings['allow_update']) {
@@ -515,6 +519,7 @@ final class Marklane_Importer
     private function prepare_content_context(array $uploaded_file, array $context, Marklane_Logger $logger): array
     {
         $mapping = $context['mapping'];
+        $this->capability_guard->assert_can_save_post($mapping['post'], $context['existing_post']);
         $source_context_path = $this->media_resolver->guess_markdown_source_path($uploaded_file, $context['existing_post']);
         $featured_image_reference = $mapping['featured_image'];
         $media_context = $this->media_resolver->resolve_media_context(

@@ -381,13 +381,13 @@ function build_distribution_variant(string $root, array $variant): void
     if (class_exists(ZipArchive::class)) {
         create_zip_archive($variant['dist_dir'], $variant['zip_path'], $variant['plugin_slug']);
         fwrite(STDOUT, sprintf("Built %s dist directory and ZIP archive.\n", strtoupper($variant['name'])));
-        fwrite(STDOUT, " - Directory: " . $variant['dist_dir'] . "\n");
-        fwrite(STDOUT, " - ZIP: " . $variant['zip_path'] . "\n");
+        fwrite(STDOUT, ' - Directory: ' . $variant['dist_dir'] . "\n");
+        fwrite(STDOUT, ' - ZIP: ' . $variant['zip_path'] . "\n");
         return;
     }
 
     fwrite(STDOUT, sprintf("Built %s dist directory.\n", strtoupper($variant['name'])));
-    fwrite(STDOUT, " - Directory: " . $variant['dist_dir'] . "\n");
+    fwrite(STDOUT, ' - Directory: ' . $variant['dist_dir'] . "\n");
 }
 
 function rewrite_distribution_autoloader(string $source_vendor_dir, string $dist_vendor_dir): void
@@ -641,11 +641,11 @@ function render_php_map_file(string $label, array $entries, bool $nested_arrays)
 
     foreach ($entries as $key => $value) {
         if ($nested_arrays) {
-            $lines[] = sprintf("    %s => array(%s),", var_export($key, true), implode(', ', $value));
+            $lines[] = sprintf('    %s => array(%s),', var_export($key, true), implode(', ', $value));
             continue;
         }
 
-        $lines[] = sprintf("    %s => %s,", var_export($key, true), $value);
+        $lines[] = sprintf('    %s => %s,', var_export($key, true), $value);
     }
 
     $lines[] = ');';
@@ -711,7 +711,7 @@ function rewrite_distribution_installed_metadata(string $source_composer_dir, st
 
     $source_installed_php['versions'] = $filtered_versions;
 
-    $dist_installed_php = "<?php return " . var_export($source_installed_php, true) . ";\n";
+    $dist_installed_php = '<?php return ' . var_export($source_installed_php, true) . ";\n";
     write_php_file(
         $dist_vendor_dir . DIRECTORY_SEPARATOR . 'composer' . DIRECTORY_SEPARATOR . 'installed.php',
         $dist_installed_php
@@ -752,7 +752,12 @@ function load_distribution_dev_skip_prefixes(string $source_vendor_dir): array
         }
 
         $normalized_install_path = str_replace('\\', '/', $resolved_install_path);
-        $normalized_vendor_dir = str_replace('\\', '/', realpath($source_vendor_dir) ?: $source_vendor_dir);
+        $resolved_vendor_dir = realpath($source_vendor_dir);
+        $normalized_vendor_dir = str_replace(
+            '\\',
+            '/',
+            false !== $resolved_vendor_dir ? $resolved_vendor_dir : $source_vendor_dir
+        );
         if (!str_starts_with($normalized_install_path, $normalized_vendor_dir)) {
             continue;
         }

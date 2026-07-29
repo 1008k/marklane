@@ -1,0 +1,86 @@
+<?xml version="1.0"?>
+<ruleset name="Marklane Shared Coding Standards">
+    <description>Shared WordPress coding standards for Marklane PHP code.</description>
+
+    <!-- Exclude patterns -->
+    <exclude-pattern>*/vendor/*</exclude-pattern>
+    <exclude-pattern>*/node_modules/*</exclude-pattern>
+    <exclude-pattern>*/tests/*</exclude-pattern>
+
+    <!-- Configs -->
+    <arg name="colors"/>
+    <arg name="extensions" value="php"/>
+    <arg name="parallel" value="8"/>
+    <arg value="sp"/>
+
+    <!-- Rule sets -->
+    <rule ref="WordPress">
+        <!-- Exclude Yoda conditions -->
+        <exclude name="WordPress.PHP.YodaConditions"/>
+
+        <!-- Exclude tab indentation requirement (project uses spaces) -->
+        <exclude name="Generic.WhiteSpace.DisallowSpaceIndent"/>
+
+        <!-- Exclude WordPress-specific spacing inside parentheses (project uses PSR-12 style) -->
+        <exclude name="WordPress.WhiteSpace.ControlStructureSpacing"/>
+        <exclude name="PEAR.Functions.FunctionCallSignature"/>
+        <exclude name="Squiz.Functions.FunctionDeclarationArgumentSpacing"/>
+
+        <!-- Exclude brace placement rules (project uses PSR-12 new-line braces for classes/functions) -->
+        <exclude name="Generic.Functions.OpeningFunctionBraceKernighanRitchie"/>
+        <exclude name="Generic.Classes.OpeningBraceSameLine"/>
+
+        <!-- Exclude array spacing (project uses compact arrays) -->
+        <exclude name="WordPress.Arrays.ArrayDeclarationSpacing"/>
+        <exclude name="WordPress.Arrays.ArrayKeySpacingRestrictions"/>
+        <exclude name="NormalizedArrays.Arrays.ArrayBraceSpacing"/>
+        <exclude name="WordPress.Arrays.MultipleStatementAlignment"/>
+
+        <!-- Exclude WordPress operator/cast spacing (like space after exclamation mark: ! $var) -->
+        <exclude name="WordPress.WhiteSpace.OperatorSpacing"/>
+        <exclude name="WordPress.WhiteSpace.CastStructureSpacing"/>
+
+        <!-- Exclude file naming requirements (project uses its own naming structure under pro/includes) -->
+        <exclude name="WordPress.Files.FileName"/>
+
+        <!-- Exclude strict commenting rules -->
+        <exclude name="Generic.Commenting"/>
+        <exclude name="Squiz.Commenting"/>
+
+        <!-- Exclude multiple statement alignment warnings (like aligning equals signs) -->
+        <exclude name="Generic.Formatting.MultipleStatementAlignment"/>
+
+        <!-- Exclude arbitrary parentheses spacing (like spaces inside parentheses in new class calls) -->
+        <exclude name="Generic.WhiteSpace.ArbitraryParenthesesSpacing"/>
+
+        <!-- Exclude unused function parameter warnings (common in WordPress hooks and overrides) -->
+        <exclude name="Generic.CodeAnalysis.UnusedFunctionParameter"/>
+
+        <!-- Exclude silenced errors check (intentional @ silence is used for filesystem operations and preg_match validation) -->
+        <exclude name="WordPress.PHP.NoSilencedErrors"/>
+
+        <!-- Exclude alternative functions checks (like warning about file_get_contents which is used for local files) -->
+        <exclude name="WordPress.WP.AlternativeFunctions"/>
+    </rule>
+
+    <!-- Enforce 4-space indentation -->
+    <rule ref="Generic.WhiteSpace.ScopeIndent">
+        <properties>
+            <property name="indent" value="4"/>
+            <property name="tabIndent" value="false"/>
+        </properties>
+    </rule>
+
+    <!-- Set target WordPress version -->
+    <config name="minimum_supported_wp_version" value="5.6"/>
+
+    <!-- Set custom text domains -->
+    <rule ref="WordPress.WP.I18n">
+        <properties>
+            <property name="text_domain" type="array">
+                <element value="marklane"/>
+                <element value="marklane-pro"/>
+            </property>
+        </properties>
+    </rule>
+</ruleset>

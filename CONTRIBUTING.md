@@ -50,8 +50,9 @@ studio wp plugin activate marklane
 - 配布物ビルド: `composer build-dist`
 - テスト: `composer test`
 - 静的解析: `composer phpstan`
-- コーディング規約: `composer lint`
-- 一括チェック: `composer check`
+- コーディング規約（本番コード）: `composer lint`
+- コーディング規約（CLI・開発ツール）: `composer lint:tools`
+- 一括チェック（メタデータ、テスト、全PHPコード、静的解析）: `composer check`
 - 本番向け依存に絞る場合: `composer install --no-dev`
 
 ## Before Merging

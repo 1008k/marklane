@@ -513,4 +513,124 @@ final class MediaResolutionTest extends ImporterTestCase
         unlink($unregisteredOriginalPath);
         unlink($optimizedImagePath);
     }
+
+    public function test_relative_image_cannot_escape_markdown_source_directory(): void
+    {
+        $outsideDirectoryName = 'mui-outside-' . uniqid('', true);
+        $outsideDirectory = dirname($this->uploadBaseDir) . '/' . $outsideDirectoryName;
+        mkdir($outsideDirectory, 0777, true);
+        $outsideImagePath = $outsideDirectory . '/secret.jpg';
+        file_put_contents($outsideImagePath, 'secret image');
+        $GLOBALS['Marklane_test_posts'][702] = new WP_Post(702, 'secret', 'attachment', 'secret', 'inherit');
+        $GLOBALS['Marklane_test_attachment_paths'][702] = $outsideImagePath;
+
+        $resolution = (new Marklane_Media_Resolver())->resolve_markdown_image_references(
+            sprintf('![Secret](../%s/secret.jpg)', $outsideDirectoryName),
+            $this->existingAttachmentPath,
+            new Marklane_Logger(),
+            true
+        );
+
+        self::assertSame('invalid', $resolution['resolved_images'][0]['status']);
+
+        unlink($outsideImagePath);
+        rmdir($outsideDirectory);
+    }
+
+    public function test_nested_relative_image_inside_markdown_source_directory_still_resolves(): void
+    {
+        $imagesDirectory = $this->uploadBaseDir . '/images';
+        mkdir($imagesDirectory, 0777, true);
+        $nestedImagePath = $imagesDirectory . '/nested.jpg';
+        file_put_contents($nestedImagePath, 'nested image');
+        $GLOBALS['Marklane_test_posts'][702] = new WP_Post(702, 'nested', 'attachment', 'nested', 'inherit');
+        $GLOBALS['Marklane_test_attachment_paths'][702] = $nestedImagePath;
+
+        $resolution = (new Marklane_Media_Resolver())->resolve_markdown_image_references(
+            '![Nested](images/nested.jpg)',
+            $this->existingAttachmentPath,
+            new Marklane_Logger(),
+            true
+        );
+
+        self::assertSame('resolved', $resolution['resolved_images'][0]['status']);
+        self::assertSame(702, $resolution['resolved_images'][0]['attachment_id']);
+
+        unlink($nestedImagePath);
+        rmdir($imagesDirectory);
+    }
+
+    public function test_multiple_images_build_attachment_index_once(): void
+    {
+        $secondImagePath = $this->uploadBaseDir . '/second.jpg';
+        file_put_contents($secondImagePath, 'second image');
+        $GLOBALS['Marklane_test_posts'][702] = new WP_Post(702, 'second', 'attachment', 'second', 'inherit');
+        $GLOBALS['Marklane_test_attachment_paths'][702] = $secondImagePath;
+        $GLOBALS['Marklane_test_get_posts_call_count'] = 0;
+
+        $resolution = (new Marklane_Media_Resolver())->resolve_markdown_image_references(
+            "![Hero](hero.jpg)\n![Second](second.jpg)",
+            $this->existingAttachmentPath,
+            new Marklane_Logger(),
+            true
+        );
+
+        self::assertCount(2, $resolution['resolved_images']);
+        self::assertSame(1, $GLOBALS['Marklane_test_get_posts_call_count']);
+
+        unlink($secondImagePath);
+    }
+
+    /**
+     * @dataProvider invalidRelativeMediaPathProvider
+     */
+    public function test_invalid_relative_media_path_is_rejected(string $reference): void
+    {
+        $resolution = (new Marklane_Media_Resolver())->resolve_markdown_image_references(
+            sprintf('![Invalid](%s)', $reference),
+            $this->existingAttachmentPath,
+            new Marklane_Logger(),
+            true
+        );
+
+        self::assertSame('invalid', $resolution['resolved_images'][0]['status']);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function invalidRelativeMediaPathProvider(): array
+    {
+        return array(
+            'absolute path' => array('/private/hero.jpg'),
+            'windows drive path' => array('C:\\private\\hero.jpg'),
+            'windows root path' => array('\\private\\hero.jpg'),
+            'windows UNC path' => array('\\\\server\\share\\hero.jpg'),
+        );
+    }
+
+    public function test_symlink_cannot_escape_markdown_source_directory(): void
+    {
+        $outsideImagePath = tempnam(sys_get_temp_dir(), 'mui-outside-image-');
+        file_put_contents($outsideImagePath, 'outside image');
+        $symlinkPath = $this->uploadBaseDir . '/linked.jpg';
+        if (!@symlink($outsideImagePath, $symlinkPath)) {
+            unlink($outsideImagePath);
+            self::markTestSkipped('The current platform cannot create a file symlink.');
+        }
+
+        $GLOBALS['Marklane_test_posts'][702] = new WP_Post(702, 'linked', 'attachment', 'linked', 'inherit');
+        $GLOBALS['Marklane_test_attachment_paths'][702] = $outsideImagePath;
+        $resolution = (new Marklane_Media_Resolver())->resolve_markdown_image_references(
+            '![Linked](linked.jpg)',
+            $this->existingAttachmentPath,
+            new Marklane_Logger(),
+            true
+        );
+
+        self::assertSame('invalid', $resolution['resolved_images'][0]['status']);
+
+        unlink($symlinkPath);
+        unlink($outsideImagePath);
+    }
 }

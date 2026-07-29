@@ -4,7 +4,7 @@
  */
 
 // Define constants expected by the plugin.
-define('MARKLANE_PLUGIN_PATH', dirname(__FILE__) . '/');
+define('MARKLANE_PLUGIN_PATH', __DIR__ . '/');
 define('MARKLANE_PLUGIN_URL', 'https://example.com/wp-content/plugins/marklane/');
 
 // Stub Polylang functions.

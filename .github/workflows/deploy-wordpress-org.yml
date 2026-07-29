@@ -29,6 +29,12 @@ jobs:
           extensions: mbstring, dom, json, libxml, tokenizer, xml, xmlwriter, zip
           tools: composer:v2
 
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Run quality checks
+        run: composer check
+
       - name: Install production dependencies
         run: composer install --no-dev --prefer-dist --no-progress --no-interaction
 

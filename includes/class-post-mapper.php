@@ -7,6 +7,13 @@ if (!defined('ABSPATH')) {
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- This file builds exception and logger strings for server-side handling, not direct output.
 final class Marklane_Post_Mapper
 {
+    private Marklane_Capability_Guard $capability_guard;
+
+    public function __construct(?Marklane_Capability_Guard $capability_guard = null)
+    {
+        $this->capability_guard = $capability_guard ?? new Marklane_Capability_Guard();
+    }
+
     /**
      * @param array<string, mixed> $frontmatter
      * @return array{post: array<string, mixed>, taxonomy_slugs: array<string, array<int, string>>, featured_image: string, extra_data: array<string, mixed>}
@@ -150,11 +157,13 @@ final class Marklane_Post_Mapper
                 );
             }
 
+            $this->capability_guard->assert_can_assign_terms($taxonomy);
             $term_ids = array();
             foreach ($slugs as $reference) {
                 $term = $this->find_term($reference, $taxonomy);
                 if (!$term || is_wp_error($term)) {
                     if ($this->can_create_terms($taxonomy)) {
+                        $this->capability_guard->assert_can_manage_terms($taxonomy);
                         if (!$allow_create) {
                             /* translators: 1: term reference, 2: taxonomy slug. */
                             $logger->warning(

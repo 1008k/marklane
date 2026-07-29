@@ -9,6 +9,7 @@ final class PostMapperTest extends TestCase
         global $Marklane_test_terms, $Marklane_test_next_term_id;
 
         $Marklane_test_next_term_id = 100;
+        $GLOBALS['Marklane_test_capabilities'] = array();
         $Marklane_test_terms = array(
             'category' => array(
                 'plugin' => new WP_Term(10, 'plugin', 'category', 'plugin'),
@@ -56,6 +57,32 @@ final class PostMapperTest extends TestCase
 
         self::assertSame(array(101), $resolved['category']);
         self::assertSame('プラグイン制御', $GLOBALS['Marklane_test_terms']['category']['%e3%83%97%e3%83%a9%e3%82%b0%e3%82%a4%e3%83%b3%e5%88%b6%e5%be%a1']->name);
+    }
+
+    public function test_it_rejects_existing_term_assignment_without_taxonomy_capability(): void
+    {
+        $GLOBALS['Marklane_test_capabilities']['assign_categories'] = false;
+
+        $this->expectException(RuntimeException::class);
+        (new Marklane_Post_Mapper())->resolve_terms(
+            array('category' => array('plugin')),
+            'post',
+            true,
+            new Marklane_Logger()
+        );
+    }
+
+    public function test_it_rejects_missing_term_preview_without_management_capability(): void
+    {
+        $GLOBALS['Marklane_test_capabilities']['manage_categories'] = false;
+
+        $this->expectException(RuntimeException::class);
+        (new Marklane_Post_Mapper())->resolve_terms(
+            array('category' => array('new-category')),
+            'post',
+            false,
+            new Marklane_Logger()
+        );
     }
 
     public function test_it_rejects_missing_terms_for_custom_taxonomy(): void

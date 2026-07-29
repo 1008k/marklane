@@ -14,12 +14,14 @@ class Marklane_Admin_Page
     protected Marklane_Importer $importer;
     private Marklane_Admin_Upload_Helper $upload_helper;
     private Marklane_Admin_Result_Renderer $result_renderer;
+    private Marklane_Capability_Guard $capability_guard;
 
-    public function __construct(Marklane_Importer $importer)
+    public function __construct(Marklane_Importer $importer, ?Marklane_Capability_Guard $capability_guard = null)
     {
         $this->importer = $importer;
         $this->upload_helper = new Marklane_Admin_Upload_Helper();
         $this->result_renderer = new Marklane_Admin_Result_Renderer();
+        $this->capability_guard = $capability_guard ?? new Marklane_Capability_Guard();
     }
 
     public function register(): void
@@ -428,7 +430,11 @@ class Marklane_Admin_Page
         );
 
         $cached_uploads = $this->upload_helper->get_cached_uploads();
-        $selected_attachments = $this->get_requested_attachments($request->get_attachment_ids());
+        try {
+            $selected_attachments = $this->get_requested_attachments($request->get_attachment_ids());
+        } catch (Throwable $throwable) {
+            return $this->build_import_error_result($throwable, $dry_run);
+        }
         $request_files = $request->get_uploaded_files();
         $selected_upload_count = $request->get_selected_upload_count();
 
@@ -482,6 +488,27 @@ class Marklane_Admin_Page
     protected function current_user_can_import(): bool
     {
         return current_user_can('edit_others_posts') && current_user_can('upload_files');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function build_import_error_result(Throwable $throwable, bool $dry_run): array
+    {
+        return array(
+            'success' => false,
+            'action' => 'error',
+            'dry_run' => $dry_run,
+            'post_id' => 0,
+            'attachment_id' => 0,
+            'preview' => array(),
+            'logs' => array(
+                array(
+                    'level' => 'error',
+                    'message' => $throwable->getMessage(),
+                ),
+            ),
+        );
     }
 
     protected function get_page_title(): string
@@ -784,6 +811,7 @@ class Marklane_Admin_Page
             return array();
         }
 
+        $this->capability_guard->assert_can_read_attachment($attachment_id);
         $path = get_attached_file($attachment_id);
         if (!is_string($path) || $path === '' || !file_exists($path)) {
             return array();

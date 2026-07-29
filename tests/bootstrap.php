@@ -79,6 +79,73 @@ if (!function_exists('taxonomy_exists')) {
     }
 }
 
+if (!function_exists('current_user_can')) {
+    function current_user_can(string $capability, ...$args): bool
+    {
+        $capability_key = $capability;
+        if ($args !== array()) {
+            $capability_key .= ':' . implode(':', array_map('strval', $args));
+        }
+
+        $capabilities = $GLOBALS['Marklane_test_capabilities'] ?? array();
+        if (array_key_exists($capability_key, $capabilities)) {
+            return (bool) $capabilities[$capability_key];
+        }
+
+        if (array_key_exists($capability, $capabilities)) {
+            return (bool) $capabilities[$capability];
+        }
+
+        return true;
+    }
+}
+
+if (!function_exists('get_post_type_object')) {
+    function get_post_type_object(string $post_type)
+    {
+        if ($post_type === '') {
+            return null;
+        }
+
+        $objects = $GLOBALS['Marklane_test_post_type_objects'] ?? array();
+        if (array_key_exists($post_type, $objects)) {
+            return $objects[$post_type];
+        }
+
+        return (object) array(
+            'name' => $post_type,
+            'cap' => (object) array(
+                'edit_posts' => $post_type === 'post' ? 'edit_posts' : 'edit_' . $post_type . 's',
+                'publish_posts' => $post_type === 'post' ? 'publish_posts' : 'publish_' . $post_type . 's',
+            ),
+        );
+    }
+}
+
+if (!function_exists('get_taxonomy')) {
+    function get_taxonomy(string $taxonomy)
+    {
+        if (!taxonomy_exists($taxonomy)) {
+            return false;
+        }
+
+        $objects = $GLOBALS['Marklane_test_taxonomy_objects'] ?? array();
+        if (array_key_exists($taxonomy, $objects)) {
+            return $objects[$taxonomy];
+        }
+
+        $capability_suffix = $taxonomy === 'category' ? 'categories' : $taxonomy;
+
+        return (object) array(
+            'name' => $taxonomy,
+            'cap' => (object) array(
+                'assign_terms' => 'assign_' . $capability_suffix,
+                'manage_terms' => 'manage_' . $capability_suffix,
+            ),
+        );
+    }
+}
+
 if (!function_exists('__')) {
     function __(string $text, string $domain = ''): string
     {
@@ -394,6 +461,8 @@ if (!function_exists('is_wp_error')) {
 if (!function_exists('get_posts')) {
     function get_posts(array $args = array()): array
     {
+        $GLOBALS['Marklane_test_get_posts_call_count'] = (int) ($GLOBALS['Marklane_test_get_posts_call_count'] ?? 0) + 1;
+
         if (isset($GLOBALS['Marklane_test_get_posts_override']) && is_callable($GLOBALS['Marklane_test_get_posts_override'])) {
             return (array) call_user_func($GLOBALS['Marklane_test_get_posts_override'], $args);
         }
@@ -913,10 +982,12 @@ require_once dirname(__DIR__) . '/includes/class-math-integration.php';
 require_once dirname(__DIR__) . '/includes/class-markdown-converter.php';
 require_once dirname(__DIR__) . '/includes/class-mermaid-integration.php';
 require_once dirname(__DIR__) . '/includes/class-frontmatter-validator.php';
+require_once dirname(__DIR__) . '/includes/class-capability-guard.php';
 require_once dirname(__DIR__) . '/includes/class-media-resolver.php';
 require_once dirname(__DIR__) . '/includes/class-post-mapper.php';
 require_once dirname(__DIR__) . '/includes/class-validator.php';
 require_once dirname(__DIR__) . '/includes/class-importer.php';
+require_once dirname(__DIR__) . '/includes/class-admin-page.php';
 require_once dirname(__DIR__) . '/includes/functions-whitelist.php';
 require_once dirname(__DIR__) . '/pro/includes/class-pro-meta-validator.php';
 require_once dirname(__DIR__) . '/pro/includes/class-pro-meta-persister.php';

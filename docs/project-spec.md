@@ -188,6 +188,7 @@ Markdown原稿をWordPressの下書きへ取り込み、投稿設定と確認作
 - 本文画像は標準的な Markdown 画像記法 `![alt](path)` を使う
 - 絶対 URL の画像はそのまま `post_content` に残す
 - 相対パス画像は、インポート対象の Markdown attachment の保存ディレクトリを基準に解決する
+- 明示的な相対パスは Markdown attachment の保存ディレクトリ配下に限定し、`..`、絶対パス、symlink によるディレクトリ外参照は解決しない
 - 相対パス画像は、対応する実ファイルが存在し、かつ WordPress の Media Library attachment として登録済みである必要がある
 - 管理画面で Markdown と補助画像を同時アップロードする場合、補助画像は Media Library へフラットに保存し、アップロード時にディレクトリ構造は保持しない
 - WordPress の `Settings > Media` にある `Organize my uploads into month- and year-based folders` はオフ運用を推奨する
@@ -373,6 +374,9 @@ featuredImage: "./hero.jpg"
 ## 15. セキュリティ仕様
 - 管理画面の実行は nonce 検証を必須とする
 - 実行権限は `edit_others_posts` と `upload_files` を両方持つユーザーに限定する
+- 新規投稿では対象投稿タイプの `edit_posts`、既存投稿では対象投稿の `edit_post` を検証し、`publish` 保存時は対象投稿タイプの `publish_posts` も検証する
+- ターム割り当てでは対象 taxonomy の `assign_terms`、ターム新規作成では `manage_terms` を検証する
+- 選択された Markdown と補助画像 attachment は、ファイルパスを読む前に対象 attachment の `read_post` を検証する
 - アップロードは WordPress 標準 API を利用する
 - HTML は `wp_kses_post()` でサニタイズする
 - 許可されていない投稿タイプとタクソノミーは保存しない
