@@ -170,8 +170,10 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 == Changelog ==
 
 = 1.6.3 =
-* Remove inline JavaScript settings from the admin page and Mermaid renderer to better tolerate script optimization.
-* Retry Mermaid and math rendering briefly when optimization delays their dependency libraries.
+* Improve script loading reliability.
+* Improve Mermaid and math rendering reliability.
+* Strengthen permission checks during imports.
+* Strengthen relative media path validation.
 
 = 1.6.2 =
 * Load Extended Markdown assets only on pages that contain callouts.

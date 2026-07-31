@@ -79,8 +79,10 @@ Nested arrays and object-like structures are not supported in the current releas
 == Changelog ==
 
 = 1.6.3 =
-* Remove inline JavaScript settings from the shared admin page and Mermaid renderer to better tolerate script optimization.
-* Retry shared Mermaid and math rendering briefly when optimization delays their dependency libraries.
+* Improve shared script loading reliability.
+* Improve shared Mermaid and math rendering reliability.
+* Strengthen permission checks in the shared importer.
+* Strengthen relative media path validation in the shared importer.
 
 = 1.6.2 =
 * Load shared Extended Markdown assets only on pages that contain callouts.
