@@ -12,6 +12,8 @@ The directories below are vendored into `shared-reference` as optional shared sk
 | `brainstorming/`, `writing-plans/`, `verification-before-completion/` | `obra/superpowers` | `d884ae04edebef577e82ff7c4e143debd0bbec99` | MIT Copyright (c) 2025 Jesse Vincent |
 | `diagnosing-bugs/`, `grilling/`, `tdd/` | `mattpocock/skills` | `391a2701dd948f94f56a39f7533f8eea9a859c87` | MIT Copyright (c) 2026 Matt Pocock |
 
+`taste-skill/` is locally reorganized into progressively loaded reference files. This structural change is not intended to alter the vendored guidance.
+
 ## MIT License
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:

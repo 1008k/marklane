@@ -11,7 +11,7 @@
 - `.shared/` は `https://github.com/1008k/shared-reference.git` 由来の共有管理対象です。
 - 共有管理ファイルは直接編集せず、変更提案は `scripts/propose-shared-reference-change.ps1` で共有repo側の正本へ送ってください。
 - 共有参照を更新する場合は `scripts/sync-shared-reference.ps1` を使い、`.shared/shared-reference.lock.yaml` の参照commitと同期状態を保ってください。
-- 共有skillの導入判断は `.shared/skills/skills-index.md` を入口にし、必要な場合だけ `scripts/setup-agent-skill-links.ps1` でローカル探索先へのリンクを作ります。
+- 共有skillや補助ツールの導入判断は `.shared/skills/skills-index.md` を入口にし、任意ツールがインストール済みとは仮定しません。必要な場合だけ `scripts/setup-agent-skill-links.ps1` でローカル探索先へのリンクを作ります。
 
 ## プロジェクト固有の注意
 - 外部ガイダンスを参照する場合も、このプロジェクトの `WordPress 5.6+` と `PHP 8.0+` を優先します。
