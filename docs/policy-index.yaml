@@ -49,16 +49,52 @@ policy:
   operating_model:
     primary_audience: coding-agents
     human_readability: secondary
-    default_read_path:
-      - docs/policy-index.yaml
+    required_read_path:
       - docs/project-metadata.yaml
-      - AGENTS.md
+    default_read_path:
       - docs/project-spec.md
       - docs/rules-coding.md
-      - docs/rules-ux.md
-      - docs/rules-writing.md
+    situational_read_path:
+      implementation:
+        - docs/project-spec.md
+        - docs/rules-coding.md
+        - ARCHITECTURE.md
+      ux:
+        - docs/project-spec.md
+        - docs/rules-ux.md
+      documentation:
+        - docs/project-spec.md
+        - docs/rules-writing.md
+      development_or_verification:
+        - CONTRIBUTING.md
+      public_product_documentation:
+        - docs/project-spec.md
+        - docs/rules-writing.md
+        - README.md
+        - README-ja.md
+      pro:
+        - docs/pro-spec.md
+      release:
+        - docs/project-metadata.yaml
+        - CONTRIBUTING.md
+        - CHANGELOG.md
+        - CHANGELOG-pro.md
+      shared_reference_or_skills:
+        - docs/shared-reference.md
+        - .shared/shared-index.yaml
+        - .shared/skills/skills-index.md
+      pre_spec_or_unclear:
+        - docs/initial-brief.md
+    avoid_reading_up_front:
       - README.md
-      - ARCHITECTURE.md
+      - README-ja.md
+      - CONTRIBUTING.md
+      - CHANGELOG.md
+      - CHANGELOG-pro.md
+      - docs/feature-ideas.md
+      - docs/initial-brief.md
+      - docs/adr/
+      - .shared/
     markdown_role: rationale-examples-exceptions
     yaml_role: routing-state-checks-decisions
 

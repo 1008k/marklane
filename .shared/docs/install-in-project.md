@@ -5,6 +5,8 @@
 
 Use these prompts with a coding agent when installing `shared-reference` into an existing project or updating an already adopted project.
 
+Policy freshness is not checked during ordinary project work. Use the opt-in `update-project-policy` skill only when a policy review or update is explicitly requested. Every invocation first reports proposed changes and stops; a later user message must approve that presented scope before files are changed.
+
 ## Install Prompt
 
 Use this when the project does not have `.shared/shared-reference.lock.yaml` yet.
@@ -39,10 +41,12 @@ Use this when the project does not have `.shared/shared-reference.lock.yaml` yet
 ```txt
 .shared/shared-reference.lock.yaml
 .shared/shared-index.yaml
+.shared/docs/agent-operating-model.md
 .shared/docs/rules-coding.md
 .shared/docs/rules-ux.md
 .shared/docs/rules-writing.md
 .shared/skills/skills-index.md
+.shared/skills/update-project-policy/SKILL.md
 scripts/sync-shared-reference.ps1
 scripts/propose-shared-reference-change.ps1
 ```
@@ -56,6 +60,7 @@ scripts/propose-shared-reference-change.ps1
 
 ## Project Docs
 
+- 既存の `AGENTS.md` と `docs/policy-index.yaml` があれば、プロジェクト固有の記述と構造を保持したまま共有ポリシーへの入口を最小限追加・調整する。存在しない場合だけ新規作成する。
 - `docs/rules-coding.md`, `docs/rules-ux.md`, `docs/rules-writing.md` はプロジェクト固有の入口として残す。
 - 各ファイルから共有ルールを参照する。
 
@@ -64,7 +69,8 @@ scripts/propose-shared-reference-change.ps1
 ```
 
 - `AGENTS.md` に、共有管理ファイルは直接編集せず `scripts/propose-shared-reference-change.ps1` を使う旨を追記する。
-- `docs/policy-index.yaml` がある場合は、`.shared/shared-index.yaml` と `.shared/shared-reference.lock.yaml` を sources または policy に追加し、優先順位はプロジェクト固有 docs が共有版を上書きする形にする。
+- `docs/policy-index.yaml` がある場合は、`.shared/shared-index.yaml`、`.shared/shared-reference.lock.yaml`、`.shared/skills/update-project-policy/SKILL.md` を必要時に辿れる参照先として追加し、優先順位はプロジェクト固有 docs が共有版を上書きする形にする。
+- 通常作業ではポリシーの鮮度確認や更新を行わない。必要なときだけ `update-project-policy` skillを明示的に呼び出す。最初の依頼が更新指示でも必ずreport-onlyで停止するため、結果を確認した後の別メッセージで提示範囲の適用を依頼する。
 
 ## Verify
 
@@ -76,6 +82,8 @@ scripts/propose-shared-reference-change.ps1
 ## Done When
 
 - `.shared/` に共有 docs / skills が同期されている。
+- `.shared/docs/agent-operating-model.md` と `.shared/skills/update-project-policy/SKILL.md` が同期されている。
+- `AGENTS.md` または `docs/policy-index.yaml` から共有ポリシーと更新skillを必要時に辿れる。
 - lock file が `https://github.com/1008k/shared-reference.git` と commit SHA を記録している。
 - プロジェクト固有ルールが失われていない。
 - 共有版で代替できる古い重複ルールや skill が整理されている。
@@ -93,9 +101,11 @@ scripts/propose-shared-reference-change.ps1
 
 `shared-reference/scripts/adopt-shared-reference.ps1` を使って `.shared/` へ vendor 同期し、`.shared/shared-reference.lock.yaml`、`.shared/shared-index.yaml`、`.shared/docs/rules-*.md`、`.shared/skills/skills-index.md`、`scripts/sync-shared-reference.ps1`、`scripts/propose-shared-reference-change.ps1` を導入してください。
 
+`.shared/docs/agent-operating-model.md` と `.shared/skills/update-project-policy/SKILL.md` も同期対象です。`AGENTS.md` または `docs/policy-index.yaml` から必要時にこのvendor pathを辿れるようにしてください。通常作業ではポリシー更新を確認しません。skillは最初の依頼が更新指示でも必ずreport-onlyで停止し、提示内容を確認した後の別メッセージで適用を依頼します。
+
 既存のプロジェクト固有ルールや skill は無条件に消さず、共有版で代替できる一般論・古い運用メモ・重複 skill だけ削除または短縮してください。プロジェクト固有の仕様、互換性、ドメイン知識、公開仕様は残してください。
 
-`AGENTS.md` と `docs/rules-*.md`、必要なら `docs/policy-index.yaml` を更新し、プロジェクト固有 docs が共有版を上書きする構造にしてください。
+既存の `AGENTS.md` と `docs/policy-index.yaml` は、プロジェクト固有の記述と構造を保持したまま共有ポリシーへの入口だけを最小限追加・調整し、存在しない場合だけ新規作成してください。`docs/rules-*.md` も保持し、プロジェクト固有 docs が共有版を上書きする構造にしてください。
 
 最後に `scripts/sync-shared-reference.ps1 -DryRun`、`scripts/propose-shared-reference-change.ps1 -VendorPath .shared/shared-index.yaml`、`git diff --check` を確認し、問題なければコミット・push してください。
 ```
@@ -145,6 +155,8 @@ scripts\sync-shared-reference.ps1 -Ref $ref -DryRun
 scripts\sync-shared-reference.ps1 -Ref $ref
 ```
 
+ローカルの `AGENTS.md` や `docs/policy-index.yaml` も共有基準と照合したい場合だけ、同期後に `update-project-policy` skillを明示的に呼び出す。最初の依頼が更新指示でもreport-onlyの結果を提示して停止するため、その内容を確認し、変更が必要なら後続メッセージで提示範囲の適用を依頼する。
+
 ## Cleanup
 
 - 同期後、共有版で代替できる一般論、古い運用メモ、重複 skill がプロジェクト固有 docs / `.agents/skills/` に残っていれば削除または短縮する。
@@ -163,6 +175,8 @@ scripts\sync-shared-reference.ps1 -Ref $ref
 
 - `.shared/shared-reference.lock.yaml` の ref が取り込んだ commit SHA に更新されている。
 - `.shared/` の managed docs / skills が同期されている。
+- ローカルの `AGENTS.md` または `docs/policy-index.yaml` から共有ポリシーと更新skillを必要時に辿れる。
+- ポリシー更新を依頼した場合は、report-onlyの候補を確認してからローカル入口へ適用されている。
 - プロジェクト固有ルールが失われていない。
 - 共有版で代替できる古い重複ルールや skill が整理されている。
 - `policy-index.yaml` / `AGENTS.md` / `docs/rules-*.md` の参照が矛盾していない。
