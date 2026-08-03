@@ -1,4 +1,4 @@
-=== Marklane - Fast Publishing from Markdown. ===
+=== Marklane - Publish Markdown without the post editor. ===
 Contributors: cck23
 Tags: markdown, import, importer, frontmatter, mermaid
 Requires at least: 5.6
@@ -8,39 +8,44 @@ Stable tag: 1.6.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Publish structured Markdown drafts to WordPress, including Mermaid-ready knowledge posts, without opening the post editor.
+Turn Markdown drafts into WordPress posts with titles, categories, images, and publish status set in one workflow—without opening the post editor.
 
 == Description ==
 
-Marklane is built for fast publishing from Markdown. It helps editors turn local Markdown drafts into WordPress posts without copying content into the post editor by hand.
+Turn a Markdown draft into a ready-to-publish WordPress post **without opening the post editor**.
 
-Write locally in Markdown, add YAML frontmatter for post settings, then import the file from `Tools > Marklane`. Marklane can create a new post or update an existing one by slug, apply categories, tags, dates, featured images, post status, and Polylang language links in one import. When frontmatter is omitted, it can derive a draft title and slug from the first H1 and filename.
-If you enable `Ignore invalid frontmatter`, the plugin ignores only the invalid frontmatter keys and keeps the valid ones. If the YAML block itself is broken, it falls back to the filename and first H1 while keeping the selected post status and date options.
-If you enable Mermaid rendering, Marklane can also turn ` ```mermaid ` code blocks into front-end diagrams while keeping the stored post content as ordinary Markdown code blocks.
+Select a Markdown file and set the title, categories, tags, publish status, date, and featured image in one workflow. Then **publish or update the post without opening the WordPress post editor**. Marklane keeps your writing in Markdown and handles the WordPress publishing details for you.
 
-Plugin page: https://happas.jp/marklane/
+Use **Dry Run** to check the planned changes before saving. **Re-import** the same source to update an existing post by slug instead of creating a duplicate.
 
-Features:
+Use YAML frontmatter when you want control over the post. Marklane can apply the title, slug, post type, status, date, categories, tags, featured image, and Polylang language links in one import. When frontmatter is omitted, it derives the title from the first H1 or filename and the slug from the filename.
 
-* Fast Markdown publishing: import prepared Markdown files from the WordPress admin
-* YAML-controlled post settings: set title, slug, status, date, categories, tags, featured image, and language links
-* Safe re-imports: update existing posts by slug instead of creating duplicates
-* Dry Run preview: review the planned create/update action, category and tag assignment, image resolution, warnings, and errors before saving
+Re-import the same Markdown source as your draft evolves. Marklane matches an existing post by slug instead of creating duplicates, so your local writing workflow and your WordPress publishing workflow can work together.
+
+For the complete workflow and examples, see the [Marklane guide](https://happas.jp/en/marklane/).
+
+Publish faster:
+
+* **One-workflow post setup:** set the title, slug, status, date, categories, tags, featured image, and language links from Markdown frontmatter
+* **Dry Run preview:** review the planned create/update action, taxonomy assignment, image resolution, warnings, and errors before saving
+* **Publish or update without the post editor:** create a new post or update an existing post by slug
 * Media Library image resolution: resolve relative Markdown image paths and `featuredImage` against existing attachments
 * Polylang support: connect translated posts from `lang` and `translations` frontmatter
-* Optional Mermaid rendering: render ` ```mermaid ` code blocks as diagrams on pages that contain them when enabled
-* Optional Extended Markdown: render common callout syntax such as GitHub alerts and Zenn messages when enabled
-* Optional Math rendering: render `$$...$$` display formulas on pages that contain them when enabled
+* Markdown-first publishing: import prepared Markdown files from the WordPress admin
+
+Optional enhancements:
+
+* Mermaid rendering: turn ` ```mermaid ` code blocks into front-end diagrams when enabled
+* Extended Markdown: render common callout syntax such as GitHub alerts and Zenn messages when enabled
+* Math rendering: render `$$...$$` display formulas when enabled
 * Light front-end loading: Mermaid and math assets load only on pages that contain matching content
 * CommonMark + GFM conversion: parse Markdown with `league/commonmark`
 
-For the most predictable image resolution behavior, it is recommended to disable WordPress's year/month based upload folders and to use fully unique filenames for Markdown files and image assets.
-
-This plugin is best suited to workflows where:
+Marklane is a good fit when:
 
 * articles are written locally in Markdown
 * WordPress is used as the publishing destination
-* editors want to keep the import source file manageable inside WordPress
+* editors want to keep the source file manageable inside WordPress
 * repeated imports and post updates are part of the workflow
 
 Frontmatter quick reference:
@@ -61,8 +66,7 @@ Marklane reads YAML frontmatter at the top of the Markdown file. Common keys inc
 
 `title` falls back to the first H1 and then the filename. `slug` falls back to the filename. `postType` defaults to `post`, and `status` defaults to `draft`.
 
-For more frontmatter examples:
-https://happas.jp/en/marklane/#yaml-frontmatter-example
+For more frontmatter keys and examples, see the [frontmatter guide](https://happas.jp/en/marklane/#yaml-frontmatter-example).
 
 Known limitations:
 
