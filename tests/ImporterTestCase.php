@@ -48,6 +48,10 @@ abstract class ImporterTestCase extends TestCase
         $GLOBALS['Marklane_test_object_terms'] = array();
         $GLOBALS['Marklane_test_attachment_paths'] = array();
         $GLOBALS['Marklane_test_attachment_urls'] = array();
+        $GLOBALS['Marklane_test_attachment_images'] = array(
+            501 => false,
+            701 => true,
+        );
         $GLOBALS['Marklane_test_actions'] = array();
         $GLOBALS['Marklane_test_next_attachment_id'] = 800;
 

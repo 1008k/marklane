@@ -954,6 +954,60 @@ final class ImporterTest extends ImporterTestCase
         self::assertIsInt($captured['attachment_id']);
     }
 
+    public function test_existing_post_is_restored_when_later_persistence_fails(): void
+    {
+        $GLOBALS['Marklane_test_object_terms'][21]['category'] = array(10);
+        $GLOBALS['Marklane_test_post_meta'][21]['_thumbnail_id'] = 999;
+
+        file_put_contents(
+            $this->existingAttachmentPath,
+            <<<MD
+            ---
+            title: Changed title
+            slug: sample-post
+            category:
+              - plugin
+            postType: post
+            lang: ja
+            featuredImage: ./hero.jpg
+            ---
+            Changed body
+            MD
+        );
+
+        $result = $this->createImporter(
+            new class extends Marklane_Frontmatter_Validator {
+                public function validate(array $frontmatter, array $whitelist, Marklane_Logger $logger): array
+                {
+                    return array('subtitle' => 'Short summary');
+                }
+            },
+            null,
+            static function (): void {
+                throw new RuntimeException('Injected persistence failure.');
+            }
+        )->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->existingAttachmentPath,
+                'error' => UPLOAD_ERR_OK,
+                'attachment_id' => 501,
+                'is_existing_attachment' => true,
+            ),
+            array(
+                'dry_run' => false,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertFalse($result['success']);
+        self::assertSame('Japanese Post', $GLOBALS['Marklane_test_posts'][21]->post_title);
+        self::assertSame('', $GLOBALS['Marklane_test_posts'][21]->post_content);
+        self::assertSame(array(10), $GLOBALS['Marklane_test_object_terms'][21]['category']);
+        self::assertSame(999, $GLOBALS['Marklane_test_post_meta'][21]['_thumbnail_id']);
+    }
+
     public function test_save_post_persists_import_metadata(): void
     {
         $result = $this->createImporter()->process(

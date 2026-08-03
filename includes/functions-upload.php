@@ -18,24 +18,6 @@ function marklane_add_markdown_to_upload_mimes(array $mimes): array
 }
 
 /**
- * Allows `.md` files in WordPress Multisite upload type restrictions.
- *
- * @param mixed $filetypes
- * @return string
- */
-function marklane_allow_markdown_in_multisite_upload_filetypes($filetypes): string
-{
-    $items = preg_split('/\s+/', is_string($filetypes) ? trim($filetypes) : '', -1, PREG_SPLIT_NO_EMPTY);
-    $items = is_array($items) ? $items : array();
-
-    if (!in_array('md', $items, true)) {
-        $items[] = 'md';
-    }
-
-    return implode(' ', $items);
-}
-
-/**
  * Ensures `.md` files pass WordPress filetype/extension security checks.
  *
  * @param array<string, mixed>          $data

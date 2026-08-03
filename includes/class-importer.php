@@ -41,9 +41,9 @@ final class Marklane_Importer
         $this->validator = $validator;
         $this->mapper = $mapper;
         $this->whitelist = $whitelist;
-        $this->media_resolver = $media_resolver ?? new Marklane_Media_Resolver();
         $this->extra_data_persister = is_callable($extra_data_persister) ? $extra_data_persister : null;
         $this->capability_guard = $capability_guard ?? new Marklane_Capability_Guard();
+        $this->media_resolver = $media_resolver ?? new Marklane_Media_Resolver($this->capability_guard);
     }
 
     /**
@@ -78,6 +78,7 @@ final class Marklane_Importer
         $created_attachment = false;
         $new_post_id = 0;
         $existing_post = null;
+        $existing_post_state = null;
         $preview = array();
 
         try {
@@ -198,6 +199,14 @@ final class Marklane_Importer
             );
             $this->append_lookup_debug_logs($logger, $preview);
 
+            if ($existing_post instanceof WP_Post) {
+                $existing_post_state = $this->capture_existing_post_state(
+                    $existing_post,
+                    $content_context['resolved_terms'],
+                    $content_context['mapping']
+                );
+            }
+
             $new_post_id = $this->save_post(
                 $content_context['mapping'],
                 $content_context['resolved_terms'],
@@ -223,6 +232,14 @@ final class Marklane_Importer
                 $logger
             );
         } catch (Throwable $throwable) {
+            if ($existing_post instanceof WP_Post && is_array($existing_post_state)) {
+                try {
+                    $this->restore_existing_post_state((int) $existing_post->ID, $existing_post_state);
+                } catch (Throwable $restore_exception) {
+                    $logger->error(__('The import failed and the previous post state could not be fully restored.', 'marklane'));
+                }
+            }
+
             if ($new_post_id > 0 && !($existing_post instanceof WP_Post)) {
                 wp_delete_post($new_post_id, true);
             }
@@ -1139,6 +1156,126 @@ final class Marklane_Importer
         );
 
         return $post_id;
+    }
+
+    /**
+     * @param array<string, array<int, int>> $resolved_terms
+     * @param array<string, mixed>           $mapping
+     * @return array{post: array<string, mixed>, terms: array<string, array<int, int>>, meta: array<string, array{exists: bool, value: mixed}>, translations: array<int, array<string, int>>}
+     */
+    private function capture_existing_post_state(WP_Post $existing_post, array $resolved_terms, array $mapping): array
+    {
+        $post_data = array('ID' => (int) $existing_post->ID);
+        foreach (array('post_name', 'post_type', 'post_title', 'post_status', 'post_content', 'post_excerpt', 'post_date', 'post_date_gmt') as $field) {
+            if (property_exists($existing_post, $field)) {
+                $post_data[$field] = $existing_post->{$field};
+            }
+        }
+
+        $terms = array();
+        foreach (array_keys($resolved_terms) as $taxonomy) {
+            $existing_terms = wp_get_object_terms(
+                (int) $existing_post->ID,
+                (string) $taxonomy,
+                array('fields' => 'ids')
+            );
+            $terms[(string) $taxonomy] = is_wp_error($existing_terms)
+                ? array()
+                : array_map('intval', (array) $existing_terms);
+        }
+
+        $meta_keys = array(
+            '_thumbnail_id',
+            '_marklane_markdown_attachment_id',
+            '_marklane_markdown_source_hash',
+            '_marklane_markdown_imported_at',
+        );
+        $fifu_meta_keys = apply_filters('marklane_fifu_meta_keys', array('fifu_image_url'), (int) $existing_post->ID);
+        if (is_array($fifu_meta_keys)) {
+            foreach ($fifu_meta_keys as $meta_key) {
+                if (is_string($meta_key) && $meta_key !== '') {
+                    $meta_keys[] = $meta_key;
+                }
+            }
+        }
+
+        $extra_meta = isset($mapping['extra_data']['meta']) && is_array($mapping['extra_data']['meta'])
+            ? $mapping['extra_data']['meta']
+            : array();
+        foreach (array_keys($extra_meta) as $meta_key) {
+            $meta_keys[] = sanitize_key((string) $meta_key);
+        }
+
+        $meta = array();
+        foreach (array_values(array_unique($meta_keys)) as $meta_key) {
+            if ($meta_key === '') {
+                continue;
+            }
+
+            $value = get_post_meta((int) $existing_post->ID, $meta_key, true);
+            $meta[$meta_key] = array(
+                'exists' => function_exists('metadata_exists')
+                    ? metadata_exists('post', (int) $existing_post->ID, $meta_key)
+                    : $value !== '',
+                'value' => $value,
+            );
+        }
+
+        $translations = array();
+        if (function_exists('pll_get_post_translations')) {
+            $translation_ids = array((int) $existing_post->ID);
+            $initial_translations = pll_get_post_translations((int) $existing_post->ID);
+            if (is_array($initial_translations)) {
+                $translation_ids = array_merge($translation_ids, array_map('intval', array_values($initial_translations)));
+            }
+
+            foreach (array_values(array_unique($translation_ids)) as $translation_id) {
+                $translation_map = pll_get_post_translations($translation_id);
+                if (is_array($translation_map)) {
+                    $translations[$translation_id] = array_map('intval', $translation_map);
+                }
+            }
+        }
+
+        return array(
+            'post' => $post_data,
+            'terms' => $terms,
+            'meta' => $meta,
+            'translations' => $translations,
+        );
+    }
+
+    /**
+     * @param array{post: array<string, mixed>, terms: array<string, array<int, int>>, meta: array<string, array{exists: bool, value: mixed}>, translations: array<int, array<string, int>>} $state
+     */
+    private function restore_existing_post_state(int $post_id, array $state): void
+    {
+        $post_result = wp_update_post(wp_slash($state['post']), true, false);
+        if (is_wp_error($post_result)) {
+            throw new RuntimeException(__('Failed to restore the previous post record.', 'marklane'));
+        }
+
+        foreach ($state['terms'] as $taxonomy => $term_ids) {
+            $terms_result = wp_set_object_terms($post_id, $term_ids, $taxonomy, false);
+            if (is_wp_error($terms_result)) {
+                throw new RuntimeException(__('Failed to restore the previous post terms.', 'marklane'));
+            }
+        }
+
+        foreach ($state['meta'] as $meta_key => $meta_state) {
+            delete_post_meta($post_id, $meta_key);
+            if ($meta_state['exists']) {
+                update_post_meta($post_id, $meta_key, $meta_state['value']);
+            }
+        }
+
+        if (function_exists('pll_save_post_translations')) {
+            foreach ($state['translations'] as $translation_map) {
+                if ($translation_map !== array()) {
+                    pll_save_post_translations($translation_map);
+                }
+            }
+        }
     }
 
     /**

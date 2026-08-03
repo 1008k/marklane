@@ -115,6 +115,82 @@ final class MediaResolutionTest extends ImporterTestCase
         self::assertArrayNotHasKey('fifu_image_url', $GLOBALS['Marklane_test_post_meta'][21]);
     }
 
+    public function test_featured_image_rejects_attachment_without_read_capability(): void
+    {
+        $GLOBALS['Marklane_test_capabilities']['read_post:701'] = false;
+
+        file_put_contents(
+            $this->existingAttachmentPath,
+            <<<MD
+            ---
+            title: Sample Post
+            slug: sample-post
+            lang: ja
+            category:
+              - plugin
+            postType: post
+            featuredImage: ./hero.jpg
+            ---
+            Body
+            MD
+        );
+
+        $result = $this->createImporter()->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->existingAttachmentPath,
+                'error' => UPLOAD_ERR_OK,
+                'attachment_id' => 501,
+                'is_existing_attachment' => true,
+            ),
+            array(
+                'dry_run' => true,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertFalse($result['success']);
+    }
+
+    public function test_featured_image_rejects_non_image_attachment(): void
+    {
+        $GLOBALS['Marklane_test_attachment_images'][701] = false;
+
+        file_put_contents(
+            $this->existingAttachmentPath,
+            <<<MD
+            ---
+            title: Sample Post
+            slug: sample-post
+            lang: ja
+            category:
+              - plugin
+            postType: post
+            featuredImage: ./hero.jpg
+            ---
+            Body
+            MD
+        );
+
+        $result = $this->createImporter()->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->existingAttachmentPath,
+                'error' => UPLOAD_ERR_OK,
+                'attachment_id' => 501,
+                'is_existing_attachment' => true,
+            ),
+            array(
+                'dry_run' => true,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertFalse($result['success']);
+    }
+
     public function test_dry_run_allows_external_featured_image_when_fifu_is_available(): void
     {
         $GLOBALS['Marklane_test_fifu_available'] = true;

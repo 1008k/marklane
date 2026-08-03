@@ -17,6 +17,13 @@ final class Marklane_Media_Resolver
      */
     private ?array $upload_file_index = null;
 
+    private Marklane_Capability_Guard $capability_guard;
+
+    public function __construct(?Marklane_Capability_Guard $capability_guard = null)
+    {
+        $this->capability_guard = $capability_guard ?? new Marklane_Capability_Guard();
+    }
+
     /**
      * @param array<string, mixed> $uploaded_file
      */
@@ -24,7 +31,7 @@ final class Marklane_Media_Resolver
     {
         if (!empty($uploaded_file['is_existing_attachment']) && !empty($uploaded_file['attachment_id'])) {
             $attachment_id = isset($uploaded_file['attachment_id']) ? (int) $uploaded_file['attachment_id'] : 0;
-            if ($attachment_id > 0) {
+            if ($attachment_id > 0 && $this->can_read_attachment($attachment_id)) {
                 $attachment_path = get_attached_file($attachment_id);
                 if (is_string($attachment_path) && $attachment_path !== '' && file_exists($attachment_path)) {
                     return $attachment_path;
@@ -44,7 +51,7 @@ final class Marklane_Media_Resolver
 
         if ($existing_post instanceof WP_Post) {
             $attachment_id = (int) get_post_meta($existing_post->ID, '_marklane_markdown_attachment_id', true);
-            if ($attachment_id > 0) {
+            if ($attachment_id > 0 && $this->can_read_attachment($attachment_id)) {
                 $attachment_path = get_attached_file($attachment_id);
                 if (is_string($attachment_path) && $attachment_path !== '' && file_exists($attachment_path)) {
                     return $attachment_path;
@@ -227,6 +234,10 @@ final class Marklane_Media_Resolver
                 continue;
             }
 
+            if (!$this->can_read_attachment((int) $attachment->ID)) {
+                continue;
+            }
+
             $attachment_path = get_attached_file($attachment->ID);
             if (!is_string($attachment_path) || $attachment_path === '' || !file_exists($attachment_path)) {
                 continue;
@@ -265,6 +276,13 @@ final class Marklane_Media_Resolver
                     );
                 }
 
+                return array(
+                    'reference' => $reference,
+                    'status' => 'unregistered',
+                );
+            }
+
+            if (!$this->is_image_attachment($attachment_id)) {
                 return array(
                     'reference' => $reference,
                     'status' => 'unregistered',
@@ -332,7 +350,7 @@ final class Marklane_Media_Resolver
 
         if (!is_string($real_candidate_path) || $real_candidate_path === '' || !file_exists($real_candidate_path)) {
             $fallback_attachment_id = $this->find_attachment_by_basename(basename($reference), $base_dir);
-            if ($fallback_attachment_id > 0) {
+            if ($fallback_attachment_id > 0 && $this->is_image_attachment($fallback_attachment_id)) {
                 $fallback_path = (string) get_attached_file($fallback_attachment_id);
                 $fallback_url = $this->get_canonical_attachment_url($fallback_attachment_id);
                 if ($fallback_path !== '' && $fallback_url !== '') {
@@ -359,6 +377,14 @@ final class Marklane_Media_Resolver
         }
 
         if ($attachment_id <= 0) {
+            return array(
+                'reference' => $reference,
+                'status' => 'unregistered',
+                'path' => $real_candidate_path,
+            );
+        }
+
+        if (!$this->is_image_attachment($attachment_id)) {
             return array(
                 'reference' => $reference,
                 'status' => 'unregistered',
@@ -449,6 +475,23 @@ final class Marklane_Media_Resolver
         }
 
         return function_exists('fifu_dev_set_image');
+    }
+
+    private function can_read_attachment(int $attachment_id): bool
+    {
+        try {
+            $this->capability_guard->assert_can_read_attachment($attachment_id);
+        } catch (RuntimeException $exception) {
+            return false;
+        }
+
+        return true;
+    }
+
+    private function is_image_attachment(int $attachment_id): bool
+    {
+        return function_exists('wp_attachment_is_image')
+            && wp_attachment_is_image($attachment_id);
     }
 
     private function is_supported_remote_media_url(string $reference): bool
@@ -552,6 +595,10 @@ final class Marklane_Media_Resolver
             }
 
             $attachment_id = (int) $attachment->ID;
+            if (!$this->can_read_attachment($attachment_id)) {
+                continue;
+            }
+
             $attachment_url = wp_get_attachment_url($attachment_id);
             if (is_string($attachment_url) && $attachment_url !== '' && !isset($this->attachment_index['by_url'][$attachment_url])) {
                 $this->attachment_index['by_url'][$attachment_url] = $attachment_id;
@@ -712,6 +759,10 @@ final class Marklane_Media_Resolver
 
     private function get_canonical_attachment_url(int $attachment_id): string
     {
+        if (!$this->can_read_attachment($attachment_id)) {
+            return '';
+        }
+
         $attachment_path = get_attached_file($attachment_id);
         if (!is_string($attachment_path) || $attachment_path === '' || !file_exists($attachment_path)) {
             return '';

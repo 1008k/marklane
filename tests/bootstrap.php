@@ -508,6 +508,14 @@ if (!function_exists('get_post_meta')) {
     }
 }
 
+if (!function_exists('metadata_exists')) {
+    function metadata_exists(string $meta_type, int $object_id, string $meta_key): bool
+    {
+        return isset($GLOBALS['Marklane_test_post_meta'][$object_id])
+            && array_key_exists($meta_key, $GLOBALS['Marklane_test_post_meta'][$object_id]);
+    }
+}
+
 if (!function_exists('get_current_user_id')) {
     function get_current_user_id(): int
     {
@@ -593,11 +601,30 @@ if (!function_exists('wp_insert_post')) {
     }
 }
 
+if (!function_exists('wp_update_post')) {
+    function wp_update_post(array $postarr, bool $wp_error = false, bool $fire_after_hooks = true)
+    {
+        return wp_insert_post($postarr, $wp_error, $fire_after_hooks);
+    }
+}
+
 if (!function_exists('wp_set_object_terms')) {
     function wp_set_object_terms(int $object_id, array $terms, string $taxonomy, bool $append = false): array
     {
         $GLOBALS['Marklane_test_object_terms'][$object_id][$taxonomy] = $terms;
         return $terms;
+    }
+}
+
+if (!function_exists('wp_get_object_terms')) {
+    function wp_get_object_terms(int $object_id, string $taxonomy, array $args = array()): array
+    {
+        $term_ids = $GLOBALS['Marklane_test_object_terms'][$object_id][$taxonomy] ?? array();
+        if (($args['fields'] ?? '') === 'ids') {
+            return array_map('intval', $term_ids);
+        }
+
+        return $term_ids;
     }
 }
 
@@ -728,6 +755,15 @@ if (!function_exists('get_attached_file')) {
     function get_attached_file(int $attachment_id)
     {
         return $GLOBALS['Marklane_test_attachment_paths'][$attachment_id] ?? '';
+    }
+}
+
+if (!function_exists('wp_attachment_is_image')) {
+    function wp_attachment_is_image(int $attachment_id): bool
+    {
+        $images = $GLOBALS['Marklane_test_attachment_images'] ?? array();
+
+        return !array_key_exists($attachment_id, $images) || (bool) $images[$attachment_id];
     }
 }
 
