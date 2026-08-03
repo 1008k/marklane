@@ -4,6 +4,7 @@
 
 ## Marklane固有の実装判断
 - WordPress管理画面内のインポーターとして実装し、既存の管理画面UI、権限、保存APIから外れない。
+- WordPress標準APIを優先し、入力をsanitizeして出力をescapeする。capabilityとnonceは保存処理より前に検証する。
 - frontmatterの未定義値や曖昧な入力は黙って補完せず、エラーまたは警告として扱う。
 - ホワイトリスト定義は保存時とDry Runで同じ判定ロジックを使う。
 - バリデーション、Markdown変換、WordPress保存処理は責務を分け、Dry Runと本実行で同じサービス層を経由させる。
