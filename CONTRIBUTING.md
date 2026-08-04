@@ -65,9 +65,19 @@ studio wp plugin activate marklane
 - `CHANGELOG.md` は配布物の動作に関わる利用者向け変更だけを 1 行で簡潔に記録し、理由や実装詳細は commit や PR に寄せる
 - Pro 専用機能の公開変更は `CHANGELOG-pro.md` に記録する
 
+## Versioning and release workflow
+- パッチ、マイナー、メジャーの変更範囲に合わせてセマンティックバージョンを決める
+- `CHANGELOG.md` と `CHANGELOG.en.md` に、配布物の動作に関わる利用者向け変更を追加する
+- `plugin-meta.json` の `version` を更新し、`composer sync-meta` でプラグインヘッダーと `readme.txt` の `Stable tag` を同期する
+- `marklane.php` の `MARKLANE_VERSION` も同じバージョンに揃える
+- `readme.txt` の変更履歴は直近3バージョンまでに保ち、完全な履歴へのリンクを残す
+- `composer check-meta`、`composer check`、`composer build-dist`、`git diff --check` を実行する
+- 変更をコミットして `main` をpushした後、同じセマンティックバージョンのタグを作成してpushする
+- タグpush後にGitHub Actionsの品質チェック、配布物検証、WordPress.orgへのデプロイ結果を確認する
+
 ## WordPress.org Release
 - GitHubリポジトリのシークレットに `SVN_USERNAME` と `SVN_PASSWORD` を登録する
-- `plugin-meta.json` の `version`、`marklane.php` の `Version:`、`readme.txt` の `Stable tag:` を同じ値にする
+- `plugin-meta.json` の `version`、`marklane.php` の `Version:` と `MARKLANE_VERSION`、`readme.txt` の `Stable tag:` を同じ値にする
 - `composer check-meta` と `composer build-dist` でメタデータ同期と配布物を確認する
 - `1.4.5` のようなセマンティックバージョンタグをpushすると、`.github/workflows/deploy-wordpress-org.yml` が無料版の `dist/marklane` をWordPress.org SVNへデプロイする
 - Proコードは無料版配布物に含めない。workflowは `dist/marklane/pro` が存在しないことを検証する

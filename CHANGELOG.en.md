@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.6.4]
+- Improve existing-post matching and restoration during re-imports.
+- Strengthen validation when resolving supplementary images and media.
+
 ## [1.6.3]
 - Improve script loading reliability.
 - Improve Mermaid and math rendering reliability.
