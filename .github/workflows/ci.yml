@@ -2,6 +2,8 @@ name: CI
 
 on:
   push:
+    branches:
+      - main
   pull_request:
 
 permissions:
@@ -27,6 +29,9 @@ jobs:
           php-version: ${{ matrix.php-version }}
           extensions: mbstring, dom, json, libxml, tokenizer, xml, xmlwriter
           tools: composer:v2
+
+      - name: Validate Composer configuration
+        run: composer validate --strict
 
       - name: Install dependencies
         run: composer install --prefer-dist --no-progress --no-interaction

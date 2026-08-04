@@ -1,0 +1,50 @@
+name: Plugin Check
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: plugin-check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  plugin-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.1"
+          extensions: mbstring, dom, json, libxml, tokenizer, xml, xmlwriter, zip
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Build free distribution
+        run: php tools/build-dist.php --variant=free
+
+      - name: Verify distributable
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f dist/marklane/marklane.php
+          test -f dist/marklane/readme.txt
+          test -d dist/marklane/includes
+          test -d dist/marklane/vendor
+          test ! -e dist/marklane/pro
+
+      - name: Run Plugin Check
+        uses: wordpress/plugin-check-action@v1
+        with:
+          build-dir: dist/marklane
