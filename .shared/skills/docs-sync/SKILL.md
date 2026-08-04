@@ -32,7 +32,7 @@ description: Check and reconcile gaps across `docs/project-spec.md`, `README.md`
 - `docs/project-spec.md`: 何を作るか、何を対象外にするか、受け入れ条件
 - `README.md`: 人とエージェントの入口、セットアップ、参照導線
 - `ARCHITECTURE.md`: テンプレート自身の構成、または実装済み/実装中の構造、責務分割、依存関係
-- `docs/policy-index.yaml`: 優先順位、状態、静的に扱える項目
+- `docs/policy-index.yaml`: 実在する文書の役割、読み順、優先順位
 
 ## 避けること
 - 理由説明や例外をYAMLに増やしすぎない

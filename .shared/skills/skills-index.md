@@ -17,6 +17,7 @@ Use this file as the entry point when deciding whether to use shared skills or o
 - `docs-sync/`: Check and reconcile drift across project docs such as `docs/project-spec.md`, `README.md`, and architecture notes.
 - `genshijin-lite/`: Keep progress updates, lightweight Q&A, and short implementation summaries concise in natural Japanese while retaining rationale and safety boundaries.
 - `project-bootstrap/`: Turn an initial brief into a concrete project spec for docs-first projects.
+- `user-facing-readme/`: Write, review, and adapt user-facing README files and public project descriptions for their publication platform.
 - `update-project-policy/`: Review local `AGENTS.md` and `docs/policy-index.yaml` against the shared operating model. Consumer projects reference the vendored skill from their local policy routing. Every invocation first reports proposed changes and stops; it applies only the presented scope after a later, explicit approval.
 - `web-a11y-review/`: Review and improve web accessibility for HTML, CSS, JavaScript, React, Astro, WordPress themes, landing pages, and Markdown content.
 

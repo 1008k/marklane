@@ -2,10 +2,10 @@ version: 1
 source:
   repo: https://github.com/1008k/shared-reference.git
   local_path: ../shared-reference
-  ref: 857c7508ea4a6b2812e17945e6ddc17f9617ac13
+  ref: bf21a88c8a6de29d5d7656db889a09d67456e7a5
 managed:
   - .shared/shared-index.yaml
   - .shared/docs/
   - .shared/skills/
 disabled: []
-last_synced_at: 2026-08-03T08:40:00Z
+last_synced_at: 2026-08-04T12:55:47Z

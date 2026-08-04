@@ -71,7 +71,7 @@ scripts/propose-shared-reference-change.ps1
 共有ルールは `.shared/docs/rules-coding.md` を基本として参照します。
 ```
 
-- `docs/policy-index.yaml` から `.shared/shared-index.yaml`、`.shared/shared-reference.lock.yaml`、`.shared/skills/update-project-policy/SKILL.md` を必要時に辿り、`.shared/docs/agent-operating-model.md` はrequired readに置く。優先順位はプロジェクト固有docsが共有版を上書きする形にする。
+- `docs/policy-index.yaml` から `.shared/shared-index.yaml`、`.shared/shared-reference.lock.yaml`、`.shared/skills/update-project-policy/SKILL.md` を必要時に辿り、`.shared/docs/agent-operating-model.md` はrequired readに置く。`read_path.required` に `AGENTS.md` とpolicy-index自身を含めず、`required` と `avoid_up_front` に同一パスまたは親子関係にあるパスを置かない。優先順位はプロジェクト固有docsが共有版を上書きする形にする。
 - 通常作業ではポリシーの鮮度確認や更新を行わない。必要なときだけ `update-project-policy` skillを明示的に呼び出す。最初の依頼が更新指示でも必ずreport-onlyで停止するため、結果を確認した後の別メッセージで提示範囲の適用を依頼する。
 - この運用のために自動同期、CIやhooksによる鮮度確認、定期実行、バックグラウンド処理を追加しない。
 
@@ -93,7 +93,7 @@ scripts/propose-shared-reference-change.ps1
 - プロジェクト固有ルールが失われていない。
 - 共有版で代替できる古い重複ルールや skill が整理されている。
 - `policy-index.yaml` / `AGENTS.md` / `docs/rules-*.md` の参照が矛盾していない。
-- 検証結果、削除/短縮した項目、残した項目、未実施確認が報告されている。
+- 検証結果、`保持`・`移動`・`削除`・`追加/変更`の分類、未実施確認が報告され、より厳密なプロジェクト固有の安全・監査・報告条件が保持されている。
 - 問題なければコミットし、push 可能なら push する。
 ````
 
@@ -209,7 +209,7 @@ schema変更がなく、ローカル文書も共有基準と照合したい場�
 
 schema変更がある場合はvendor同期を行わず、共有repo側の `.agents/skills/update-project-policy/SKILL.md` を使い、共有refとローカル入口を同じ変更単位で移行するreport-only候補を提示して停止してください。後続メッセージで承認されたapplyの中でだけdry-run、vendor同期、ローカル移行を行い、旧schemaの互換キーは追加しないでください。
 
-schema変更がなく、ローカルの `AGENTS.md` と `docs/policy-index.yaml` も共有基準へ更新する依頼の場合だけ、同期後に `.shared/skills/update-project-policy/SKILL.md` を使ってreport-onlyの候補を提示してください。共有モデルをrequired readに置き、AGENTSはpolicy-indexへの案内だけ、policy-indexは実在文書のパス、役割、読み順、優先順位だけにしてください。共有相当のルールは削除候補、プロジェクト固有の条件はcanonical Markdownへの移動候補として示し、標準のtrack・CHANGELOGがなければ作成候補に含めてください。提示内容を確認した後の別メッセージで承認されるまで適用せず、自動同期、CI、hooks、定期処理、バックグラウンド処理を追加しないでください。
+schema変更がなく、ローカルの `AGENTS.md` と `docs/policy-index.yaml` も共有基準へ更新する依頼の場合だけ、同期後に `.shared/skills/update-project-policy/SKILL.md` を使ってreport-onlyの候補を提示してください。共有モデルをrequired readに置き、AGENTSはpolicy-indexへの案内だけ、policy-indexは実在文書のパス、役割、読み順、優先順位だけにしてください。`required` と `avoid_up_front` に同一パスまたは親子関係にあるパスを置かず、共有参照を扱う状況別経路にはlock fileを含めてください。共有相当のルールは削除候補、プロジェクト固有の条件はcanonical Markdownへの移動候補として示し、報告では保持・移動・削除・追加/変更・未実施確認をファイル単位で分類し、より厳密な安全・監査・報告条件を保持することを明記してください。標準のtrack・CHANGELOGがなければ作成候補に含めてください。提示内容を確認した後の別メッセージで承認されるまで適用せず、自動同期、CI、hooks、定期処理、バックグラウンド処理を追加しないでください。
 
 承認済みのpolicy applyに含まれる場合だけ、共有版で代替できる一般論・古い運用メモ・重複skillを削除または短縮してください。vendor同期だけの依頼では変更せず候補を報告し、プロジェクト固有の仕様、互換性、ドメイン知識、公開仕様は残してください。
 

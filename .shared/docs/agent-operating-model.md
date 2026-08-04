@@ -19,7 +19,7 @@
 2. `read_path.required` の未読文書を順番に読む。
 3. `read_path.default` は通常作業に必要な分だけ読む。
 4. 作業内容に対応する `read_path.situational` だけを追加する。
-5. `read_path.avoid_up_front` は最初から広げない。
+5. `read_path.avoid_up_front` は最初から広げない。`read_path.required` と `read_path.avoid_up_front` に同一パスまたは親子関係にあるパスを置かず、入口の `AGENTS.md` とpolicy-index自身はrequiredに含めない。
 
 policy-indexには、文書の役割と実在パスを対応づける `documents`、高い順に並べる `precedence`、`read_path.required`、`read_path.default`、`read_path.situational`、`read_path.avoid_up_front` だけを置きます。入口の `AGENTS.md` とpolicy-index自身はrequiredに含めず、共有vendor導入後は `.shared/docs/agent-operating-model.md` をrequiredに含めます。
 
@@ -49,6 +49,12 @@ policy-indexには、文書の役割と実在パスを対応づける `documents
 - 途中報告は、調査から変更へ移る時、約1分以上かかる作業で状態が変わった時、利用者の判断・確認または追加権限が必要な時、想定外の問題がある時に絞る。
 - 通常の完了報告は2〜5行とし、変更一覧、コマンド全文、手順の再説明は、失敗、重要な判断、または明示的な依頼がある場合だけ補足する。失敗時は原因と次に必要なこと、レビュー時は重要な指摘を先に示す。
 - 回答は結論を先にし、不要な言い換えを避け、必要な場合は観察、判断、提案を分ける。
+
+## 最小品質ループ
+
+- 変更前に目的、対象外、完了条件を決める。
+- 変更中に、対象に該当する通常、空、失敗などの代表ケースを確認する。
+- 変更後に、変更範囲に応じた検証を1つ以上実行する。
 
 ## プロジェクト運用
 

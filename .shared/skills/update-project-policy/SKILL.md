@@ -53,14 +53,15 @@ read_path:
 
 1. ローカル文書が担っている責務を特定する。
 2. `.shared/docs/agent-operating-model.md` が存在し、policy-indexのrequired readに含まれていることを確認する。
-3. required readに入口の `AGENTS.md` やpolicy-index自身が含まれていないことを確認する。
-4. `AGENTS.md` にpolicy-indexへの案内以外の共有ルールまたはプロジェクト固有ルールが残っていないか確認する。
-5. policy-indexを次の3種類に分類する。
+3. required readに入口の `AGENTS.md` やpolicy-index自身が含まれていないこと、`required` と `avoid_up_front` に同一パスまたは親子関係にあるパスがないことを確認する。
+4. `.shared/shared-reference.lock.yaml` が存在する場合、共有参照・skillの状況別読み取り経路に含まれていることを確認する。
+5. `AGENTS.md` にpolicy-indexへの案内以外の共有ルールまたはプロジェクト固有ルールが残っていないか確認する。
+6. policy-indexを次の3種類に分類する。
    - 保持: 実在パス、文書の役割、読み順、優先順位。
    - 削除候補: 共有モデルと同等のルール本文、理由、説明、booleanの運用判断。
    - 移動候補: プロジェクト固有の仕様、例外、より厳密な条件。適切なcanonical Markdownへ移し、該当文書をpolicy-indexから辿る。
-6. `docs/tracks/README.md` と `CHANGELOG.md` がなければ、最小の標準文書を作る候補に含める。
-7. 追加、変更、削除の候補と、維持するプロジェクト固有記述をファイル単位で示す。候補がなければ変更不要と報告する。
+7. `docs/tracks/README.md` と `CHANGELOG.md` がなければ、最小の標準文書を作る候補に含める。
+8. ファイル単位の報告で、`保持`、`移動`、`削除`、`追加・変更`、`未実施確認` を明示する。共有相当の整理対象を示す場合も、プロジェクト固有の安全・監査・報告条件は保持することを明記する。候補がなければ変更不要と報告する。
 
 report-onlyではファイル編集、共有repoのfetch、vendor同期、commit、pushを行いません。更新候補を提示したら停止し、利用者から後続の適用指示が来るまでapplyへ進みません。共有既定のためにREADMEを一律変更しません。
 
@@ -71,7 +72,7 @@ report-onlyではファイル編集、共有repoのfetch、vendor同期、commit
 3. schema移行を伴う場合は、承認された共有refへのvendor同期と次のローカル変更を同じapplyで行い、片方だけを完了状態にしない。
 4. 共有相当のルールはローカル入口から削除する。プロジェクト固有のルールは削除せず、承認済みのcanonical Markdownへ移す。
 5. `AGENTS.md` をpolicy-indexへの案内だけにする。
-6. policy-indexを実在パス、役割、読み順、優先順位だけにする。`.shared/docs/agent-operating-model.md` をrequired readに置き、AGENTSとpolicy-index自身はrequiredに置かない。旧schemaの互換キーは残さない。
+6. policy-indexを実在パス、役割、読み順、優先順位だけにする。`.shared/docs/agent-operating-model.md` をrequired readに置き、AGENTSとpolicy-index自身はrequiredに置かない。`required` と `avoid_up_front` に同一パスまたは親子関係にあるパスを置かず、共有参照を扱う経路にはlock fileを含める。旧schemaの互換キーは残さない。
 7. `docs/tracks/README.md` または `CHANGELOG.md` の作成が承認されていれば、各repositoryの実態に合う最小内容で作成し、policy-indexから必要時に辿れるようにする。
 8. 標準文書以外では、存在しない文書への参照を追加しない。
 9. `.shared/` を直接編集しない。共有基準を変える必要があれば正本側の変更として切り分ける。
