@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - agent/php-modern-compat-probe
+  pull_request:
+    branches:
+      - agent/composer-security-audit
 
 permissions:
   contents: read
