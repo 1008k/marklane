@@ -56,7 +56,7 @@ function marklane_get_default_allowed_post_types(): array
             continue;
         }
 
-        if (is_object($post_type_object) && isset($post_type_object->show_ui) && $post_type_object->show_ui === false) {
+        if ($post_type_object->show_ui === false) {
             continue;
         }
 

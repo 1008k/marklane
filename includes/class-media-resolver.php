@@ -102,7 +102,7 @@ final class Marklane_Media_Resolver
         $resolved_markdown = preg_replace_callback(
             '/!\[(?<alt>[^\]]*)\]\((?<destination>[^)\s]+)(?<suffix>(?:\s+"[^"]*")?)\)/',
             function (array $matches) use ($source_path, $logger, &$resolved_images): string {
-                $destination = isset($matches['destination']) ? (string) $matches['destination'] : '';
+                $destination = (string) $matches['destination'];
                 $resolution = $this->resolve_media_reference($destination, $source_path);
                 $resolved_images[] = $resolution;
 
@@ -137,9 +137,9 @@ final class Marklane_Media_Resolver
                 }
 
                 $resolved_url = isset($resolution['url']) ? (string) $resolution['url'] : '';
-                $suffix = isset($matches['suffix']) ? (string) $matches['suffix'] : '';
+                $suffix = (string) $matches['suffix'];
 
-                return sprintf('![%1$s](%2$s%3$s)', (string) ($matches['alt'] ?? ''), $resolved_url, $suffix);
+                return sprintf('![%1$s](%2$s%3$s)', (string) $matches['alt'], $resolved_url, $suffix);
             },
             $markdown
         );
@@ -217,7 +217,7 @@ final class Marklane_Media_Resolver
         }
 
         $uploaded_hash = hash_file('sha256', $uploaded_tmp_name);
-        if (!is_string($uploaded_hash) || $uploaded_hash === '') {
+        if (!is_string($uploaded_hash)) {
             return 0;
         }
 
@@ -321,7 +321,7 @@ final class Marklane_Media_Resolver
         }
 
         $real_base_dir = realpath($base_dir);
-        if (!is_string($real_base_dir) || $real_base_dir === '') {
+        if (!is_string($real_base_dir)) {
             return array(
                 'reference' => $reference,
                 'status' => 'source_unavailable',
@@ -332,7 +332,6 @@ final class Marklane_Media_Resolver
         $real_candidate_path = realpath($candidate_path);
         if (
             is_string($real_candidate_path)
-            && $real_candidate_path !== ''
             && !$this->is_path_within_directory($real_candidate_path, $real_base_dir)
         ) {
             return array(
@@ -341,14 +340,14 @@ final class Marklane_Media_Resolver
             );
         }
 
-        if (!is_string($real_candidate_path) || $real_candidate_path === '' || !file_exists($real_candidate_path)) {
+        if (!is_string($real_candidate_path) || !file_exists($real_candidate_path)) {
             $fallback_upload_path = $this->find_upload_file_by_basename(basename($reference), $base_dir);
             if ($fallback_upload_path !== '') {
                 $real_candidate_path = $fallback_upload_path;
             }
         }
 
-        if (!is_string($real_candidate_path) || $real_candidate_path === '' || !file_exists($real_candidate_path)) {
+        if (!is_string($real_candidate_path) || !file_exists($real_candidate_path)) {
             $fallback_attachment_id = $this->find_attachment_by_basename(basename($reference), $base_dir);
             if ($fallback_attachment_id > 0 && $this->is_image_attachment($fallback_attachment_id)) {
                 $fallback_path = (string) get_attached_file($fallback_attachment_id);

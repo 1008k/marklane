@@ -439,7 +439,7 @@ final class Marklane_Admin_Upload_Helper
     {
         global $wp_filesystem;
 
-        if ($wp_filesystem instanceof WP_Filesystem_Base) {
+        if (is_object($wp_filesystem) && method_exists($wp_filesystem, 'rmdir')) {
             return $wp_filesystem;
         }
 
@@ -461,6 +461,6 @@ final class Marklane_Admin_Upload_Helper
             return null;
         }
 
-        return $wp_filesystem instanceof WP_Filesystem_Base ? $wp_filesystem : null;
+        return is_object($wp_filesystem) && method_exists($wp_filesystem, 'rmdir') ? $wp_filesystem : null;
     }
 }

@@ -1064,7 +1064,7 @@ final class Marklane_Importer
         }
 
         $uploaded_hash = hash_file('sha256', $uploaded_tmp_name);
-        if (!is_string($uploaded_hash) || $uploaded_hash === '') {
+        if (!is_string($uploaded_hash)) {
             return 0;
         }
 

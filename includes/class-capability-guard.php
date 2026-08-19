@@ -14,7 +14,7 @@ final class Marklane_Capability_Guard
     {
         $post_type = isset($post_data['post_type']) ? sanitize_key((string) $post_data['post_type']) : 'post';
         $post_type_object = get_post_type_object($post_type);
-        if (!is_object($post_type_object) || !isset($post_type_object->cap) || !is_object($post_type_object->cap)) {
+        if (!$post_type_object instanceof WP_Post_Type) {
             throw new RuntimeException(__('You do not have permission to import this post type.', 'marklane'));
         }
 
@@ -68,7 +68,7 @@ final class Marklane_Capability_Guard
     private function assert_taxonomy_capability(string $taxonomy, string $capability_property, string $message): void
     {
         $taxonomy_object = get_taxonomy($taxonomy);
-        if (!is_object($taxonomy_object) || !isset($taxonomy_object->cap) || !is_object($taxonomy_object->cap)) {
+        if (!$taxonomy_object instanceof WP_Taxonomy) {
             throw new RuntimeException($message);
         }
 

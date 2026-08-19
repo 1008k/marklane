@@ -75,10 +75,6 @@ final class Marklane_Mermaid_Integration
     {
         $posts = $this->get_main_query_posts();
         foreach ($posts as $post) {
-            if (!isset($post->post_content) || !is_string($post->post_content)) {
-                continue;
-            }
-
             if ($this->content_has_mermaid($post->post_content)) {
                 $this->detected_mermaid = true;
                 return;

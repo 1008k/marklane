@@ -78,7 +78,7 @@ function marklane_pro_extend_whitelist(array $whitelist): array
                     continue;
                 }
 
-                if (is_object($taxonomy_object) && isset($taxonomy_object->show_ui) && $taxonomy_object->show_ui === false) {
+                if ($taxonomy_object->show_ui === false) {
                     continue;
                 }
 

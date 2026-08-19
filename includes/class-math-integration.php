@@ -82,10 +82,6 @@ final class Marklane_Math_Integration
     {
         $posts = $this->get_main_query_posts();
         foreach ($posts as $post) {
-            if (!isset($post->post_content) || !is_string($post->post_content)) {
-                continue;
-            }
-
             if ($this->content_has_math($post->post_content)) {
                 $this->detected_math = true;
                 return;

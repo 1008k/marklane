@@ -290,7 +290,7 @@ final class Marklane_Markdown_Converter
                     return array(
                         'node' => $child,
                         'type' => $this->normalize_callout_type((string) $matches[1]),
-                        'title' => isset($matches[3]) ? trim((string) $matches[3]) : '',
+                        'title' => trim((string) $matches[3]),
                         'original' => (string) $matches[0],
                     );
                 }
