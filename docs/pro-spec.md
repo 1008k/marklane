@@ -29,7 +29,10 @@
 
 ### 2.2 カスタムフィールド入力
 - frontmatter から WordPress の post meta へ値を保存できる
-- Pro 版では `sanitize_key()` で正規化できる meta key を保存できる
+- Pro 版では `sanitize_key()` で正規化できる任意の非 protected meta key を保存できる
+- WordPress の protected meta、`_marklane_*`、`_thumbnail_id` など内部管理用 meta は既定で拒否する
+- protected meta を必要とする特殊な環境では `marklane_pro_allow_protected_meta_key` filter で key 単位に明示許可できる
+- 実保存時は対象投稿・meta key に対する `edit_post_meta` capability を検証する
 - 無料版の taxonomy / 標準投稿項目の保存ルールはそのまま維持する
 - ACF 専用 UI やフィールド定義作成機能は提供しない
 - Pro 版ではまず WordPress 標準の post meta 保存を対象とする
@@ -88,8 +91,13 @@
 ### 6.3 保存ルール
 - meta key は `sanitize_key()` で正規化できるものだけを保存する
 - 正規化後に空になる meta key はエラーとする
+- 任意の非 protected meta key は事前 allowlist なしで保存できる
+- `is_protected_meta()` が protected と判定する key、`_marklane_*`、`_thumbnail_id` は既定でエラーとする
+- `marklane_pro_allow_protected_meta_key` filter が明示的に許可した key は protected meta でも検証を通過できる
+- filter で許可した場合を含め、本実行では `current_user_can('edit_post_meta', $post_id, $meta_key)` を満たす必要がある
 - 値の型が許可範囲外の場合はエラーとする
-- Dry Run と本実行で同じ検証ロジックを使う
+- Dry Run と本実行で frontmatter の key / value 検証ロジックを共通利用する
+- 投稿 ID が確定してから必要になる meta capability の検証は本実行時に行う
 - 同一 `meta_key` を複数行で保存する形式は第一期では未対応とする
 
 ### 6.4 frontmatter 例
@@ -114,7 +122,7 @@ meta:
 ## 7. 実装境界の指針
 - 単体インポートの中心ロジックは無料版と共有する
 - Pro 版のバッチ処理は、単体インポートサービスを複数件に対して実行するオーケストレーターとして実装する
-- Pro 版の meta 保存は、frontmatter 検証後から WordPress 保存前までの拡張ポイントとして実装する
+- Pro 版の meta key / value 検証は Pro validator が担当し、実保存時の meta capability 検証と保存は Pro persister が担当する
 - Pro 版の `taxonomies` も frontmatter 検証拡張として受け付け、共有 mapper へ受け渡す
 - 無料版と Pro 版で判定差異が出ないよう、既存の Dry Run / 本実行サービス層を共通利用する
 
