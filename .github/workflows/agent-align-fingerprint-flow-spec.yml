@@ -1,0 +1,61 @@
+name: Agent Align Fingerprint Flow Spec
+
+on:
+  push:
+    branches:
+      - agent/import-fingerprint
+
+permissions:
+  contents: write
+
+jobs:
+  apply-patch:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Align remaining canonical fingerprint references
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path('docs/project-spec.md')
+          source = path.read_text(encoding='utf-8')
+          replacements = [
+              (
+                  '12. `source_hash` を比較し、変更なしなら保存をスキップする',
+                  '12. `source_hash` と import fingerprint を比較し、両方が前回値と一致する場合は保存をスキップする',
+              ),
+              (
+                  '18. attachment ID、source hash、imported at を投稿メタへ保存する',
+                  '18. attachment ID、source hash、import fingerprint、imported at を投稿メタへ保存する',
+              ),
+              (
+                  '- `source_hash` が前回と同一で、保存をスキップした',
+                  '- `source_hash` と import fingerprint が前回と同一で、保存をスキップした',
+              ),
+          ]
+          for old, new in replacements:
+              count = source.count(old)
+              if count != 1:
+                  raise SystemExit(f'Expected exactly one canonical reference, found {count}: {old}')
+              source = source.replace(old, new, 1)
+          path.write_text(source, encoding='utf-8')
+          PY
+
+      - name: Commit patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/project-spec.md
+          git diff --cached --check
+          git commit -m "fingerprint仕様の正本参照を全体で統一"
+          git push origin HEAD:${GITHUB_REF_NAME}
