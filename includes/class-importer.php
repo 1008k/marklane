@@ -276,10 +276,6 @@ final class Marklane_Importer
     }
 
     /**
-     * @param array{dry_run?: bool, allow_update?: bool, status_mode?: string, date_mode?: string, recover_invalid_frontmatter?: bool} $options
-     * @return array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}
-     */
-    /**
      * @param array<int, array{term_id: int, taxonomy: string}> $created_terms
      */
     private function rollback_created_terms(array $created_terms, Marklane_Logger $logger): void
@@ -334,6 +330,10 @@ final class Marklane_Importer
         }
     }
 
+    /**
+     * @param array{dry_run?: bool, allow_update?: bool, status_mode?: string, date_mode?: string, recover_invalid_frontmatter?: bool} $options
+     * @return array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}
+     */
     private function normalize_process_options(array $options): array
     {
         return array(
