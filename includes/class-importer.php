@@ -556,8 +556,7 @@ final class Marklane_Importer
         array $context,
         Marklane_Logger $logger,
         callable $on_term_created
-    ): array
-    {
+    ): array {
         while (true) {
             try {
                 return array(
@@ -616,8 +615,7 @@ final class Marklane_Importer
         array $context,
         Marklane_Logger $logger,
         callable $on_term_created
-    ): array
-    {
+    ): array {
         $mapping = $context['mapping'];
         $this->capability_guard->assert_can_save_post($mapping['post'], $context['existing_post']);
         $source_context_path = $this->media_resolver->guess_markdown_source_path($uploaded_file, $context['existing_post']);
