@@ -4,6 +4,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- This file builds exception messages for server-side handling, not direct output.
 class Marklane_Pro_Meta_Persister
 {
     /**
@@ -35,3 +36,4 @@ class Marklane_Pro_Meta_Persister
         }
     }
 }
+// phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped
