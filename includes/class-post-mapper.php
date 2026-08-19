@@ -130,8 +130,13 @@ final class Marklane_Post_Mapper
      * @param array<string, array<int, string>> $taxonomy_slugs
      * @return array<string, array<int, int>>
      */
-    public function resolve_terms(array $taxonomy_slugs, string $post_type, bool $allow_create, Marklane_Logger $logger): array
-    {
+    public function resolve_terms(
+        array $taxonomy_slugs,
+        string $post_type,
+        bool $allow_create,
+        Marklane_Logger $logger,
+        ?callable $on_term_created = null
+    ): array {
         $resolved = array();
 
         foreach ($taxonomy_slugs as $taxonomy => $slugs) {
@@ -174,6 +179,9 @@ final class Marklane_Post_Mapper
                         }
 
                         $term = $this->create_term($reference, $taxonomy, $logger);
+                        if ($on_term_created !== null) {
+                            $on_term_created((int) $term->term_id, $taxonomy);
+                        }
                     } else {
                         $safe_reference = sanitize_text_field($reference);
                         $safe_taxonomy = sanitize_key($taxonomy);
