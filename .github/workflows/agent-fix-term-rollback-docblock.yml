@@ -1,0 +1,52 @@
+name: Agent Fix Term Rollback Docblock
+
+on:
+  push:
+    branches:
+      - agent/created-term-rollback
+
+permissions:
+  contents: write
+
+jobs:
+  apply-patch:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Fix importer docblock placement
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path('includes/class-importer.php')
+          source = path.read_text(encoding='utf-8')
+          old = """    /**\n     * @param array{dry_run?: bool, allow_update?: bool, status_mode?: string, date_mode?: string, recover_invalid_frontmatter?: bool} $options\n     * @return array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}\n     */\n    /**\n     * @param array<int, array{term_id: int, taxonomy: string}> $created_terms\n     */"""
+          new = """    /**\n     * @param array<int, array{term_id: int, taxonomy: string}> $created_terms\n     */"""
+          if source.count(old) != 1:
+              raise SystemExit(f'Unexpected rollback docblock count: {source.count(old)}')
+          source = source.replace(old, new, 1)
+
+          marker = """    private function normalize_process_options(array $options): array\n    {"""
+          replacement = """    /**\n     * @param array{dry_run?: bool, allow_update?: bool, status_mode?: string, date_mode?: string, recover_invalid_frontmatter?: bool} $options\n     * @return array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}\n     */\n    private function normalize_process_options(array $options): array\n    {"""
+          if source.count(marker) != 1:
+              raise SystemExit(f'Unexpected normalize method count: {source.count(marker)}')
+          path.write_text(source.replace(marker, replacement, 1), encoding='utf-8')
+          PY
+
+      - name: Commit patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add includes/class-importer.php
+          git diff --cached --check
+          git commit -m "termロールバック周辺のPHPDocを整理"
+          git push origin HEAD:${GITHUB_REF_NAME}
