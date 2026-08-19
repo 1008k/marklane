@@ -1,0 +1,57 @@
+name: Agent Align Fingerprint Project Spec
+
+on:
+  push:
+    branches:
+      - agent/import-fingerprint
+
+permissions:
+  contents: write
+
+jobs:
+  apply-patch:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Align canonical source tracking spec
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path('docs/project-spec.md')
+          source = path.read_text(encoding='utf-8')
+          replacements = [
+              (
+                  """- `_marklane_markdown_attachment_id`\n- `_marklane_markdown_source_hash`\n- `_marklane_markdown_imported_at`""",
+                  """- `_marklane_markdown_attachment_id`\n- `_marklane_markdown_source_hash`\n- `_marklane_markdown_import_fingerprint`\n- `_marklane_markdown_imported_at`""",
+              ),
+              (
+                  """- `source_hash` は、UTF-8 として読めたファイル全文を `LF` に正規化したうえで計算した `SHA-256` とする\n- 同一投稿に対して `source_hash` が前回値と一致する場合は、保存処理をスキップして「変更なし」としてログを出す""",
+                  """- `source_hash` は、UTF-8 として読めたファイル全文を `LF` に正規化したうえで計算した `SHA-256` とする\n- import fingerprint は `source_hash` と、保存結果へ影響する投稿状態・日付モード・frontmatter救済・Markdown表示拡張・fingerprint schema version から計算する\n- 同一投稿に対して `source_hash` と import fingerprint の両方が前回値と一致する場合は、保存処理をスキップして「変更なし」としてログを出す\n- `date_mode = current` は実行時刻自体が保存結果へ影響するため、fingerprint が一致しても保存をスキップしない""",
+              ),
+          ]
+          for old, new in replacements:
+              count = source.count(old)
+              if count != 1:
+                  raise SystemExit(f'Expected exactly one canonical spec block, found {count}: {old.splitlines()[0]}')
+              source = source.replace(old, new, 1)
+          path.write_text(source, encoding='utf-8')
+          PY
+
+      - name: Commit patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/project-spec.md
+          git diff --cached --check
+          git commit -m "再取り込み判定の正本仕様をfingerprint方式へ更新"
+          git push origin HEAD:${GITHUB_REF_NAME}
