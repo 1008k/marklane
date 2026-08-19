@@ -1,0 +1,61 @@
+name: Agent Fix Term Rollback Braces
+
+on:
+  push:
+    branches:
+      - agent/created-term-rollback
+
+permissions:
+  contents: write
+
+jobs:
+  apply-patch:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Fix multiline declaration braces
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path('includes/class-importer.php')
+          source = path.read_text(encoding='utf-8')
+
+          functions = [
+              'prepare_content_context_with_recovery',
+              'prepare_content_context',
+          ]
+          for name in functions:
+              marker = f'    private function {name}('
+              start = source.find(marker)
+              if start < 0:
+                  raise SystemExit(f'Function not found: {name}')
+              next_method = source.find('\n    private function ', start + len(marker))
+              end = next_method if next_method >= 0 else len(source)
+              block = source[start:end]
+              old = '    ): array\n    {'
+              if block.count(old) != 1:
+                  raise SystemExit(f'Expected one brace pattern in {name}, found {block.count(old)}')
+              block = block.replace(old, '    ): array {', 1)
+              source = source[:start] + block + source[end:]
+
+          path.write_text(source, encoding='utf-8')
+          PY
+
+      - name: Commit patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add includes/class-importer.php
+          git diff --cached --check
+          git commit -m "termロールバック追加関数をWPCS形式へ修正"
+          git push origin HEAD:${GITHUB_REF_NAME}
