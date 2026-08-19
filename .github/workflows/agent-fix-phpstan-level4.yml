@@ -87,3 +87,5 @@ jobs:
           git diff --cached --check
           git commit -m "PHPStan level 4指摘の冗長分岐を整理"
           git push origin HEAD:${GITHUB_REF_NAME}
+
+# Retrigger after the workflow exists on the branch.
