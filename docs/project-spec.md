@@ -295,13 +295,13 @@ featuredImage: "./hero.jpg"
 9. 保存対象の投稿タイプ、タクソノミー、タームを事前検証する
 10. `category` と `post_tag` の不足タームがあれば、本実行時のみ新規作成する
 11. 通常は `slug + post_type`、Polylang 連携時は `slug + post_type + lang` による既存投稿判定を行う
-12. `source_hash` を比較し、変更なしなら保存をスキップする
+12. `source_hash` と import fingerprint を比較し、両方が前回値と一致する場合は保存をスキップする
 13. Dry Run の場合はここで終了し、保存予定内容とログだけを返す
 14. 本実行で新規アップロードファイルの場合のみ attachment として保存する
 15. 新規作成または更新を実行する
 16. カテゴリ、タグ、タクソノミー、アイキャッチを保存する
 17. `lang` があれば Polylang に投稿言語を設定し、`translations` で見つかった投稿を翻訳セットへ紐づける
-18. attachment ID、source hash、imported at を投稿メタへ保存する
+18. attachment ID、source hash、import fingerprint、imported at を投稿メタへ保存する
 19. ログを表示する
 
 ### 12.2 更新判定
@@ -370,7 +370,7 @@ featuredImage: "./hero.jpg"
 - 許可されていないタクソノミー
 - 相対パス画像を解決できなかった
 - 救済オプション有効時に、壊れた frontmatter キーを無視して継続した
-- `source_hash` が前回と同一で、保存をスキップした
+- `source_hash` と import fingerprint が前回と同一で、保存をスキップした
 - `category` または `post_tag` のタームを新規作成した
 - `translations` に指定された他言語投稿がまだ存在しない
 
