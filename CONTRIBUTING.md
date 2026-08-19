@@ -52,7 +52,7 @@ studio wp plugin activate marklane
 - 静的解析: `composer phpstan`
 - コーディング規約（本番コード）: `composer lint`
 - コーディング規約（CLI・開発ツール）: `composer lint:tools`
-- 本番依存のセキュリティ監査: `composer audit`
+- 本番依存のセキュリティ監査: `composer audit:security`
 - 一括チェック（メタデータ、テスト、全PHPコード、静的解析、依存監査）: `composer check`
 - 本番向け依存に絞る場合: `composer install --no-dev`
 
