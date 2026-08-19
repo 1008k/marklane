@@ -132,9 +132,12 @@ Markdown原稿をWordPressの下書きへ取り込み、投稿設定と確認作
 - 投稿と元 `.md` ファイルは以下の投稿メタで関連付ける
 - `_marklane_markdown_attachment_id`
 - `_marklane_markdown_source_hash`
+- `_marklane_markdown_import_fingerprint`
 - `_marklane_markdown_imported_at`
 - `source_hash` は、UTF-8 として読めたファイル全文を `LF` に正規化したうえで計算した `SHA-256` とする
-- 同一投稿に対して `source_hash` が前回値と一致する場合は、保存処理をスキップして「変更なし」としてログを出す
+- import fingerprint は `source_hash` と、保存結果へ影響する投稿状態・日付モード・frontmatter救済・Markdown表示拡張・fingerprint schema version から計算する
+- 同一投稿に対して `source_hash` と import fingerprint の両方が前回値と一致する場合は、保存処理をスキップして「変更なし」としてログを出す
+- `date_mode = current` は実行時刻自体が保存結果へ影響するため、fingerprint が一致しても保存をスキップしない
 
 ## 8. Frontmatter 仕様
 
