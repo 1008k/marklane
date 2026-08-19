@@ -70,9 +70,8 @@ jobs:
               source = path.read_text(encoding='utf-8')
               for old, new in replacements:
                   count = source.count(old)
-                  expected = 2 if filename == 'includes/class-media-resolver.php' and old.startswith('!is_string($real_candidate_path)') else 1
-                  if count != expected:
-                      raise SystemExit(f'{filename}: expected {expected} matches, found {count}: {old[:80]}')
+                  if count < 1:
+                      raise SystemExit(f'{filename}: expected at least one match: {old[:80]}')
                   source = source.replace(old, new)
               path.write_text(source, encoding='utf-8')
           PY
@@ -88,4 +87,4 @@ jobs:
           git commit -m "PHPStan level 4指摘の冗長分岐を整理"
           git push origin HEAD:${GITHUB_REF_NAME}
 
-# Retrigger after the workflow exists on the branch.
+# Retrigger with relaxed count validation for repeated equivalent conditions.
