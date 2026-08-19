@@ -37,12 +37,14 @@
         "lint": "phpcs",
         "lint:tools": "phpcs --standard=phpcs-tools.xml.dist",
         "phpstan": "phpstan analyse --memory-limit=-1",
+        "audit": "composer audit --locked --no-dev --abandoned=report",
         "check": [
             "@check-meta",
             "@test",
             "@lint",
             "@lint:tools",
-            "@phpstan"
+            "@phpstan",
+            "@audit"
         ]
     }
 }
