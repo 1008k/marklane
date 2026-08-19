@@ -207,12 +207,13 @@ final class Marklane_Importer
                 );
             }
 
-            $new_post_id = $this->save_post(
+            $this->save_post(
                 $content_context['mapping'],
                 $content_context['resolved_terms'],
                 $attachment_id,
                 $context['source_hash'],
-                $existing_post
+                $existing_post,
+                $new_post_id
             );
             if ($context['polylang_available']) {
                 $this->sync_polylang_translations($new_post_id, $content_context['mapping']['post']['post_type'], $context['frontmatter'], $logger);
@@ -241,7 +242,10 @@ final class Marklane_Importer
             }
 
             if ($new_post_id > 0 && !($existing_post instanceof WP_Post)) {
-                wp_delete_post($new_post_id, true);
+                $deleted_post = wp_delete_post($new_post_id, true);
+                if (!$deleted_post) {
+                    $logger->error(__('The import failed and the newly created post could not be deleted.', 'marklane'));
+                }
             }
 
             if ($created_attachment && $attachment_id > 0) {
@@ -1143,8 +1147,14 @@ final class Marklane_Importer
      * @param array<string, mixed> $mapping
      * @param array<string, array<int, int>> $resolved_terms
      */
-    private function save_post(array $mapping, array $resolved_terms, int $attachment_id, string $source_hash, ?WP_Post $existing_post): int
-    {
+    private function save_post(
+        array $mapping,
+        array $resolved_terms,
+        int $attachment_id,
+        string $source_hash,
+        ?WP_Post $existing_post,
+        int &$post_id
+    ): void {
         $post_id = $this->persist_post_record($mapping['post'], $existing_post);
         $this->persist_resolved_terms($post_id, $resolved_terms);
         $this->apply_featured_image_mapping($post_id, isset($mapping['featured_image']) && is_array($mapping['featured_image']) ? $mapping['featured_image'] : array());
@@ -1154,8 +1164,6 @@ final class Marklane_Importer
             $source_hash,
             isset($mapping['extra_data']) && is_array($mapping['extra_data']) ? $mapping['extra_data'] : array()
         );
-
-        return $post_id;
     }
 
     /**
