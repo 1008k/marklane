@@ -506,7 +506,7 @@ final class Marklane_Importer
                 && Marklane_Extended_Markdown_Integration::is_enabled(),
             'math' => class_exists(Marklane_Math_Integration::class)
                 && Marklane_Math_Integration::is_enabled(),
-            'marklane_version' => defined('MARKLANE_VERSION') ? (string) MARKLANE_VERSION : 'development',
+            'fingerprint_version' => 1,
         );
         $filtered_context = apply_filters('marklane_import_fingerprint_context', $fingerprint_context, $settings);
         if (is_array($filtered_context)) {
