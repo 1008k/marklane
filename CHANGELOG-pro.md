@@ -1,6 +1,7 @@
 # Changelog Pro
 
 ## [Unreleased]
+- 任意の非protected custom fieldを維持しつつ、protected metaの既定拒否とmeta権限確認を追加
 
 ## [1.6.3-pro]
 - 共有スクリプト読み込みの安定性を改善
