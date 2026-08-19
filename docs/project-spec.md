@@ -265,7 +265,7 @@ featuredImage: "./hero.jpg"
 - Markdown 内の生 HTML は入力として受け付けるが、保存前に WordPress 側のサニタイズを通す
 - 管理画面で `Extended Markdown` を有効にした場合のみ、GitHub / Obsidian / GitLab 系の blockquote alert をフロント側で整形できる。追加アセットは callout を含むフロントページだけで読み込む
 - `Extended Markdown` 有効時、Zenn / Docusaurus / Quarto 系の `:::` callout と Zenn `:::details` は保存前に GitHub alert 風の blockquote Markdown へ正規化する
-- `:::details` は折りたたみHTMLへは変換せず、通常の info callout として扱う
+- `:::details` はネイティブの `<details>/<summary>` 要素へ変換し、JavaScriptなしで折りたたみ表示できるようにする
 - `Extended Markdown` は既定で無効とし、外部埋め込み記法や外部 URL の展開は行わない
 - `Extended Markdown` の対応プロファイルは filter で絞り込めること
 - 管理画面で `Math rendering` を有効にした場合のみ、`$$...$$` の display math をローカル同梱の Temml とブラウザ標準の MathML でフロント側表示できる。追加アセットは数式ブロックを含むフロントページだけで読み込み、inline math は通常文中の通貨表記との衝突を避けるため展開しない
