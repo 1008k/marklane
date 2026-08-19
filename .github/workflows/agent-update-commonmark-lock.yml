@@ -1,0 +1,43 @@
+name: Agent Update CommonMark Lock
+
+on:
+  push:
+    branches:
+      - agent/composer-security-audit
+
+permissions:
+  contents: write
+
+jobs:
+  update-lock:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.1"
+          extensions: mbstring, dom, json, libxml, tokenizer, xml, xmlwriter
+          tools: composer:v2
+
+      - name: Update CommonMark lock
+        run: composer update league/commonmark --with-all-dependencies --no-interaction --no-progress
+
+      - name: Verify production dependency audit
+        run: composer audit --locked --no-dev --abandoned=report
+
+      - name: Commit lock file
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add composer.lock
+          git diff --cached --check
+          git commit -m "CommonMarkを2.9系へ更新"
+          git push origin HEAD:${GITHUB_REF_NAME}
