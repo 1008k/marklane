@@ -60,6 +60,9 @@
 ### 5.1 入力と実行単位
 - 取り込み単位は Markdown attachment 1 件ごととする
 - 1 回のバッチ実行では複数 attachment を順番に処理する
+- 1 リクエストあたりの既定上限は 50 件とする
+- 上限を超える入力は処理開始前に全体をエラーとし、一部だけを処理しない
+- 上限は `marklane_pro_batch_max_files` filter でサイト要件に応じて変更できる
 - 各 attachment の更新判定キーは無料版と同じく `slug + post_type`、Polylang 連携時は `slug + post_type + lang` とする
 
 ### 5.2 実行モード
