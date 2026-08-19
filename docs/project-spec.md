@@ -109,6 +109,7 @@ Markdown原稿をWordPressの下書きへ取り込み、投稿設定と確認作
 
 ### 5.1 入力
 - 単一の `.md` ファイル
+- 既定の最大ファイルサイズは 5 MiB とする
 - UTF-8 エンコード
 - 改行コードは `LF` / `CRLF` を許容
 
@@ -123,6 +124,7 @@ Markdown原稿をWordPressの下書きへ取り込み、投稿設定と確認作
 
 ## 6. ファイルアップロード仕様
 - `.md` のアップロード許可は `upload_mimes` フィルタを利用して実装する
+- Markdown の最大ファイルサイズは既定 5 MiB とし、`marklane_max_markdown_bytes` filter でサイト要件に応じて変更できる
 - 許可する MIME type は `text/markdown` と `text/plain`
 - アップロードした `.md` は WordPress のアップロード領域に保存する
 - Markdown 本文そのものは投稿メタへ二重保存しない
