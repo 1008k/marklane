@@ -28,13 +28,18 @@ function marklane_pro_has_core_classes(): bool
     return class_exists('Marklane_Importer') && class_exists('Marklane_Frontmatter_Validator');
 }
 
+function marklane_pro_is_supported_core_api_version(?int $api_version): bool
+{
+    return $api_version === null || $api_version === MARKLANE_PRO_SUPPORTED_CORE_API_VERSION;
+}
+
 function marklane_pro_has_compatible_core_api(): bool
 {
-    if (!defined('MARKLANE_EXTENSION_API_VERSION')) {
-        return true;
-    }
+    $api_version = defined('MARKLANE_EXTENSION_API_VERSION')
+        ? (int) constant('MARKLANE_EXTENSION_API_VERSION')
+        : null;
 
-    return (int) MARKLANE_EXTENSION_API_VERSION === MARKLANE_PRO_SUPPORTED_CORE_API_VERSION;
+    return marklane_pro_is_supported_core_api_version($api_version);
 }
 
 function marklane_pro_is_core_available(): bool
