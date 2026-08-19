@@ -21,16 +21,12 @@ if (!defined('ABSPATH')) {
 define('MARKLANE_PRO_PLUGIN_FILE', __FILE__);
 define('MARKLANE_PRO_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('MARKLANE_PRO_PLUGIN_URL', plugin_dir_url(__FILE__));
-define('MARKLANE_PRO_SUPPORTED_CORE_API_VERSION', 1);
+
+require_once MARKLANE_PRO_PLUGIN_PATH . 'includes/class-pro-core-compatibility.php';
 
 function marklane_pro_has_core_classes(): bool
 {
-    return class_exists('Marklane_Importer') && class_exists('Marklane_Frontmatter_Validator');
-}
-
-function marklane_pro_is_supported_core_api_version(?int $api_version): bool
-{
-    return $api_version === null || $api_version === MARKLANE_PRO_SUPPORTED_CORE_API_VERSION;
+    return Marklane_Pro_Core_Compatibility::has_required_classes();
 }
 
 function marklane_pro_has_compatible_core_api(): bool
@@ -39,12 +35,12 @@ function marklane_pro_has_compatible_core_api(): bool
         ? (int) constant('MARKLANE_EXTENSION_API_VERSION')
         : null;
 
-    return marklane_pro_is_supported_core_api_version($api_version);
+    return Marklane_Pro_Core_Compatibility::supports_api_version($api_version);
 }
 
 function marklane_pro_is_core_available(): bool
 {
-    return marklane_pro_has_core_classes() && marklane_pro_has_compatible_core_api();
+    return Marklane_Pro_Core_Compatibility::is_compatible();
 }
 
 function marklane_pro_load_classes(): void
