@@ -513,8 +513,15 @@ final class Marklane_Importer
             $fingerprint_context = $filtered_context;
         }
         ksort($fingerprint_context);
+        $encoded_context = wp_json_encode(
+            $fingerprint_context,
+            JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+        );
+        if (!is_string($encoded_context)) {
+            throw new RuntimeException(__('Failed to build the import fingerprint.', 'marklane'));
+        }
 
-        return hash('sha256', serialize($fingerprint_context));
+        return hash('sha256', $encoded_context);
     }
 
     /**
