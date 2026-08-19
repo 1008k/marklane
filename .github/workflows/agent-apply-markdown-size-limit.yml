@@ -1,0 +1,76 @@
+name: Agent Apply Markdown Size Limit
+
+on:
+  push:
+    branches:
+      - agent/markdown-size-limit
+
+permissions:
+  contents: write
+
+jobs:
+  apply-patch:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Apply Markdown size limit
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          importer = Path('includes/class-importer.php')
+          source = importer.read_text(encoding='utf-8')
+          replacements = [
+              (
+                  """final class Marklane_Importer\n{\n    private Marklane_Frontmatter_Parser $parser;""",
+                  """final class Marklane_Importer\n{\n    private const DEFAULT_MAX_MARKDOWN_BYTES = 5 * 1024 * 1024;\n\n    private Marklane_Frontmatter_Parser $parser;""",
+              ),
+              (
+                  """        if (strtolower((string) pathinfo((string) $uploaded_file['name'], PATHINFO_EXTENSION)) !== 'md') {\n            throw new RuntimeException(__('Only `.md` files can be uploaded.', 'marklane'));\n        }\n    }""",
+                  """        if (strtolower((string) pathinfo((string) $uploaded_file['name'], PATHINFO_EXTENSION)) !== 'md') {\n            throw new RuntimeException(__('Only `.md` files can be uploaded.', 'marklane'));\n        }\n\n        $max_markdown_bytes = max(\n            1,\n            (int) apply_filters('marklane_max_markdown_bytes', self::DEFAULT_MAX_MARKDOWN_BYTES)\n        );\n        $tmp_name = (string) $uploaded_file['tmp_name'];\n        $file_size = is_file($tmp_name) ? filesize($tmp_name) : false;\n        if (is_int($file_size) && $file_size > $max_markdown_bytes) {\n            throw new RuntimeException(__('The Markdown file exceeds the configured size limit.', 'marklane'));\n        }\n    }""",
+              ),
+          ]
+          for old, new in replacements:
+              count = source.count(old)
+              if count != 1:
+                  raise SystemExit(f'Expected exactly one importer block, found {count}: {old.splitlines()[0]}')
+              source = source.replace(old, new, 1)
+          importer.write_text(source, encoding='utf-8')
+
+          spec = Path('docs/project-spec.md')
+          source = spec.read_text(encoding='utf-8')
+          replacements = [
+              (
+                  """### 5.1 入力\n- 単一の `.md` ファイル\n- UTF-8 エンコード""",
+                  """### 5.1 入力\n- 単一の `.md` ファイル\n- 既定の最大ファイルサイズは 5 MiB とする\n- UTF-8 エンコード""",
+              ),
+              (
+                  """## 6. ファイルアップロード仕様\n- `.md` のアップロード許可は `upload_mimes` フィルタを利用して実装する""",
+                  """## 6. ファイルアップロード仕様\n- `.md` のアップロード許可は `upload_mimes` フィルタを利用して実装する\n- Markdown の最大ファイルサイズは既定 5 MiB とし、`marklane_max_markdown_bytes` filter でサイト要件に応じて変更できる""",
+              ),
+          ]
+          for old, new in replacements:
+              count = source.count(old)
+              if count != 1:
+                  raise SystemExit(f'Expected exactly one project spec block, found {count}: {old.splitlines()[0]}')
+              source = source.replace(old, new, 1)
+          spec.write_text(source, encoding='utf-8')
+          PY
+
+      - name: Commit patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add includes/class-importer.php docs/project-spec.md
+          git diff --cached --check
+          git commit -m "Markdown入力に5MiBの既定上限を追加"
+          git push origin HEAD:${GITHUB_REF_NAME}
