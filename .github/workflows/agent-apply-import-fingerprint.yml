@@ -1,0 +1,84 @@
+name: Agent Apply Import Fingerprint
+
+on:
+  push:
+    branches:
+      - agent/import-fingerprint
+
+permissions:
+  contents: write
+
+jobs:
+  apply-patch:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Apply exact importer fingerprint patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path('includes/class-importer.php')
+          source = path.read_text(encoding='utf-8')
+
+          replacements = [
+              (
+                  """            if ($existing_post instanceof WP_Post && $this->has_same_source_hash($existing_post, $context['source_hash'])) {\n                $this->append_lookup_debug_logs($logger, $initial_preview);\n                $logger->warning(__('`source_hash` matches the previous import. Saving was skipped.', 'marklane'));""",
+                  """            $import_fingerprint = $this->build_import_fingerprint($context['source_hash'], $settings);\n            if (\n                $existing_post instanceof WP_Post\n                && $settings['date_mode'] !== 'current'\n                && $this->has_same_source_hash($existing_post, $context['source_hash'])\n                && $this->has_same_import_fingerprint($existing_post, $import_fingerprint)\n            ) {\n                $this->append_lookup_debug_logs($logger, $initial_preview);\n                $logger->warning(__('`source_hash` and import fingerprint match the previous import. Saving was skipped.', 'marklane'));""",
+              ),
+              (
+                  """                $attachment_id,\n                $context['source_hash'],\n                $existing_post\n            );""",
+                  """                $attachment_id,\n                $context['source_hash'],\n                $import_fingerprint,\n                $existing_post\n            );""",
+              ),
+              (
+                  """    private function has_same_source_hash(WP_Post $existing_post, string $source_hash): bool\n    {\n        $previous_hash = (string) get_post_meta($existing_post->ID, '_marklane_markdown_source_hash', true);\n\n        return $previous_hash !== '' && hash_equals($previous_hash, $source_hash);\n    }""",
+                  """    private function has_same_source_hash(WP_Post $existing_post, string $source_hash): bool\n    {\n        $previous_hash = (string) get_post_meta($existing_post->ID, '_marklane_markdown_source_hash', true);\n\n        return $previous_hash !== '' && hash_equals($previous_hash, $source_hash);\n    }\n\n    private function has_same_import_fingerprint(WP_Post $existing_post, string $import_fingerprint): bool\n    {\n        $previous_fingerprint = (string) get_post_meta($existing_post->ID, '_marklane_markdown_import_fingerprint', true);\n\n        return $previous_fingerprint !== '' && hash_equals($previous_fingerprint, $import_fingerprint);\n    }\n\n    /**\n     * @param array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool} $settings\n     */\n    private function build_import_fingerprint(string $source_hash, array $settings): string\n    {\n        $fingerprint_context = array(\n            'source_hash' => $source_hash,\n            'status_mode' => $settings['status_mode'],\n            'date_mode' => $settings['date_mode'],\n            'recover_invalid_frontmatter' => $settings['recover_invalid_frontmatter'],\n            'extended_markdown' => class_exists(Marklane_Extended_Markdown_Integration::class)\n                && Marklane_Extended_Markdown_Integration::is_enabled(),\n            'math' => class_exists(Marklane_Math_Integration::class)\n                && Marklane_Math_Integration::is_enabled(),\n            'marklane_version' => defined('MARKLANE_VERSION') ? (string) MARKLANE_VERSION : 'development',\n        );\n        $filtered_context = apply_filters('marklane_import_fingerprint_context', $fingerprint_context, $settings);\n        if (is_array($filtered_context)) {\n            $fingerprint_context = $filtered_context;\n        }\n        ksort($fingerprint_context);\n\n        return hash('sha256', serialize($fingerprint_context));\n    }""",
+              ),
+              (
+                  """    private function save_post(array $mapping, array $resolved_terms, int $attachment_id, string $source_hash, ?WP_Post $existing_post): int\n    {""",
+                  """    private function save_post(\n        array $mapping,\n        array $resolved_terms,\n        int $attachment_id,\n        string $source_hash,\n        string $import_fingerprint,\n        ?WP_Post $existing_post\n    ): int {""",
+              ),
+              (
+                  """            $attachment_id,\n            $source_hash,\n            isset($mapping['extra_data']) && is_array($mapping['extra_data']) ? $mapping['extra_data'] : array()\n        );""",
+                  """            $attachment_id,\n            $source_hash,\n            $import_fingerprint,\n            isset($mapping['extra_data']) && is_array($mapping['extra_data']) ? $mapping['extra_data'] : array()\n        );""",
+              ),
+              (
+                  """            '_marklane_markdown_source_hash',\n            '_marklane_markdown_imported_at',""",
+                  """            '_marklane_markdown_source_hash',\n            '_marklane_markdown_import_fingerprint',\n            '_marklane_markdown_imported_at',""",
+              ),
+              (
+                  """    private function handle_post_import_actions(int $post_id, int $attachment_id, string $source_hash, array $extra_data): void\n    {""",
+                  """    private function handle_post_import_actions(\n        int $post_id,\n        int $attachment_id,\n        string $source_hash,\n        string $import_fingerprint,\n        array $extra_data\n    ): void {""",
+              ),
+              (
+                  """        update_post_meta($post_id, '_marklane_markdown_source_hash', $source_hash);\n        update_post_meta($post_id, '_marklane_markdown_imported_at', $imported_at);""",
+                  """        update_post_meta($post_id, '_marklane_markdown_source_hash', $source_hash);\n        update_post_meta($post_id, '_marklane_markdown_import_fingerprint', $import_fingerprint);\n        update_post_meta($post_id, '_marklane_markdown_imported_at', $imported_at);""",
+              ),
+          ]
+
+          for old, new in replacements:
+              count = source.count(old)
+              if count != 1:
+                  raise SystemExit(f'Expected exactly one match, found {count}: {old.splitlines()[0]}')
+              source = source.replace(old, new, 1)
+
+          path.write_text(source, encoding='utf-8')
+          PY
+
+      - name: Commit patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add includes/class-importer.php
+          git diff --cached --check
+          git commit -m "再取り込み判定にimport fingerprintを追加"
+          git push origin HEAD:${GITHUB_REF_NAME}
