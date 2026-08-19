@@ -1,0 +1,47 @@
+name: Agent Update Importer Legacy Fingerprint Test
+
+on:
+  push:
+    branches:
+      - agent/import-fingerprint
+
+permissions:
+  contents: write
+
+jobs:
+  apply-patch:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Update legacy source hash test
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path('tests/ImporterTest.php')
+          source = path.read_text(encoding='utf-8')
+          old = """    public function test_no_change_result_keeps_preview_and_lookup_debug_logs(): void\n    {\n        $GLOBALS['Marklane_test_post_meta'][21]['_marklane_markdown_source_hash'] = hash('sha256', (string) file_get_contents($this->markdownPath));\n\n        $result = $this->createImporter()->process(\n            array(\n                'name' => 'sample-post.md',\n                'tmp_name' => $this->markdownPath,\n                'error' => UPLOAD_ERR_OK,\n            ),\n            array(\n                'dry_run' => false,\n                'allow_update' => true,\n                'status_mode' => 'frontmatter',\n            )\n        );\n\n        self::assertTrue($result['success']);\n        self::assertSame('no_change', $result['action']);\n        self::assertSame('sample-post', $result['preview']['slug']);\n        self::assertSame(21, $result['preview']['lookup_debug']['matched_post_id']);\n        $messages = array_column($result['logs'], 'message');\n        self::assertContains(\n            'Update lookup debug: slug=sample-post, post_type=post, lang=ja, language_filter=enabled, matched_post_id=21',\n            $messages\n        );\n        self::assertContains('`source_hash` matches the previous import. Saving was skipped.', $messages);\n    }"""
+          new = """    public function test_legacy_source_hash_without_import_fingerprint_is_reimported_once(): void\n    {\n        $GLOBALS['Marklane_test_post_meta'][21]['_marklane_markdown_source_hash'] = hash('sha256', (string) file_get_contents($this->markdownPath));\n\n        $result = $this->createImporter()->process(\n            array(\n                'name' => 'sample-post.md',\n                'tmp_name' => $this->markdownPath,\n                'error' => UPLOAD_ERR_OK,\n            ),\n            array(\n                'dry_run' => false,\n                'allow_update' => true,\n                'status_mode' => 'frontmatter',\n            )\n        );\n\n        self::assertTrue($result['success']);\n        self::assertSame('update', $result['action']);\n        self::assertSame('sample-post', $result['preview']['slug']);\n        self::assertSame(21, $result['preview']['lookup_debug']['matched_post_id']);\n        self::assertNotSame(\n            '',\n            (string) get_post_meta(21, '_marklane_markdown_import_fingerprint', true)\n        );\n    }"""
+          count = source.count(old)
+          if count != 1:
+              raise SystemExit(f'Expected exactly one legacy no-change test, found {count}')
+          path.write_text(source.replace(old, new, 1), encoding='utf-8')
+          PY
+
+      - name: Commit patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/ImporterTest.php
+          git diff --cached --check
+          git commit -m "旧source hashテストをfingerprint移行仕様へ更新"
+          git push origin HEAD:${GITHUB_REF_NAME}
