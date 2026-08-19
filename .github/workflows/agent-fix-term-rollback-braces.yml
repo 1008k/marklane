@@ -59,3 +59,5 @@ jobs:
           git diff --cached --check
           git commit -m "termロールバック追加関数をWPCS形式へ修正"
           git push origin HEAD:${GITHUB_REF_NAME}
+
+# Triggered after the workflow existed on the branch.
