@@ -7,6 +7,8 @@ if (!defined('ABSPATH')) {
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- This file builds exception and logger strings for server-side handling, not direct output.
 final class Marklane_Importer
 {
+    private const DEFAULT_MAX_MARKDOWN_BYTES = 5 * 1024 * 1024;
+
     private Marklane_Frontmatter_Parser $parser;
     private Marklane_Markdown_Converter $converter;
     private Marklane_Validator $validator;
@@ -693,6 +695,16 @@ final class Marklane_Importer
 
         if (strtolower((string) pathinfo((string) $uploaded_file['name'], PATHINFO_EXTENSION)) !== 'md') {
             throw new RuntimeException(__('Only `.md` files can be uploaded.', 'marklane'));
+        }
+
+        $max_markdown_bytes = max(
+            1,
+            (int) apply_filters('marklane_max_markdown_bytes', self::DEFAULT_MAX_MARKDOWN_BYTES)
+        );
+        $tmp_name = (string) $uploaded_file['tmp_name'];
+        $file_size = is_file($tmp_name) ? filesize($tmp_name) : false;
+        if (is_int($file_size) && $file_size > $max_markdown_bytes) {
+            throw new RuntimeException(__('The Markdown file exceeds the configured size limit.', 'marklane'));
         }
     }
 
