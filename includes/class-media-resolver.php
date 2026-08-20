@@ -343,26 +343,18 @@ final class Marklane_Media_Resolver
 
         if (!is_string($real_candidate_path) || $real_candidate_path === '' || !file_exists($real_candidate_path)) {
             $fallback_attachment_id = $this->find_attachment_by_basename(basename($reference), $base_dir);
-            if ($fallback_attachment_id > 0) {
-                if ($this->is_image_attachment($fallback_attachment_id)) {
-                    $fallback_path = (string) get_attached_file($fallback_attachment_id);
-                    $fallback_url = $this->get_canonical_attachment_url($fallback_attachment_id);
-                    if ($fallback_path !== '' && $fallback_url !== '') {
-                        return array(
-                            'reference' => $reference,
-                            'status' => 'resolved',
-                            'attachment_id' => $fallback_attachment_id,
-                            'url' => $fallback_url,
-                            'path' => $fallback_path,
-                        );
-                    }
+            if ($fallback_attachment_id > 0 && $this->is_image_attachment($fallback_attachment_id)) {
+                $fallback_path = (string) get_attached_file($fallback_attachment_id);
+                $fallback_url = $this->get_canonical_attachment_url($fallback_attachment_id);
+                if ($fallback_path !== '' && $fallback_url !== '') {
+                    return array(
+                        'reference' => $reference,
+                        'status' => 'resolved',
+                        'attachment_id' => $fallback_attachment_id,
+                        'url' => $fallback_url,
+                        'path' => $fallback_path,
+                    );
                 }
-
-                return array(
-                    'reference' => $reference,
-                    'status' => 'missing',
-                    'path' => $candidate_path,
-                );
             }
 
             $fallback_upload_path = $this->find_upload_file_by_basename(basename($reference), $base_dir);
