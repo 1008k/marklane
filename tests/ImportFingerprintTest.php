@@ -111,4 +111,124 @@ final class ImportFingerprintTest extends ImporterTestCase
         self::assertSame($first['post_id'], $second['post_id']);
         self::assertSame('publish', $GLOBALS['Marklane_test_posts'][$first['post_id']]->post_status);
     }
+
+    public function test_same_source_is_reimported_when_polylang_becomes_available(): void
+    {
+        file_put_contents(
+            $this->markdownPath,
+            <<<MD
+            ---
+            title: Sample Post
+            slug: sample-post
+            category:
+              - plugin
+            postType: post
+            lang: ja
+            translations:
+              en: sample-post-en
+            ---
+            # Sample Post
+
+            Body
+            MD
+        );
+        $GLOBALS['Marklane_test_polylang_available'] = false;
+
+        $first = $this->createImporter()->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => false,
+                'allow_update' => true,
+                'status_mode' => 'draft',
+                'date_mode' => 'frontmatter',
+            )
+        );
+        self::assertTrue($first['success']);
+        self::assertSame('update', $first['action']);
+
+        $GLOBALS['Marklane_test_polylang_available'] = true;
+        $second = $this->createImporter()->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => false,
+                'allow_update' => true,
+                'status_mode' => 'draft',
+                'date_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($second['success']);
+        self::assertSame('update', $second['action']);
+        self::assertSame(21, $second['post_id']);
+    }
+
+    public function test_same_source_is_reimported_when_translation_target_appears(): void
+    {
+        file_put_contents(
+            $this->markdownPath,
+            <<<MD
+            ---
+            title: Sample Post
+            slug: sample-post
+            category:
+              - plugin
+            postType: post
+            lang: ja
+            translations:
+              en: late-translation
+            ---
+            # Sample Post
+
+            Body
+            MD
+        );
+
+        $first = $this->createImporter()->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => false,
+                'allow_update' => true,
+                'status_mode' => 'draft',
+                'date_mode' => 'frontmatter',
+            )
+        );
+        self::assertTrue($first['success']);
+        self::assertSame('update', $first['action']);
+
+        $GLOBALS['Marklane_test_posts'][91] = new WP_Post(91, 'late-translation', 'post', 'Late Translation', 'publish');
+        $GLOBALS['Marklane_test_post_languages'][91] = 'en';
+
+        $second = $this->createImporter()->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => false,
+                'allow_update' => true,
+                'status_mode' => 'draft',
+                'date_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($second['success']);
+        self::assertSame('update', $second['action']);
+        self::assertContains(
+            array('ja' => 21, 'en' => 91),
+            $GLOBALS['Marklane_test_polylang_translations']
+        );
+    }
 }
