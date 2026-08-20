@@ -13,7 +13,7 @@
 - 元 Markdown の正本は、アップロード済みの `.md` attachment とする
 - 投稿には `_marklane_markdown_attachment_id`, `_marklane_markdown_source_hash`, `_marklane_markdown_import_fingerprint`, `_marklane_markdown_imported_at` を保存する
 - `source_hash` は UTF-8 として読めたファイル全文を `LF` 正規化してから計算する
-- import fingerprint は `source_hash` に加え、保存結果へ影響する post status / date mode、frontmatter recovery、Extended Markdown、Math、fingerprint schema version を含めて計算する
+- import fingerprint は `source_hash` に加え、保存結果へ影響する post status / date mode、frontmatter recovery、Extended Markdown、Math、Polylang利用可否、明示した翻訳先の解決状態、fingerprint schema version を含めて計算する
 - fingerprint schema version は、取り込み結果へ互換性のない変更を意図的に導入した場合だけ上げる
 - 同一投稿で `source_hash` と import fingerprint の両方が前回値と一致する場合は保存をスキップし、「変更なし」として扱う
 - `date_mode = current` は実行時刻自体が保存結果へ影響するため、fingerprint が一致しても保存をスキップしない
@@ -23,6 +23,7 @@
 - attachment を正本にすると、管理画面運用と再インポートの追跡先が明確になります
 - source hash だけで変更なしを判定すると、同じ Markdown でも管理画面の status / date / Markdown変換設定を変更した再取り込みが無視されます
 - source hash と import fingerprint を併用すると、内容差分がない保存を避けつつ、保存結果へ影響する条件変更は再処理できます
+- Polylang の利用可否や明示した翻訳先の解決状態が変わった場合も、同じ Markdown を再取り込みして翻訳同期を更新できる必要があります
 - 通常のプラグインversionではなく専用のschema versionを使うことで、無関係なパッチ更新による不要な再取り込みを避けます
 
 ## 影響
