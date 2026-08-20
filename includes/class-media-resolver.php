@@ -225,6 +225,7 @@ final class Marklane_Media_Resolver
             array(
                 'post_type' => 'attachment',
                 'post_status' => 'inherit',
+                'post_mime_type' => array('text/plain', 'text/markdown', 'text/x-markdown'),
                 'posts_per_page' => -1,
             )
         );
@@ -240,6 +241,10 @@ final class Marklane_Media_Resolver
 
             $attachment_path = get_attached_file($attachment->ID);
             if (!is_string($attachment_path) || $attachment_path === '' || !file_exists($attachment_path)) {
+                continue;
+            }
+
+            if (strtolower((string) pathinfo($attachment_path, PATHINFO_EXTENSION)) !== 'md') {
                 continue;
             }
 
@@ -581,6 +586,7 @@ final class Marklane_Media_Resolver
             array(
                 'post_type' => 'attachment',
                 'post_status' => 'inherit',
+                'post_mime_type' => 'image',
                 'posts_per_page' => -1,
             )
         );
