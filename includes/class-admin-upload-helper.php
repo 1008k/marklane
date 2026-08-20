@@ -6,6 +6,7 @@ if (!defined('ABSPATH')) {
 
 final class Marklane_Admin_Upload_Helper
 {
+    private const CACHE_TTL_SECONDS = 172800;
     /**
      * @param array<string, mixed> $uploaded_file
      */
@@ -25,6 +26,11 @@ final class Marklane_Admin_Upload_Helper
     {
         $cached_uploads = get_user_meta(get_current_user_id(), 'marklane_cached_uploads', true);
         if (is_array($cached_uploads) && isset($cached_uploads['files']) && is_array($cached_uploads['files'])) {
+            if ($this->is_cache_expired($cached_uploads)) {
+                $this->clear_cached_uploads();
+                return array();
+            }
+
             $valid_files = array();
             foreach ($cached_uploads['files'] as $cached_upload) {
                 if (
@@ -379,6 +385,27 @@ final class Marklane_Admin_Upload_Helper
             'webp' => 'image/webp',
             'avif' => 'image/avif',
         );
+    }
+
+    /**
+     * @param array<string, mixed> $cached_uploads
+     */
+    private function is_cache_expired(array $cached_uploads): bool
+    {
+        $updated_at = isset($cached_uploads['updated_at']) && is_string($cached_uploads['updated_at'])
+            ? trim($cached_uploads['updated_at'])
+            : '';
+        if ($updated_at === '') {
+            return false;
+        }
+
+        $updated_timestamp = strtotime($updated_at . ' UTC');
+        $current_timestamp = strtotime(current_time('mysql', true) . ' UTC');
+        if ($updated_timestamp === false || $current_timestamp === false) {
+            return true;
+        }
+
+        return ($current_timestamp - $updated_timestamp) > self::CACHE_TTL_SECONDS;
     }
 
     private function remove_empty_cache_directory(string $directory): void
