@@ -78,3 +78,5 @@ jobs:
           git diff --cached --check
           git commit -m "無効attachment時もuploads fallbackを継続"
           git push origin HEAD:${GITHUB_REF_NAME}
+
+# Retrigger after workflow creation.
