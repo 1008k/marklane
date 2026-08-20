@@ -114,20 +114,20 @@ final class ImportFingerprintTest extends ImporterTestCase
 
     public function test_same_source_is_reimported_when_polylang_becomes_available(): void
     {
+        $GLOBALS['Marklane_test_posts'][81] = new WP_Post(81, 'fingerprint-polylang', 'post', 'Fingerprint Polylang', 'draft');
+        $GLOBALS['Marklane_test_post_languages'][81] = 'ja';
         file_put_contents(
             $this->markdownPath,
             <<<MD
             ---
-            title: Sample Post
-            slug: sample-post
+            title: Fingerprint Polylang
+            slug: fingerprint-polylang
             category:
               - plugin
             postType: post
             lang: ja
-            translations:
-              en: sample-post-en
             ---
-            # Sample Post
+            # Fingerprint Polylang
 
             Body
             MD
@@ -136,7 +136,7 @@ final class ImportFingerprintTest extends ImporterTestCase
 
         $first = $this->createImporter()->process(
             array(
-                'name' => 'sample-post.md',
+                'name' => 'fingerprint-polylang.md',
                 'tmp_name' => $this->markdownPath,
                 'error' => UPLOAD_ERR_OK,
             ),
@@ -153,7 +153,7 @@ final class ImportFingerprintTest extends ImporterTestCase
         $GLOBALS['Marklane_test_polylang_available'] = true;
         $second = $this->createImporter()->process(
             array(
-                'name' => 'sample-post.md',
+                'name' => 'fingerprint-polylang.md',
                 'tmp_name' => $this->markdownPath,
                 'error' => UPLOAD_ERR_OK,
             ),
@@ -167,7 +167,7 @@ final class ImportFingerprintTest extends ImporterTestCase
 
         self::assertTrue($second['success']);
         self::assertSame('update', $second['action']);
-        self::assertSame(21, $second['post_id']);
+        self::assertSame(81, $second['post_id']);
     }
 
     public function test_same_source_is_reimported_when_translation_target_appears(): void
