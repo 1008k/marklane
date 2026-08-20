@@ -6,6 +6,7 @@
 - 無料版のインポート処理を共通コアとし、Pro 独自のクラスを `pro/` 配下に隔離する
 - 無料版本体から Pro 実装への直接参照は避け、管理画面の差し替えと importer 生成で分離する
 - `meta`（カスタムフィールド）の検証と保存を、本体の投稿保存フローから分離する
+- 任意の非 protected meta は事前 allowlist なしで扱い、WordPress / Marklane の内部 meta だけを既定で保護する
 - WordPress.org 向け無料版配布物に Pro コードを一切含めない
 
 ## 2. 現状の責務と分離ポイント
@@ -32,8 +33,8 @@ pro/
   marklane-pro.php # Proアドオンの起点。管理画面差し替えと importer 生成を担当
   includes/
     class-pro-admin-page.php       # Pro の管理画面。無料版と同じ slug を使う
-    class-pro-meta-validator.php   # 基底を継承：meta を許可・正規化する
-    class-pro-meta-persister.php   # 保存サービス：update_post_meta を実行
+    class-pro-meta-validator.php   # meta の型・key・protected meta 境界を検証する
+    class-pro-meta-persister.php   # edit_post_meta 権限を確認して update_post_meta を実行する
     class-pro-batch-importer.php   # バッチ制御：Importer をループ実行
 ```
 
@@ -43,13 +44,18 @@ pro/
 - `Marklane_Frontmatter_Validator` を継承して実装
 - `validate()` 内で `meta` キーを許可し、以下のルールで正規化する：
   - 各キーを `sanitize_key()` する
+  - 任意の非 protected key は allowlist なしで許可する
+  - `is_protected_meta()` が protected とする key、`_marklane_*`、`_thumbnail_id` は既定で拒否する
+  - 特殊な環境で protected meta が必要な場合だけ `marklane_pro_allow_protected_meta_key` filter で key 単位に許可する
   - 値の型を `string | int | float | bool | string[]` に制限する
   - 配列は一次元の文字列リストとして扱う
 - `marklane-pro.php` が Pro 用 importer の validator としてこのクラスを渡す
 
 ### 4.2 保存：`Marklane_Pro_Meta_Persister`
 - Pro 用 importer に注入された persister から呼び出される
-- `update_post_meta()` を使って正規化済みデータを保存する
+- 投稿 ID と meta key が確定した時点で `current_user_can('edit_post_meta', $post_id, $meta_key)` を検証する
+- capability を満たした key だけ `update_post_meta()` で保存する
+- protected meta を filter で明示許可していても、meta capability の検証は省略しない
 - このクラス自体は無料版に依存せず、Pro 側で完結する
 
 ## 5. バッチインポートの設計
@@ -64,5 +70,6 @@ pro/
 
 - **無料版**: 共通のインポートフロー、解析、画像解決、デフォルト検証、単一ファイル管理画面を担当
 - **Pro版**: `extra_data` の検証、具体的な保存処理（meta）、複数ファイルのバッチ回し、同一 slug の管理画面差し替えを担当
+- **meta 境界**: validator が key / value の妥当性と protected 判定、persister が投稿 ID に依存する capability 判定を担当する
 
 この構成により、無料版は WordPress.org 向けに単一ファイル機能へ閉じたままにしつつ、Pro 版だけが追加の validator / persister / batch 画面を持てる。

@@ -1,0 +1,151 @@
+<?php
+
+use PHPUnit\Framework\TestCase;
+
+final class ProMetaSecurityTest extends TestCase
+{
+    protected function tearDown(): void
+    {
+        remove_all_filters('marklane_pro_allow_protected_meta_key');
+        unset($GLOBALS['Marklane_test_capabilities'], $GLOBALS['Marklane_test_post_meta']);
+    }
+
+    public function test_validator_keeps_arbitrary_non_protected_meta_available(): void
+    {
+        $validator = new Marklane_Pro_Meta_Validator();
+        $logger = new Marklane_Logger();
+
+        $extra_data = $validator->validate(
+            array(
+                'meta' => array(
+                    'my_plugin_score' => 90,
+                    'subtitle' => 'Custom field',
+                ),
+            ),
+            array(),
+            $logger
+        );
+
+        self::assertSame(
+            array(
+                'meta' => array(
+                    'my_plugin_score' => 90,
+                    'subtitle' => 'Custom field',
+                ),
+            ),
+            $extra_data
+        );
+    }
+
+    public function test_validator_rejects_protected_meta_by_default(): void
+    {
+        $validator = new Marklane_Pro_Meta_Validator();
+        $logger = new Marklane_Logger();
+
+        $this->expectException(Marklane_Frontmatter_Exception::class);
+        $this->expectExceptionMessage('`meta._private_key` is protected and cannot be imported by default.');
+
+        $validator->validate(
+            array(
+                'meta' => array(
+                    '_private_key' => 'value',
+                ),
+            ),
+            array(),
+            $logger
+        );
+    }
+
+    public function test_validator_rejects_marklane_reserved_meta_by_default(): void
+    {
+        $validator = new Marklane_Pro_Meta_Validator();
+        $logger = new Marklane_Logger();
+
+        $this->expectException(Marklane_Frontmatter_Exception::class);
+        $this->expectExceptionMessage('`meta._marklane_markdown_source_hash` is protected and cannot be imported by default.');
+
+        $validator->validate(
+            array(
+                'meta' => array(
+                    '_marklane_markdown_source_hash' => 'spoofed',
+                ),
+            ),
+            array(),
+            $logger
+        );
+    }
+
+    public function test_filter_can_explicitly_allow_protected_meta(): void
+    {
+        add_filter(
+            'marklane_pro_allow_protected_meta_key',
+            static function (bool $allowed, string $meta_key): bool {
+                return $meta_key === '_private_key' ? true : $allowed;
+            },
+            10,
+            2
+        );
+
+        $validator = new Marklane_Pro_Meta_Validator();
+        $logger = new Marklane_Logger();
+
+        $extra_data = $validator->validate(
+            array(
+                'meta' => array(
+                    '_private_key' => 'value',
+                ),
+            ),
+            array(),
+            $logger
+        );
+
+        self::assertSame(
+            array(
+                'meta' => array(
+                    '_private_key' => 'value',
+                ),
+            ),
+            $extra_data
+        );
+    }
+
+    public function test_persister_requires_edit_post_meta_capability(): void
+    {
+        $GLOBALS['Marklane_test_capabilities'] = array(
+            'edit_post_meta:321:subtitle' => false,
+        );
+
+        $persister = new Marklane_Pro_Meta_Persister();
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('You do not have permission to edit custom field `subtitle`.');
+
+        $persister->persist(
+            321,
+            array(
+                'meta' => array(
+                    'subtitle' => 'Blocked',
+                ),
+            )
+        );
+    }
+
+    public function test_persister_saves_arbitrary_meta_when_capability_allows_it(): void
+    {
+        $GLOBALS['Marklane_test_capabilities'] = array(
+            'edit_post_meta:321:subtitle' => true,
+        );
+
+        $persister = new Marklane_Pro_Meta_Persister();
+        $persister->persist(
+            321,
+            array(
+                'meta' => array(
+                    'subtitle' => 'Allowed',
+                ),
+            )
+        );
+
+        self::assertSame('Allowed', $GLOBALS['Marklane_test_post_meta'][321]['subtitle']);
+    }
+}
