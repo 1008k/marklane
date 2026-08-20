@@ -1,0 +1,161 @@
+name: Agent Fix Import Fingerprint Polylang
+
+on:
+  push:
+    branches:
+      - agent/import-fingerprint
+
+permissions:
+  contents: write
+
+jobs:
+  apply-patch:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Include Polylang synchronization state in import fingerprint
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          importer = Path('includes/class-importer.php')
+          source = importer.read_text(encoding='utf-8')
+
+          old_call = "$import_fingerprint = $this->build_import_fingerprint($context['source_hash'], $settings);"
+          new_call = """$import_fingerprint = $this->build_import_fingerprint(
+                $context['source_hash'],
+                $settings,
+                $context['polylang_available'],
+                isset($initial_preview['translation_targets']) && is_array($initial_preview['translation_targets'])
+                    ? $initial_preview['translation_targets']
+                    : array()
+            );"""
+          if source.count(old_call) != 1:
+              raise SystemExit(f'fingerprint call count: {source.count(old_call)}')
+          source = source.replace(old_call, new_call, 1)
+
+          old_method = """    /**
+     * @param array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool} $settings
+     */
+    private function build_import_fingerprint(string $source_hash, array $settings): string
+    {
+        $fingerprint_context = array(
+            'source_hash' => $source_hash,
+            'status_mode' => $settings['status_mode'],
+            'date_mode' => $settings['date_mode'],
+            'recover_invalid_frontmatter' => $settings['recover_invalid_frontmatter'],
+            'extended_markdown' => class_exists(Marklane_Extended_Markdown_Integration::class)
+                && Marklane_Extended_Markdown_Integration::is_enabled(),
+            'math' => class_exists(Marklane_Math_Integration::class)
+                && Marklane_Math_Integration::is_enabled(),
+            'fingerprint_version' => 1,
+        );
+        $filtered_context = apply_filters('marklane_import_fingerprint_context', $fingerprint_context, $settings);
+        if (is_array($filtered_context)) {
+            $fingerprint_context = $filtered_context;
+        }
+        ksort($fingerprint_context);
+        $encoded_context = wp_json_encode(
+            $fingerprint_context,
+            JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+        );
+        if (!is_string($encoded_context)) {
+            throw new RuntimeException(__('Failed to build the import fingerprint.', 'marklane'));
+        }
+
+        return hash('sha256', $encoded_context);
+    }
+"""
+          new_method = """    /**
+     * @param array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool} $settings
+     * @param array<string, array{slug: string, post_id: int, status: string}> $translation_targets
+     */
+    private function build_import_fingerprint(
+        string $source_hash,
+        array $settings,
+        bool $polylang_available,
+        array $translation_targets
+    ): string {
+        $translation_sync_targets = array();
+        foreach ($translation_targets as $language => $target) {
+            $status = isset($target['status']) ? (string) $target['status'] : '';
+            if (in_array($status, array('matched_current', 'current_pending'), true)) {
+                continue;
+            }
+
+            $translation_sync_targets[(string) $language] = array(
+                'slug' => isset($target['slug']) ? (string) $target['slug'] : '',
+                'post_id' => isset($target['post_id']) ? (int) $target['post_id'] : 0,
+                'status' => $status,
+            );
+        }
+        ksort($translation_sync_targets);
+
+        $fingerprint_context = array(
+            'source_hash' => $source_hash,
+            'status_mode' => $settings['status_mode'],
+            'date_mode' => $settings['date_mode'],
+            'recover_invalid_frontmatter' => $settings['recover_invalid_frontmatter'],
+            'extended_markdown' => class_exists(Marklane_Extended_Markdown_Integration::class)
+                && Marklane_Extended_Markdown_Integration::is_enabled(),
+            'math' => class_exists(Marklane_Math_Integration::class)
+                && Marklane_Math_Integration::is_enabled(),
+            'polylang_available' => $polylang_available,
+            'translation_targets' => $translation_sync_targets,
+            'fingerprint_version' => 1,
+        );
+        $filtered_context = apply_filters('marklane_import_fingerprint_context', $fingerprint_context, $settings);
+        if (is_array($filtered_context)) {
+            $fingerprint_context = $filtered_context;
+        }
+        ksort($fingerprint_context);
+        $encoded_context = wp_json_encode(
+            $fingerprint_context,
+            JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+        );
+        if (!is_string($encoded_context)) {
+            throw new RuntimeException(__('Failed to build the import fingerprint.', 'marklane'));
+        }
+
+        return hash('sha256', $encoded_context);
+    }
+"""
+          if source.count(old_method) != 1:
+              raise SystemExit(f'fingerprint method count: {source.count(old_method)}')
+          source = source.replace(old_method, new_method, 1)
+          importer.write_text(source, encoding='utf-8')
+
+          spec = Path('docs/project-spec.md')
+          source = spec.read_text(encoding='utf-8')
+          old = '- import fingerprint は `source_hash` と、保存結果へ影響する投稿状態・日付モード・frontmatter救済・Markdown表示拡張・fingerprint schema version から計算する'
+          new = '- import fingerprint は `source_hash` と、保存結果へ影響する投稿状態・日付モード・frontmatter救済・Markdown表示拡張・Polylang利用可否・明示した翻訳先の解決状態・fingerprint schema version から計算する'
+          if source.count(old) != 1:
+              raise SystemExit(f'project-spec fingerprint description count: {source.count(old)}')
+          spec.write_text(source.replace(old, new, 1), encoding='utf-8')
+
+          adr = Path('docs/adr/0001-update-key-and-source-of-truth.md')
+          source = adr.read_text(encoding='utf-8')
+          old = '- import fingerprint は `source_hash` に加え、保存結果へ影響する post status / date mode、frontmatter recovery、Extended Markdown、Math、fingerprint schema version を含めて計算する'
+          new = '- import fingerprint は `source_hash` に加え、保存結果へ影響する post status / date mode、frontmatter recovery、Extended Markdown、Math、Polylang利用可否、明示した翻訳先の解決状態、fingerprint schema version を含めて計算する'
+          if source.count(old) != 1:
+              raise SystemExit(f'ADR fingerprint description count: {source.count(old)}')
+          adr.write_text(source.replace(old, new, 1), encoding='utf-8')
+          PY
+
+      - name: Commit patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add includes/class-importer.php docs/project-spec.md docs/adr/0001-update-key-and-source-of-truth.md
+          git diff --cached --check
+          git commit -m "Polylang同期状態をimport fingerprintへ反映"
+          git push origin HEAD:${GITHUB_REF_NAME}
