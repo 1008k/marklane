@@ -159,3 +159,5 @@ jobs:
           git diff --cached --check
           git commit -m "Polylang同期状態をimport fingerprintへ反映"
           git push origin HEAD:${GITHUB_REF_NAME}
+
+# Retrigger after workflow creation.
