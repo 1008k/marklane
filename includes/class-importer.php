@@ -109,7 +109,14 @@ final class Marklane_Importer
                 throw new RuntimeException(__('An existing post with the same slug was found. Enable overwrite to replace it.', 'marklane'));
             }
 
-            $import_fingerprint = $this->build_import_fingerprint($context['source_hash'], $settings);
+            $import_fingerprint = $this->build_import_fingerprint(
+                $context['source_hash'],
+                $settings,
+                $context['polylang_available'],
+                isset($initial_preview['translation_targets']) && is_array($initial_preview['translation_targets'])
+                    ? $initial_preview['translation_targets']
+                    : array()
+            );
             if (
                 $existing_post instanceof WP_Post
                 && $settings['date_mode'] !== 'current'
@@ -494,9 +501,29 @@ final class Marklane_Importer
 
     /**
      * @param array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool} $settings
+     * @param array<string, array{slug: string, post_id: int, status: string}> $translation_targets
      */
-    private function build_import_fingerprint(string $source_hash, array $settings): string
-    {
+    private function build_import_fingerprint(
+        string $source_hash,
+        array $settings,
+        bool $polylang_available,
+        array $translation_targets
+    ): string {
+        $translation_sync_targets = array();
+        foreach ($translation_targets as $language => $target) {
+            $status = isset($target['status']) ? (string) $target['status'] : '';
+            if (in_array($status, array('matched_current', 'current_pending'), true)) {
+                continue;
+            }
+
+            $translation_sync_targets[(string) $language] = array(
+                'slug' => isset($target['slug']) ? (string) $target['slug'] : '',
+                'post_id' => isset($target['post_id']) ? (int) $target['post_id'] : 0,
+                'status' => $status,
+            );
+        }
+        ksort($translation_sync_targets);
+
         $fingerprint_context = array(
             'source_hash' => $source_hash,
             'status_mode' => $settings['status_mode'],
@@ -506,6 +533,8 @@ final class Marklane_Importer
                 && Marklane_Extended_Markdown_Integration::is_enabled(),
             'math' => class_exists(Marklane_Math_Integration::class)
                 && Marklane_Math_Integration::is_enabled(),
+            'polylang_available' => $polylang_available,
+            'translation_targets' => $translation_sync_targets,
             'fingerprint_version' => 1,
         );
         $filtered_context = apply_filters('marklane_import_fingerprint_context', $fingerprint_context, $settings);
