@@ -4,6 +4,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+require_once __DIR__ . '/functions-markdown-attachment.php';
+
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- This file builds exception and logger strings for server-side handling, not direct output.
 final class Marklane_Importer
 {
@@ -1157,46 +1159,7 @@ final class Marklane_Importer
      */
     private function find_matching_attachment(array $uploaded_file): int
     {
-        $uploaded_tmp_name = isset($uploaded_file['tmp_name']) ? (string) $uploaded_file['tmp_name'] : '';
-        if ($uploaded_tmp_name === '' || !file_exists($uploaded_tmp_name)) {
-            return 0;
-        }
-
-        $uploaded_hash = hash_file('sha256', $uploaded_tmp_name);
-        if (!is_string($uploaded_hash) || $uploaded_hash === '') {
-            return 0;
-        }
-
-        $attachments = get_posts(
-            array(
-                'post_type' => 'attachment',
-                'post_status' => 'inherit',
-                'post_mime_type' => array('text/plain', 'text/markdown', 'text/x-markdown'),
-                'posts_per_page' => -1,
-            )
-        );
-
-        foreach ($attachments as $attachment) {
-            if (!$attachment instanceof WP_Post) {
-                continue;
-            }
-
-            $attachment_path = get_attached_file($attachment->ID);
-            if (!is_string($attachment_path) || $attachment_path === '' || !file_exists($attachment_path)) {
-                continue;
-            }
-
-            if (strtolower((string) pathinfo($attachment_path, PATHINFO_EXTENSION)) !== 'md') {
-                continue;
-            }
-
-            $attachment_hash = hash_file('sha256', $attachment_path);
-            if (is_string($attachment_hash) && hash_equals($attachment_hash, $uploaded_hash)) {
-                return (int) $attachment->ID;
-            }
-        }
-
-        return 0;
+        return marklane_find_matching_markdown_attachment($uploaded_file);
     }
 
     /**
@@ -1239,6 +1202,8 @@ final class Marklane_Importer
         if (is_wp_error($attachment_id) || !$attachment_id) {
             throw new RuntimeException(__('Failed to create the attachment.', 'marklane'));
         }
+
+        marklane_remember_markdown_attachment_hash((int) $attachment_id, (string) $upload['file']);
 
         return (int) $attachment_id;
     }
