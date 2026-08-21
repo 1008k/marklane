@@ -6,6 +6,8 @@ if (!defined('ABSPATH')) {
 
 final class Marklane_Pro_Batch_Importer
 {
+    private const DEFAULT_MAX_FILES = 50;
+
     private Marklane_Importer $importer;
 
     public function __construct(Marklane_Importer $importer)
@@ -20,6 +22,11 @@ final class Marklane_Pro_Batch_Importer
      */
     public function process(array $uploaded_files, array $options): array
     {
+        $max_files = $this->get_max_files();
+        if (count($uploaded_files) > $max_files) {
+            return $this->build_batch_limit_result(count($uploaded_files), $max_files, $options);
+        }
+
         $results = array();
         $success_count = 0;
         $error_count = 0;
@@ -55,6 +62,55 @@ final class Marklane_Pro_Batch_Importer
             'warning_count' => $warning_count,
             'stopped_on_error' => $stopped_on_error,
             'results' => $results,
+        );
+    }
+
+    private function get_max_files(): int
+    {
+        $max_files = (int) apply_filters('marklane_pro_batch_max_files', self::DEFAULT_MAX_FILES);
+
+        return max(1, $max_files);
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     * @return array<string, mixed>
+     */
+    private function build_batch_limit_result(int $requested_count, int $max_files, array $options): array
+    {
+        return array(
+            'success' => false,
+            'processed_count' => 0,
+            'success_count' => 0,
+            'error_count' => 1,
+            'warning_count' => 0,
+            'stopped_on_error' => false,
+            'results' => array(
+                array(
+                    'index' => -1,
+                    'source_name' => __('Batch request', 'marklane-pro'),
+                    'input_attachment_id' => 0,
+                    'success' => false,
+                    'action' => 'error',
+                    'dry_run' => !empty($options['dry_run']),
+                    'post_id' => 0,
+                    'attachment_id' => 0,
+                    'slug' => '',
+                    'post_type' => '',
+                    'preview' => array(),
+                    'logs' => array(
+                        array(
+                            'level' => 'error',
+                            'message' => sprintf(
+                                /* translators: 1: requested Markdown file count, 2: maximum allowed file count. */
+                                __('Batch import requested %1$d Markdown files, but the per-request limit is %2$d.', 'marklane-pro'),
+                                $requested_count,
+                                $max_files
+                            ),
+                        ),
+                    ),
+                ),
+            ),
         );
     }
 
