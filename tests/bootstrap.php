@@ -436,22 +436,6 @@ if (!function_exists('wp_insert_term')) {
     }
 }
 
-if (!function_exists('wp_delete_term')) {
-    function wp_delete_term(int $term_id, string $taxonomy)
-    {
-        global $Marklane_test_terms;
-
-        foreach ($Marklane_test_terms[$taxonomy] ?? array() as $slug => $term) {
-            if ($term instanceof WP_Term && $term->term_id === $term_id) {
-                unset($Marklane_test_terms[$taxonomy][$slug]);
-                return true;
-            }
-        }
-
-        return false;
-    }
-}
-
 if (!function_exists('get_term')) {
     function get_term(int $term_id, string $taxonomy)
     {
