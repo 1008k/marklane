@@ -22,9 +22,25 @@ define('MARKLANE_PRO_PLUGIN_FILE', __FILE__);
 define('MARKLANE_PRO_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('MARKLANE_PRO_PLUGIN_URL', plugin_dir_url(__FILE__));
 
+require_once MARKLANE_PRO_PLUGIN_PATH . 'includes/class-pro-core-compatibility.php';
+
+function marklane_pro_has_core_classes(): bool
+{
+    return Marklane_Pro_Core_Compatibility::has_required_classes();
+}
+
+function marklane_pro_has_compatible_core_api(): bool
+{
+    $api_version = defined('MARKLANE_EXTENSION_API_VERSION')
+        ? (int) constant('MARKLANE_EXTENSION_API_VERSION')
+        : null;
+
+    return Marklane_Pro_Core_Compatibility::supports_api_version($api_version);
+}
+
 function marklane_pro_is_core_available(): bool
 {
-    return class_exists('Marklane_Importer') && class_exists('Marklane_Frontmatter_Validator');
+    return Marklane_Pro_Core_Compatibility::is_compatible();
 }
 
 function marklane_pro_load_classes(): void
@@ -98,9 +114,11 @@ function marklane_pro_render_missing_core_notice(): void
         return;
     }
 
-    echo '<div class="notice notice-error"><p>' .
-        esc_html__('Marklane Pro requires the free Marklane plugin to be installed and active.', 'marklane-pro') .
-        '</p></div>';
+    $message = marklane_pro_has_core_classes() && !marklane_pro_has_compatible_core_api()
+        ? __('Marklane Pro is not compatible with the active Marklane core API version. Update Marklane Pro or the free Marklane plugin so their extension API versions match.', 'marklane-pro')
+        : __('Marklane Pro requires the free Marklane plugin to be installed and active.', 'marklane-pro');
+
+    echo '<div class="notice notice-error"><p>' . esc_html($message) . '</p></div>';
 }
 
 add_filter('marklane_disable_default_admin_page', '__return_true');

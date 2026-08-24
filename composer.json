@@ -5,7 +5,7 @@
     "license": "GPL-2.0-or-later",
     "require": {
         "php": "^8.0",
-        "league/commonmark": "^2.7",
+        "league/commonmark": "^2.9",
         "symfony/yaml": "^5.4"
     },
     "require-dev": {
@@ -37,12 +37,14 @@
         "lint": "phpcs",
         "lint:tools": "phpcs --standard=phpcs-tools.xml.dist",
         "phpstan": "phpstan analyse --memory-limit=-1",
+        "audit:security": "composer audit --locked --no-dev --abandoned=report",
         "check": [
             "@check-meta",
             "@test",
             "@lint",
             "@lint:tools",
-            "@phpstan"
+            "@phpstan",
+            "@audit:security"
         ]
     }
 }

@@ -51,10 +51,45 @@ class Marklane_Pro_Meta_Validator extends Marklane_Frontmatter_Validator
                 throw new Marklane_Frontmatter_Exception(__('`meta` contains an invalid key.', 'marklane-pro'), array('meta'));
             }
 
+            $this->assert_meta_key_allowed($meta_key);
             $normalized[$meta_key] = $this->normalize_meta_value($meta_key, $raw_value);
         }
 
         return $normalized;
+    }
+
+    private function assert_meta_key_allowed(string $meta_key): void
+    {
+        if (!$this->is_protected_or_reserved_meta_key($meta_key)) {
+            return;
+        }
+
+        $allowed = (bool) apply_filters('marklane_pro_allow_protected_meta_key', false, $meta_key);
+        if ($allowed) {
+            return;
+        }
+
+        throw new Marklane_Frontmatter_Exception(
+            sprintf(
+                /* translators: %s: protected custom field key from frontmatter meta. */
+                __('`meta.%s` is protected and cannot be imported by default.', 'marklane-pro'),
+                $meta_key
+            ),
+            array('meta.' . $meta_key)
+        );
+    }
+
+    private function is_protected_or_reserved_meta_key(string $meta_key): bool
+    {
+        if ($meta_key === '_thumbnail_id' || strpos($meta_key, '_marklane_') === 0) {
+            return true;
+        }
+
+        if (function_exists('is_protected_meta')) {
+            return is_protected_meta($meta_key, 'post');
+        }
+
+        return strpos($meta_key, '_') === 0;
     }
 
     /**

@@ -27,6 +27,10 @@ Custom field notes:
 
 * Use `meta` in frontmatter, for example `meta: { lang: "ja" }`
 * Meta keys are normalized with `sanitize_key()`
+* Arbitrary non-protected meta keys can be imported without maintaining a separate allowlist
+* WordPress protected meta and Marklane internal meta are rejected by default
+* Protected meta can be explicitly enabled per key with the `marklane_pro_allow_protected_meta_key` filter
+* Saving still requires the current user to have `edit_post_meta` permission for the target post and key
 * Supported value types are `string`, `int`, `float`, `bool`, and `string[]`
 
 Custom taxonomy notes:
@@ -57,6 +61,10 @@ Use `meta`:
 
 * `meta: { lang: "ja" }`
 * `meta.subtitle: "Short summary"` expressed in YAML mapping form
+
+= Can I import any custom field key? =
+
+Normal non-protected meta keys are accepted without a separate allowlist. WordPress protected meta and Marklane internal meta are blocked by default. Advanced sites can explicitly allow a protected key with the `marklane_pro_allow_protected_meta_key` filter, but the importing user must still have permission to edit that meta key on the target post.
 
 = Does Pro support batch import? =
 

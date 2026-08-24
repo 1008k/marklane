@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Ensure a newly created post is removed when a downstream import step fails after post creation.
 
 ## [1.6.4]
 - Improve existing-post matching and restoration during re-imports.
