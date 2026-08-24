@@ -112,9 +112,22 @@ final class Marklane_Importer
                 throw new RuntimeException(__('An existing post with the same slug was found. Enable overwrite to replace it.', 'marklane'));
             }
 
-            if ($existing_post instanceof WP_Post && $this->has_same_source_hash($existing_post, $context['source_hash'])) {
+            $import_fingerprint = $this->build_import_fingerprint(
+                $context['source_hash'],
+                $settings,
+                $context['polylang_available'],
+                isset($initial_preview['translation_targets']) && is_array($initial_preview['translation_targets'])
+                    ? $initial_preview['translation_targets']
+                    : array()
+            );
+            if (
+                $existing_post instanceof WP_Post
+                && $settings['date_mode'] !== 'current'
+                && $this->has_same_source_hash($existing_post, $context['source_hash'])
+                && $this->has_same_import_fingerprint($existing_post, $import_fingerprint)
+            ) {
                 $this->append_lookup_debug_logs($logger, $initial_preview);
-                $logger->warning(__('`source_hash` matches the previous import. Saving was skipped.', 'marklane'));
+                $logger->warning(__('`source_hash` and import fingerprint match the previous import. Saving was skipped.', 'marklane'));
 
                 return $this->build_process_result(
                     true,
@@ -225,6 +238,7 @@ final class Marklane_Importer
                 $content_context['resolved_terms'],
                 $attachment_id,
                 $context['source_hash'],
+                $import_fingerprint,
                 $existing_post
             );
             if ($context['polylang_available']) {
@@ -546,6 +560,67 @@ final class Marklane_Importer
         $previous_hash = (string) get_post_meta($existing_post->ID, '_marklane_markdown_source_hash', true);
 
         return $previous_hash !== '' && hash_equals($previous_hash, $source_hash);
+    }
+
+    private function has_same_import_fingerprint(WP_Post $existing_post, string $import_fingerprint): bool
+    {
+        $previous_fingerprint = (string) get_post_meta($existing_post->ID, '_marklane_markdown_import_fingerprint', true);
+
+        return $previous_fingerprint !== '' && hash_equals($previous_fingerprint, $import_fingerprint);
+    }
+
+    /**
+     * @param array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool} $settings
+     * @param array<string, array{slug: string, post_id: int, status: string}> $translation_targets
+     */
+    private function build_import_fingerprint(
+        string $source_hash,
+        array $settings,
+        bool $polylang_available,
+        array $translation_targets
+    ): string {
+        $translation_sync_targets = array();
+        foreach ($translation_targets as $language => $target) {
+            $status = isset($target['status']) ? (string) $target['status'] : '';
+            if (in_array($status, array('matched_current', 'current_pending'), true)) {
+                continue;
+            }
+
+            $translation_sync_targets[(string) $language] = array(
+                'slug' => isset($target['slug']) ? (string) $target['slug'] : '',
+                'post_id' => isset($target['post_id']) ? (int) $target['post_id'] : 0,
+                'status' => $status,
+            );
+        }
+        ksort($translation_sync_targets);
+
+        $fingerprint_context = array(
+            'source_hash' => $source_hash,
+            'status_mode' => $settings['status_mode'],
+            'date_mode' => $settings['date_mode'],
+            'recover_invalid_frontmatter' => $settings['recover_invalid_frontmatter'],
+            'extended_markdown' => class_exists(Marklane_Extended_Markdown_Integration::class)
+                && Marklane_Extended_Markdown_Integration::is_enabled(),
+            'math' => class_exists(Marklane_Math_Integration::class)
+                && Marklane_Math_Integration::is_enabled(),
+            'polylang_available' => $polylang_available,
+            'translation_targets' => $translation_sync_targets,
+            'fingerprint_version' => 1,
+        );
+        $filtered_context = apply_filters('marklane_import_fingerprint_context', $fingerprint_context, $settings);
+        if (is_array($filtered_context)) {
+            $fingerprint_context = $filtered_context;
+        }
+        ksort($fingerprint_context);
+        $encoded_context = wp_json_encode(
+            $fingerprint_context,
+            JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+        );
+        if (!is_string($encoded_context)) {
+            throw new RuntimeException(__('Failed to build the import fingerprint.', 'marklane'));
+        }
+
+        return hash('sha256', $encoded_context);
     }
 
     /**
@@ -1237,8 +1312,14 @@ final class Marklane_Importer
      * @param array<string, mixed> $mapping
      * @param array<string, array<int, int>> $resolved_terms
      */
-    private function save_post(array $mapping, array $resolved_terms, int $attachment_id, string $source_hash, ?WP_Post $existing_post): int
-    {
+    private function save_post(
+        array $mapping,
+        array $resolved_terms,
+        int $attachment_id,
+        string $source_hash,
+        string $import_fingerprint,
+        ?WP_Post $existing_post
+    ): int {
         $post_id = $this->persist_post_record($mapping['post'], $existing_post);
         $this->persist_resolved_terms($post_id, $resolved_terms);
         $this->apply_featured_image_mapping($post_id, isset($mapping['featured_image']) && is_array($mapping['featured_image']) ? $mapping['featured_image'] : array());
@@ -1246,6 +1327,7 @@ final class Marklane_Importer
             $post_id,
             $attachment_id,
             $source_hash,
+            $import_fingerprint,
             isset($mapping['extra_data']) && is_array($mapping['extra_data']) ? $mapping['extra_data'] : array()
         );
 
@@ -1282,6 +1364,7 @@ final class Marklane_Importer
             '_thumbnail_id',
             '_marklane_markdown_attachment_id',
             '_marklane_markdown_source_hash',
+            '_marklane_markdown_import_fingerprint',
             '_marklane_markdown_imported_at',
         );
         $fifu_meta_keys = apply_filters('marklane_fifu_meta_keys', array('fifu_image_url'), (int) $existing_post->ID);
@@ -1430,8 +1513,13 @@ final class Marklane_Importer
     /**
      * @param array<string, mixed> $extra_data
      */
-    private function handle_post_import_actions(int $post_id, int $attachment_id, string $source_hash, array $extra_data): void
-    {
+    private function handle_post_import_actions(
+        int $post_id,
+        int $attachment_id,
+        string $source_hash,
+        string $import_fingerprint,
+        array $extra_data
+    ): void {
         if ($this->extra_data_persister !== null && !empty($extra_data)) {
             call_user_func($this->extra_data_persister, $post_id, $extra_data, $attachment_id);
         }
@@ -1439,6 +1527,7 @@ final class Marklane_Importer
         $imported_at = current_time('mysql', true);
         update_post_meta($post_id, '_marklane_markdown_attachment_id', $attachment_id);
         update_post_meta($post_id, '_marklane_markdown_source_hash', $source_hash);
+        update_post_meta($post_id, '_marklane_markdown_import_fingerprint', $import_fingerprint);
         update_post_meta($post_id, '_marklane_markdown_imported_at', $imported_at);
     }
 
