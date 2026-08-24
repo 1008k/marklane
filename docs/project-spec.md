@@ -129,6 +129,9 @@ Markdown原稿をWordPressの下書きへ取り込み、投稿設定と確認作
 - アップロードした `.md` は WordPress のアップロード領域に保存する
 - Markdown 本文そのものは投稿メタへ二重保存しない
 - 元 Markdown のソース・オブ・トゥルースは、アップロード済みの `.md` attachment とする
+- Marklane が保存した Markdown attachment には、生ファイルの SHA-256 を `_marklane_markdown_file_hash` attachment meta として保存し、重複ファイル探索に利用する
+- Markdown attachment の再利用は `_marklane_markdown_file_hash` 一致を優先し、hash meta を持たない旧 attachment の fallback 探索は既定 100 件を上限とする
+- legacy fallback の上限は `marklane_markdown_attachment_legacy_scan_limit` filter で変更できる
 
 ## 7. 投稿との関連付け
 - 投稿と元 `.md` ファイルは以下の投稿メタで関連付ける
