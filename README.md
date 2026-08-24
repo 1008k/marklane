@@ -52,6 +52,8 @@ Official site: <https://happas.jp/marklane/>
 
 If you enable `Ignore invalid frontmatter`, the plugin ignores only the invalid frontmatter keys and keeps the valid ones. If the YAML block itself is broken, it falls back to the filename and first H1 while keeping the selected post status and date options.
 
+> **Source Markdown storage:** Imported `.md` files are retained in the WordPress Media Library / uploads area as the source of truth for re-imports. Marklane does not add access control to those files, so a draft post does not imply that its source `.md` URL has the same visibility. For sensitive source material, review your site, uploads, CDN, and server access-control settings.
+
 ### Frontmatter Example
 
 ```yaml

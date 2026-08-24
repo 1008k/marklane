@@ -371,7 +371,7 @@ final class ImporterTest extends ImporterTestCase
         );
     }
 
-    public function test_no_change_result_keeps_preview_and_lookup_debug_logs(): void
+    public function test_legacy_source_hash_without_import_fingerprint_is_reimported_once(): void
     {
         $GLOBALS['Marklane_test_post_meta'][21]['_marklane_markdown_source_hash'] = hash('sha256', (string) file_get_contents($this->markdownPath));
 
@@ -389,15 +389,13 @@ final class ImporterTest extends ImporterTestCase
         );
 
         self::assertTrue($result['success']);
-        self::assertSame('no_change', $result['action']);
+        self::assertSame('update', $result['action']);
         self::assertSame('sample-post', $result['preview']['slug']);
         self::assertSame(21, $result['preview']['lookup_debug']['matched_post_id']);
-        $messages = array_column($result['logs'], 'message');
-        self::assertContains(
-            'Update lookup debug: slug=sample-post, post_type=post, lang=ja, language_filter=enabled, matched_post_id=21',
-            $messages
+        self::assertNotSame(
+            '',
+            (string) get_post_meta(21, '_marklane_markdown_import_fingerprint', true)
         );
-        self::assertContains('`source_hash` matches the previous import. Saving was skipped.', $messages);
     }
 
     public function test_update_creates_new_markdown_attachment_when_uploaded_source_differs(): void

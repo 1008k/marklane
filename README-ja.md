@@ -51,6 +51,8 @@
 
 `Ignore invalid frontmatter`を有効にすると、壊れているfrontmatterのキーだけを無視して、正常な値はそのまま使います。YAMLブロック全体が壊れている場合は、ファイル名と最初のH1を使って、選択中の投稿ステータスと日付オプションを維持したまま取り込みます。
 
+> **元Markdownの保存について:** インポートした `.md` は再取り込みの正本としてWordPressのMedia Library / uploads領域に保存されます。Marklaneはこのファイルに追加のアクセス制御を設定しないため、投稿が下書きでもsource `.md` のURLが同じ公開範囲になるとは限りません。機密原稿を扱う場合は、サイト側のuploads・CDN・アクセス制御設定を確認してください。
+
 ### Frontmatter設定例
 
 ```yaml
