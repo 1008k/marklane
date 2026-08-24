@@ -31,6 +31,7 @@
 - `translations` は翻訳候補の補助情報であり、更新対象の主キーには使いません
 - import fingerprint を持たない既存投稿は、同じ Markdown でも一度だけ通常の更新処理を行い、その後の取り込みから変更なし判定を利用します
 - 取り込み後の追跡は attachment ID、source hash、import fingerprint に依存するため、関連メタの互換性変更は慎重に扱う必要があります
+- source `.md` は通常の WordPress uploads attachment として保存し、Marklane 自身は追加のアクセス制御を行いません。機密原稿を扱うサイトでは、uploads / attachment URL の公開範囲をサイト側で管理する必要があります
 
 ## 見直し条件
 - マルチサイト対応を追加する場合

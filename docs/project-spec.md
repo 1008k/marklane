@@ -127,6 +127,7 @@ Markdown原稿をWordPressの下書きへ取り込み、投稿設定と確認作
 - アップロードした `.md` は WordPress のアップロード領域に保存する
 - Markdown 本文そのものは投稿メタへ二重保存しない
 - 元 Markdown のソース・オブ・トゥルースは、アップロード済みの `.md` attachment とする
+- Marklane は元 `.md` attachment に追加のアクセス制御を付与しない。ファイルURLの到達可否は WordPress、Webサーバー、CDN等のサイト側設定に従い、投稿の `draft` / `publish` 状態とは独立して扱う
 
 ## 7. 投稿との関連付け
 - 投稿と元 `.md` ファイルは以下の投稿メタで関連付ける
