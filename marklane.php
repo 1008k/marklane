@@ -82,7 +82,6 @@ function marklane_register_admin_page(): void
 
 function marklane_bootstrap(): void
 {
-    marklane_register_upload_hooks();
     (new Marklane_Extended_Markdown_Integration())->register();
     (new Marklane_Math_Integration())->register();
     (new Marklane_Mermaid_Integration())->register();
@@ -91,6 +90,7 @@ function marklane_bootstrap(): void
         return;
     }
 
+    marklane_register_upload_hooks();
     marklane_register_admin_page();
 }
 

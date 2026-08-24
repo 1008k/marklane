@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Markdownアップロード時にUTF-8テキスト実体を検証し、MIME拡張を管理画面に限定
 - 新規投稿作成後の後続処理に失敗した場合、作成途中の投稿を確実に削除できるように修正
 - Markdown attachment の重複探索を hash meta 優先・件数上限付き fallback へ変更し、大量メディア環境でのファイル hash 計算を抑制
 
