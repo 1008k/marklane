@@ -7,6 +7,8 @@ if (!defined('ABSPATH')) {
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- This file builds exception and logger strings for server-side handling, not direct output.
 final class Marklane_Importer
 {
+    private const DEFAULT_MAX_MARKDOWN_BYTES = 5 * 1024 * 1024;
+
     private Marklane_Frontmatter_Parser $parser;
     private Marklane_Markdown_Converter $converter;
     private Marklane_Validator $validator;
@@ -80,6 +82,7 @@ final class Marklane_Importer
         $existing_post = null;
         $existing_post_state = null;
         $preview = array();
+        $created_terms = array();
 
         try {
             $parsed = $this->parse_uploaded_markdown($uploaded_file, $settings);
@@ -124,7 +127,17 @@ final class Marklane_Importer
                 );
             }
 
-            $content_resolution = $this->prepare_content_context_with_recovery($uploaded_file, $context, $logger);
+            $content_resolution = $this->prepare_content_context_with_recovery(
+                $uploaded_file,
+                $context,
+                $logger,
+                static function (int $term_id, string $taxonomy) use (&$created_terms): void {
+                    $created_terms[] = array(
+                        'term_id' => $term_id,
+                        'taxonomy' => $taxonomy,
+                    );
+                }
+            );
             $context = $content_resolution['context'];
             $settings = $context['settings'];
             $existing_post = $context['existing_post'];
@@ -248,6 +261,8 @@ final class Marklane_Importer
                 }
             }
 
+            $this->rollback_created_terms($created_terms, $logger);
+
             if ($created_attachment && $attachment_id > 0) {
                 wp_delete_attachment($attachment_id, true);
             }
@@ -262,6 +277,61 @@ final class Marklane_Importer
                 0,
                 $preview,
                 $logger
+            );
+        }
+    }
+
+    /**
+     * @param array<int, array{term_id: int, taxonomy: string}> $created_terms
+     */
+    private function rollback_created_terms(array $created_terms, Marklane_Logger $logger): void
+    {
+        foreach (array_reverse($created_terms) as $created_term) {
+            $term_id = (int) ($created_term['term_id'] ?? 0);
+            $taxonomy = sanitize_key((string) ($created_term['taxonomy'] ?? ''));
+            if ($term_id <= 0 || $taxonomy === '') {
+                continue;
+            }
+
+            $term = get_term($term_id, $taxonomy);
+            if (!$term || is_wp_error($term)) {
+                continue;
+            }
+
+            $term_name = sanitize_text_field((string) $term->name);
+            $term_count = isset($term->count) ? (int) $term->count : 0;
+            if ($term_count > 0) {
+                $logger->warning(
+                    sprintf(
+                        /* translators: 1: term name, 2: taxonomy slug. */
+                        __('Created term `%1$s` in taxonomy `%2$s` was kept because it is now in use.', 'marklane'),
+                        $term_name,
+                        $taxonomy
+                    )
+                );
+                continue;
+            }
+
+            $deleted = wp_delete_term($term_id, $taxonomy);
+            if (is_wp_error($deleted) || $deleted === false) {
+                $logger->error(
+                    sprintf(
+                        /* translators: 1: term name, 2: taxonomy slug. */
+                        __('The import failed and term `%1$s` in taxonomy `%2$s` could not be rolled back.', 'marklane'),
+                        $term_name,
+                        $taxonomy
+                    )
+                );
+                continue;
+            }
+
+            $logger->info(
+                sprintf(
+                    /* translators: 1: term name, 2: taxonomy slug. */
+                    __('Rolled back term `%1$s` in taxonomy `%2$s`.', 'marklane'),
+                    $term_name,
+                    $taxonomy
+                )
             );
         }
     }
@@ -487,13 +557,22 @@ final class Marklane_Importer
      * @param array{parsed: array<string, mixed>, frontmatter: array<string, mixed>, mapping: array<string, mixed>, existing_post: ?WP_Post, settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, source_hash: string, polylang_available: bool, frontmatter_recovery: bool} $context
      * @return array{context: array{settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, parsed: array<string, mixed>, frontmatter: array<string, mixed>, source_hash: string, mapping: array<string, mixed>, polylang_available: bool, existing_post: ?WP_Post, frontmatter_recovery: bool}, content_context: array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool}}
      */
-    private function prepare_content_context_with_recovery(array $uploaded_file, array $context, Marklane_Logger $logger): array
-    {
+    private function prepare_content_context_with_recovery(
+        array $uploaded_file,
+        array $context,
+        Marklane_Logger $logger,
+        callable $on_term_created
+    ): array {
         while (true) {
             try {
                 return array(
                     'context' => $context,
-                    'content_context' => $this->prepare_content_context($uploaded_file, $context, $logger),
+                    'content_context' => $this->prepare_content_context(
+                        $uploaded_file,
+                        $context,
+                        $logger,
+                        $on_term_created
+                    ),
                 );
             } catch (RuntimeException $exception) {
                 if (
@@ -537,8 +616,12 @@ final class Marklane_Importer
      * @param array{parsed: array<string, mixed>, frontmatter: array<string, mixed>, mapping: array<string, mixed>, existing_post: ?WP_Post, settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, source_hash: string, polylang_available: bool, frontmatter_recovery: bool} $context
      * @return array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool}
      */
-    private function prepare_content_context(array $uploaded_file, array $context, Marklane_Logger $logger): array
-    {
+    private function prepare_content_context(
+        array $uploaded_file,
+        array $context,
+        Marklane_Logger $logger,
+        callable $on_term_created
+    ): array {
         $mapping = $context['mapping'];
         $this->capability_guard->assert_can_save_post($mapping['post'], $context['existing_post']);
         $source_context_path = $this->media_resolver->guess_markdown_source_path($uploaded_file, $context['existing_post']);
@@ -575,7 +658,8 @@ final class Marklane_Importer
                 $mapping['taxonomy_slugs'],
                 $mapping['post']['post_type'],
                 !$context['settings']['dry_run'],
-                $logger
+                $logger,
+                $on_term_created
             ),
             'translation_targets' => $this->resolve_translation_targets(
                 $mapping['post']['post_name'],
@@ -697,6 +781,16 @@ final class Marklane_Importer
 
         if (strtolower((string) pathinfo((string) $uploaded_file['name'], PATHINFO_EXTENSION)) !== 'md') {
             throw new RuntimeException(__('Only `.md` files can be uploaded.', 'marklane'));
+        }
+
+        $max_markdown_bytes = max(
+            1,
+            (int) apply_filters('marklane_max_markdown_bytes', self::DEFAULT_MAX_MARKDOWN_BYTES)
+        );
+        $tmp_name = (string) $uploaded_file['tmp_name'];
+        $file_size = is_file($tmp_name) ? filesize($tmp_name) : false;
+        if (is_int($file_size) && $file_size > $max_markdown_bytes) {
+            throw new RuntimeException(__('The Markdown file exceeds the configured size limit.', 'marklane'));
         }
     }
 
