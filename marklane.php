@@ -3,7 +3,7 @@
  * Plugin Name: Marklane
  * Plugin URI: https://happas.jp/marklane/
  * Description: Turn Markdown drafts into WordPress posts with titles, categories, images, and publish status set in one workflow—without opening the post editor.
- * Version: 1.6.4
+ * Version: 1.7.0
  * Requires at least: 5.6
  * Tested up to: 7.0
  * Requires PHP: 8.0
@@ -21,7 +21,7 @@ if (!defined('ABSPATH')) {
 
 define('MARKLANE_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('MARKLANE_PLUGIN_URL', plugin_dir_url(__FILE__));
-define('MARKLANE_VERSION', '1.6.4');
+define('MARKLANE_VERSION', '1.7.0');
 define('MARKLANE_EXTENSION_API_VERSION', 1);
 
 $marklane_autoload = MARKLANE_PLUGIN_PATH . 'vendor/autoload.php';
