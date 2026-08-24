@@ -347,13 +347,6 @@ final class Marklane_Media_Resolver
         }
 
         if (!is_string($real_candidate_path) || $real_candidate_path === '' || !file_exists($real_candidate_path)) {
-            $fallback_upload_path = $this->find_upload_file_by_basename(basename($reference), $base_dir);
-            if ($fallback_upload_path !== '') {
-                $real_candidate_path = $fallback_upload_path;
-            }
-        }
-
-        if (!is_string($real_candidate_path) || $real_candidate_path === '' || !file_exists($real_candidate_path)) {
             $fallback_attachment_id = $this->find_attachment_by_basename(basename($reference), $base_dir);
             if ($fallback_attachment_id > 0 && $this->is_image_attachment($fallback_attachment_id)) {
                 $fallback_path = (string) get_attached_file($fallback_attachment_id);
@@ -369,6 +362,13 @@ final class Marklane_Media_Resolver
                 }
             }
 
+            $fallback_upload_path = $this->find_upload_file_by_basename(basename($reference), $base_dir);
+            if ($fallback_upload_path !== '') {
+                $real_candidate_path = $fallback_upload_path;
+            }
+        }
+
+        if (!is_string($real_candidate_path) || $real_candidate_path === '' || !file_exists($real_candidate_path)) {
             return array(
                 'reference' => $reference,
                 'status' => 'missing',

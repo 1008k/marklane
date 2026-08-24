@@ -1019,7 +1019,7 @@ final class Marklane_Importer
             return $posts;
         }
 
-        return $this->scan_posts_by_post_type_for_slug($slug, $post_type);
+        return $this->query_posts_by_exact_slug_fallback($slug, $post_type);
     }
 
     /**
@@ -1032,7 +1032,7 @@ final class Marklane_Importer
                 'name' => $slug,
                 'post_type' => $post_type,
                 'post_status' => 'any',
-                'posts_per_page' => -1,
+                'posts_per_page' => 2,
                 'lang' => '',
             )
         );
@@ -1043,13 +1043,14 @@ final class Marklane_Importer
     /**
      * @return array<int, WP_Post>
      */
-    private function scan_posts_by_post_type_for_slug(string $slug, string $post_type): array
+    private function query_posts_by_exact_slug_fallback(string $slug, string $post_type): array
     {
         $posts = get_posts(
             array(
+                'post_name__in' => array($slug),
                 'post_type' => $post_type,
                 'post_status' => 'any',
-                'posts_per_page' => -1,
+                'posts_per_page' => 2,
                 'lang' => '',
             )
         );
