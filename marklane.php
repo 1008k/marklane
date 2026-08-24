@@ -22,6 +22,7 @@ if (!defined('ABSPATH')) {
 define('MARKLANE_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('MARKLANE_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('MARKLANE_VERSION', '1.6.4');
+define('MARKLANE_EXTENSION_API_VERSION', 1);
 
 $marklane_autoload = MARKLANE_PLUGIN_PATH . 'vendor/autoload.php';
 if (file_exists($marklane_autoload)) {
@@ -81,7 +82,6 @@ function marklane_register_admin_page(): void
 
 function marklane_bootstrap(): void
 {
-    marklane_register_upload_hooks();
     (new Marklane_Extended_Markdown_Integration())->register();
     (new Marklane_Math_Integration())->register();
     (new Marklane_Mermaid_Integration())->register();
@@ -90,6 +90,7 @@ function marklane_bootstrap(): void
         return;
     }
 
+    marklane_register_upload_hooks();
     marklane_register_admin_page();
 }
 
