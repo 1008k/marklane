@@ -129,14 +129,21 @@ Markdown原稿をWordPressの下書きへ取り込み、投稿設定と確認作
 - アップロードした `.md` は WordPress のアップロード領域に保存する
 - Markdown 本文そのものは投稿メタへ二重保存しない
 - 元 Markdown のソース・オブ・トゥルースは、アップロード済みの `.md` attachment とする
+- Marklane が保存した Markdown attachment には、生ファイルの SHA-256 を `_marklane_markdown_file_hash` attachment meta として保存し、重複ファイル探索に利用する
+- Markdown attachment の再利用は `_marklane_markdown_file_hash` 一致を優先し、hash meta を持たない旧 attachment の fallback 探索は既定 100 件を上限とする
+- legacy fallback の上限は `marklane_markdown_attachment_legacy_scan_limit` filter で変更できる
+- Marklane は元 `.md` attachment に追加のアクセス制御を付与しない。ファイルURLの到達可否は WordPress、Webサーバー、CDN等のサイト側設定に従い、投稿の `draft` / `publish` 状態とは独立して扱う
 
 ## 7. 投稿との関連付け
 - 投稿と元 `.md` ファイルは以下の投稿メタで関連付ける
 - `_marklane_markdown_attachment_id`
 - `_marklane_markdown_source_hash`
+- `_marklane_markdown_import_fingerprint`
 - `_marklane_markdown_imported_at`
 - `source_hash` は、UTF-8 として読めたファイル全文を `LF` に正規化したうえで計算した `SHA-256` とする
-- 同一投稿に対して `source_hash` が前回値と一致する場合は、保存処理をスキップして「変更なし」としてログを出す
+- import fingerprint は `source_hash` と、保存結果へ影響する投稿状態・日付モード・frontmatter救済・Markdown表示拡張・Polylang利用可否・明示した翻訳先の解決状態・fingerprint schema version から計算する
+- 同一投稿に対して `source_hash` と import fingerprint の両方が前回値と一致する場合は、保存処理をスキップして「変更なし」としてログを出す
+- `date_mode = current` は実行時刻自体が保存結果へ影響するため、fingerprint が一致しても保存をスキップしない
 
 ## 8. Frontmatter 仕様
 
@@ -294,13 +301,13 @@ featuredImage: "./hero.jpg"
 9. 保存対象の投稿タイプ、タクソノミー、タームを事前検証する
 10. `category` と `post_tag` の不足タームがあれば、本実行時のみ新規作成する
 11. 通常は `slug + post_type`、Polylang 連携時は `slug + post_type + lang` による既存投稿判定を行う
-12. `source_hash` を比較し、変更なしなら保存をスキップする
+12. `source_hash` と import fingerprint を比較し、両方が前回値と一致する場合は保存をスキップする
 13. Dry Run の場合はここで終了し、保存予定内容とログだけを返す
 14. 本実行で新規アップロードファイルの場合のみ attachment として保存する
 15. 新規作成または更新を実行する
 16. カテゴリ、タグ、タクソノミー、アイキャッチを保存する
 17. `lang` があれば Polylang に投稿言語を設定し、`translations` で見つかった投稿を翻訳セットへ紐づける
-18. attachment ID、source hash、imported at を投稿メタへ保存する
+18. attachment ID、source hash、import fingerprint、imported at を投稿メタへ保存する
 19. ログを表示する
 
 ### 12.2 更新判定
@@ -344,7 +351,6 @@ featuredImage: "./hero.jpg"
 - 既存 slug 更新を無効にした状態で既存投稿が見つかった場合は、上書きせずエラーを返す
 
 ## 14. エラー・警告仕様
-
 ### 14.1 エラー条件
 - 次の条件は、`Ignore invalid frontmatter` が無効な場合、または救済対象外の失敗に当たる場合にエラーとする
 - `.md` ファイルでない
@@ -370,7 +376,7 @@ featuredImage: "./hero.jpg"
 - 許可されていないタクソノミー
 - 相対パス画像を解決できなかった
 - 救済オプション有効時に、壊れた frontmatter キーを無視して継続した
-- `source_hash` が前回と同一で、保存をスキップした
+- `source_hash` と import fingerprint が前回と同一で、保存をスキップした
 - `category` または `post_tag` のタームを新規作成した
 - `translations` に指定された他言語投稿がまだ存在しない
 
@@ -467,7 +473,7 @@ marklane/
 - frontmatter の `title`, `slug`, `excerpt`, `status`, `tags` が反映される
 - `category` に指定した値が WordPress の `category` taxonomy へ反映される
 - 既存 `postType` に値を保存できる
-- 元 `.md` の attachment ID と source hash が投稿に紐付く
+- 元 `.md` の attachment ID、source hash、import fingerprint が投稿に紐付く
 - Dry Run で内容確認できる
 - エラー時に原因が分かる
 - テスト方針と未対応事項が文書化されている
