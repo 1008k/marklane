@@ -1,7 +1,12 @@
 # Changelog
 
 ## [Unreleased]
-- Ensure a newly created post is removed when a downstream import step fails after post creation.
+
+## [1.7.0]
+- Strengthen Markdown upload UTF-8 and MIME validation, and scope Markdown MIME handling to the admin import workflow.
+- Improve post, image, and Markdown attachment lookup performance for large media libraries with bounded queries and hash-first reuse.
+- Combine the source hash with an import fingerprint so output-affecting setting changes trigger the required re-import.
+- Improve rollback of newly created posts and unused taxonomy terms when persistence fails partway through an import.
 
 ## [1.6.4]
 - Improve existing-post matching and restoration during re-imports.

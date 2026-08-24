@@ -4,7 +4,7 @@ Tags: markdown, import, importer, frontmatter, mermaid
 Requires at least: 5.6
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 1.6.4
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -173,6 +173,12 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 
 == Changelog ==
 
+= 1.7.0 =
+* Strengthen Markdown upload validation and keep Markdown MIME handling scoped to the admin workflow.
+* Improve post and media lookup performance for large libraries with bounded queries and hash-based Markdown attachment reuse.
+* Re-run imports when output-affecting settings change by combining the source hash with an import fingerprint.
+* Improve rollback when a post or newly created taxonomy term cannot be persisted safely.
+
 = 1.6.4 =
 * Improve existing-post matching and restoration during re-imports.
 * Strengthen validation when resolving supplementary images and media.
@@ -182,9 +188,5 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 * Improve Mermaid and math rendering reliability.
 * Strengthen permission checks during imports.
 * Strengthen relative media path validation.
-
-= 1.6.2 =
-* Load Extended Markdown assets only on pages that contain callouts.
-* Fix callout detection so markers outside blockquotes do not trigger unnecessary assets.
 
 For the complete release history, see the [Marklane changelog](https://happas.jp/en/marklane/changelog/).
