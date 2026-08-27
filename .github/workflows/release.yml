@@ -1,20 +1,28 @@
-name: Deploy to WordPress.org
+name: Release
 
 on:
   push:
     tags:
       - '*.*.*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Semantic version to release
+        required: true
+        type: string
 
 concurrency:
-  group: deploy-wordpress-org-${{ github.ref }}
+  group: release-${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref }}
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  deploy:
+  release:
     runs-on: ubuntu-latest
+    env:
+      RELEASE_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
 
     steps:
       - name: Checkout
@@ -35,18 +43,14 @@ jobs:
       - name: Run quality checks
         run: composer check
 
-      - name: Install production dependencies
-        run: composer install --no-dev --prefer-dist --no-progress --no-interaction
-
       - name: Validate release metadata
         shell: bash
         run: |
           set -euo pipefail
 
-          VERSION="${GITHUB_REF_NAME}"
-
+          VERSION="$RELEASE_VERSION"
           if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Expected a semantic version tag such as 1.4.5, got: $VERSION" >&2
+            echo "Expected a semantic version such as 1.4.5, got: $VERSION" >&2
             exit 1
           fi
 
@@ -55,31 +59,21 @@ jobs:
           PLUGIN_VERSION="$(sed -n 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*//p' marklane.php | head -n1 | tr -d '\r')"
           STABLE_TAG="$(sed -n 's/^Stable tag:[[:space:]]*//Ip' readme.txt | head -n1 | tr -d '\r')"
           META_VERSION="$(php -r 'echo json_decode(file_get_contents("plugin-meta.json"), true)["version"];')"
+          CONST_VERSION="$(php -r '$s=file_get_contents("marklane.php"); preg_match("/define\\(\\x27MARKLANE_VERSION\\x27, \\x27([^\\x27]+)\\x27\\)/", $s, $m); echo $m[1] ?? "";')"
 
-          if [[ "$PLUGIN_VERSION" != "$VERSION" ]]; then
-            echo "Plugin Version ($PLUGIN_VERSION) does not match tag version ($VERSION)." >&2
-            exit 1
-          fi
+          test "$PLUGIN_VERSION" = "$VERSION"
+          test "$STABLE_TAG" = "$VERSION"
+          test "$META_VERSION" = "$VERSION"
+          test "$CONST_VERSION" = "$VERSION"
 
-          if [[ "$STABLE_TAG" != "$VERSION" ]]; then
-            echo "Stable tag ($STABLE_TAG) does not match tag version ($VERSION)." >&2
-            exit 1
-          fi
-
-          if [[ "$META_VERSION" != "$VERSION" ]]; then
-            echo "plugin-meta.json version ($META_VERSION) does not match tag version ($VERSION)." >&2
-            exit 1
-          fi
-
-          echo "WPORG_VERSION=$VERSION" >> "$GITHUB_ENV"
+      - name: Install production dependencies
+        run: composer install --no-dev --prefer-dist --no-progress --no-interaction
 
       - name: Build distributable
-        run: php tools/build-dist.php --variant=free
-
-      - name: Verify distributable
         shell: bash
         run: |
           set -euo pipefail
+          php tools/build-dist.php --variant=free
           test -f dist/marklane/marklane.php
           test -f dist/marklane/readme.txt
           test -d dist/marklane/includes
@@ -88,12 +82,27 @@ jobs:
           test -f .wordpress-org/icon-128x128.png
           test -f .wordpress-org/icon-256x256.png
           test -f .wordpress-org/screenshot-1.png
+          cp dist/marklane.zip "dist/marklane-${RELEASE_VERSION}.zip"
+
+      - name: Run Plugin Check
+        uses: wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1
+        with:
+          build-dir: dist/marklane
+
+      - name: Create or update GitHub release
+        uses: softprops/action-gh-release@3d0d9888cb7fd7b750713d6e236d1fcb99157228 # v3.0.2
+        with:
+          name: ${{ env.RELEASE_VERSION }}
+          tag_name: ${{ env.RELEASE_VERSION }}
+          generate_release_notes: true
+          overwrite_files: true
+          files: dist/marklane-${{ env.RELEASE_VERSION }}.zip
 
       - name: Deploy to WordPress.org
         uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2 # stable / 2.3.0
         env:
           SLUG: marklane
-          VERSION: ${{ env.WPORG_VERSION }}
+          VERSION: ${{ env.RELEASE_VERSION }}
           BUILD_DIR: dist/marklane
           ASSETS_DIR: .wordpress-org
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
