@@ -62,10 +62,11 @@
 - 仕様と受け入れ条件: `docs/project-spec.md`
 - 実装判断: `docs/rules-coding.md`
 - 文書表記: `docs/rules-writing.md`
-- 重要な設計判断: `docs/adr/`
+- 長期的に必要な判断理由: `docs/project-history.md`
+- 調査・未決事項・実施差分・レビュー履歴: GitHub Issue / Pull Request
 
 ## 9. この文書の境界
 - この文書は、現在のコード構造と責務分割を短く説明するためのものです。
 - 実装ルール、品質方針、文書ルールはここへ重ねず、それぞれ `docs/rules-coding.md` と `docs/rules-writing.md` に置きます。
 - 要件、成功条件、非目的は `docs/project-spec.md` の責務です。
-- 判断理由や変更経緯は、必要に応じて `docs/adr/` に残します。
+- 判断理由は、現在の正本文書だけでは将来理解しにくいものに限り `docs/project-history.md` に残します。日々の経緯やレビュー履歴はGitHub Issue / Pull Requestを正本とします。
