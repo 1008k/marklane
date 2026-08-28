@@ -66,6 +66,12 @@ studio wp plugin activate marklane
 - `CHANGELOG.md` は配布物の動作に関わる利用者向け変更だけを 1 行で簡潔に記録し、理由や実装詳細は commit や PR に寄せる
 - Pro 専用機能の公開変更は `CHANGELOG-pro.md` に記録する
 
+## CI policy
+- 通常の品質チェックは関連ファイルを変更した Pull Request で実行する
+- `main` への merge 後に同じ品質チェックを重複実行しない
+- 必要な場合は `CI` workflow を手動実行できる
+- 配布物の Plugin Check は通常CIではなく、リリース時に最終成果物へ対して実行する
+
 ## Versioning and release workflow
 - パッチ、マイナー、メジャーの変更範囲に合わせてセマンティックバージョンを決める
 - `CHANGELOG.md` と `CHANGELOG.en.md` に、配布物の動作に関わる利用者向け変更を追加する
@@ -74,15 +80,16 @@ studio wp plugin activate marklane
 - `readme.txt` の変更履歴は直近3バージョンまでに保ち、完全な履歴へのリンクを残す
 - `composer check-meta`、`composer check`、`composer build-dist`、`git diff --check` を実行する
 - 変更をコミットして `main` をpushした後、同じセマンティックバージョンのタグを作成してpushする
-- タグpush後にGitHub Actionsの品質チェック、配布物検証、WordPress.orgへのデプロイ結果を確認する
+- セマンティックバージョンタグのpushで `.github/workflows/release.yml` が起動し、品質チェック、メタデータ検証、配布物ビルド、Plugin Check、GitHub Release作成、WordPress.orgデプロイを1回のフローで行う
+- 同じ配布物を GitHub Release と WordPress.org の両方で使用し、重複ビルドを避ける
 
 ## WordPress.org Release
 - GitHubリポジトリのシークレットに `SVN_USERNAME` と `SVN_PASSWORD` を登録する
 - `plugin-meta.json` の `version`、`marklane.php` の `Version:` と `MARKLANE_VERSION`、`readme.txt` の `Stable tag:` を同じ値にする
-- `composer check-meta` と `composer build-dist` でメタデータ同期と配布物を確認する
-- `1.4.5` のようなセマンティックバージョンタグをpushすると、`.github/workflows/deploy-wordpress-org.yml` が無料版の `dist/marklane` をWordPress.org SVNへデプロイする
-- Proコードは無料版配布物に含めない。workflowは `dist/marklane/pro` が存在しないことを検証する
-- WordPress.org用のアイコンとスクリーンショットは `.wordpress-org/` で管理し、deploy workflowがSVNの `assets/` へ同期する
+- `1.4.5` のようなセマンティックバージョンタグをpushすると、`.github/workflows/release.yml` が無料版の `dist/marklane` をWordPress.org SVNへデプロイする
+- Proコードは無料版配布物に含めない。release workflowは `dist/marklane/pro` が存在しないことを検証する
+- WordPress.org用のアイコンとスクリーンショットは `.wordpress-org/` で管理し、release workflowがSVNの `assets/` へ同期する
+- `.wordpress-org/` のみを更新する場合は `update-wordpress-org-assets.yml` でassetsだけを同期する
 
 ## References
 - 参照順と優先順位: `docs/policy-index.yaml`
