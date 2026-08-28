@@ -17,17 +17,8 @@ documents:
   pro_spec: docs/pro-spec.md
   initial_brief: docs/initial-brief.md
   project_metadata: docs/project-metadata.yaml
-  tracks_readme: docs/tracks/README.md
-  adr_directory: docs/adr/
+  project_history: docs/project-history.md
   shared_reference_note: docs/shared-reference.md
-  shared_reference_index: .shared/shared-index.yaml
-  shared_reference_lock: .shared/shared-reference.lock.yaml
-  agent_operating_model: .shared/docs/agent-operating-model.md
-  shared_coding_rules: .shared/docs/rules-coding.md
-  shared_ux_rules: .shared/docs/rules-ux.md
-  shared_writing_rules: .shared/docs/rules-writing.md
-  shared_skills_index: .shared/skills/skills-index.md
-  project_policy_update_skill: .shared/skills/update-project-policy/SKILL.md
 
 precedence:
   - docs/policy-index.yaml
@@ -39,27 +30,17 @@ precedence:
   - docs/rules-writing.md
   - README.md
   - ARCHITECTURE.md
-  - docs/tracks/README.md
-  - docs/adr/
   - docs/initial-brief.md
   - README-ja.md
   - CONTRIBUTING.md
+  - docs/shared-reference.md
+  - docs/project-history.md
   - CHANGELOG.md
   - CHANGELOG-pro.md
   - docs/feature-ideas.md
-  - docs/shared-reference.md
-  - .shared/docs/agent-operating-model.md
-  - .shared/docs/rules-coding.md
-  - .shared/docs/rules-ux.md
-  - .shared/docs/rules-writing.md
-  - .shared/shared-index.yaml
-  - .shared/shared-reference.lock.yaml
-  - .shared/skills/skills-index.md
-  - .shared/skills/update-project-policy/SKILL.md
 
 read_path:
   required:
-    - .shared/docs/agent-operating-model.md
     - docs/project-metadata.yaml
   default:
     - docs/project-spec.md
@@ -91,18 +72,13 @@ read_path:
       - CHANGELOG-pro.md
     shared_reference_or_skills:
       - docs/shared-reference.md
-      - .shared/shared-index.yaml
-      - .shared/shared-reference.lock.yaml
-      - .shared/skills/skills-index.md
-      - .shared/skills/update-project-policy/SKILL.md
     policy_migration:
-      - .shared/docs/agent-operating-model.md
-      - .shared/skills/update-project-policy/SKILL.md
+      - docs/shared-reference.md
       - docs/project-spec.md
       - docs/rules-coding.md
       - CONTRIBUTING.md
-    large_or_traceable_change:
-      - docs/tracks/README.md
+    historical_rationale:
+      - docs/project-history.md
     pre_spec_or_unclear:
       - docs/initial-brief.md
   avoid_up_front:
@@ -113,5 +89,4 @@ read_path:
     - CHANGELOG-pro.md
     - docs/feature-ideas.md
     - docs/initial-brief.md
-    - docs/adr/
-    - docs/tracks/
+    - docs/project-history.md

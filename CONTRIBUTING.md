@@ -3,9 +3,17 @@
 このリポジトリへの変更提案時の基本方針です。
 参照順と優先順位は `docs/policy-index.yaml`、実装判断は `docs/rules-coding.md`、文書表記は `docs/rules-writing.md` を参照してください。README は英語正本が `README.md`、日本語版が `README-ja.md` です。
 
+## Issues
+- 問題提起、調査、未決事項、複数手順にまたがる作業の背景はIssueへ残す
+- すべての変更でIssueを必須にはせず、軽微な修正はPull Requestだけでもよい
+- Issueに現在の仕様や設計の正本を複製しない
+
 ## Pull Requests
 - 変更理由を明記する
-- 関連する文書があれば一緒に更新する
+- 関連するIssueがあれば参照する
+- 関連する正本文書があれば一緒に更新する
+- 実施内容、差分、レビュー履歴はPull Requestを基本の記録先とし、同じ内容の作業trackを別途作らない
+- 長期的に残す価値がある判断理由だけ、必要に応じて `docs/project-history.md` へ短く反映する
 - ライセンスや公開ポリシーに関わる変更は、意図を明示する
 - 例外的に生成物や生成コードを Git 管理する場合は、理由と更新方法を明記する
 - コミットメッセージは簡潔にし、変更意図が分かるようにする
@@ -97,4 +105,4 @@ studio wp plugin activate marklane
 - 文書表記: `docs/rules-writing.md`
 - 無料版仕様: `docs/project-spec.md`
 - 実装構造: `ARCHITECTURE.md`
-- 設計判断記録: `docs/adr/`
+- 長期的な判断理由: `docs/project-history.md`

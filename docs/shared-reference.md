@@ -1,42 +1,19 @@
 # Shared Reference
 
-このプロジェクトは、共有repo `shared-reference` から文書とskillをvendorコピーとして取り込みます。
+Marklane固有の仕様・設計・運用はこのリポジトリ内を正本とし、プロジェクト横断の共有ルールとSkillだけを `1008k/shared-reference` から必要なときに参照します。共有ファイルはこのリポジトリへvendorコピーしません。
 
-## 共有管理対象
+## 解決順
 
-- `.shared/docs/`
-- `.shared/skills/`
+1. 利用可能なら `shared-reference-router` を使い、必要な共有文書またはSkillだけを参照する。
+2. routerを利用できず、認証済みrepository readerでGitHubを読める場合は、正規 `1008k/shared-reference` の `main:shared-index.yaml` を入口に必要なファイルだけread-onlyで参照する。
+3. どちらも利用できない場合はMarklane固有ルールだけで作業を続け、共有基準を推測・複製しない。
 
-共有管理ファイルは直接編集せず、正本である `shared-reference` 側を更新してから同期します。Marklane固有の仕様、互換性、公開仕様、保存形式、UI判断は、共有ファイルを書き換えずに `docs/` 配下のプロジェクト固有文書へ残します。
+ローカルcheckoutを使う環境では `SHARED_REFERENCE_ROOT` を中央 `shared-reference` の参照先として利用して構いません。
 
-共有skillと補助運用の導入判断は `.shared/skills/skills-index.md` に同期されます。Marklane固有のskillやshimが必要になった場合だけ `.agents/skills/` に追加します。
+## 責務
 
-`docs/rules-coding.md`、`docs/rules-ux.md`、`docs/rules-writing.md` は共有管理ファイルではなく、プロジェクト内の入口と上書き用ファイルです。共通本文は `.shared/docs/rules-*.md` に同期されます。
-
-## 共有skillの有効化
-
-共有skillの正本は `.shared/skills/` のvendorコピーです。CodexやClaude Codeの標準探索先へは実体コピーを置かず、必要に応じてリンクを生成します。
-
-```powershell
-scripts/setup-agent-skill-links.ps1
-```
-
-このスクリプトは `.shared/skills/*/SKILL.md` を候補として扱い、Codex用に `.agents/skills/<skill-name>`、Claude Code用に `.claude/skills/<skill-name>` を作ります。可能なら相対シンボリックリンクを作り、Windowsで作れない場合はjunctionにフォールバックします。
-
-生成されたリンクは環境依存のためGit管理しません。スクリプトは生成したリンクパスを `.git/info/exclude` に追加します。既存パスが正しいリンクなら何もせず、実ディレクトリや別ターゲットのリンクがある場合は上書きせず警告します。
-
-## 同期
-
-```powershell
-scripts/sync-shared-reference.ps1 -Ref <shared-reference-commit>
-```
-
-同期結果は `.shared/shared-reference.lock.yaml` に記録します。共有管理ファイルにローカル変更がある場合、同期は停止します。
-
-## 正本への変更提案
-
-```powershell
-scripts/propose-shared-reference-change.ps1 -VendorPath .shared/skills/skills-index.md
-```
-
-このコマンドは、vendorコピーに対応する `shared-reference` 側の正本ファイルを表示します。正本側で編集、commit、pushしたあと、このプロジェクトで同期します。
+- `docs/rules-coding.md`、`docs/rules-ux.md`、`docs/rules-writing.md` はMarklane固有の入口と上書きを保持する。
+- 共有ルールとMarklane固有ルールが競合する場合は、`docs/policy-index.yaml` の優先順位とMarklane固有文書を優先する。
+- Marklane固有の仕様、互換性、公開仕様、保存形式、UI判断を共有repoへ移さない。
+- 共有ルールの更新確認、同期、Hook、CI、定期実行はこのリポジトリでは行わない。
+- 共有側へ一般化できる改善が必要な場合は `1008k/shared-reference` 側で提案・変更する。

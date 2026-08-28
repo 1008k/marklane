@@ -1,4 +1,0 @@
-interface:
-  display_name: "User-facing README"
-  short_description: "Design clear, persuasive project README copy"
-  default_prompt: "Use $user-facing-readme to review or draft a user-facing README for this project."
