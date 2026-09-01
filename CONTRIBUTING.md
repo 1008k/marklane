@@ -61,7 +61,8 @@ studio wp plugin activate marklane
 - コーディング規約（本番コード）: `composer lint`
 - コーディング規約（CLI・開発ツール）: `composer lint:tools`
 - 本番依存のセキュリティ監査: `composer audit:security`
-- 一括チェック（メタデータ、テスト、全PHPコード、静的解析、依存監査）: `composer check`
+- PR向け一括チェック（メタデータ、テスト、全PHPコード、静的解析）: `composer check:ci`
+- 完全な一括チェック（PR向けチェック + 依存監査）: `composer check`
 - 本番向け依存に絞る場合: `composer install --no-dev`
 
 ## Before Merging
@@ -75,7 +76,8 @@ studio wp plugin activate marklane
 - Pro 専用機能の公開変更は `CHANGELOG-pro.md` に記録する
 
 ## CI policy
-- 通常の品質チェックは関連ファイルを変更した Pull Request で実行する
+- 通常の品質チェックは関連ファイルを変更した Pull Request で `composer check:ci` を実行する
+- 本番依存のセキュリティ監査はPRごとには実行せず、リリース時の `composer check` または必要な手動確認で実行する
 - `main` への merge 後に同じ品質チェックを重複実行しない
 - 必要な場合は `CI` workflow を手動実行できる
 - 配布物の Plugin Check は通常CIではなく、リリース時に最終成果物へ対して実行する
