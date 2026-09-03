@@ -9,7 +9,6 @@ documents:
   contributing: CONTRIBUTING.md
   changelog: CHANGELOG.md
   changelog_pro: CHANGELOG-pro.md
-  feature_ideas: docs/feature-ideas.md
   coding_rules: docs/rules-coding.md
   ux_rules: docs/rules-ux.md
   writing_rules: docs/rules-writing.md
@@ -37,7 +36,6 @@ precedence:
   - docs/project-history.md
   - CHANGELOG.md
   - CHANGELOG-pro.md
-  - docs/feature-ideas.md
 
 read_path:
   required:
@@ -87,6 +85,5 @@ read_path:
     - CONTRIBUTING.md
     - CHANGELOG.md
     - CHANGELOG-pro.md
-    - docs/feature-ideas.md
     - docs/initial-brief.md
     - docs/project-history.md
