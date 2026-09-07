@@ -27,16 +27,14 @@
         const submitButtons = form ? Array.from(form.querySelectorAll('button[type="submit"], input[type="submit"]')) : [];
         const saveSettingsButton = form ? form.querySelector('[name="marklane_save_settings"]') : null;
         const dryRunButton = form ? form.querySelector('[name="marklane_submit_dry_run"]') : null;
-        const importButton = form ? form.querySelector('[name="marklane_submit_import"]') : null;
         const settingsTable = form ? form.querySelector('.form-table') : null;
         const submitSpinner = document.getElementById('marklane-submit-spinner');
         const submitStatus = document.getElementById('marklane-submit-status');
         const resultsContainer = document.getElementById('marklane-results-container');
         const executionMode = document.getElementById('marklane_execution_mode');
         let mediaFrame = null;
-        let dryRunReady = false;
 
-        if (!input || !dropzone || !button || !filename || !attachmentIds || !selectedUploadCount || !form || submitButtons.length === 0 || !dryRunButton || !importButton || !submitSpinner || !submitStatus || !resultsContainer || !executionMode || !ajaxUrl) {
+        if (!input || !dropzone || !button || !filename || !attachmentIds || !selectedUploadCount || !form || submitButtons.length === 0 || !dryRunButton || !submitSpinner || !submitStatus || !resultsContainer || !executionMode || !ajaxUrl) {
             return;
         }
 
@@ -47,21 +45,10 @@
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;')
             .replace(/'/g, '&#039;');
-        const setImportAvailability = () => {
-            importButton.disabled = !dryRunReady;
-            importButton.setAttribute('aria-disabled', dryRunReady ? 'false' : 'true');
-        };
-        const invalidateDryRun = () => {
-            dryRunReady = false;
-            setImportAvailability();
-        };
         const setSubmitting = (isSubmitting, message = '') => {
             submitButtons.forEach((submitButton) => {
                 submitButton.disabled = isSubmitting;
             });
-            if (!isSubmitting) {
-                setImportAvailability();
-            }
             submitSpinner.classList.toggle('is-active', isSubmitting);
             submitStatus.textContent = message;
         };
@@ -138,13 +125,11 @@
             filename.dataset.defaultMessage = names.length > 0
                 ? formatLabel(i18n.selectedMediaLabel, names.join(', '))
                 : i18n.selectPrompt;
-            invalidateDryRun();
             updateFilename();
         };
 
         arrangeActions();
         enhanceCheckboxLabels();
-        setImportAvailability();
 
         button.addEventListener('click', () => {
             if (!window.wp || !window.wp.media) {
@@ -198,15 +183,7 @@
                 selectedUploadCount.value = '0';
             }
 
-            invalidateDryRun();
             updateFilename();
-        });
-
-        form.addEventListener('change', (event) => {
-            if (event.target === input) {
-                return;
-            }
-            invalidateDryRun();
         });
 
         ['dragenter', 'dragover'].forEach((eventName) => {
@@ -234,7 +211,6 @@
             updateAttachmentSelection([]);
             input.files = files;
             selectedUploadCount.value = String(files.length);
-            invalidateDryRun();
             updateFilename();
         });
 
@@ -290,11 +266,8 @@
                 }
 
                 resultsContainer.innerHTML = payload.data.html;
-                const hasError = resultsContainer.querySelector('.notice-error') !== null;
-                dryRunReady = requestedMode === 'dry_run' && !hasError;
                 focusResults();
             } catch (error) {
-                dryRunReady = false;
                 const message = error instanceof Error ? error.message : i18n.requestFailed;
                 renderRequestError(message);
             } finally {
