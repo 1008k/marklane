@@ -25,18 +25,20 @@
         const attachmentIds = document.getElementById('marklane_attachment_ids');
         const selectedUploadCount = document.getElementById('marklane_selected_upload_count');
         const submitButtons = form ? Array.from(form.querySelectorAll('button[type="submit"], input[type="submit"]')) : [];
+        const saveSettingsButton = form ? form.querySelector('[name="marklane_save_settings"]') : null;
+        const dryRunButton = form ? form.querySelector('[name="marklane_submit_dry_run"]') : null;
+        const settingsTable = form ? form.querySelector('.form-table') : null;
         const submitSpinner = document.getElementById('marklane-submit-spinner');
         const submitStatus = document.getElementById('marklane-submit-status');
         const resultsContainer = document.getElementById('marklane-results-container');
         const executionMode = document.getElementById('marklane_execution_mode');
         let mediaFrame = null;
 
-        if (!input || !dropzone || !button || !filename || !attachmentIds || !selectedUploadCount || !form || submitButtons.length === 0 || !submitSpinner || !submitStatus || !resultsContainer || !executionMode || !ajaxUrl) {
+        if (!input || !dropzone || !button || !filename || !attachmentIds || !selectedUploadCount || !form || submitButtons.length === 0 || !dryRunButton || !submitSpinner || !submitStatus || !resultsContainer || !executionMode || !ajaxUrl) {
             return;
         }
 
         const formatLabel = (label, value) => `${label} ${value}`;
-        const countMarkdownFiles = (files) => files.filter((file) => /\.md$/i.test(file.name || '')).length;
         const escapeHtml = (value) => String(value)
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
@@ -50,7 +52,14 @@
             submitSpinner.classList.toggle('is-active', isSubmitting);
             submitStatus.textContent = message;
         };
-
+        const focusResults = () => {
+            const heading = resultsContainer.querySelector('#marklane-results-heading');
+            if (!heading) {
+                return;
+            }
+            heading.setAttribute('tabindex', '-1');
+            heading.focus({ preventScroll: true });
+        };
         const renderRequestError = (message) => {
             resultsContainer.innerHTML = `
                 <hr style="margin:24px 0;">
@@ -59,6 +68,41 @@
                     <div class="notice notice-error inline"><p>${escapeHtml(message)}</p></div>
                 </section>
             `;
+            focusResults();
+        };
+        const enhanceCheckboxLabels = () => {
+            [
+                ['marklane_allow_update', 'marklane_allow_update'],
+                ['marklane_recover_invalid_frontmatter', 'marklane_recover_invalid_frontmatter'],
+                ['marklane_enable_mermaid', 'marklane_enable_mermaid'],
+                ['marklane_enable_extended_markdown', 'marklane_enable_extended_markdown'],
+                ['marklane_enable_math', 'marklane_enable_math']
+            ].forEach(([name, id]) => {
+                const checkbox = form.querySelector(`[name="${name}"]`);
+                const row = checkbox ? checkbox.closest('tr') : null;
+                const text = row ? row.querySelector('th .marklane-label-with-help > span:first-child') : null;
+                if (!checkbox || !text) {
+                    return;
+                }
+                checkbox.id = id;
+                const label = document.createElement('label');
+                label.htmlFor = id;
+                label.textContent = text.textContent;
+                text.replaceWith(label);
+            });
+        };
+        const arrangeActions = () => {
+            if (saveSettingsButton && settingsTable) {
+                const settingsActions = document.createElement('div');
+                settingsActions.className = 'marklane-settings-actions';
+                settingsTable.insertAdjacentElement('afterend', settingsActions);
+                settingsActions.append(saveSettingsButton);
+            }
+
+            const importActions = dryRunButton.parentElement;
+            if (importActions) {
+                importActions.classList.add('marklane-import-actions');
+            }
         };
 
         const updateFilename = () => {
@@ -83,6 +127,9 @@
                 : i18n.selectPrompt;
             updateFilename();
         };
+
+        arrangeActions();
+        enhanceCheckboxLabels();
 
         button.addEventListener('click', () => {
             if (!window.wp || !window.wp.media) {
@@ -219,6 +266,7 @@
                 }
 
                 resultsContainer.innerHTML = payload.data.html;
+                focusResults();
             } catch (error) {
                 const message = error instanceof Error ? error.message : i18n.requestFailed;
                 renderRequestError(message);
