@@ -11,6 +11,8 @@ if (!function_exists('wp_tempnam')) {
     }
 }
 
+require_once dirname(__DIR__) . '/includes/class-external-markdown-input.php';
+
 final class ExternalMarkdownInputTest extends TestCase
 {
     /** @var array<int, array<string, mixed>> */
