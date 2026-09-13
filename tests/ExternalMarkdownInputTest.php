@@ -39,6 +39,7 @@ final class ExternalMarkdownInputTest extends TestCase
         self::assertSame(UPLOAD_ERR_OK, $payload['error']);
         self::assertSame(strlen($contents), $payload['size']);
         self::assertTrue($payload['is_cached']);
+        self::assertTrue($payload['marklane_external_tmp']);
         self::assertFileExists($payload['tmp_name']);
         self::assertSame($contents, file_get_contents($payload['tmp_name']));
     }
@@ -80,5 +81,17 @@ final class ExternalMarkdownInputTest extends TestCase
         self::assertFileExists($path);
         Marklane_External_Markdown_Input::cleanup_payload($payload);
         self::assertFileDoesNotExist($path);
+    }
+
+    public function testCleanupIgnoresUnmarkedPayload(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'marklane-foreign-');
+        self::assertIsString($path);
+        self::assertFileExists($path);
+
+        Marklane_External_Markdown_Input::cleanup_payload(array('tmp_name' => $path));
+
+        self::assertFileExists($path);
+        unlink($path);
     }
 }
