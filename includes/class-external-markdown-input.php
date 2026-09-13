@@ -1,0 +1,97 @@
+<?php
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+final class Marklane_External_Markdown_Input
+{
+    private const DEFAULT_MAX_MARKDOWN_BYTES = 5 * 1024 * 1024;
+
+    /**
+     * @return array{name: string, tmp_name: string, type: string, error: int, size: int, is_cached: bool}
+     */
+    public static function create_payload(string $contents, string $filename): array
+    {
+        $filename = self::normalize_filename($filename);
+        self::assert_valid_contents($contents);
+
+        if (!function_exists('wp_tempnam')) {
+            require_once ABSPATH . 'wp-admin/includes/file.php';
+        }
+
+        $tmp_name = wp_tempnam($filename);
+        if (!is_string($tmp_name) || $tmp_name === '') {
+            throw new RuntimeException(__('Failed to create a temporary Markdown file.', 'marklane'));
+        }
+
+        $size = strlen($contents);
+        $written = file_put_contents($tmp_name, $contents, LOCK_EX);
+        if ($written !== $size) {
+            self::delete_temp_file($tmp_name);
+            throw new RuntimeException(__('Failed to write the temporary Markdown file.', 'marklane'));
+        }
+
+        return array(
+            'name' => $filename,
+            'tmp_name' => $tmp_name,
+            'type' => 'text/markdown',
+            'error' => UPLOAD_ERR_OK,
+            'size' => $size,
+            'is_cached' => true,
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     */
+    public static function cleanup_payload(array $payload): void
+    {
+        $tmp_name = isset($payload['tmp_name']) ? (string) $payload['tmp_name'] : '';
+        if ($tmp_name === '' || !is_file($tmp_name)) {
+            return;
+        }
+
+        self::delete_temp_file($tmp_name);
+    }
+
+    private static function normalize_filename(string $filename): string
+    {
+        $filename = str_replace('\\', '/', $filename);
+        $filename = sanitize_file_name(basename($filename));
+
+        if ($filename === '' || strtolower((string) pathinfo($filename, PATHINFO_EXTENSION)) !== 'md') {
+            throw new RuntimeException(__('Only `.md` files can be imported.', 'marklane'));
+        }
+
+        return $filename;
+    }
+
+    private static function assert_valid_contents(string $contents): void
+    {
+        $max_markdown_bytes = max(
+            1,
+            (int) apply_filters('marklane_max_markdown_bytes', self::DEFAULT_MAX_MARKDOWN_BYTES)
+        );
+
+        if (strlen($contents) > $max_markdown_bytes) {
+            throw new RuntimeException(__('The Markdown file exceeds the configured size limit.', 'marklane'));
+        }
+
+        if (preg_match('//u', $contents) !== 1) {
+            throw new RuntimeException(__('The Markdown file must be valid UTF-8.', 'marklane'));
+        }
+    }
+
+    private static function delete_temp_file(string $path): void
+    {
+        if (function_exists('wp_delete_file')) {
+            wp_delete_file($path);
+            return;
+        }
+
+        if (is_file($path)) {
+            unlink($path);
+        }
+    }
+}
