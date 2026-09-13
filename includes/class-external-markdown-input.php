@@ -9,7 +9,7 @@ final class Marklane_External_Markdown_Input
     private const DEFAULT_MAX_MARKDOWN_BYTES = 5 * 1024 * 1024;
 
     /**
-     * @return array{name: string, tmp_name: string, type: string, error: int, size: int, is_cached: bool}
+     * @return array{name: string, tmp_name: string, type: string, error: int, size: int, is_cached: bool, marklane_external_tmp: bool}
      */
     public static function create_payload(string $contents, string $filename): array
     {
@@ -39,6 +39,7 @@ final class Marklane_External_Markdown_Input
             'error' => UPLOAD_ERR_OK,
             'size' => $size,
             'is_cached' => true,
+            'marklane_external_tmp' => true,
         );
     }
 
@@ -47,6 +48,10 @@ final class Marklane_External_Markdown_Input
      */
     public static function cleanup_payload(array $payload): void
     {
+        if (empty($payload['marklane_external_tmp'])) {
+            return;
+        }
+
         $tmp_name = isset($payload['tmp_name']) ? (string) $payload['tmp_name'] : '';
         if ($tmp_name === '' || !is_file($tmp_name)) {
             return;
