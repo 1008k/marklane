@@ -9,7 +9,7 @@
 - Pro アドオンは `pro/marklane-pro.php` を別エントリポイントに持ち、無料版本体の公開クラスと注入ポイントへ接続します
 
 ## 2. 実行レイヤ
-- UI レイヤ: `Marklane_Admin_Page`, `Marklane_Admin_Request`
+- UI / 入力レイヤ: `Marklane_Admin_Page`, `Marklane_Admin_Request`, `Marklane_Markdown_Input`
 - アプリケーションレイヤ: `Marklane_Importer`
 - 変換/検証レイヤ: `Marklane_Frontmatter_Parser`, `Marklane_Markdown_Converter`, `Marklane_Validator`, `Marklane_Frontmatter_Validator`
 - WordPress永続化/解決レイヤ: `Marklane_Post_Mapper`, `Marklane_Media_Resolver`
@@ -18,17 +18,20 @@
 
 ## 3. 標準フロー
 1. 管理画面で Markdown ファイルまたは既存 attachment を受け付ける
-2. `Marklane_Frontmatter_Parser` が frontmatter と本文を抽出する
-3. `Marklane_Validator` が基本整合性を、注入された `Marklane_Frontmatter_Validator` が拡張データ（`meta`など）を検証する
-4. `Marklane_Markdown_Converter` が Markdown を HTML へ変換する
-5. `Marklane_Media_Resolver` が本文画像と `featuredImage` を同じ規則で解決する
-6. `Marklane_Post_Mapper` が WordPress 投稿データと taxonomy 反映内容へ写像する
-7. `Marklane_Importer` が Dry Run / 本実行、新規作成 / 更新、source hash 判定を制御する
-8. 本実行では投稿・taxonomy・画像を保存し、必要に応じて importer へ注入された extra data persister を呼び出す
-9. Markdown attachment ID、source hash、imported at を投稿メタへ保存する
-10. `Marklane_Logger` が結果、警告、失敗理由を管理画面表示向けに蓄積する
+2. `Marklane_Admin_Request` がアップロード入力を `Marklane_Markdown_Input` へ正規化し、現行 importer 向けには互換用の uploaded-file 配列へ戻して渡す
+3. `Marklane_Frontmatter_Parser` が frontmatter と本文を抽出する
+4. `Marklane_Validator` が基本整合性を、注入された `Marklane_Frontmatter_Validator` が拡張データ（`meta`など）を検証する
+5. `Marklane_Markdown_Converter` が Markdown を HTML へ変換する
+6. `Marklane_Media_Resolver` が本文画像と `featuredImage` を同じ規則で解決する
+7. `Marklane_Post_Mapper` が WordPress 投稿データと taxonomy 反映内容へ写像する
+8. `Marklane_Importer` が Dry Run / 本実行、新規作成 / 更新、source hash 判定を制御する
+9. 本実行では投稿・taxonomy・画像を保存し、必要に応じて importer へ注入された extra data persister を呼び出す
+10. Markdown attachment ID、source hash、imported at を投稿メタへ保存する
+11. `Marklane_Logger` が結果、警告、失敗理由を管理画面表示向けに蓄積する
 
 ## 4. 主要責務
+- `Marklane_Admin_Request`: WordPress管理画面のrequest値を正規化し、アップロードされたMarkdownを `Marklane_Markdown_Input` として扱う
+- `Marklane_Markdown_Input`: Markdown入力のファイル名・ローカルパス・付随メタデータを保持し、現行 importer の uploaded-file 配列契約との互換ブリッジを提供する
 - `Marklane_Importer`: フロー制御の中心。更新判定、保存順序、失敗時処理、Dry Run 判定を扱います
 - `Marklane_Post_Mapper`: frontmatter を WordPress 投稿配列と taxonomy 操作へ落とし込みます
 - `Marklane_Media_Resolver`: relative image と `featuredImage` の解決を一元化します
@@ -48,6 +51,8 @@
 
 ## 6. 境界方針
 - WordPress 標準 API で進められる処理を優先し、独自実装は Markdown 解析、画像解決、frontmatter 検証の境界に寄せます
+- 管理画面以外の入力元を追加する場合も、Markdownをローカルファイルへmaterializeした段階で `Marklane_Markdown_Input` にそろえ、frontmatter解析や投稿更新ロジックを入力元ごとに複製しません
+- `Marklane_Markdown_Input::to_uploaded_file()` は現行 `Marklane_Importer::process()` との互換境界です。Importer自体の入力型変更は、外部入力機能を採用する段階で別変更として扱います
 - 本文変換、入力検証、WordPress 保存、ログ管理を同じクラスへ混在させない方針です
 - 無料版本体は Pro クラスを直接参照しません。Pro 側から無料版の公開クラス、依存注入ポイント、filter、protected extension methods を利用する一方向の依存を維持します
 - Pro アドオンは無料版本体の共通フローを再利用し、独自ロジックだけを `pro/` 配下に持ちます
