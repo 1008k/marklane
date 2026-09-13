@@ -132,19 +132,17 @@ final class Marklane_Admin_Request
         return array_values(array_unique($ids));
     }
 
-    /**
-     * @return array<string, mixed>
-     */
-    public function get_uploaded_file(): array
+    public function get_markdown_input(): ?Marklane_Markdown_Input
     {
-        $files = $this->get_uploaded_files();
-        return !empty($files) ? $files[0] : array();
+        $inputs = $this->get_markdown_inputs();
+
+        return !empty($inputs) ? $inputs[0] : null;
     }
 
     /**
-     * @return array<int, array<string, mixed>>
+     * @return array<int, Marklane_Markdown_Input>
      */
-    public function get_uploaded_files(): array
+    public function get_markdown_inputs(): array
     {
         if (!isset($this->files['marklane_markdown_file']) || !is_array($this->files['marklane_markdown_file'])) {
             return array();
@@ -152,22 +150,47 @@ final class Marklane_Admin_Request
 
         $file = $this->files['marklane_markdown_file'];
         if (!isset($file['name']) || !is_array($file['name'])) {
-            return array($file);
+            return array(Marklane_Markdown_Input::from_uploaded_file($file));
         }
 
         $normalized = array();
         $count = count($file['name']);
         for ($index = 0; $index < $count; ++$index) {
-            $normalized[] = array(
-                'name' => $file['name'][$index] ?? '',
-                'type' => $file['type'][$index] ?? '',
-                'tmp_name' => $file['tmp_name'][$index] ?? '',
-                'error' => $file['error'][$index] ?? UPLOAD_ERR_NO_FILE,
-                'size' => $file['size'][$index] ?? 0,
+            $normalized[] = Marklane_Markdown_Input::from_uploaded_file(
+                array(
+                    'name' => $file['name'][$index] ?? '',
+                    'type' => $file['type'][$index] ?? '',
+                    'tmp_name' => $file['tmp_name'][$index] ?? '',
+                    'error' => $file['error'][$index] ?? UPLOAD_ERR_NO_FILE,
+                    'size' => $file['size'][$index] ?? 0,
+                )
             );
         }
 
         return $normalized;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function get_uploaded_file(): array
+    {
+        $input = $this->get_markdown_input();
+
+        return $input instanceof Marklane_Markdown_Input ? $input->to_uploaded_file() : array();
+    }
+
+    /**
+     * Compatibility bridge for callers that still pass uploaded-file arrays to the importer.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function get_uploaded_files(): array
+    {
+        return array_map(
+            static fn (Marklane_Markdown_Input $input): array => $input->to_uploaded_file(),
+            $this->get_markdown_inputs()
+        );
     }
 
     private function is_post_request(): bool
