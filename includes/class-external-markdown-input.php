@@ -4,6 +4,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- This file builds exception strings for server-side handling, not direct output.
 final class Marklane_External_Markdown_Input
 {
     private const DEFAULT_MAX_MARKDOWN_BYTES = 5 * 1024 * 1024;
