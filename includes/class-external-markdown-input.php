@@ -83,6 +83,10 @@ final class Marklane_External_Markdown_Input
             throw new RuntimeException(__('The Markdown file exceeds the configured size limit.', 'marklane'));
         }
 
+        if (strpos($contents, "\0") !== false) {
+            throw new RuntimeException(__('The Markdown file must not contain NUL bytes.', 'marklane'));
+        }
+
         if (preg_match('//u', $contents) !== 1) {
             throw new RuntimeException(__('The Markdown file must be valid UTF-8.', 'marklane'));
         }
