@@ -65,6 +65,14 @@ final class ExternalMarkdownInputTest extends TestCase
         Marklane_External_Markdown_Input::create_payload('12345', 'example.md');
     }
 
+    public function testRejectsNullByte(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('The Markdown file must not contain NUL bytes.');
+
+        Marklane_External_Markdown_Input::create_payload("# Hello\0world", 'example.md');
+    }
+
     public function testRejectsInvalidUtf8(): void
     {
         $this->expectException(RuntimeException::class);
