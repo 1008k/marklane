@@ -33,15 +33,17 @@ final class Marklane_External_Markdown_Input
             throw new RuntimeException(__('Failed to write the temporary Markdown file.', 'marklane'));
         }
 
-        return array(
-            'name' => $filename,
-            'tmp_name' => $tmp_name,
-            'type' => 'text/markdown',
-            'error' => UPLOAD_ERR_OK,
-            'size' => $size,
-            'is_cached' => true,
-            'marklane_external_tmp' => true,
+        $input = Marklane_Markdown_Input::from_local_file(
+            $filename,
+            $tmp_name,
+            array(
+                'type' => 'text/markdown',
+                'size' => $size,
+                'marklane_external_tmp' => true,
+            )
         );
+
+        return $input->to_uploaded_file();
     }
 
     /**
