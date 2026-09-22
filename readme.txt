@@ -68,7 +68,6 @@ Marklane reads YAML frontmatter at the top of the Markdown file. Common keys inc
 
 For more frontmatter keys and examples, see the [frontmatter guide](https://happas.jp/en/marklane/#yaml-frontmatter-example).
 
-
 == Installation ==
 
 1. In the WordPress admin screen, go to `Plugins > Add New`.
