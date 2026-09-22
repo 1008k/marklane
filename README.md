@@ -118,9 +118,6 @@ A: This plugin searches for images located in the **same directory as the upload
 **Q: Can I upload `markdown.md` together with an `images/` subfolder and keep paths like `images/foo.jpg`?**  
 A: Not through the drag-and-drop uploader. Supporting images uploaded together are flattened into Media Library files, so folder structures are not preserved. Relative paths work best when the Markdown file and images end up in the same directory, or when the target structure already exists in uploads.
 
-**Q: Does it support custom fields or custom taxonomy mappings?**  
-A: The free plugin focuses on standard post fields, categories, tags, media, and language links. Custom field support and custom taxonomy mappings belong to Marklane Pro.
-
 **Q: Can I repeatedly update a post while keeping it as a draft?**  
 A: Yes. Keep the `status` as `draft` in your YAML frontmatter, and you can re-import and update the content as many times as you like before publishing.
 
