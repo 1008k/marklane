@@ -46,6 +46,7 @@ final class Marklane_Markdown_Input
         $file['name'] = $name;
         $file['tmp_name'] = $path;
         $file['error'] = UPLOAD_ERR_OK;
+        $file['is_cached'] = true;
 
         return new self($file);
     }

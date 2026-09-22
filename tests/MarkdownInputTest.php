@@ -41,6 +41,7 @@ final class MarkdownInputTest extends TestCase
                 'name' => 'remote.md',
                 'tmp_name' => '/tmp/remote.md',
                 'error' => UPLOAD_ERR_OK,
+                'is_cached' => true,
             ),
             $input->to_uploaded_file()
         );
