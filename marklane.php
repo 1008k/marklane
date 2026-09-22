@@ -5,7 +5,6 @@
  * Description: Turn Markdown drafts into WordPress posts with titles, categories, images, and publish status set in one workflow—without opening the post editor.
  * Version: 1.7.0
  * Requires at least: 5.6
- * Tested up to: 7.0
  * Requires PHP: 8.0
  * Author: Kodo
  * Author URI: https://happas.jp/en/
