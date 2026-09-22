@@ -557,6 +557,19 @@ if (!function_exists('update_user_meta')) {
     }
 }
 
+if (!function_exists('add_user_meta')) {
+    function add_user_meta(int $user_id, string $key, $value, bool $unique = false): bool
+    {
+        if ($unique && array_key_exists($key, $GLOBALS['Marklane_test_user_meta'][$user_id] ?? array())) {
+            return false;
+        }
+
+        $GLOBALS['Marklane_test_user_meta'][$user_id][$key] = $value;
+
+        return true;
+    }
+}
+
 if (!function_exists('delete_user_meta')) {
     function delete_user_meta(int $user_id, string $key): bool
     {
