@@ -68,13 +68,6 @@ Marklane reads YAML frontmatter at the top of the Markdown file. Common keys inc
 
 For more frontmatter keys and examples, see the [frontmatter guide](https://happas.jp/en/marklane/#yaml-frontmatter-example).
 
-Known limitations:
-
-* Does not create custom post types or taxonomy definitions
-* Does not import ZIP archives
-* Does not import through REST API or WP-CLI
-* Does not download external image URLs automatically
-
 == Installation ==
 
 1. In the WordPress admin screen, go to `Plugins > Add New`.
