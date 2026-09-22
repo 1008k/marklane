@@ -59,7 +59,7 @@ studio wp plugin activate marklane
 - Pro専用機能の公開変更は `CHANGELOG-pro.md` に記録する。
 
 ### CI policy
-- 通常の品質チェックは関連ファイルを変更したPull Requestで `composer check:ci` を実行する。
+- 通常の品質チェックは関連ファイルを変更したReady for reviewのPull Requestで `composer check:ci` を実行する。Draft中は品質CIをskipし、Ready化または以後の更新で検証する。
 - 本番依存のセキュリティ監査はPRごとには実行せず、リリース時の `composer check` または必要な手動確認で実行する。
 - `main` へのmerge後に同じ品質チェックを重複実行しない。
 - 必要な場合は `CI` workflowを手動実行できる。
