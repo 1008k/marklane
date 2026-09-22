@@ -14,7 +14,5 @@
     "authorUri": "https://happas.jp/en/",
     "license": "GPL-2.0-or-later",
     "licenseUri": "https://www.gnu.org/licenses/gpl-2.0.html",
-    "wporgContributor": "cck23",
-    "lastTranslator": "Kodo",
-    "domainPath": "/languages"
+    "wporgContributor": "cck23"
 }

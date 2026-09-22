@@ -108,7 +108,6 @@ function load_plugin_meta(string $file_path): array
         'license',
         'licenseUri',
         'wporgContributor',
-        'domainPath',
     );
 
     foreach ($required_keys as $required_key) {
@@ -175,7 +174,6 @@ function sync_plugin_header(string $contents, array $meta): string
         'License' => $meta['license'],
         'License URI' => $meta['licenseUri'],
         'Text Domain' => $meta['textDomain'],
-        'Domain Path' => $meta['domainPath'],
     );
 
     foreach ($replacements as $label => $value) {
