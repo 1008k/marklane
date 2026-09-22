@@ -194,7 +194,7 @@ final class Marklane_Importer
                 );
             }
 
-            $attachment_context = $this->resolve_attachment_context($uploaded_file, $existing_post, $logger);
+            $attachment_context = $this->resolve_attachment_context($input, $existing_post, $logger);
             $attachment_id = $attachment_context['attachment_id'];
             $created_attachment = $attachment_context['created_attachment'];
 
@@ -369,7 +369,7 @@ final class Marklane_Importer
     }
 
     /**
-     * @param array<string, mixed> $uploaded_file
+     * @param Marklane_Markdown_Input $input
      * @param array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool} $settings
      * @return array{frontmatter: array<string, mixed>, markdown: string, normalized_source: string, frontmatter_recovery: bool}
      */
@@ -381,7 +381,7 @@ final class Marklane_Importer
     }
 
     /**
-     * @param array<string, mixed> $uploaded_file
+     * @param Marklane_Markdown_Input $input
      * @param array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool} $settings
      * @param array{frontmatter: array<string, mixed>, markdown: string, normalized_source: string, frontmatter_recovery: bool} $parsed
      * @return array{settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, parsed: array<string, mixed>, frontmatter: array<string, mixed>, source_hash: string, mapping: array<string, mixed>, polylang_available: bool, existing_post: ?WP_Post, frontmatter_recovery: bool}
@@ -400,7 +400,7 @@ final class Marklane_Importer
     }
 
     /**
-     * @param array<string, mixed> $uploaded_file
+     * @param Marklane_Markdown_Input $input
      * @param array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool} $settings
      * @param array{frontmatter: array<string, mixed>, markdown: string, normalized_source: string, frontmatter_recovery: bool} $parsed
      * @return array{settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, parsed: array<string, mixed>, frontmatter: array<string, mixed>, source_hash: string, mapping: array<string, mixed>, polylang_available: bool, existing_post: ?WP_Post, frontmatter_recovery: bool}
@@ -433,7 +433,7 @@ final class Marklane_Importer
     }
 
     /**
-     * @param array<string, mixed> $uploaded_file
+     * @param Marklane_Markdown_Input $input
      * @param array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool} $settings
      * @param array{frontmatter: array<string, mixed>, markdown: string, normalized_source: string, frontmatter_recovery: bool} $parsed
      * @return array{settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, parsed: array<string, mixed>, frontmatter: array<string, mixed>, source_hash: string, mapping: array<string, mixed>, polylang_available: bool, existing_post: ?WP_Post, frontmatter_recovery: bool}
@@ -478,7 +478,7 @@ final class Marklane_Importer
     }
 
     /**
-     * @param array<string, mixed> $uploaded_file
+     * @param Marklane_Markdown_Input $input
      * @param array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool} $settings
      * @param array{frontmatter: array<string, mixed>, markdown: string, normalized_source: string, frontmatter_recovery: bool} $parsed
      * @return array{settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, parsed: array<string, mixed>, frontmatter: array<string, mixed>, source_hash: string, mapping: array<string, mixed>, polylang_available: bool, existing_post: ?WP_Post, frontmatter_recovery: bool}
@@ -631,7 +631,7 @@ final class Marklane_Importer
     }
 
     /**
-     * @param array<string, mixed> $uploaded_file
+     * @param Marklane_Markdown_Input $input
      * @param array{parsed: array<string, mixed>, frontmatter: array<string, mixed>, mapping: array<string, mixed>, existing_post: ?WP_Post, settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, source_hash: string, polylang_available: bool, frontmatter_recovery: bool} $context
      * @return array{context: array{settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, parsed: array<string, mixed>, frontmatter: array<string, mixed>, source_hash: string, mapping: array<string, mixed>, polylang_available: bool, existing_post: ?WP_Post, frontmatter_recovery: bool}, content_context: array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool}}
      */
@@ -690,7 +690,7 @@ final class Marklane_Importer
     }
 
     /**
-     * @param array<string, mixed> $uploaded_file
+     * @param Marklane_Markdown_Input $input
      * @param array{parsed: array<string, mixed>, frontmatter: array<string, mixed>, mapping: array<string, mixed>, existing_post: ?WP_Post, settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, source_hash: string, polylang_available: bool, frontmatter_recovery: bool} $context
      * @return array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool}
      */
@@ -755,11 +755,13 @@ final class Marklane_Importer
     }
 
     /**
-     * @param array<string, mixed> $uploaded_file
+     * @param Marklane_Markdown_Input $input
      * @return array{attachment_id: int, created_attachment: bool}
      */
-    private function resolve_attachment_context(array $uploaded_file, ?WP_Post $existing_post, Marklane_Logger $logger): array
+    private function resolve_attachment_context(Marklane_Markdown_Input $input, ?WP_Post $existing_post, Marklane_Logger $logger): array
     {
+        $uploaded_file = $input->to_uploaded_file();
+
         if ($this->is_existing_attachment_payload($uploaded_file)) {
             return array(
                 'attachment_id' => (int) $uploaded_file['attachment_id'],
