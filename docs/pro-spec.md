@@ -41,7 +41,7 @@
 - frontmatter から `category` と `post_tag` 以外の既存カスタムタクソノミーへタームを割り当てできる
 - Pro 版では `taxonomies` を `taxonomy => string[]` の連想配列として受け付ける
 - 無料版では `taxonomies` をエラーとし、Pro 版のみがこの入力を受け付ける
-- public かつ `show_ui` が有効な既存タクソノミーを既定の対象候補とする
+- public かつ `show_ui` が有効な既存タクソノミーを既定の対象とする
 - ターム解決は無料版の `category` / `tags` と同じく slug 優先、見つからない場合のみ名前の完全一致を試す
 
 ## 3. 非目的
