@@ -51,15 +51,26 @@ final class Marklane_Admin_Upload_Helper
             return array();
         }
 
-        $legacy_cached_upload = get_user_meta(get_current_user_id(), 'marklane_cached_upload', true);
+        $user_id = get_current_user_id();
+        $legacy_cached_upload = get_user_meta($user_id, 'marklane_cached_upload', true);
         if (!is_array($legacy_cached_upload)) {
             return array();
         }
 
         if (empty($legacy_cached_upload['path']) || !is_string($legacy_cached_upload['path']) || !file_exists($legacy_cached_upload['path'])) {
-            delete_user_meta(get_current_user_id(), 'marklane_cached_upload');
+            delete_user_meta($user_id, 'marklane_cached_upload');
             return array();
         }
+
+        update_user_meta(
+            $user_id,
+            'marklane_cached_uploads',
+            array(
+                'files' => array($legacy_cached_upload),
+                'updated_at' => current_time('mysql', true),
+            )
+        );
+        delete_user_meta($user_id, 'marklane_cached_upload');
 
         return array($legacy_cached_upload);
     }
