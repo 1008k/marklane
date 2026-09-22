@@ -9,7 +9,6 @@ project:
 
 status:
   metadata_state: reviewed
-  brief_source: docs/initial-brief.md
   implementation_stage: implemented
 
 conventions:
