@@ -2,7 +2,7 @@
 Contributors: cck23
 Tags: markdown, import, importer, frontmatter, mermaid
 Requires at least: 5.6
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 8.0
 Stable tag: 1.7.0
 License: GPLv2 or later
