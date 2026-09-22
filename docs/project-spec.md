@@ -1,13 +1,14 @@
 # プロジェクト仕様書
 
-この文書は `Marklane` 無料版の正本仕様です。日々の実装判断は `docs/rules-coding.md`、セットアップと運用は `README.md` を参照してください。将来の Pro 版検討メモは `docs/pro-spec.md` を参照してください。
+この文書は `Marklane` 無料版の正本仕様です。日々の実装判断は `docs/rules-coding.md`、実装構造は `ARCHITECTURE.md`、セットアップと運用は `README.md` を参照してください。Pro固有の仕様は `docs/pro-spec.md` を参照してください。
 
 ## この文書の位置づけ
 - この文書は無料版として「何を作るか」「どこまでを対象にするか」「何を満たせばよいか」を定義する
 - 実装ルールやコーディングスタイルは `docs/rules-coding.md` で管理する
 - 実装と衝突した場合は、この文書と `docs/rules-coding.md` を見直し、必要なら両方を更新する
 - 実装や文書更新の前に、完了条件と確認方法を明確にする
-- Pro 版で追加検討する機能は、この文書へ直接混在させず `docs/pro-spec.md` で整理する
+- Pro固有の仕様は、この文書へ直接混在させず `docs/pro-spec.md` で管理する
+- 未採用の将来機能はGitHub Issueを正本とし、この文書には現在有効な仕様だけを置く
 
 ## 1. プロジェクト概要
 - プロジェクト名: `Marklane`
@@ -94,8 +95,8 @@ Markdown原稿をWordPressの下書きへ取り込み、投稿設定と確認作
 - ACF / Pods の代替になる汎用データモデリング機能
 
 ## 4. 運用前提と既定値
-- MVP は単一サイト運用を前提とする。WordPress マルチサイト対応は対象外
-- 初期前提の対応環境は `WordPress 5.6+`, `PHP 8.0+`, `Composer`
+- 単一サイト運用を前提とし、WordPressマルチサイトは対象外とする
+- 対応環境は `WordPress 5.6+`, `PHP 8.0+`, `Composer`
 - 投稿タイプは既存のもののみを対象とする
 - タクソノミーは既存のもののみを対象とするが、`category` と `post_tag` のターム追加だけはインポート時に許可する
 - Markdown 内の外部 URL は取得しない。コンテンツ中に残すだけとする
@@ -119,8 +120,8 @@ Markdown原稿をWordPressの下書きへ取り込み、投稿設定と確認作
 
 ### 5.3 対象 WordPress 要素
 - 標準投稿 `post`
-- 既存のカスタム投稿タイプ
-- 既存のカテゴリ、タグ、カスタムタクソノミー
+- 既存のpublicなカスタム投稿タイプ
+- 無料版で扱うタクソノミーは `category` と `post_tag`。カスタムタクソノミー入力はProのみ対応する
 
 ## 6. ファイルアップロード仕様
 - `.md` のアップロード許可は `upload_mimes` フィルタを利用して実装する
@@ -257,7 +258,7 @@ featuredImage: "./hero.jpg"
 ### 10.2 ホワイトリスト
 - 許可する投稿タイプは WordPress に登録済みの public post type を既定値とし、`attachment` はインポート先から除外する
 - 無料版で扱うタクソノミーは `category` と `post_tag` に限定する
-- MVP では管理画面からホワイトリストを編集しない
+- 管理画面からホワイトリストは編集しない
 - 実装ではフィルターフックを用意し、環境ごとの上書きを可能にする
 
 ### 10.3 保存ルール
@@ -334,7 +335,7 @@ featuredImage: "./hero.jpg"
 ### 12.5 失敗時の挙動
 - 保存処理開始前に、可能な検証はすべて先に実施する
 - 新規作成または更新が始まった後に一部保存で失敗した場合、そのリクエストは失敗として扱い、失敗箇所をログへ残す
-- 既存投稿更新の完全ロールバックは MVP 対象外とする
+- 既存投稿更新の完全ロールバックは対象外とする
 - 新規投稿作成後に後続処理で失敗した場合は、可能な範囲で作成直後の投稿削除を試み、削除に失敗した場合もその事実をログへ残す
 - 本実行中に Marklane が新規作成した `category` / `post_tag` タームは、失敗時に未使用であれば削除を試み、既に他の投稿で使用されている場合は保持する
 
@@ -392,46 +393,14 @@ featuredImage: "./hero.jpg"
 - エラーログには機密情報やファイル本文をそのまま出力しない
 - repository、ソースコード、ログには秘密情報を含めない
 
-## 16. 実装構成案
-
-### 16.1 ディレクトリ構成
-```text
-marklane/
-|- marklane.php
-|- composer.json
-|- includes/
-|  |- class-admin-page.php
-|  |- class-importer.php
-|  |- class-frontmatter-parser.php
-|  |- class-markdown-converter.php
-|  |- class-post-mapper.php
-|  |- class-validator.php
-|  `- class-logger.php
-|- pro/
-|  |- marklane-pro.php
-|  `- includes/
-`- assets/
-```
-
-### 16.2 クラス責務
-- `Marklane_Admin_Page`: 管理画面表示、フォーム処理、実行結果表示
-- `Marklane_Importer`: インポート全体の制御、新規作成または更新判定、保存処理の呼び出し
-- `Marklane_Frontmatter_Parser`: frontmatter 抽出、YAML パース
-- `Marklane_Markdown_Converter`: Markdown から HTML への変換
-- `Marklane_Media_Resolver`: 本文画像と `featuredImage` の解決、canonical URL 化、basename / 代替拡張子フォールバック
-- `Marklane_Post_Mapper`: frontmatter と WordPress 投稿データのマッピング、カテゴリ、タグ、タクソノミーの反映
-- `Marklane_Validator`: 補完後の必須値チェック、ホワイトリスト判定、整合性検証
-- `Marklane_Logger`: エラー、警告、成功メッセージの管理
-- Pro拡張は無料版本体へ直接混ぜず、`pro/` 配下の別プラグインとして追加する
-
-## 17. 非機能要件
+## 16. 非機能要件
 - 保守しやすい責務分離になっていること
 - バリデーション失敗時の挙動が明示されていること
 - ローカル開発と CI で同じ依存解決結果を再現できること
 - 重要ロジックに対する自動テスト方針があること
 - 外部通信や権限追加の有無を説明できること
 
-## 18. テスト方針
+## 17. テスト方針
 - `Marklane_Frontmatter_Parser` では frontmatter 抽出、UTF-8 検証、YAML エラーを単体テストする
 - `Marklane_Validator` では補完後の必須値、ホワイトリスト、taxonomy 競合ルール、status 制約、`meta` 非対応を単体テストする
 - `Marklane_Post_Mapper` では frontmatter から WordPress 保存データへの変換を単体テストする
@@ -439,33 +408,7 @@ marklane/
 - `Marklane_Importer` では `slug + post_type` および `slug + post_type + lang` による新規作成、更新、重複検出、Dry Run、Polylang 連携を統合テストする
 - 管理画面は nonce、権限チェック、保存結果表示を手動確認または WordPress 統合テストで検証する
 
-## 19. MVP 範囲
-- `.md` アップロード
-- frontmatter 解析
-- Markdown から HTML への変換
-- 投稿の新規作成または更新
-- `excerpt`, `slug`, `status` の反映
-- 相対パス画像の本文埋め込み
-- `featuredImage` によるアイキャッチ設定
-- `category` 配列ルール対応
-- `tags` の反映
-- 既存 `postType` への対応
-- 既存 `taxonomy` への対応
-- Dry Run
-- 実行ログ
-
-## 20. 将来拡張候補
-- 複数ファイル一括インポート
-- ZIP 対応
-- インポート履歴
-- 差分プレビュー
-- 添付済み `.md` からの再インポート
-- `date` の正式反映
-- WP-CLI 対応
-- REST API 経由のインポート
-- マルチサイト対応
-
-## 21. 受け入れ条件
+## 18. 受け入れ条件
 - `.md` ファイルをアップロードして投稿作成できる
 - 同一 `slug + post_type` の既存投稿を更新できる
 - Polylang 利用時に `lang` / `translations` から翻訳投稿を紐づけできる
@@ -476,4 +419,4 @@ marklane/
 - 元 `.md` の attachment ID、source hash、import fingerprint が投稿に紐付く
 - Dry Run で内容確認できる
 - エラー時に原因が分かる
-- テスト方針と未対応事項が文書化されている
+- テスト方針と対象外の範囲が文書化されている
