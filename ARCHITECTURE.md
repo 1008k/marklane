@@ -54,7 +54,7 @@
 - WordPress 標準 API で進められる処理を優先し、独自実装は Markdown 解析、画像解決、frontmatter 検証の境界に寄せます
 - 管理画面以外の入力元を追加する場合も、Markdownをローカルファイルへmaterializeした段階で `Marklane_Markdown_Input` にそろえ、frontmatter解析や投稿更新ロジックを入力元ごとに複製しません
 - 外部本文の一時ファイル化は `Marklane_External_Markdown_Input` に寄せ、uploaded-file互換payloadの組み立て規則は `Marklane_Markdown_Input` と共有します
-- `Marklane_Markdown_Input::to_uploaded_file()` は現行 `Marklane_Importer::process()` との互換境界です。Importer自体の入力型変更は、外部入力機能を採用する段階で別変更として扱います
+- `Marklane_Importer::process()` の公開契約はuploaded-file配列のまま維持し、Importer内部では入口で `Marklane_Markdown_Input` へ正規化します。`to_uploaded_file()` へ戻すのは既存の入力検証、Media Resolver、attachment保存との互換境界に限定します。Importer自体の公開入力型変更は、外部入力機能を採用する段階で別変更として扱います
 - 本文変換、入力検証、WordPress 保存、ログ管理を同じクラスへ混在させない方針です
 - 無料版本体は Pro クラスを直接参照しません。Pro 側から無料版の公開クラス、依存注入ポイント、filter、protected extension methods を利用する一方向の依存を維持します
 - Pro アドオンは無料版本体の共通フローを再利用し、独自ロジックだけを `pro/` 配下に持ちます
