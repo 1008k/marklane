@@ -8,13 +8,13 @@ documents:
   readme_ja: README-ja.md
   contributing: CONTRIBUTING.md
   changelog: CHANGELOG.md
+  changelog_en: CHANGELOG.en.md
   changelog_pro: CHANGELOG-pro.md
   coding_rules: docs/rules-coding.md
   ux_rules: docs/rules-ux.md
   writing_rules: docs/rules-writing.md
   project_spec: docs/project-spec.md
   pro_spec: docs/pro-spec.md
-  initial_brief: docs/initial-brief.md
   project_metadata: docs/project-metadata.yaml
   project_history: docs/project-history.md
   shared_reference_note: docs/shared-reference.md
@@ -29,12 +29,12 @@ precedence:
   - docs/rules-writing.md
   - README.md
   - ARCHITECTURE.md
-  - docs/initial-brief.md
   - README-ja.md
   - CONTRIBUTING.md
   - docs/shared-reference.md
   - docs/project-history.md
   - CHANGELOG.md
+  - CHANGELOG.en.md
   - CHANGELOG-pro.md
 
 read_path:
@@ -67,6 +67,7 @@ read_path:
       - docs/project-metadata.yaml
       - CONTRIBUTING.md
       - CHANGELOG.md
+      - CHANGELOG.en.md
       - CHANGELOG-pro.md
     shared_reference_or_skills:
       - docs/shared-reference.md
@@ -77,13 +78,11 @@ read_path:
       - CONTRIBUTING.md
     historical_rationale:
       - docs/project-history.md
-    pre_spec_or_unclear:
-      - docs/initial-brief.md
   avoid_up_front:
     - README.md
     - README-ja.md
     - CONTRIBUTING.md
     - CHANGELOG.md
+    - CHANGELOG.en.md
     - CHANGELOG-pro.md
-    - docs/initial-brief.md
     - docs/project-history.md
