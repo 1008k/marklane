@@ -83,5 +83,6 @@ read_path:
     - README-ja.md
     - CONTRIBUTING.md
     - CHANGELOG.md
+    - CHANGELOG.en.md
     - CHANGELOG-pro.md
     - docs/project-history.md
