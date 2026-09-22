@@ -64,6 +64,35 @@ final class AdminUploadCacheTtlTest extends TestCase
         self::assertNull(get_user_meta(1, 'marklane_cached_uploads', true));
     }
 
+    public function test_legacy_cached_upload_is_migrated_to_ttl_cache_on_read(): void
+    {
+        $cachedPath = $this->uploadBaseDir . '/legacy.md';
+        file_put_contents($cachedPath, "# Legacy\n");
+
+        $legacyCachedUpload = array(
+            'name' => 'legacy.md',
+            'type' => 'text/markdown',
+            'tmp_name' => $cachedPath,
+            'path' => $cachedPath,
+            'error' => UPLOAD_ERR_OK,
+            'size' => filesize($cachedPath),
+            'is_cached' => true,
+        );
+        $GLOBALS['Marklane_test_user_meta'][1]['marklane_cached_upload'] = $legacyCachedUpload;
+
+        $helper = new Marklane_Admin_Upload_Helper();
+
+        self::assertSame(array($legacyCachedUpload), $helper->get_cached_uploads());
+        self::assertNull(get_user_meta(1, 'marklane_cached_upload', true));
+        self::assertSame(
+            array(
+                'files' => array($legacyCachedUpload),
+                'updated_at' => current_time('mysql', true),
+            ),
+            get_user_meta(1, 'marklane_cached_uploads', true)
+        );
+    }
+
     private function removeDirectory(string $directory): void
     {
         if ($directory === '' || !is_dir($directory)) {
