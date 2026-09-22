@@ -79,7 +79,6 @@ translations:
 
 For repository rules and implementation guidance, start with `docs/policy-index.yaml`.
 Implementation decisions live in `docs/rules-coding.md`, writing conventions live in `docs/rules-writing.md`, and development commands live in `CONTRIBUTING.md`.
-This repository keeps the free plugin as the shared core and places the Pro add-on under `pro/`, so WordPress.org builds do not ship Pro code.
 
 ---
 
