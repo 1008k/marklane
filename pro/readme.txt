@@ -2,7 +2,7 @@
 Contributors: cck23
 Tags: markdown, import, importer, yaml, frontmatter
 Requires at least: 5.6
-Tested up to: 6.9
+Tested up to: 7.1
 Requires PHP: 8.0
 Stable tag: 1.6.3
 License: GPLv2 or later
