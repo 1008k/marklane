@@ -75,6 +75,7 @@ final class Marklane_Importer
      */
     public function process(array $uploaded_file, array $options): array
     {
+        $input = Marklane_Markdown_Input::from_uploaded_file($uploaded_file);
         $logger = new Marklane_Logger();
         $settings = $this->normalize_process_options($options);
         $dry_run = $settings['dry_run'];
@@ -87,8 +88,8 @@ final class Marklane_Importer
         $created_terms = array();
 
         try {
-            $parsed = $this->parse_uploaded_markdown($uploaded_file, $settings);
-            $context = $this->prepare_import_context_with_recovery($uploaded_file, $settings, $parsed, $logger);
+            $parsed = $this->parse_markdown_input($input, $settings);
+            $context = $this->prepare_import_context_with_recovery($input, $settings, $parsed, $logger);
             $settings = $context['settings'];
             $dry_run = $settings['dry_run'];
             $existing_post = $context['existing_post'];
@@ -143,7 +144,7 @@ final class Marklane_Importer
             }
 
             $content_resolution = $this->prepare_content_context_with_recovery(
-                $uploaded_file,
+                $input,
                 $context,
                 $logger,
                 static function (int $term_id, string $taxonomy) use (&$created_terms): void {
@@ -372,11 +373,11 @@ final class Marklane_Importer
      * @param array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool} $settings
      * @return array{frontmatter: array<string, mixed>, markdown: string, normalized_source: string, frontmatter_recovery: bool}
      */
-    private function parse_uploaded_markdown(array $uploaded_file, array $settings): array
+    private function parse_markdown_input(Marklane_Markdown_Input $input, array $settings): array
     {
-        $this->assert_uploaded_file($uploaded_file);
+        $this->assert_uploaded_file($input->to_uploaded_file());
 
-        return $this->parser->parse_file((string) $uploaded_file['tmp_name'], $settings['recover_invalid_frontmatter']);
+        return $this->parser->parse_file($input->get_local_path(), $settings['recover_invalid_frontmatter']);
     }
 
     /**
@@ -385,17 +386,17 @@ final class Marklane_Importer
      * @param array{frontmatter: array<string, mixed>, markdown: string, normalized_source: string, frontmatter_recovery: bool} $parsed
      * @return array{settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, parsed: array<string, mixed>, frontmatter: array<string, mixed>, source_hash: string, mapping: array<string, mixed>, polylang_available: bool, existing_post: ?WP_Post, frontmatter_recovery: bool}
      */
-    private function prepare_import_context_with_recovery(array $uploaded_file, array $settings, array $parsed, Marklane_Logger $logger): array
+    private function prepare_import_context_with_recovery(Marklane_Markdown_Input $input, array $settings, array $parsed, Marklane_Logger $logger): array
     {
         if (!empty($parsed['frontmatter_recovery'])) {
-            return $this->create_frontmatter_recovery_context($uploaded_file, $settings, $parsed, $logger);
+            return $this->create_frontmatter_recovery_context($input, $settings, $parsed, $logger);
         }
 
         if ($settings['recover_invalid_frontmatter']) {
-            return $this->prepare_import_context_with_partial_recovery($uploaded_file, $settings, $parsed, $logger);
+            return $this->prepare_import_context_with_partial_recovery($input, $settings, $parsed, $logger);
         }
 
-        return $this->prepare_import_context($uploaded_file, $settings, $parsed, $logger, false);
+        return $this->prepare_import_context($input, $settings, $parsed, $logger, false);
     }
 
     /**
@@ -404,14 +405,14 @@ final class Marklane_Importer
      * @param array{frontmatter: array<string, mixed>, markdown: string, normalized_source: string, frontmatter_recovery: bool} $parsed
      * @return array{settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, parsed: array<string, mixed>, frontmatter: array<string, mixed>, source_hash: string, mapping: array<string, mixed>, polylang_available: bool, existing_post: ?WP_Post, frontmatter_recovery: bool}
      */
-    private function prepare_import_context_with_partial_recovery(array $uploaded_file, array $settings, array $parsed, Marklane_Logger $logger): array
+    private function prepare_import_context_with_partial_recovery(Marklane_Markdown_Input $input, array $settings, array $parsed, Marklane_Logger $logger): array
     {
         $working_parsed = $parsed;
         $requires_new_post = false;
 
         while (true) {
             try {
-                return $this->prepare_import_context($uploaded_file, $settings, $working_parsed, $logger, $requires_new_post);
+                return $this->prepare_import_context($input, $settings, $working_parsed, $logger, $requires_new_post);
             } catch (Marklane_Frontmatter_Exception $exception) {
                 $removed_fields = $this->remove_recoverable_frontmatter_fields(
                     $working_parsed['frontmatter'],
@@ -437,12 +438,12 @@ final class Marklane_Importer
      * @param array{frontmatter: array<string, mixed>, markdown: string, normalized_source: string, frontmatter_recovery: bool} $parsed
      * @return array{settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, parsed: array<string, mixed>, frontmatter: array<string, mixed>, source_hash: string, mapping: array<string, mixed>, polylang_available: bool, existing_post: ?WP_Post, frontmatter_recovery: bool}
      */
-    private function prepare_import_context(array $uploaded_file, array $settings, array $parsed, Marklane_Logger $logger, bool $frontmatter_recovery): array
+    private function prepare_import_context(Marklane_Markdown_Input $input, array $settings, array $parsed, Marklane_Logger $logger, bool $frontmatter_recovery): array
     {
         $parsed['frontmatter'] = $this->apply_frontmatter_defaults(
             $parsed['frontmatter'],
             $parsed['markdown'],
-            isset($uploaded_file['name']) ? (string) $uploaded_file['name'] : ''
+            $input->get_name()
         );
         $source_hash = hash('sha256', $parsed['normalized_source']);
         $frontmatter = $this->validator->validate($parsed['frontmatter'], $this->whitelist, $logger);
@@ -482,7 +483,7 @@ final class Marklane_Importer
      * @param array{frontmatter: array<string, mixed>, markdown: string, normalized_source: string, frontmatter_recovery: bool} $parsed
      * @return array{settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, parsed: array<string, mixed>, frontmatter: array<string, mixed>, source_hash: string, mapping: array<string, mixed>, polylang_available: bool, existing_post: ?WP_Post, frontmatter_recovery: bool}
      */
-    private function create_frontmatter_recovery_context(array $uploaded_file, array $settings, array $parsed, Marklane_Logger $logger): array
+    private function create_frontmatter_recovery_context(Marklane_Markdown_Input $input, array $settings, array $parsed, Marklane_Logger $logger): array
     {
         $settings['allow_update'] = false;
         $parsed['frontmatter'] = array();
@@ -490,7 +491,7 @@ final class Marklane_Importer
             __('Invalid frontmatter was ignored. The Markdown body will be imported using the filename and first H1 while keeping the selected post status and date options.', 'marklane')
         );
 
-        return $this->prepare_import_context($uploaded_file, $settings, $parsed, $logger, true);
+        return $this->prepare_import_context($input, $settings, $parsed, $logger, true);
     }
 
     /**
@@ -635,7 +636,7 @@ final class Marklane_Importer
      * @return array{context: array{settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, parsed: array<string, mixed>, frontmatter: array<string, mixed>, source_hash: string, mapping: array<string, mixed>, polylang_available: bool, existing_post: ?WP_Post, frontmatter_recovery: bool}, content_context: array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool}}
      */
     private function prepare_content_context_with_recovery(
-        array $uploaded_file,
+        Marklane_Markdown_Input $input,
         array $context,
         Marklane_Logger $logger,
         callable $on_term_created
@@ -645,7 +646,7 @@ final class Marklane_Importer
                 return array(
                     'context' => $context,
                     'content_context' => $this->prepare_content_context(
-                        $uploaded_file,
+                        $input,
                         $context,
                         $logger,
                         $on_term_created
@@ -678,7 +679,7 @@ final class Marklane_Importer
                 $this->log_partial_frontmatter_recovery($logger, $removed_fields, $requires_new_post);
 
                 $context = $this->prepare_import_context(
-                    $uploaded_file,
+                    $input,
                     $recovered_settings,
                     $recovered_parsed,
                     $logger,
@@ -694,14 +695,14 @@ final class Marklane_Importer
      * @return array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool}
      */
     private function prepare_content_context(
-        array $uploaded_file,
+        Marklane_Markdown_Input $input,
         array $context,
         Marklane_Logger $logger,
         callable $on_term_created
     ): array {
         $mapping = $context['mapping'];
         $this->capability_guard->assert_can_save_post($mapping['post'], $context['existing_post']);
-        $source_context_path = $this->media_resolver->guess_markdown_source_path($uploaded_file, $context['existing_post']);
+        $source_context_path = $this->media_resolver->guess_markdown_source_path($input->to_uploaded_file(), $context['existing_post']);
         $featured_image_reference = $mapping['featured_image'];
         $media_context = $this->media_resolver->resolve_media_context(
             $context['parsed']['markdown'],
