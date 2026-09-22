@@ -62,6 +62,17 @@ final class Marklane_Admin_Upload_Helper
             return array();
         }
 
+        $current_cached_uploads = get_user_meta($user_id, 'marklane_cached_uploads', true);
+        if (
+            is_array($current_cached_uploads)
+            && isset($current_cached_uploads['files'])
+            && is_array($current_cached_uploads['files'])
+        ) {
+            delete_user_meta($user_id, 'marklane_cached_upload');
+
+            return $this->get_cached_uploads();
+        }
+
         update_user_meta(
             $user_id,
             'marklane_cached_uploads',
