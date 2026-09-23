@@ -39,7 +39,6 @@ require_once MARKLANE_PLUGIN_PATH . 'includes/class-validator.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-capability-guard.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-post-mapper.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-media-resolver.php';
-require_once MARKLANE_PLUGIN_PATH . 'includes/class-external-markdown-input.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-importer.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-admin-request.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-admin-upload-helper.php';

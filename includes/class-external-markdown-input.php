@@ -4,6 +4,14 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+/**
+ * Dormant adapter foundation for external Markdown sources.
+ *
+ * This class is intentionally not loaded by marklane.php while #39 and #44
+ * remain unimplemented. Keep it covered by tests so a future major feature can
+ * connect the adapter without reviving an unverified implementation.
+ */
+
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- This file builds exception strings for server-side handling, not direct output.
 final class Marklane_External_Markdown_Input
 {
