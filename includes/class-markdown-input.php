@@ -32,7 +32,6 @@ final class Marklane_Markdown_Input
         return new self($file);
     }
 
-
     public function get_name(): string
     {
         return isset($this->file['name']) ? (string) $this->file['name'] : '';
