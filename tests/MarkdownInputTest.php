@@ -23,6 +23,30 @@ final class MarkdownInputTest extends TestCase
         self::assertSame($file, $input->to_uploaded_file());
     }
 
+    public function test_it_can_materialize_a_local_file_for_future_input_adapters(): void
+    {
+        $input = Marklane_Markdown_Input::from_local_file(
+            'remote.md',
+            '/tmp/remote.md',
+            array(
+                'type' => 'text/markdown',
+                'source' => 'github',
+            )
+        );
+
+        self::assertSame(
+            array(
+                'type' => 'text/markdown',
+                'source' => 'github',
+                'name' => 'remote.md',
+                'tmp_name' => '/tmp/remote.md',
+                'error' => UPLOAD_ERR_OK,
+                'is_cached' => true,
+            ),
+            $input->to_uploaded_file()
+        );
+    }
+
     public function test_admin_request_exposes_inputs_without_breaking_uploaded_file_api(): void
     {
         $request = new Marklane_Admin_Request(
