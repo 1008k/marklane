@@ -32,6 +32,25 @@ final class Marklane_Markdown_Input
         return new self($file);
     }
 
+    /**
+     * Materialize a Markdown source that already exists as a local file.
+     *
+     * External adapters such as REST or GitHub can download content to a
+     * temporary path, then create the same input type used by admin uploads.
+     *
+     * @param array<string, mixed> $metadata
+     */
+    public static function from_local_file(string $name, string $path, array $metadata = array()): self
+    {
+        $file = $metadata;
+        $file['name'] = $name;
+        $file['tmp_name'] = $path;
+        $file['error'] = UPLOAD_ERR_OK;
+        $file['is_cached'] = true;
+
+        return new self($file);
+    }
+
     public function get_name(): string
     {
         return isset($this->file['name']) ? (string) $this->file['name'] : '';
