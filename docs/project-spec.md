@@ -62,6 +62,7 @@ Markdownで原稿を管理するWordPress運用者が、転記せず下書きと
 ### 制約・対象外
 
 - 対象は、単一サイトのWordPress管理画面から行う単一の`.md`ファイル取り込みです。マルチサイト、複数ファイル一括取り込み、ZIP、REST API、WP-CLIには対応しません。
+- Block Editor固有のblocks、block themes、Interactivity API、wp-playground連携は、個別に仕様へ採用するまで対象外とします。
 - カスタム投稿タイプ、カスタムフィールド、タクソノミーの定義や設計は行いません。
 - 外部画像URLの自動ダウンロードは行いません。`featuredImage`の外部URLはFIFUが有効な場合に限ります。
 
