@@ -101,7 +101,7 @@ Markdown原稿をWordPressの下書きへ取り込み、投稿設定と確認作
 - 投稿タイプは既存のもののみを対象とする
 - タクソノミーは既存のもののみを対象とするが、`category` と `post_tag` のターム追加だけはインポート時に許可する
 - Markdown 内の外部 URL は取得しない。コンテンツ中に残すだけとする
-- WordPress の `uploads` を年月ディレクトリで分けない運用を推奨する。Markdown attachment と参照画像を同じディレクトリへ置く前提とする
+- WordPress の `uploads` を年月ディレクトリで分けない運用を推奨する。同一ディレクトリ配置を優先するが、uploads全体とMedia Libraryのbasenameフォールバックも利用できる
 - Markdown 内の相対パス画像は、Markdown attachment と同じディレクトリを基準に解決し、対応する Media Library 画像 URL へ変換する
 - `featuredImage` が相対パスの場合も、Markdown attachment と同じディレクトリを基準に解決する
 - 画像解決の正本実装は `Marklane_Media_Resolver` とし、本文画像と `featuredImage` は同じ探索規則を共有する
