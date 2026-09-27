@@ -78,7 +78,7 @@ translations:
 ## For Developers
 
 For repository rules and implementation guidance, start with `docs/policy-index.yaml`.
-Implementation decisions live in `docs/rules-coding.md`, writing conventions live in `docs/rules-writing.md`, and development commands live in `CONTRIBUTING.md`.
+Implementation decisions live in `docs/rules-coding.md`, development commands live in `CONTRIBUTING.md`, and shared writing conventions are resolved through `AGENTS.md`.
 
 ---
 

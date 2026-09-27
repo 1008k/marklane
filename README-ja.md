@@ -77,7 +77,7 @@ translations:
 ## 開発者向け
 
 リポジトリ運用ルールと参照順は `docs/policy-index.yaml` を起点に確認してください。
-実装判断は `docs/rules-coding.md`、文書表記は `docs/rules-writing.md`、開発コマンドは `CONTRIBUTING.md` を参照します。
+実装判断は `docs/rules-coding.md`、開発コマンドは `CONTRIBUTING.md` を参照し、共有の文書表記基準は `AGENTS.md` の解決順で参照します。
 
 ---
 

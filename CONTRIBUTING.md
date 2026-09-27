@@ -1,6 +1,6 @@
 # Contributing
 
-Issue、Pull Request、review、merge の共通運用は、中央 `1008k/shared-reference` のルート `CONTRIBUTING.md` を基準にします。参照方法は `docs/shared-reference.md` に従い、このファイルにはMarklane固有の差分だけを記載します。
+Issue、Pull Request、review、mergeの共通運用は、`AGENTS.md` の解決順で参照する中央 `1008k/shared-reference` のルート `CONTRIBUTING.md` を基準にします。このファイルにはMarklane固有の差分だけを記載します。
 
 ユーザーの明示指示とMarklane固有のより厳密な条件は、中央基準より優先します。
 
@@ -59,9 +59,7 @@ studio wp plugin activate marklane
 - Pro専用機能の公開変更は `CHANGELOG-pro.md` に記録する。
 
 ### CI policy
-- 通常の品質チェックは関連ファイルを変更したReady for reviewのPull Requestで `composer check:ci` を実行する。Draft中は品質CIをskipし、Ready化または以後の更新で検証する。
 - 本番依存のセキュリティ監査はPRごとには実行せず、リリース時の `composer check` または必要な手動確認で実行する。
-- `main` へのmerge後に同じ品質チェックを重複実行しない。
 - 必要な場合は `CI` workflowを手動実行できる。
 - 配布物のPlugin Checkは通常CIではなく、リリース時に最終成果物へ対して実行する。
 
@@ -86,9 +84,7 @@ studio wp plugin activate marklane
 
 ## Related Files
 - 参照順と優先順位: `docs/policy-index.yaml`
-- 共有基準の参照方法: `docs/shared-reference.md`
 - 実装ルール: `docs/rules-coding.md`
-- 文書表記: `docs/rules-writing.md`
 - 無料版仕様: `docs/project-spec.md`
 - 実装構造: `ARCHITECTURE.md`
 - 長期的な判断理由: `docs/project-history.md`
