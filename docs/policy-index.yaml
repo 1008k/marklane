@@ -12,26 +12,20 @@ documents:
   changelog_pro: CHANGELOG-pro.md
   coding_rules: docs/rules-coding.md
   ux_rules: docs/rules-ux.md
-  writing_rules: docs/rules-writing.md
   project_spec: docs/project-spec.md
   pro_spec: docs/pro-spec.md
-  project_metadata: docs/project-metadata.yaml
   project_history: docs/project-history.md
-  shared_reference_note: docs/shared-reference.md
 
 precedence:
   - docs/policy-index.yaml
-  - docs/project-metadata.yaml
   - docs/project-spec.md
   - docs/pro-spec.md
   - docs/rules-coding.md
   - docs/rules-ux.md
-  - docs/rules-writing.md
   - README.md
   - ARCHITECTURE.md
   - README-ja.md
   - CONTRIBUTING.md
-  - docs/shared-reference.md
   - docs/project-history.md
   - CHANGELOG.md
   - CHANGELOG.en.md
@@ -39,40 +33,27 @@ precedence:
 
 read_path:
   required:
-    - docs/project-metadata.yaml
-  default:
     - docs/project-spec.md
-    - docs/rules-coding.md
+  default: []
   situational:
     implementation:
-      - docs/project-spec.md
       - docs/rules-coding.md
       - ARCHITECTURE.md
     ux:
-      - docs/project-spec.md
       - docs/rules-ux.md
-    documentation:
-      - docs/project-spec.md
-      - docs/rules-writing.md
     development_or_verification:
       - CONTRIBUTING.md
     public_product_documentation:
-      - docs/project-spec.md
-      - docs/rules-writing.md
       - README.md
       - README-ja.md
     pro:
       - docs/pro-spec.md
     release:
-      - docs/project-metadata.yaml
       - CONTRIBUTING.md
       - CHANGELOG.md
       - CHANGELOG.en.md
       - CHANGELOG-pro.md
-    shared_reference_or_skills:
-      - docs/shared-reference.md
     policy_migration:
-      - docs/shared-reference.md
       - docs/project-spec.md
       - docs/rules-coding.md
       - CONTRIBUTING.md
@@ -82,6 +63,7 @@ read_path:
     - README.md
     - README-ja.md
     - CONTRIBUTING.md
+    - ARCHITECTURE.md
     - CHANGELOG.md
     - CHANGELOG.en.md
     - CHANGELOG-pro.md
