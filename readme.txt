@@ -119,12 +119,12 @@ Dry Run shows the planned action before saving anything, including:
 
 = How are images resolved? =
 
-Relative image paths are resolved against Media Library images in the same directory as the selected Markdown attachment.
+Relative image paths first look for Media Library images in the same directory as the selected Markdown attachment. If no match is found, Marklane falls back to matching unique basenames across uploads and the Media Library.
 When Markdown and supporting images are uploaded together, the supporting images are stored as flat Media Library files, so nested folder paths are not preserved.
 
 The `featuredImage` frontmatter field follows the same rule and sets the post thumbnail when the target image is already registered in the Media Library. If [FIFU](https://wordpress.org/plugins/featured-image-from-url/) is active, `featuredImage` can also point to an external URL.
 
-For more predictable results, use fully unique filenames and, if possible, disable WordPress's year/month based upload folders before uploading the Markdown file and related images.
+For more predictable results, use fully unique filenames and, if possible, disable WordPress's year/month based upload folders before uploading the Markdown file and related images. This is recommended, not required; basename fallback can still resolve images when year/month folders are enabled.
 
 = Can I enable Japanese strong-emphasis compatibility behavior? =
 
