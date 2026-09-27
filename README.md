@@ -112,7 +112,7 @@ A: Yes, if [FIFU](https://wordpress.org/plugins/featured-image-from-url/) is act
 A: Yes. Enable `Ignore invalid frontmatter` and the plugin will ignore only the failing frontmatter keys when possible. If the YAML block itself is broken, it falls back to the filename and first H1 while keeping the selected post status and date options.
 
 **Q: Image path resolution (replacement) is failing.**  
-A: This plugin searches for images located in the **same directory as the uploaded Markdown file**. Ensure that your images and the Markdown file are uploaded together and reside in the same folder.
+A: Marklane first checks the uploaded Markdown file's directory. If no match is found, it falls back to matching unique basenames across uploads and the Media Library. Keeping related files together is the most predictable setup, but it is not a strict requirement.
 
 **Q: Can I upload `markdown.md` together with an `images/` subfolder and keep paths like `images/foo.jpg`?**  
 A: Not through the drag-and-drop uploader. Supporting images uploaded together are flattened into Media Library files, so folder structures are not preserved. Relative paths work best when the Markdown file and images end up in the same directory, or when the target structure already exists in uploads.
@@ -139,7 +139,7 @@ A: Yes. Extended Markdown callouts, Mermaid rendering, and Math rendering use or
 To ensure the most reliable operation, we recommend the following:
 
 *   **Unique Filenames**: Use unique filenames (basenames) for your images and Markdown files to prevent ambiguity during resolution.
-*   **Media Library Settings**: We strongly recommend **disabling** the "Organize my uploads into month- and year-based folders" option in WordPress **Settings > Media**. This ensures that your Markdown file and images are placed in the same directory, which is required for correct relative path resolution.
+*   **Media Library Settings**: We recommend **disabling** the "Organize my uploads into month- and year-based folders" option in WordPress **Settings > Media** for the most predictable relative image resolution. If it remains enabled, Marklane can still fall back to unique basename matches across uploads and the Media Library.
 *   **No Folder Preservation on Upload**: Dragging Markdown and supporting images together is supported for convenience, but uploaded images are stored as flat Media Library files. Nested folder paths such as `images/foo.jpg` are not recreated automatically.
 
 ### Markdown Compatibility Filters
