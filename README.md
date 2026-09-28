@@ -16,13 +16,13 @@
 
 Writing articles in Markdown is a joy, but opening the WordPress post editor just to copy content, set taxonomy terms, configure images, and publish can be a chore. Marklane turns a prepared Markdown file into a structured WordPress post without that manual editing pass.
 
-Write locally in Markdown, add YAML frontmatter for post settings, then import the file from `Tools > Marklane`. Marklane can create a new post or update an existing one by slug, apply categories, tags, dates, featured images, post status, and Polylang language links in one import. If frontmatter is omitted, it can still create a draft post using the filename and the first H1 heading. If your content includes Mermaid diagrams, Marklane can render them on the front end with the bundled local Mermaid.js asset while keeping the stored post content as ordinary Markdown code blocks.
+Write locally in Markdown, add YAML frontmatter for post settings, then import the file from `Tools > Marklane`. Marklane can create a new post or update an existing one by slug, apply categories, tags, dates, featured images, post status, and Polylang language links in one import. If frontmatter is omitted, it can still create a draft post using the filename and the first H1 heading.
 
 Official site: <https://happas.jp/marklane/>
 
 ---
 
-## Key Features
+## Core Features
 
 - **Fast Markdown Publishing**: Import prepared Markdown files from the WordPress admin.
 - **YAML-Controlled Post Settings**: Set title, slug, status, date, categories, tags, featured image, and language links from frontmatter.
@@ -30,9 +30,12 @@ Official site: <https://happas.jp/marklane/>
 - **Dry Run Preview**: Review the planned create/update action, taxonomy mapping, image resolution, warnings, and errors before saving.
 - **Media Library Image Resolution**: Resolve relative Markdown image paths and `featuredImage` against existing attachments.
 - **Polylang Support**: Connect translated posts from `lang` and `translations` frontmatter.
-- **Optional Mermaid Rendering**: Turn ` ```mermaid ` code blocks into diagrams on pages that contain them when enabled.
-- **Optional Extended Markdown**: Render common callout syntax such as GitHub alerts and Zenn messages when enabled.
-- **Optional Math Rendering**: Render `$$...$$` display formulas on pages that contain them when enabled.
+
+### Optional Enhancements
+
+- **Mermaid Rendering**: Turn ` ```mermaid ` code blocks into diagrams on pages that contain them when enabled.
+- **Extended Markdown**: Render common callout syntax such as GitHub alerts and Zenn messages when enabled.
+- **Math Rendering**: Render `$$...$$` display formulas on pages that contain them when enabled.
 - **Light Front-End Loading**: Extended Markdown, Mermaid, and math assets are loaded only on pages that contain matching content.
 
 ---
@@ -73,15 +76,6 @@ translations:
 ---
 ```
 
----
-
-## For Developers
-
-For repository rules and implementation guidance, start with `docs/policy-index.yaml`.
-Implementation decisions live in `docs/rules-coding.md`, development commands live in `CONTRIBUTING.md`, and shared writing conventions are resolved through `AGENTS.md`.
-
----
-
 ## Frontmatter Specifications
 
 | Key | Required / Default | Description | Notes |
@@ -102,23 +96,23 @@ Implementation decisions live in `docs/rules-coding.md`, development commands li
 
 ## Frequently Asked Questions
 
+**Q: Can I repeatedly update a post while keeping it as a draft?**  
+A: Yes. Keep the `status` as `draft` in your YAML frontmatter, and you can re-import and update the content as many times as you like before publishing.
+
+**Q: Can I still import a file when the YAML frontmatter is broken?**  
+A: Yes. Enable `Ignore invalid frontmatter` and the plugin will ignore only the failing frontmatter keys when possible. If the YAML block itself is broken, it falls back to the filename and first H1 while keeping the selected post status and date options.
+
 **Q: What happens to existing images when I update a post?**  
 A: Body image paths are resolved and linked to existing Media Library attachments. New duplicates won't be created for images already in the library.
 
 **Q: Can `featuredImage` use an external URL?**  
 A: Yes, if [FIFU](https://wordpress.org/plugins/featured-image-from-url/) is active. Without FIFU, `featuredImage` must resolve to an existing Media Library attachment.
 
-**Q: Can I still import a file when the YAML frontmatter is broken?**  
-A: Yes. Enable `Ignore invalid frontmatter` and the plugin will ignore only the failing frontmatter keys when possible. If the YAML block itself is broken, it falls back to the filename and first H1 while keeping the selected post status and date options.
-
 **Q: Image path resolution (replacement) is failing.**  
 A: Marklane first checks the uploaded Markdown file's directory. If no match is found, it falls back to matching unique basenames across uploads and the Media Library. Keeping related files together is the most predictable setup, but it is not a strict requirement.
 
 **Q: Can I upload `markdown.md` together with an `images/` subfolder and keep paths like `images/foo.jpg`?**  
 A: Not through the drag-and-drop uploader. Supporting images uploaded together are flattened into Media Library files, so folder structures are not preserved. Relative paths work best when the Markdown file and images end up in the same directory, or when the target structure already exists in uploads.
-
-**Q: Can I repeatedly update a post while keeping it as a draft?**  
-A: Yes. Keep the `status` as `draft` in your YAML frontmatter, and you can re-import and update the content as many times as you like before publishing.
 
 **Q: Can it render Mermaid diagrams?**  
 A: Yes, optionally. Enable Mermaid rendering from `Tools > Marklane`, and Marklane will load the diagram renderer only on front-end pages that contain `language-mermaid` code blocks. The post content is still stored as an ordinary fenced code block, so disabling the option simply returns the front end to plain code blocks.
@@ -134,13 +128,17 @@ A: Yes. Extended Markdown callouts, Mermaid rendering, and Math rendering use or
 
 ---
 
-## Guidelines & Important Notes
+## Image Handling Notes
 
 To ensure the most reliable operation, we recommend the following:
 
 *   **Unique Filenames**: Use unique filenames (basenames) for your images and Markdown files to prevent ambiguity during resolution.
 *   **Media Library Settings**: We recommend **disabling** the "Organize my uploads into month- and year-based folders" option in WordPress **Settings > Media** for the most predictable relative image resolution. If it remains enabled, Marklane can still fall back to unique basename matches across uploads and the Media Library.
 *   **No Folder Preservation on Upload**: Dragging Markdown and supporting images together is supported for convenience, but uploaded images are stored as flat Media Library files. Nested folder paths such as `images/foo.jpg` are not recreated automatically.
+
+## Advanced Customization
+
+The sections below are optional. Use them only when you need compatibility tuning, custom renderers, or theme-level styling.
 
 ### Markdown Compatibility Filters
 
@@ -267,6 +265,13 @@ $$
 Inline math is not expanded, which avoids conflicts with currency notation in ordinary prose.
 
 Under the hood, Marklane uses a bundled local renderer to convert formulas to browser-native MathML.
+
+---
+
+## For Developers
+
+For repository rules and implementation guidance, start with `docs/policy-index.yaml`.
+Implementation decisions live in `docs/rules-coding.md`, development commands live in `CONTRIBUTING.md`, and shared writing conventions are resolved through `AGENTS.md`.
 
 ---
 
