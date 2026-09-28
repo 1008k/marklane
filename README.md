@@ -128,8 +128,6 @@ A: Yes. Extended Markdown callouts, Mermaid rendering, and Math rendering use or
 
 ---
 
----
-
 ## Image Handling Notes
 
 To ensure the most reliable operation, we recommend the following:
