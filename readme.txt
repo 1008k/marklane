@@ -12,15 +12,11 @@ Turn Markdown drafts into WordPress posts with titles, categories, images, and p
 
 == Description ==
 
-Turn a Markdown draft into a ready-to-publish WordPress post **without opening the post editor**.
+Marklane keeps your writing in Markdown and handles the WordPress publishing details for you. Select a Markdown file, preview the planned changes, then create or update the post without opening the post editor.
 
-Select a Markdown file and set the title, categories, tags, publish status, date, and featured image in one workflow. Then **publish or update the post without opening the WordPress post editor**. Marklane keeps your writing in Markdown and handles the WordPress publishing details for you.
-
-Use **Dry Run** to check the planned changes before saving. **Re-import** the same source to update an existing post by slug instead of creating a duplicate.
+Use **Dry Run** to check taxonomy assignment, image resolution, warnings, and errors before saving. **Re-import** the same source as your draft evolves; Marklane matches the existing post instead of creating a duplicate.
 
 Use YAML frontmatter when you want control over the post. Marklane can apply the title, slug, post type, status, date, categories, tags, featured image, and Polylang language links in one import. When frontmatter is omitted, it derives the title from the first H1 or filename and the slug from the filename.
-
-Re-import the same Markdown source as your draft evolves. Marklane matches an existing post by slug instead of creating duplicates, so your local writing workflow and your WordPress publishing workflow can work together.
 
 For the complete workflow and examples, see the [Marklane guide](https://happas.jp/en/marklane/).
 
@@ -28,7 +24,7 @@ Publish faster:
 
 * **One-workflow post setup:** set the title, slug, status, date, categories, tags, featured image, and language links from Markdown frontmatter
 * **Dry Run preview:** review the planned create/update action, taxonomy assignment, image resolution, warnings, and errors before saving
-* **Publish or update without the post editor:** create a new post or update an existing post by slug
+* **Safe re-imports:** update an existing post by slug instead of creating duplicates
 * Media Library image resolution: resolve relative Markdown image paths and `featuredImage` against existing attachments
 * Polylang support: connect translated posts from `lang` and `translations` frontmatter
 * Markdown-first publishing: import prepared Markdown files from the WordPress admin
