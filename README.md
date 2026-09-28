@@ -35,7 +35,7 @@ Official site: <https://happas.jp/marklane/>
 
 - **Mermaid Rendering**: Turn ` ```mermaid ` code blocks into diagrams on pages that contain them when enabled.
 - **Extended Markdown**: Render common callout syntax such as GitHub alerts and Zenn messages when enabled.
-- **Math Rendering**: Render `$...$` display formulas on pages that contain them when enabled.
+- **Math Rendering**: Render `$$...$$` display formulas on pages that contain them when enabled.
 - **Light Front-End Loading**: Extended Markdown, Mermaid, and math assets are loaded only on pages that contain matching content.
 
 ---
