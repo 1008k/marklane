@@ -135,9 +135,23 @@ A: はい、任意で対応できます。`ツール > Marklane` でMathレン�
 
 A: はい。拡張Markdownのcallout、Mermaidレンダリング、Mathレンダリングは通常のHTMLとCSSクラスで出力されるため、テーマ側のCSSで上書きできます。Marklaneは `marklane-callout`, `marklane-rendered-block`, `marklane-mermaid`, `marklane-math`, `marklane-math-display` などのクラスを出力します。テーマのCSSがMarklaneのCSSより後に読み込まれる場合は同じセレクタで上書きできます。そうでない場合は `.entry-content .marklane-callout` のように少し具体度を上げてください。
 
-**Q: 日本語文中の `**「強調」**続き` のような記法を強調表示できますか？**
+## 画像運用のご注意
 
-A: Marklaneは既定では `league/commonmark` による標準的なCommonMark挙動を使います。必要な場合は、テーマの `functions.php` などでMarkdown互換前処理を有効化できます。
+より確実に動作させるために、以下の運用を推奨しています。
+
+*   **一意なファイル名**: 画像やMarkdownファイルには、重複を避けるために一意な（basenameが被らない）ファイル名を使ってください。
+*   **Media Libraryの設定**: 相対画像をより予測しやすく解決するため、WordPressの `設定 > メディア` > `アップロードしたファイルを年月ベースのフォルダーに整理する` は **オフ** を推奨します。オンのままでも、uploads全体とMedia Libraryのbasename一致によるフォールバック探索を利用できます。
+*   **フォルダ構造は保持しない**: Markdownと補助画像の同時ドラッグは利便性機能ですが、アップロード時に `images/foo.jpg` のようなネストしたフォルダ構造は再現しません。
+
+---
+
+## 高度なカスタマイズ
+
+以下は必要な場合だけ使う任意設定です。互換性調整、レンダラー差し替え、テーマ側の見た目調整を行う場合に参照してください。
+
+### Markdown互換フィルター
+
+Marklaneは既定では `league/commonmark` による標準的なCommonMark挙動を使います。必要な場合は、テーマの `functions.php` などでMarkdown互換前処理を有効化できます。
 
 ```php
 add_filter('marklane_enable_markdown_compatibility_preprocessing', '__return_true');
@@ -154,10 +168,6 @@ add_filter(
     }
 );
 ```
-
-## 高度なカスタマイズ
-
-以下は必要な場合だけ使う任意設定です。互換性調整、レンダラー差し替え、テーマ側の見た目調整を行う場合に参照してください。
 
 ### Mermaidレンダリング
 
@@ -266,16 +276,6 @@ $$
 内部的には、Marklane同梱のローカルレンダラーでブラウザ標準のMathMLへ変換します。
 
 ---
-
----
-
-## 画像運用のご注意
-
-より確実に動作させるために、以下の運用を推奨しています。
-
-*   **一意なファイル名**: 画像やMarkdownファイルには、重複を避けるために一意な（basenameが被らない）ファイル名を使ってください。
-*   **Media Libraryの設定**: 相対画像をより予測しやすく解決するため、WordPressの `設定 > メディア` > `アップロードしたファイルを年月ベースのフォルダーに整理する` は **オフ** を推奨します。オンのままでも、uploads全体とMedia Libraryのbasename一致によるフォールバック探索を利用できます。
-*   **フォルダ構造は保持しない**: Markdownと補助画像の同時ドラッグは利便性機能ですが、アップロード時に `images/foo.jpg` のようなネストしたフォルダ構造は再現しません。
 
 ---
 
