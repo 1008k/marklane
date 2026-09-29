@@ -16,6 +16,19 @@ final class MermaidIntegrationTest extends TestCase
         remove_all_filters('marklane_mermaid_script_src');
     }
 
+
+    public function test_bundled_mermaid_script_is_a_small_esm_loader(): void
+    {
+        $loader_path = MARKLANE_PLUGIN_PATH . 'assets/vendor/mermaid.min.js';
+        $loader = file_get_contents($loader_path);
+
+        self::assertIsString($loader);
+        self::assertLessThan(10000, strlen($loader));
+        self::assertStringContainsString('marklaneMermaidReady', $loader);
+        self::assertStringContainsString('import(moduleUrl)', $loader);
+        self::assertStringContainsString('mermaid.esm.min.mjs', $loader);
+    }
+
     public function test_it_detects_mermaid_code_blocks_in_rendered_html(): void
     {
         $integration = new Marklane_Mermaid_Integration();
