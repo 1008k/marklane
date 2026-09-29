@@ -39,6 +39,7 @@ final class MermaidIntegrationTest extends TestCase
         $runtime_dir = MARKLANE_PLUGIN_PATH . 'assets/vendor/mermaid';
         $runtime_path = $runtime_dir . '/mermaid.esm.min.mjs';
         $created_runtime_dir = false;
+        $original_runtime = file_exists($runtime_path) ? file_get_contents($runtime_path) : null;
 
         if (!is_dir($runtime_dir)) {
             mkdir($runtime_dir, 0777, true);
@@ -62,7 +63,12 @@ final class MermaidIntegrationTest extends TestCase
                 $inline['data']
             );
         } finally {
-            @unlink($runtime_path);
+            if (is_string($original_runtime)) {
+                file_put_contents($runtime_path, $original_runtime);
+            } else {
+                @unlink($runtime_path);
+            }
+
             if ($created_runtime_dir) {
                 @rmdir($runtime_dir);
             }
