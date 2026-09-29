@@ -46,11 +46,10 @@ final class Marklane_Mermaid_Integration
         }
 
         $bridge_path = MARKLANE_PLUGIN_PATH . 'assets/mermaid-render.js';
-        $runtime_url = add_query_arg(
-            'ver',
-            defined('MARKLANE_VERSION') ? MARKLANE_VERSION : '',
-            MARKLANE_PLUGIN_URL . 'assets/vendor/mermaid/mermaid.esm.min.mjs'
-        );
+        $runtime_url = MARKLANE_PLUGIN_URL . 'assets/vendor/mermaid/mermaid.esm.min.mjs';
+        if (defined('MARKLANE_VERSION') && MARKLANE_VERSION !== '') {
+            $runtime_url .= '?ver=' . rawurlencode(MARKLANE_VERSION);
+        }
 
         wp_enqueue_script(
             self::BRIDGE_HANDLE,
