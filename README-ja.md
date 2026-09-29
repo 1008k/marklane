@@ -181,16 +181,7 @@ graph TD
 ```
 ````
 
-Mermaidのレンダラーは、Mermaidコードブロックを含むフロントページでだけ読み込みます。必要なら次のfilterでスクリプトURLを差し替えられます。
-
-```php
-add_filter(
-    'marklane_mermaid_script_src',
-    static function (): string {
-        return content_url('uploads/marklane/mermaid.min.js');
-    }
-);
-```
+Mermaidのレンダラーは、Mermaidコードブロックを含むフロントページでだけ読み込みます。ローカル同梱した公式Mermaid ESM runtimeを利用し、必要なdiagram chunkだけを遅延読み込みします。
 
 ### 拡張Markdown
 
