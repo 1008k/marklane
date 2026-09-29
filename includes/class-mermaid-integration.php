@@ -46,10 +46,6 @@ final class Marklane_Mermaid_Integration
         }
 
         $bridge_path = MARKLANE_PLUGIN_PATH . 'assets/mermaid-render.js';
-        $runtime_url = MARKLANE_PLUGIN_URL . 'assets/vendor/mermaid/mermaid.esm.min.mjs';
-        if (defined('MARKLANE_VERSION') && MARKLANE_VERSION !== '') {
-            $runtime_url .= '?ver=' . rawurlencode(MARKLANE_VERSION);
-        }
 
         wp_enqueue_script(
             self::BRIDGE_HANDLE,
@@ -57,16 +53,6 @@ final class Marklane_Mermaid_Integration
             array(),
             file_exists($bridge_path) ? (string) filemtime($bridge_path) : false,
             true
-        );
-
-        wp_add_inline_script(
-            self::BRIDGE_HANDLE,
-            'window.marklaneMermaidConfig = ' . wp_json_encode(
-                array(
-                    'runtimeUrl' => $runtime_url,
-                )
-            ) . ';',
-            'before'
         );
     }
 
