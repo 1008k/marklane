@@ -25,9 +25,7 @@
         const attachmentIds = document.getElementById('marklane_attachment_ids');
         const selectedUploadCount = document.getElementById('marklane_selected_upload_count');
         const submitButtons = form ? Array.from(form.querySelectorAll('button[type="submit"], input[type="submit"]')) : [];
-        const saveSettingsButton = form ? form.querySelector('[name="marklane_save_settings"]') : null;
         const dryRunButton = form ? form.querySelector('[name="marklane_submit_dry_run"]') : null;
-        const settingsTable = form ? form.querySelector('.form-table') : null;
         const submitSpinner = document.getElementById('marklane-submit-spinner');
         const submitStatus = document.getElementById('marklane-submit-status');
         const resultsContainer = document.getElementById('marklane-results-container');
@@ -91,20 +89,6 @@
                 text.replaceWith(label);
             });
         };
-        const arrangeActions = () => {
-            if (saveSettingsButton && settingsTable) {
-                const settingsActions = document.createElement('div');
-                settingsActions.className = 'marklane-settings-actions';
-                settingsTable.insertAdjacentElement('afterend', settingsActions);
-                settingsActions.append(saveSettingsButton);
-            }
-
-            const importActions = dryRunButton.parentElement;
-            if (importActions) {
-                importActions.classList.add('marklane-import-actions');
-            }
-        };
-
         const updateFilename = () => {
             const files = input.files ? Array.from(input.files) : [];
             if (files.length === 0) {
@@ -128,7 +112,6 @@
             updateFilename();
         };
 
-        arrangeActions();
         enhanceCheckboxLabels();
 
         button.addEventListener('click', () => {

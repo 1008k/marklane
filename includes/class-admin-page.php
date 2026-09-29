@@ -231,6 +231,14 @@ class Marklane_Admin_Page
                                         </select>
                                     </td>
                                 </tr>
+                            </tbody>
+                        </table>
+
+                        <details class="marklane-accordion marklane-settings-accordion">
+                            <summary><?php echo esc_html__('Advanced settings', 'marklane'); ?></summary>
+                            <div class="marklane-accordion__body">
+                                <table class="form-table" role="presentation">
+                                    <tbody>
                                 <tr>
                                     <th scope="row">
                                         <span class="marklane-label-with-help">
@@ -311,10 +319,15 @@ class Marklane_Admin_Page
                                         <input type="checkbox" name="marklane_enable_math" value="1" <?php checked($math_enabled); ?>>
                                     </td>
                                 </tr>
-                            </tbody>
-                        </table>
-                        <div style="display:flex; align-items:center; gap:12px;">
-                            <?php submit_button(__('Save settings', 'marklane'), 'secondary', 'marklane_save_settings', false); ?>
+                                    </tbody>
+                                </table>
+                                <div class="marklane-settings-actions">
+                                    <?php submit_button(__('Save settings', 'marklane'), 'secondary', 'marklane_save_settings', false); ?>
+                                </div>
+                            </div>
+                        </details>
+
+                        <div class="marklane-import-actions">
                             <?php submit_button(__('Dry Run', 'marklane'), 'secondary', 'marklane_submit_dry_run', false); ?>
                             <?php submit_button(__('Import', 'marklane'), 'primary', 'marklane_submit_import', false); ?>
                             <span id="marklane-submit-spinner" class="spinner" aria-hidden="true"></span>
