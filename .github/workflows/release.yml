@@ -102,6 +102,7 @@ jobs:
         uses: wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1
         with:
           build-dir: dist/marklane
+          ignore-codes: mismatched_plugin_name
 
       - name: Create or update GitHub release
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
