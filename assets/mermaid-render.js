@@ -25,6 +25,12 @@
     return null;
   }
 
+  function reportError(message, error) {
+    if (window.console && typeof window.console.error === 'function') {
+      window.console.error(message, error);
+    }
+  }
+
   function boot() {
     const config = defaultConfig;
     const selector = config.selector || '.language-mermaid';
@@ -91,25 +97,32 @@
       if (runResult && typeof runResult.then === 'function') {
         runResult.catch(function (error) {
           restoreOriginalBlocks();
-
-          if (window.console && typeof window.console.error === 'function') {
-            window.console.error('Marklane Mermaid rendering failed.', error);
-          }
+          reportError('Marklane Mermaid rendering failed.', error);
         });
       }
     } catch (error) {
       restoreOriginalBlocks();
-
-      if (window.console && typeof window.console.error === 'function') {
-        window.console.error('Marklane Mermaid rendering failed.', error);
-      }
+      reportError('Marklane Mermaid rendering failed.', error);
     }
   }
 
+  function start() {
+    const ready = window.marklaneMermaidReady;
+
+    if (ready && typeof ready.then === 'function') {
+      ready.then(boot).catch(function (error) {
+        reportError('Marklane Mermaid loading failed.', error);
+      });
+      return;
+    }
+
+    boot();
+  }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
+    document.addEventListener('DOMContentLoaded', start);
     return;
   }
 
-  boot();
+  start();
 })();
