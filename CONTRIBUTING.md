@@ -57,6 +57,7 @@ studio wp plugin activate marklane
 ### Before Merging
 - `plugin-meta.json` または `pro/plugin-meta.json` を更新した場合は `composer sync-meta` を実行して配布メタデータを同期する。
 - 配布確認が必要な変更では `composer build-dist` で成果物を作り直す。
+- WordPress.org の `readme.txt` 先頭タイトルは検索・訴求用の公開名として扱い、プラグインヘッダーの `Plugin Name: Marklane` と意図的に異なる。`mismatched_plugin_name` は release workflow で個別に許容し、警告解消だけを目的に両者を揃えない。
 - `CHANGELOG.md` は配布物の動作に関わる利用者向け変更だけを1行で簡潔に記録し、理由や実装詳細はcommitやPRに寄せる。
 - Pro専用機能の公開変更は `CHANGELOG-pro.md` に記録する。
 
