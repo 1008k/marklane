@@ -7,6 +7,11 @@
 
     <rule ref="./phpcs-shared.xml.dist"/>
 
+    <!-- CLI/build tools intentionally use direct local filesystem operations outside WordPress runtime. -->
+    <rule ref="WordPress.WP.AlternativeFunctions">
+        <exclude name="WordPress.WP.AlternativeFunctions"/>
+    </rule>
+
     <!-- CLI output and exception messages are not rendered as HTML. -->
     <rule ref="WordPress.Security.EscapeOutput">
         <exclude-pattern>tools/*</exclude-pattern>
