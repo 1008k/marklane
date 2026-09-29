@@ -1,4 +1,4 @@
-=== Marklane - Publish Markdown without the post editor. ===
+=== Marklane ===
 Contributors: cck23
 Tags: markdown, import, importer, frontmatter, mermaid
 Requires at least: 5.6
