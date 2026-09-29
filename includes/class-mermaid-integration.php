@@ -8,7 +8,6 @@ final class Marklane_Mermaid_Integration
 {
     public const OPTION_KEY = 'marklane_enable_mermaid';
 
-    private const MERMAID_HANDLE = 'marklane-mermaid';
     private const BRIDGE_HANDLE = 'marklane-mermaid-renderer';
 
     private bool $detected_mermaid = false;
@@ -46,26 +45,12 @@ final class Marklane_Mermaid_Integration
             return;
         }
 
-        $mermaid_src = $this->resolve_script_url();
-        if ($mermaid_src === '') {
-            return;
-        }
-
-        $mermaid_version = defined('MARKLANE_VERSION') ? MARKLANE_VERSION : false;
         $bridge_path = MARKLANE_PLUGIN_PATH . 'assets/mermaid-render.js';
-
-        wp_enqueue_script(
-            self::MERMAID_HANDLE,
-            $mermaid_src,
-            array(),
-            $mermaid_version,
-            true
-        );
 
         wp_enqueue_script(
             self::BRIDGE_HANDLE,
             MARKLANE_PLUGIN_URL . 'assets/mermaid-render.js',
-            array(self::MERMAID_HANDLE),
+            array(),
             file_exists($bridge_path) ? (string) filemtime($bridge_path) : false,
             true
         );
@@ -88,11 +73,9 @@ final class Marklane_Mermaid_Integration
 
     public function should_enqueue_assets(): bool
     {
-        if (!self::is_enabled() || !$this->detected_mermaid) {
-            return false;
-        }
-
-        return $this->resolve_script_url() !== '';
+        return self::is_enabled()
+            && $this->detected_mermaid
+            && $this->has_local_runtime_asset();
     }
 
     public function content_has_mermaid(string $content): bool
@@ -104,22 +87,9 @@ final class Marklane_Mermaid_Integration
         return preg_match('/<(pre|code)\b[^>]*\bclass\s*=\s*["\'][^"\']*\blanguage-mermaid\b[^"\']*["\'][^>]*>/i', $content) === 1;
     }
 
-    private function resolve_script_url(): string
+    private function has_local_runtime_asset(): bool
     {
-        $default_script_url = '';
-        if ($this->has_local_script_asset()) {
-            $default_script_url = MARKLANE_PLUGIN_URL . 'assets/vendor/mermaid.min.js';
-        }
-
-        return (string) apply_filters(
-            'marklane_mermaid_script_src',
-            $default_script_url
-        );
-    }
-
-    private function has_local_script_asset(): bool
-    {
-        return file_exists(MARKLANE_PLUGIN_PATH . 'assets/vendor/mermaid.min.js');
+        return file_exists(MARKLANE_PLUGIN_PATH . 'assets/vendor/mermaid/mermaid.esm.min.mjs');
     }
 
     /**

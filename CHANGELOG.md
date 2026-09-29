@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Mermaid公式ESMの遅延読み込み構成を利用し、図を含むページの初期読み込みを軽量化
 
 ## [1.7.0]
 - MarkdownアップロードのUTF-8/MIME検証を強化し、MIME拡張を管理画面の取り込みフローに限定

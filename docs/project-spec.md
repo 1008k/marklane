@@ -286,8 +286,7 @@ featuredImage: "./hero.jpg"
 - 保存前の HTML は `wp_kses_post()` を通す
 - 管理画面で `Mermaid` レンダリングを有効にした場合のみ、フロント側で `language-mermaid` コードブロックに対して Mermaid.js を読み込み、図として置換表示できる
 - `Mermaid` レンダリングは保存済み HTML を書き換えず、本文中のコードブロックをフロント側だけで描画する
-- `Mermaid` レンダリングは、プラグイン同梱のローカル Mermaid.js を既定で利用し、外部 CDN へ依存しない
-- 必要な場合のみ filter で `Mermaid` レンダリング用スクリプト URL を差し替えられること
+- `Mermaid` レンダリングは、プラグイン同梱の公式 Mermaid ESM runtime を利用し、必要な diagram chunk だけを遅延読み込みする。外部 CDN へ依存しない
 
 ## 12. インポート処理仕様
 
