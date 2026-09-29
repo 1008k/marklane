@@ -32,7 +32,7 @@ final class MermaidIntegrationTest extends TestCase
         );
     }
 
-    public function test_it_enqueues_bridge_and_runtime_config_only_when_needed(): void
+    public function test_it_enqueues_bridge_only_when_needed(): void
     {
         Marklane_Mermaid_Integration::update_enabled(true);
 
