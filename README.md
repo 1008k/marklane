@@ -172,16 +172,7 @@ graph TD
 ```
 ````
 
-Marklane loads the Mermaid renderer only on front-end pages that contain Mermaid code blocks. Advanced sites can replace the script URL with a filter if needed:
-
-```php
-add_filter(
-    'marklane_mermaid_script_src',
-    static function (): string {
-        return content_url('uploads/marklane/mermaid.min.js');
-    }
-);
-```
+Marklane loads the bundled Mermaid renderer only on front-end pages that contain Mermaid code blocks. The renderer uses the locally bundled official Mermaid ESM runtime and loads diagram chunks on demand.
 
 ### Extended Markdown
 
