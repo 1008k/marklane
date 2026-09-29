@@ -50,9 +50,13 @@
 }
 
 .marklane-settings-actions {
-    margin-top: 4px;
-    padding-top: 16px;
+    margin: 0 16px;
+    padding: 12px 0 16px;
     border-top: 1px solid #dcdcde;
+}
+
+.marklane-settings-accordion .form-table {
+    margin: 0;
 }
 
 .marklane-import-actions {
