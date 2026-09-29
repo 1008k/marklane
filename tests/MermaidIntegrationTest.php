@@ -25,8 +25,10 @@ final class MermaidIntegrationTest extends TestCase
         self::assertIsString($loader);
         self::assertLessThan(10000, strlen($loader));
         self::assertStringContainsString('marklaneMermaidReady', $loader);
-        self::assertStringContainsString('import(moduleUrl)', $loader);
+        self::assertStringContainsString('import(moduleUrl.href)', $loader);
         self::assertStringContainsString('mermaid.esm.min.mjs', $loader);
+        self::assertStringContainsString('moduleUrl.host = window.location.host', $loader);
+        self::assertStringContainsString('moduleUrl.search = loaderUrl.search', $loader);
     }
 
     public function test_it_detects_mermaid_code_blocks_in_rendered_html(): void
