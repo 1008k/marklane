@@ -134,7 +134,7 @@ Advanced sites can replace the matching pattern with the `marklane_markdown_comp
 
 Yes, optionally.
 
-Enable Mermaid rendering from `Tools > Marklane`, and Marklane will load the diagram renderer only on front-end pages that contain `language-mermaid` code blocks. The post content is still stored as a normal fenced code block, so disabling the option simply returns the front end to plain code blocks. Advanced sites can replace the script URL with the `marklane_mermaid_script_src` filter.
+Enable Mermaid rendering from `Tools > Marklane`, and Marklane will load the bundled Mermaid renderer only on front-end pages that contain `language-mermaid` code blocks. The renderer uses the locally bundled official Mermaid ESM runtime and loads diagram chunks on demand. The post content is still stored as a normal fenced code block, so disabling the option simply returns the front end to plain code blocks.
 
 = Can it render GitHub alerts or Zenn-style callouts? =
 
