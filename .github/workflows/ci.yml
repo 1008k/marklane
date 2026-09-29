@@ -20,7 +20,6 @@ on:
       - 'phpcs*.xml*'
       - 'readme.txt'
       - 'assets/mermaid-render.js'
-      - 'assets/vendor/mermaid.min.js'
       - 'tools/**'
       - 'tests/**'
       - '.github/workflows/ci.yml'
