@@ -3,6 +3,7 @@ dist/
 coverage/
 vendor/
 !assets/vendor/
+!assets/vendor/mermaid.min.js
 !assets/vendor/temml.min.js
 .phpunit.result.cache
 .test-php.ini
