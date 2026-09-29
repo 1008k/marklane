@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Use Mermaid's official ESM lazy-loading build to reduce the initial JavaScript loaded on diagram pages.
 
 ## [1.7.0]
 - Strengthen Markdown upload UTF-8 and MIME validation, and scope Markdown MIME handling to the admin import workflow.
