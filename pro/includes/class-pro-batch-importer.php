@@ -56,6 +56,7 @@ final class Marklane_Pro_Batch_Importer
 
         return array(
             'success' => $error_count === 0,
+            'dry_run' => !empty($options['dry_run']),
             'processed_count' => count($results),
             'success_count' => $success_count,
             'error_count' => $error_count,
@@ -80,6 +81,7 @@ final class Marklane_Pro_Batch_Importer
     {
         return array(
             'success' => false,
+            'dry_run' => !empty($options['dry_run']),
             'processed_count' => 0,
             'success_count' => 0,
             'error_count' => 1,
