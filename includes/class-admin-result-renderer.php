@@ -181,6 +181,8 @@ final class Marklane_Admin_Result_Renderer
             <h2><?php echo esc_html__('Execution log', 'marklane'); ?></h2>
             <?php $this->render_log_entries($result['logs']); ?>
         <?php endif; ?>
+
+        <?php $this->render_next_import_action($result); ?>
         <?php
     }
 
@@ -248,6 +250,24 @@ final class Marklane_Admin_Result_Renderer
                 </table>
             </div>
         </details>
+        <?php $this->render_next_import_action($result); ?>
+        <?php
+    }
+
+    /**
+     * @param array<string, mixed> $result
+     */
+    private function render_next_import_action(array $result): void
+    {
+        if (empty($result['success']) || !empty($result['dry_run'])) {
+            return;
+        }
+        ?>
+        <p>
+            <button type="button" class="button" data-marklane-new-import>
+                <?php echo esc_html__('Import another Markdown', 'marklane'); ?>
+            </button>
+        </p>
         <?php
     }
 

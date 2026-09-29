@@ -92,6 +92,7 @@ final class AdminResultRendererTest extends TestCase
         self::assertStringContainsString('Custom fields', $html);
         self::assertStringContainsString('&quot;key&quot;: &quot;value&quot;', $html);
         self::assertStringContainsString('Execution log', $html);
+        self::assertStringNotContainsString('Import another Markdown', $html);
     }
 
     public function testRenderResultsMarkupForBatchIncludesSummaryAndRows(): void
@@ -99,6 +100,7 @@ final class AdminResultRendererTest extends TestCase
         $html = $this->renderer->render_results_markup(
             array(
                 'success' => false,
+                'dry_run' => true,
                 'processed_count' => 3,
                 'success_count' => 2,
                 'error_count' => 1,
@@ -140,6 +142,7 @@ final class AdminResultRendererTest extends TestCase
         self::assertStringContainsString('No changes', $html);
         self::assertStringNotContainsString('no_change', $html);
         self::assertStringContainsString('second.md', $html);
+        self::assertStringNotContainsString('Import another Markdown', $html);
     }
 
     public function testRenderResultsMarkupForBatchIncludesUploadLimitWarning(): void
@@ -192,6 +195,7 @@ final class AdminResultRendererTest extends TestCase
         self::assertStringContainsString('New post created.', $html);
         self::assertStringContainsString('You selected 30 files, but the server received only 20.', $html);
         self::assertStringContainsString('max_file_uploads', $html);
+        self::assertStringContainsString('Import another Markdown', $html);
     }
 
     public function testBuildUnexpectedOutputMessageSanitizesMarkup(): void

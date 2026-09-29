@@ -57,6 +57,7 @@ final class BatchImporterTest extends ImporterTestCase
         );
 
         self::assertFalse($result['success']);
+        self::assertTrue($result['dry_run']);
         self::assertSame(3, $result['processed_count']);
         self::assertSame(2, $result['success_count']);
         self::assertSame(1, $result['error_count']);

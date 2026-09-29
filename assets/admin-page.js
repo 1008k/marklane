@@ -199,6 +199,28 @@
 
         updateFilename();
 
+        resultsContainer.addEventListener('click', (event) => {
+            const target = event.target instanceof Element
+                ? event.target.closest('[data-marklane-new-import]')
+                : null;
+            if (!target) {
+                return;
+            }
+
+            input.value = '';
+            attachmentIds.value = '';
+            selectedUploadCount.value = '0';
+            executionMode.value = 'import';
+            filename.dataset.defaultMessage = i18n.selectPrompt;
+            if (mediaFrame) {
+                mediaFrame.state().get('selection').reset();
+            }
+            updateFilename();
+            resultsContainer.innerHTML = '';
+            button.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            button.focus({ preventScroll: true });
+        });
+
         form.addEventListener('submit', async (event) => {
             const submitter = event.submitter;
             if (submitter && submitter.getAttribute('name') === 'marklane_save_settings') {
