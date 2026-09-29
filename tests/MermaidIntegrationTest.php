@@ -54,13 +54,9 @@ final class MermaidIntegrationTest extends TestCase
 
             self::assertArrayHasKey('marklane-mermaid-renderer', $GLOBALS['Marklane_test_enqueued_scripts']);
             self::assertSame(array(), $GLOBALS['Marklane_test_enqueued_scripts']['marklane-mermaid-renderer']['deps']);
-            self::assertArrayHasKey('marklane-mermaid-renderer', $GLOBALS['Marklane_test_inline_scripts']);
-
-            $inline = $GLOBALS['Marklane_test_inline_scripts']['marklane-mermaid-renderer'][0];
-            self::assertSame('before', $inline['position']);
-            self::assertStringContainsString(
-                'assets\/vendor\/mermaid\/mermaid.esm.min.mjs',
-                $inline['data']
+            self::assertArrayNotHasKey(
+                'marklane-mermaid-renderer',
+                $GLOBALS['Marklane_test_inline_scripts'] ?? array()
             );
         } finally {
             if (is_string($original_runtime)) {
