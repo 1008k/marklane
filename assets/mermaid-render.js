@@ -1,4 +1,5 @@
 (function () {
+  const script = document.currentScript;
   const defaultConfig = {
     selector: '.language-mermaid',
     mermaidConfig: {
@@ -13,6 +14,18 @@
     }
   }
 
+  function resolveRuntimeUrl() {
+    if (!script || !script.src) {
+      return '';
+    }
+
+    const bridgeUrl = new URL(script.src, window.location.href);
+    const runtimeUrl = new URL('./vendor/mermaid/mermaid.esm.min.mjs', bridgeUrl);
+    runtimeUrl.search = bridgeUrl.search;
+
+    return runtimeUrl.href;
+  }
+
   async function boot() {
     const config = defaultConfig;
     const selector = config.selector || '.language-mermaid';
@@ -22,7 +35,7 @@
       return;
     }
 
-    const runtimeUrl = window.marklaneMermaidConfig?.runtimeUrl;
+    const runtimeUrl = resolveRuntimeUrl();
     if (!runtimeUrl) {
       return;
     }
