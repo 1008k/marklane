@@ -18,6 +18,7 @@ final class Marklane_Frontmatter_Parser
             throw new RuntimeException(__('Could not read the uploaded file.', 'marklane'));
         }
 
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads the local Markdown input selected for import.
         $contents = file_get_contents($file_path);
         if ($contents === false) {
             throw new RuntimeException(__('Failed to read the uploaded file.', 'marklane'));
