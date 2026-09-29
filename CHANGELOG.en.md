@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+
+## [1.8.0]
 - Add a follow-up action after successful imports to reset the input and start another Markdown import.
 - Collapse infrequently changed admin options into advanced settings to shorten the path to Dry Run and Import.
 - Use Mermaid's official ESM lazy-loading build to reduce the initial JavaScript loaded on diagram pages.
