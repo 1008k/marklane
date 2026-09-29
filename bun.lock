@@ -5,7 +5,7 @@
     "": {
       "name": "marklane",
       "devDependencies": {
-        "mermaid": "^11.15.0",
+        "mermaid": "11.15.0",
         "temml": "^0.13.3",
       },
     },
