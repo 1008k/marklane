@@ -11,6 +11,7 @@ Issue、Pull Request、review、mergeの共通運用は、`AGENTS.md` の解決�
 - ローカルの手動QAは WordPress Studio を使う。
 - WordPress 5.6+ / PHP 8.0+ の対応は、実装で利用するWordPress APIとPHP APIの互換性を維持することで担保する。ローカルQAで特定の旧バージョンを固定する必要はない。
 - JavaScriptパッケージ管理は `Bun` を既定とするが、必要なら `npm` / `npx` に切り替えてよい。
+- Mermaidのローカルruntimeは `bun install --frozen-lockfile` 後に `bun run assets:sync` で `node_modules/mermaid/dist` から同期する。生成先の `assets/vendor/mermaid/` はGit管理しない。
 
 #### WordPress Studio
 - Studioでローカルサイトを作成する。
@@ -40,6 +41,7 @@ studio wp plugin activate marklane
 ```
 
 ### Quality Checks
+- フロントエンドruntime同期: `bun run assets:sync`
 - メタデータ同期: `composer sync-meta`
 - メタデータ検証: `composer check-meta`
 - 配布物ビルド: `composer build-dist`
