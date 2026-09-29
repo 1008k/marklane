@@ -105,13 +105,6 @@ final class Marklane_External_Markdown_Input
 
     private static function delete_temp_file(string $path): void
     {
-        if (function_exists('wp_delete_file')) {
-            wp_delete_file($path);
-            return;
-        }
-
-        if (is_file($path)) {
-            unlink($path);
-        }
+        wp_delete_file($path);
     }
 }
