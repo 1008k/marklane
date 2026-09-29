@@ -35,6 +35,7 @@ final class Marklane_External_Markdown_Input
         }
 
         $size = strlen($contents);
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Writes to a wp_tempnam() local temporary file; WP_Filesystem is not appropriate here.
         $written = file_put_contents($tmp_name, $contents, LOCK_EX);
         if ($written !== $size) {
             self::delete_temp_file($tmp_name);
