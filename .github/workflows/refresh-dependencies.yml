@@ -1,0 +1,46 @@
+name: Refresh Dependencies
+
+on:
+  push:
+    branches:
+      - chore/reduce-release-ci-cost
+    paths:
+      - .github/workflows/refresh-dependencies.yml
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: chore/reduce-release-ci-cost
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.2"
+
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+        with:
+          php-version: "8.0"
+          extensions: mbstring, dom, json, libxml, tokenizer, xml, xmlwriter
+          tools: composer:v2
+
+      - name: Refresh JavaScript dependencies
+        run: |
+          bun add --dev mermaid@11.17.2 temml@0.13.5
+          bun -e 'const p=await Bun.file("package.json").json(); p.packageManager="bun@1.4.2"; await Bun.write("package.json", JSON.stringify(p, null, 4) + "\n");'
+
+      - name: Refresh Composer dependencies
+        run: composer update --with-all-dependencies --no-progress --no-interaction
+
+      - name: Commit refreshed lockfiles
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json bun.lock composer.lock
+          git diff --cached --quiet && exit 0
+          git commit -m "依存パッケージを更新"
+          git push origin HEAD:chore/reduce-release-ci-cost
