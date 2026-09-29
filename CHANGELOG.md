@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- 管理画面の低頻度設定を詳細設定へまとめ、Dry Run / Importまでの操作距離を短縮
 - Mermaid公式ESMの遅延読み込み構成を利用し、図を含むページの初期読み込みを軽量化
 
 ## [1.7.0]
