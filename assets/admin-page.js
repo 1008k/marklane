@@ -114,6 +114,26 @@
 
         enhanceCheckboxLabels();
 
+        document.addEventListener('click', (event) => {
+            if (!(event.target instanceof Element)) {
+                return;
+            }
+
+            const trigger = event.target.closest('.marklane-settings-accordion .accordion-trigger');
+            if (!trigger) {
+                return;
+            }
+
+            window.setTimeout(() => {
+                const section = trigger.closest('.accordion-section');
+                if (!section) {
+                    return;
+                }
+
+                trigger.setAttribute('aria-expanded', section.classList.contains('open') ? 'true' : 'false');
+            }, 0);
+        });
+
         button.addEventListener('click', () => {
             if (!window.wp || !window.wp.media) {
                 input.click();
