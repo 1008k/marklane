@@ -63,7 +63,7 @@ class Marklane_Admin_Page
         wp_enqueue_script(
             self::SCRIPT_HANDLE,
             MARKLANE_PLUGIN_URL . 'assets/admin-page.js',
-            array(),
+            array('accordion'),
             file_exists($script_path) ? (string) filemtime($script_path) : false,
             true
         );
