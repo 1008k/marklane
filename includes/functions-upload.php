@@ -58,6 +58,7 @@ function marklane_is_valid_markdown_upload_file(string $file): bool
         return false;
     }
 
+    // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads a validated local upload, not a remote URL.
     $contents = file_get_contents($file);
     if (!is_string($contents)) {
         return false;

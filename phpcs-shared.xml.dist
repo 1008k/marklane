@@ -59,8 +59,6 @@
         <!-- Exclude silenced errors check (intentional @ silence is used for filesystem operations and preg_match validation) -->
         <exclude name="WordPress.PHP.NoSilencedErrors"/>
 
-        <!-- Exclude alternative functions checks (like warning about file_get_contents which is used for local files) -->
-        <exclude name="WordPress.WP.AlternativeFunctions"/>
     </rule>
 
     <!-- Enforce 4-space indentation -->
