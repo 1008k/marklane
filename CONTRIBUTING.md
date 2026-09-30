@@ -62,7 +62,8 @@ studio wp plugin activate marklane
 - Pro専用機能の公開変更は `CHANGELOG-pro.md` に記録する。
 
 ### CI policy
-- 本番依存のセキュリティ監査はPRごとには実行せず、リリース時の `composer check` または必要な手動確認で実行する。
+- 本番依存のセキュリティ監査はPRごとには実行せず、リリース時の `composer audit:security` または必要な手動確認で実行する。
+- Release workflowではPR CIと同じ `composer check:ci` を再実行せず、メタデータ検証、本番依存監査、配布物ビルド、Plugin Checkなどリリース固有の確認に絞る。
 - 必要な場合は `CI` workflowを手動実行できる。
 - 配布物のPlugin Checkは通常CIではなく、リリース時に最終成果物へ対して実行する。
 
@@ -74,7 +75,7 @@ studio wp plugin activate marklane
 - `readme.txt` の変更履歴は直近3バージョンまでに保ち、完全な履歴へのリンクを残す。
 - `composer check-meta`、`composer check`、`composer build-dist`、`git diff --check` を実行する。
 - 変更をコミットして `main` をpushした後、同じセマンティックバージョンのタグを作成してpushする。
-- セマンティックバージョンタグのpushで `.github/workflows/release.yml` が起動し、品質チェック、メタデータ検証、配布物ビルド、Plugin Check、GitHub Release作成、WordPress.orgデプロイを1回のフローで行う。
+- セマンティックバージョンタグのpushで `.github/workflows/release.yml` が起動し、メタデータ検証、本番依存監査、配布物ビルド、Plugin Check、GitHub Release作成、WordPress.orgデプロイを1回のフローで行う。
 - 同じ配布物をGitHub ReleaseとWordPress.orgの両方で使用し、重複ビルドを避ける。
 
 ### WordPress.org Release
