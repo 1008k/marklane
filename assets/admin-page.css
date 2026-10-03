@@ -79,6 +79,10 @@
     background: transparent;
 }
 
+.marklane-settings-accordion .accordion-section-title::after {
+    display: none;
+}
+
 .marklane-settings-accordion .accordion-section-title button.accordion-trigger {
     display: block;
     position: relative;
