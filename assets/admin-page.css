@@ -88,11 +88,12 @@
     position: relative;
     width: 100%;
     padding: 10px 36px 11px 14px;
+    padding-inline: 14px 36px;
     border: 0;
     background: inherit;
     color: #1d2327;
     line-height: 1.5;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
 }
 
@@ -105,6 +106,8 @@
     position: absolute;
     top: 50%;
     right: 10px;
+    right: auto;
+    inset-inline-end: 10px;
     color: #50575e;
     transform: translateY(-50%);
 }
