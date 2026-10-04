@@ -114,16 +114,7 @@
 
         enhanceCheckboxLabels();
 
-        document.addEventListener('click', (event) => {
-            if (!(event.target instanceof Element)) {
-                return;
-            }
-
-            const trigger = event.target.closest('.marklane-settings-accordion .accordion-trigger');
-            if (!trigger) {
-                return;
-            }
-
+        const syncAccordionExpandedState = (trigger) => {
             window.setTimeout(() => {
                 const section = trigger.closest('.accordion-section');
                 if (!section) {
@@ -132,6 +123,28 @@
 
                 trigger.setAttribute('aria-expanded', section.classList.contains('open') ? 'true' : 'false');
             }, 0);
+        };
+
+        document.addEventListener('click', (event) => {
+            if (!(event.target instanceof Element)) {
+                return;
+            }
+
+            const trigger = event.target.closest('.marklane-settings-accordion .accordion-trigger');
+            if (trigger) {
+                syncAccordionExpandedState(trigger);
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (!(event.target instanceof Element) || (event.key !== 'Enter' && event.key !== ' ')) {
+                return;
+            }
+
+            const trigger = event.target.closest('.marklane-settings-accordion .accordion-trigger');
+            if (trigger) {
+                syncAccordionExpandedState(trigger);
+            }
         });
 
         button.addEventListener('click', () => {
