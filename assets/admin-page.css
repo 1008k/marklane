@@ -66,8 +66,6 @@
 /*
  * Follow WordPress core's admin accordion markup and spacing while keeping
  * this settings section on the native wp-admin background instead of a card.
- * The trigger rules also preserve the current core button pattern on older
- * supported WordPress versions.
  */
 .marklane-settings-accordion .accordion-section-content {
     padding: 10px 20px 15px;
@@ -87,7 +85,7 @@
     display: block;
     position: relative;
     width: 100%;
-    padding: 10px 36px 11px 14px;
+    padding-block: 10px 11px;
     padding-inline: 14px 36px;
     border: 0;
     background: inherit;
@@ -105,27 +103,9 @@
 .marklane-settings-accordion .accordion-section-title .dashicons-arrow-down {
     position: absolute;
     top: 50%;
-    right: 10px;
+    inset-inline-end: 10px;
     color: #50575e;
     transform: translateY(-50%);
-}
-
-@supports (inset-inline-end: 10px) {
-    .marklane-settings-accordion .accordion-section-title .dashicons-arrow-down {
-        right: auto;
-        inset-inline-end: 10px;
-    }
-}
-
-.rtl .marklane-settings-accordion .accordion-section-title .dashicons-arrow-down {
-    right: auto;
-    left: 10px;
-}
-
-@supports (inset-inline-end: 10px) {
-    .rtl .marklane-settings-accordion .accordion-section-title .dashicons-arrow-down {
-        left: auto;
-    }
 }
 
 .marklane-settings-accordion .accordion-section.open .dashicons-arrow-down {
