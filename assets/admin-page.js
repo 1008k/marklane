@@ -16,6 +16,7 @@
         };
         const ajaxUrl = config.ajaxUrl || '';
         const ajaxAction = config.ajaxAction || 'marklane_import_markdown';
+        const clearCacheAction = config.clearCacheAction || '';
         const isCustomProcessorActive = config.customProcessorActive === '1';
         const batchImportEnabled = isCustomProcessorActive;
         const input = document.getElementById('marklane_markdown_file');
@@ -26,13 +27,16 @@
         const selectedUploadCount = document.getElementById('marklane_selected_upload_count');
         const submitButtons = form ? Array.from(form.querySelectorAll('button[type="submit"], input[type="submit"]')) : [];
         const dryRunButton = form ? form.querySelector('[name="marklane_submit_dry_run"]') : null;
+        const importButton = form ? form.querySelector('[name="marklane_submit_import"]') : null;
         const submitSpinner = document.getElementById('marklane-submit-spinner');
         const submitStatus = document.getElementById('marklane-submit-status');
         const resultsContainer = document.getElementById('marklane-results-container');
         const executionMode = document.getElementById('marklane_execution_mode');
+        const nonce = form ? form.querySelector('[name="marklane_nonce"]') : null;
         let mediaFrame = null;
+        let requestRevision = 0;
 
-        if (!input || !dropzone || !button || !filename || !attachmentIds || !selectedUploadCount || !form || submitButtons.length === 0 || !dryRunButton || !submitSpinner || !submitStatus || !resultsContainer || !executionMode || !ajaxUrl) {
+        if (!input || !dropzone || !button || !filename || !attachmentIds || !selectedUploadCount || !form || submitButtons.length === 0 || !dryRunButton || !importButton || !submitSpinner || !submitStatus || !resultsContainer || !executionMode || !nonce || !ajaxUrl || !clearCacheAction) {
             return;
         }
 
@@ -58,6 +62,12 @@
             heading.setAttribute('tabindex', '-1');
             heading.focus({ preventScroll: true });
         };
+        const invalidateResults = () => {
+            requestRevision += 1;
+            if (resultsContainer.innerHTML.trim() !== '') {
+                resultsContainer.innerHTML = '';
+            }
+        };
         const renderRequestError = (message) => {
             resultsContainer.innerHTML = `
                 <hr style="margin:24px 0;">
@@ -67,6 +77,22 @@
                 </section>
             `;
             focusResults();
+        };
+        const clearCachedUploads = async () => {
+            const body = new URLSearchParams();
+            body.set('action', clearCacheAction);
+            body.set('marklane_nonce', nonce.value);
+
+            const response = await window.fetch(ajaxUrl, {
+                method: 'POST',
+                body,
+                credentials: 'same-origin',
+            });
+            const payload = await response.json();
+
+            if (!response.ok || !payload || !payload.success) {
+                throw new Error((payload && payload.data && payload.data.message) || i18n.requestFailed);
+            }
         };
         const enhanceCheckboxLabels = () => {
             [
@@ -102,6 +128,7 @@
         };
 
         const updateAttachmentSelection = (attachments) => {
+            invalidateResults();
             const ids = attachments.map((attachment) => String(attachment.id || '')).filter(Boolean);
             const names = attachments.map((attachment) => attachment.name || '').filter(Boolean);
             attachmentIds.value = ids.join(',');
@@ -199,11 +226,34 @@
 
         updateFilename();
 
-        resultsContainer.addEventListener('click', (event) => {
-            const target = event.target instanceof Element
-                ? event.target.closest('[data-marklane-new-import]')
-                : null;
-            if (!target) {
+        resultsContainer.addEventListener('click', async (event) => {
+            if (!(event.target instanceof Element)) {
+                return;
+            }
+
+            const confirmImport = event.target.closest('[data-marklane-confirm-import]');
+            if (confirmImport) {
+                importButton.click();
+                return;
+            }
+
+            const newImport = event.target.closest('[data-marklane-new-import]');
+            if (!newImport) {
+                return;
+            }
+
+            if (newImport instanceof HTMLButtonElement) {
+                newImport.disabled = true;
+            }
+
+            try {
+                await clearCachedUploads();
+            } catch (error) {
+                if (newImport instanceof HTMLButtonElement) {
+                    newImport.disabled = false;
+                }
+                const message = error instanceof Error ? error.message : i18n.requestFailed;
+                window.alert(message);
                 return;
             }
 
@@ -221,6 +271,14 @@
             button.focus({ preventScroll: true });
         });
 
+        form.addEventListener('change', (event) => {
+            if (!(event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement || event.target instanceof HTMLTextAreaElement)) {
+                return;
+            }
+
+            invalidateResults();
+        });
+
         form.addEventListener('submit', async (event) => {
             const submitter = event.submitter;
             if (submitter && submitter.getAttribute('name') === 'marklane_save_settings') {
@@ -234,6 +292,7 @@
                 : 'import';
             executionMode.value = requestedMode;
 
+            const requestRevisionAtSubmit = ++requestRevision;
             const formData = new FormData(form);
             formData.append('action', ajaxAction);
 
@@ -270,9 +329,17 @@
                     throw new Error((payload && payload.data && payload.data.message) || i18n.requestFailed);
                 }
 
+                if (requestedMode === 'dry_run' && requestRevisionAtSubmit !== requestRevision) {
+                    return;
+                }
+
                 resultsContainer.innerHTML = payload.data.html;
                 focusResults();
             } catch (error) {
+                if (requestedMode === 'dry_run' && requestRevisionAtSubmit !== requestRevision) {
+                    return;
+                }
+
                 const message = error instanceof Error ? error.message : i18n.requestFailed;
                 renderRequestError(message);
             } finally {
