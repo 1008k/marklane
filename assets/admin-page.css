@@ -106,10 +106,26 @@
     position: absolute;
     top: 50%;
     right: 10px;
-    right: auto;
-    inset-inline-end: 10px;
     color: #50575e;
     transform: translateY(-50%);
+}
+
+@supports (inset-inline-end: 10px) {
+    .marklane-settings-accordion .accordion-section-title .dashicons-arrow-down {
+        right: auto;
+        inset-inline-end: 10px;
+    }
+}
+
+.rtl .marklane-settings-accordion .accordion-section-title .dashicons-arrow-down {
+    right: auto;
+    left: 10px;
+}
+
+@supports (inset-inline-end: 10px) {
+    .rtl .marklane-settings-accordion .accordion-section-title .dashicons-arrow-down {
+        left: auto;
+    }
 }
 
 .marklane-settings-accordion .accordion-section.open .dashicons-arrow-down {
