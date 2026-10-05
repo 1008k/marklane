@@ -293,3 +293,25 @@
         grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     }
 }
+
+.marklane-result-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+.marklane-result-actions [data-marklane-new-import] {
+    margin-left: auto;
+}
+
+.marklane-result-next-action {
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid #dcdcde;
+}
+
+.marklane-result-next-action .description {
+    margin: 0 0 8px;
+}

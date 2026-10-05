@@ -29,6 +29,7 @@ class Marklane_Admin_Page
         add_action('admin_menu', array($this, 'register_page'));
         add_action('admin_enqueue_scripts', array($this, 'enqueue_assets'));
         add_action('wp_ajax_' . $this->get_ajax_action(), array($this, 'handle_ajax_import'));
+        add_action('wp_ajax_' . $this->get_clear_cache_action(), array($this, 'handle_ajax_clear_cache'));
     }
 
     public function register_page(): void
@@ -164,6 +165,7 @@ class Marklane_Admin_Page
                         id="marklane-import-form"
                         data-ajax-url="<?php echo esc_url(admin_url('admin-ajax.php')); ?>"
                         data-ajax-action="<?php echo esc_attr($this->get_ajax_action()); ?>"
+                        data-clear-cache-action="<?php echo esc_attr($this->get_clear_cache_action()); ?>"
                         data-custom-processor-active="<?php echo $is_custom_processor_active ? '1' : '0'; ?>"
                         data-select-prompt="<?php echo esc_attr($is_custom_processor_active ? __('Open Media Library or drag and drop Markdown files with related images here', 'marklane') : __('Open Media Library or drag and drop one Markdown file with related images here', 'marklane')); ?>"
                         data-selected-label="<?php echo esc_attr__('Selected:', 'marklane'); ?>"
@@ -369,6 +371,23 @@ class Marklane_Admin_Page
         <?php
     }
 
+    public function handle_ajax_clear_cache(): void
+    {
+        if (!$this->current_user_can_import()) {
+            wp_send_json_error(
+                array(
+                    'message' => __('You do not have permission to clear cached uploads.', 'marklane'),
+                ),
+                403
+            );
+        }
+
+        check_ajax_referer($this->get_nonce_action(), 'marklane_nonce');
+        $this->upload_helper->clear_cached_uploads();
+
+        wp_send_json_success();
+    }
+
     public function handle_ajax_import(): void
     {
         ob_start();
@@ -559,6 +578,11 @@ class Marklane_Admin_Page
     protected function get_ajax_action(): string
     {
         return 'marklane_import_markdown';
+    }
+
+    protected function get_clear_cache_action(): string
+    {
+        return 'marklane_clear_cached_uploads';
     }
 
     protected function get_nonce_action(): string

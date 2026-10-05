@@ -182,7 +182,7 @@ final class Marklane_Admin_Result_Renderer
             <?php $this->render_log_entries($result['logs']); ?>
         <?php endif; ?>
 
-        <?php $this->render_next_import_action($result); ?>
+        <?php $this->render_result_actions($result); ?>
         <?php
     }
 
@@ -250,25 +250,69 @@ final class Marklane_Admin_Result_Renderer
                 </table>
             </div>
         </details>
-        <?php $this->render_next_import_action($result); ?>
+        <?php $this->render_result_actions($result); ?>
         <?php
     }
 
     /**
      * @param array<string, mixed> $result
      */
-    private function render_next_import_action(array $result): void
+    private function render_result_actions(array $result): void
     {
-        if (empty($result['success']) || !empty($result['dry_run'])) {
+        if (empty($result['success'])) {
+            return;
+        }
+
+        if (!empty($result['dry_run'])) {
+            $can_import = $this->can_import_dry_run($result);
+            ?>
+            <div class="marklane-result-actions">
+                <?php if ($can_import) : ?>
+                    <button type="button" class="button button-primary" data-marklane-confirm-import>
+                        <?php echo esc_html__('Import', 'marklane'); ?>
+                    </button>
+                <?php endif; ?>
+                <button type="button" class="button" data-marklane-new-import>
+                    <?php echo esc_html__('Import another Markdown', 'marklane'); ?>
+                </button>
+            </div>
+            <?php
             return;
         }
         ?>
-        <p>
+        <div class="marklane-result-next-action">
+            <p class="description"><?php echo esc_html__('Finished with this Markdown?', 'marklane'); ?></p>
             <button type="button" class="button" data-marklane-new-import>
                 <?php echo esc_html__('Import another Markdown', 'marklane'); ?>
             </button>
-        </p>
+        </div>
         <?php
+    }
+
+    /**
+     * @param array<string, mixed> $result
+     */
+    private function can_import_dry_run(array $result): bool
+    {
+        if (isset($result['results']) && is_array($result['results'])) {
+            if ($result['results'] === array()) {
+                return false;
+            }
+
+            foreach ($result['results'] as $entry) {
+                if (
+                    !is_array($entry)
+                    || empty($entry['success'])
+                    || !in_array((string) ($entry['action'] ?? ''), array('create', 'update'), true)
+                ) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        return in_array((string) ($result['action'] ?? ''), array('create', 'update'), true);
     }
 
     private function format_action_label(string $action): string

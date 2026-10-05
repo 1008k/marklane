@@ -92,7 +92,32 @@ final class AdminResultRendererTest extends TestCase
         self::assertStringContainsString('Custom fields', $html);
         self::assertStringContainsString('&quot;key&quot;: &quot;value&quot;', $html);
         self::assertStringContainsString('Execution log', $html);
-        self::assertStringNotContainsString('Import another Markdown', $html);
+        self::assertStringContainsString('Import another Markdown', $html);
+        self::assertStringContainsString('data-marklane-confirm-import', $html);
+    }
+
+    public function testBlockedDryRunDoesNotOfferImportAction(): void
+    {
+        $html = $this->renderer->render_results_markup(
+            array(
+                'success' => true,
+                'action' => 'update_blocked',
+                'dry_run' => true,
+                'preview' => array(
+                    'mode' => 'update',
+                    'mode_label' => 'Overwrite existing post',
+                    'title' => 'Sample Post',
+                    'slug' => 'sample-post',
+                    'post_type' => 'post',
+                    'post_status' => 'draft',
+                    'taxonomy_slugs' => array(),
+                    'resolved_terms' => array(),
+                ),
+            )
+        );
+
+        self::assertStringNotContainsString('data-marklane-confirm-import', $html);
+        self::assertStringContainsString('Import another Markdown', $html);
     }
 
     public function testRenderResultsMarkupForBatchIncludesSummaryAndRows(): void
@@ -143,6 +168,41 @@ final class AdminResultRendererTest extends TestCase
         self::assertStringNotContainsString('no_change', $html);
         self::assertStringContainsString('second.md', $html);
         self::assertStringNotContainsString('Import another Markdown', $html);
+    }
+
+    public function testRenderSuccessfulBatchDryRunIncludesImportAction(): void
+    {
+        $html = $this->renderer->render_results_markup(
+            array(
+                'success' => true,
+                'dry_run' => true,
+                'processed_count' => 2,
+                'success_count' => 2,
+                'error_count' => 0,
+                'warning_count' => 0,
+                'results' => array(
+                    array(
+                        'success' => true,
+                        'source_name' => 'first.md',
+                        'action' => 'create',
+                        'slug' => 'first',
+                        'post_type' => 'post',
+                        'attachment_id' => 0,
+                    ),
+                    array(
+                        'success' => true,
+                        'source_name' => 'second.md',
+                        'action' => 'update',
+                        'slug' => 'second',
+                        'post_type' => 'post',
+                        'attachment_id' => 0,
+                    ),
+                ),
+            )
+        );
+
+        self::assertStringContainsString('data-marklane-confirm-import', $html);
+        self::assertStringContainsString('Import another Markdown', $html);
     }
 
     public function testRenderResultsMarkupForBatchIncludesUploadLimitWarning(): void
@@ -196,6 +256,8 @@ final class AdminResultRendererTest extends TestCase
         self::assertStringContainsString('You selected 30 files, but the server received only 20.', $html);
         self::assertStringContainsString('max_file_uploads', $html);
         self::assertStringContainsString('Import another Markdown', $html);
+        self::assertStringContainsString('Finished with this Markdown?', $html);
+        self::assertStringNotContainsString('Import this Markdown', $html);
     }
 
     public function testBuildUnexpectedOutputMessageSanitizesMarkup(): void
