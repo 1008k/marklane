@@ -50,31 +50,94 @@
 }
 
 .marklane-settings-actions {
-    margin: 0 16px;
-    padding: 12px 0 16px;
+    margin: 12px 0 0;
+    padding: 12px 0 0;
     border-top: 1px solid #dcdcde;
+}
+
+.marklane-settings-accordion {
+    margin-top: 16px;
 }
 
 .marklane-settings-accordion .form-table {
     margin: 0;
 }
 
-.marklane-import-actions {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 20px;
-    padding-top: 20px;
-    border-top: 1px solid #dcdcde;
+/*
+ * Follow WordPress core's admin accordion markup and spacing while keeping
+ * this settings section on the native wp-admin background instead of a card.
+ * The trigger rules also preserve the current core button pattern on older
+ * supported WordPress versions.
+ */
+.marklane-settings-accordion .accordion-section-content {
+    padding: 10px 20px 15px;
+    background: transparent;
+}
+
+.marklane-settings-accordion h3.accordion-section-title {
+    padding: 0 !important;
+    background: transparent;
+}
+
+.marklane-settings-accordion .accordion-section-title::after {
+    display: none;
+}
+
+.marklane-settings-accordion .accordion-section-title button.accordion-trigger {
+    display: block;
+    position: relative;
+    width: 100%;
+    padding: 10px 36px 11px 14px;
+    padding-inline: 14px 36px;
+    border: 0;
+    background: inherit;
+    color: #1d2327;
+    line-height: 1.5;
+    text-align: start;
+    cursor: pointer;
+}
+
+.marklane-settings-accordion .accordion-section-title button.accordion-trigger:focus {
+    box-shadow: 0 0 0 var(--wp-admin-border-width-focus, 1.5px) var(--wp-admin-theme-color, #3858e9);
+    outline: 2px solid transparent;
+}
+
+.marklane-settings-accordion .accordion-section-title .dashicons-arrow-down {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    color: #50575e;
+    transform: translateY(-50%);
+}
+
+@supports (inset-inline-end: 10px) {
+    .marklane-settings-accordion .accordion-section-title .dashicons-arrow-down {
+        right: auto;
+        inset-inline-end: 10px;
+    }
+}
+
+.rtl .marklane-settings-accordion .accordion-section-title .dashicons-arrow-down {
+    right: auto;
+    left: 10px;
+}
+
+@supports (inset-inline-end: 10px) {
+    .rtl .marklane-settings-accordion .accordion-section-title .dashicons-arrow-down {
+        left: auto;
+    }
+}
+
+.marklane-settings-accordion .accordion-section.open .dashicons-arrow-down {
+    transform: rotate(180deg) translate(0, 50%);
 }
 
 .marklane-accordion {
     margin-top: 16px;
     border: 1px solid #c3c4c7;
+    border-left: 4px solid #72aee6;
     border-radius: 4px;
     background: #fff;
-    border-left: 4px solid #72aee6;
 }
 
 .marklane-accordion > summary {
@@ -82,9 +145,9 @@
     margin: 0;
     padding: 12px 16px;
     cursor: pointer;
-    font-weight: 600;
-    color: #1d2327;
     background: #fff;
+    color: #1d2327;
+    font-weight: 600;
 }
 
 .marklane-accordion > summary:hover {
@@ -123,9 +186,9 @@
 }
 
 .marklane-accordion__body .notice.inline {
-    border-left-color: #c3c4c7;
-    border-left-width: 1px;
     padding-left: 15px;
+    border-left-width: 1px;
+    border-left-color: #c3c4c7;
 }
 
 .marklane-accordion__body .widefat {
@@ -135,6 +198,16 @@
 
 .marklane-accordion__body .notice.inline + .notice.inline {
     margin-top: 12px;
+}
+
+.marklane-import-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #dcdcde;
 }
 
 .marklane-label-with-help {

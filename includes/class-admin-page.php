@@ -63,7 +63,7 @@ class Marklane_Admin_Page
         wp_enqueue_script(
             self::SCRIPT_HANDLE,
             MARKLANE_PLUGIN_URL . 'assets/admin-page.js',
-            array(),
+            array('accordion'),
             file_exists($script_path) ? (string) filemtime($script_path) : false,
             true
         );
@@ -94,6 +94,7 @@ class Marklane_Admin_Page
         }
 
         wp_enqueue_media();
+        wp_enqueue_script('accordion');
         $is_custom_processor_active = $this->is_custom_processor_active();
 
         $result = null;
@@ -234,11 +235,25 @@ class Marklane_Admin_Page
                             </tbody>
                         </table>
 
-                        <details class="marklane-accordion marklane-settings-accordion">
-                            <summary><?php echo esc_html__('Advanced settings', 'marklane'); ?></summary>
-                            <div class="marklane-accordion__body">
-                                <table class="form-table" role="presentation">
-                                    <tbody>
+                        <div class="accordion-container marklane-settings-accordion">
+                            <div class="accordion-section">
+                                <h3 class="accordion-section-title">
+                                    <button
+                                        type="button"
+                                        class="accordion-trigger"
+                                        aria-expanded="false"
+                                        aria-controls="marklane-advanced-settings-content"
+                                    >
+                                        <span class="accordion-title">
+                                            <?php echo esc_html__('Advanced settings', 'marklane'); ?>
+                                            <span class="dashicons dashicons-arrow-down" aria-hidden="true"></span>
+                                        </span>
+                                    </button>
+                                </h3>
+                                <div class="accordion-section-content" id="marklane-advanced-settings-content">
+                                    <div class="inside">
+                                        <table class="form-table" role="presentation">
+                                            <tbody>
                                 <tr>
                                     <th scope="row">
                                         <span class="marklane-label-with-help">
@@ -319,13 +334,15 @@ class Marklane_Admin_Page
                                         <input type="checkbox" name="marklane_enable_math" value="1" <?php checked($math_enabled); ?>>
                                     </td>
                                 </tr>
-                                    </tbody>
-                                </table>
-                                <div class="marklane-settings-actions">
-                                    <?php submit_button(__('Save settings', 'marklane'), 'secondary', 'marklane_save_settings', false); ?>
+                                            </tbody>
+                                        </table>
+                                        <div class="marklane-settings-actions">
+                                            <?php submit_button(__('Save settings', 'marklane'), 'secondary', 'marklane_save_settings', false); ?>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                        </details>
+                        </div>
 
                         <div class="marklane-import-actions">
                             <?php submit_button(__('Dry Run', 'marklane'), 'secondary', 'marklane_submit_dry_run', false); ?>
