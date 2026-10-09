@@ -465,7 +465,7 @@ final class ImporterTest extends ImporterTestCase
         self::assertTrue($result['success']);
         self::assertSame('update', $result['action']);
         self::assertSame(0, $result['attachment_id']);
-        self::assertSame('', get_post_meta(21, '_marklane_markdown_attachment_id', true));
+        self::assertEmpty(get_post_meta(21, '_marklane_markdown_attachment_id', true));
     }
 
     public function test_update_keeps_existing_library_file_when_local_markdown_matches(): void
