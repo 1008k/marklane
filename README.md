@@ -112,7 +112,7 @@ A: Yes, if [FIFU](https://wordpress.org/plugins/featured-image-from-url/) is act
 A: Marklane first checks the uploaded Markdown file's directory. If no match is found, it falls back to matching unique basenames across uploads and the Media Library. Keeping related files together is the most predictable setup, but it is not a strict requirement.
 
 **Q: Can I upload `markdown.md` together with an `images/` subfolder and keep paths like `images/foo.jpg`?**  
-A: Not through the drag-and-drop uploader. Supporting images uploaded together are flattened into Media Library files, so folder structures are not preserved. Relative paths work best when the Markdown file and images end up in the same directory, or when the target structure already exists in uploads.
+A: Not through the drag-and-drop uploader. Supporting images uploaded together are flattened into Media Library files, so folder structures are not preserved. For local Markdown imports, the source `.md` is not stored: image resolution uses existing files under WordPress uploads. For Media Library imports, keeping the saved Markdown attachment and images together is most predictable.
 
 **Q: Can it render Mermaid diagrams?**  
 A: Yes, optionally. Enable Mermaid rendering from `Tools > Marklane`, and Marklane will load the diagram renderer only on front-end pages that contain `language-mermaid` code blocks. The post content is still stored as an ordinary fenced code block, so disabling the option simply returns the front end to plain code blocks.
