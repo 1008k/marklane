@@ -70,7 +70,7 @@ For more frontmatter keys and examples, see the [frontmatter guide](https://happ
 2. Search for `Marklane`.
 3. Click `Install Now`, then activate the plugin.
 4. Open `Tools > Marklane`.
-5. Upload a Markdown file or select one from the Media Library.
+5. Drop a local Markdown file or click the dropzone to choose it from your device. Local Markdown is imported without being saved to the Media Library. Use "Select from Media Library" to upload and retain a source file in WordPress, or to select an existing one.
 6. Run a dry run to preview the result.
 7. Run the import to create or update the post.
 
@@ -115,7 +115,7 @@ Dry Run shows the planned action before saving anything, including:
 
 = How are images resolved? =
 
-Relative image paths first look for Media Library images in the same directory as the selected Markdown attachment. If no match is found, Marklane falls back to matching unique basenames across uploads and the Media Library.
+For a Markdown file selected from Media Library, relative image paths first look for Media Library images in that attachment's directory. Local Markdown imports have no saved Markdown attachment: image resolution uses the expected WordPress uploads location and falls back to matching basenames across uploads and the Media Library.
 When Markdown and supporting images are uploaded together, the supporting images are stored as flat Media Library files, so nested folder paths are not preserved.
 
 The `featuredImage` frontmatter field follows the same rule and sets the post thumbnail when the target image is already registered in the Media Library. If [FIFU](https://wordpress.org/plugins/featured-image-from-url/) is active, `featuredImage` can also point to an external URL.
