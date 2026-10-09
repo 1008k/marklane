@@ -78,6 +78,24 @@ studio wp plugin activate marklane
 - セマンティックバージョンタグのpushで `.github/workflows/release.yml` が起動し、メタデータ検証、本番依存監査、配布物ビルド、Plugin Check、GitHub Release作成、WordPress.orgデプロイを1回のフローで行う。
 - 同じ配布物をGitHub ReleaseとWordPress.orgの両方で使用し、重複ビルドを避ける。
 
+### Manual test-site deployment
+
+The **Deploy Test Site** workflow manually builds the latest `main` and deploys the free Marklane plugin to the WordPress test site at https://xs956904.xsrv.jp/wp-admin/. Pushes, PRs, merges, and releases do not trigger it.
+
+Configure **Settings → Secrets and variables → Actions** in this repository:
+
+| Setting | Kind | Value |
+| --- | --- | --- |
+| `TEST_SSH_PRIVATE_KEY` | Repository secret | SSH private key corresponding to the public key registered with XServer |
+| `TEST_SSH_KNOWN_HOSTS` | Repository secret | Independently verified SSH host key entry for port 10022 (e.g. `[hostname]:10022 ...`) |
+| `TEST_SSH_TARGET` | Repository variable | `user@host:/absolute/path/wp-content/plugins/marklane` |
+
+Enable SSH access in XServer and register the matching public key. Confirm the host key fingerprint through a trusted channel before creating `TEST_SSH_KNOWN_HOSTS`; do not trust an unverified `ssh-keyscan` result. Confirm the WordPress installation's **absolute filesystem path** over SSH before setting `TEST_SSH_TARGET`. The test-site URL is not an SSH hostname/path specification.
+
+After merging, open **Actions → Deploy Test Site → Run workflow**, select `main`, and execute it. The workflow checks out the latest `main`, installs frozen frontend and production PHP dependencies, builds only `dist/marklane/`, then uses SSH port 10022 and `rsync` to copy files. It does not use `--delete`, modify WordPress database/settings, or change plugin activation. The deployed Git commit SHA appears in the Action log. No release tag/version increment is required; the WordPress plugin's displayed version may remain unchanged between test deployments.
+
+Only grant the deploy key access to the test environment. Verify the destination and SSH credentials before first execution, and check the plugin in the test WordPress admin after deployment. The first run becomes available after the workflow file is merged into `main`.
+
 ### WordPress.org Release
 - GitHubリポジトリのシークレットに `SVN_USERNAME` と `SVN_PASSWORD` を登録する。
 - `plugin-meta.json` の `version`、`marklane.php` の `Version:` と `MARKLANE_VERSION`、`readme.txt` の `Stable tag:` を同じ値にする。
