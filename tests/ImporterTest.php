@@ -1078,6 +1078,46 @@ final class ImporterTest extends ImporterTestCase
         self::assertSame(501, get_post_meta(21, '_marklane_markdown_attachment_id', true));
     }
 
+    public function test_no_change_reconciles_source_attachment_without_rewriting_post(): void
+    {
+        $importer = $this->createImporter();
+        $local = array(
+            'name' => 'sample-post.md',
+            'tmp_name' => $this->markdownPath,
+            'error' => UPLOAD_ERR_OK,
+        );
+        $media = array(
+            'name' => 'sample-post.md',
+            'tmp_name' => $this->existingAttachmentPath,
+            'error' => UPLOAD_ERR_OK,
+            'attachment_id' => 501,
+            'is_existing_attachment' => true,
+        );
+        file_put_contents($this->existingAttachmentPath, (string) file_get_contents($this->markdownPath));
+        $options = array('dry_run' => false, 'allow_update' => true, 'status_mode' => 'frontmatter');
+
+        $first = $importer->process($local, $options);
+        self::assertTrue($first['success']);
+        self::assertSame(0, $first['attachment_id']);
+
+        $selected = $importer->process($media, $options);
+        self::assertTrue($selected['success']);
+        self::assertSame('no_change', $selected['action']);
+        self::assertSame(501, $selected['attachment_id']);
+        self::assertSame(501, get_post_meta(21, '_marklane_markdown_attachment_id', true));
+
+        $preview = $importer->process($local, array_merge($options, array('dry_run' => true)));
+        self::assertTrue($preview['success']);
+        self::assertSame('no_change', $preview['action']);
+        self::assertSame(501, get_post_meta(21, '_marklane_markdown_attachment_id', true));
+
+        $local_again = $importer->process($local, $options);
+        self::assertTrue($local_again['success']);
+        self::assertSame('no_change', $local_again['action']);
+        self::assertSame(0, $local_again['attachment_id']);
+        self::assertEmpty(get_post_meta(21, '_marklane_markdown_attachment_id', true));
+    }
+
     public function test_save_post_persists_import_metadata(): void
     {
         $result = $this->createImporter()->process(
