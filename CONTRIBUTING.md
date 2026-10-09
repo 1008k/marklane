@@ -78,23 +78,23 @@ studio wp plugin activate marklane
 - セマンティックバージョンタグのpushで `.github/workflows/release.yml` が起動し、メタデータ検証、本番依存監査、配布物ビルド、Plugin Check、GitHub Release作成、WordPress.orgデプロイを1回のフローで行う。
 - 同じ配布物をGitHub ReleaseとWordPress.orgの両方で使用し、重複ビルドを避ける。
 
-### Manual test-site deployment
+### テストサイトへの手動デプロイ
 
-The **Deploy Test Site** workflow manually builds the latest `main` and deploys the free Marklane plugin to the WordPress test site at https://xs956904.xsrv.jp/wp-admin/. Pushes, PRs, merges, and releases do not trigger it.
+**Deploy Test Site** workflowは、最新の `main` からMarklane無料版をビルドし、WordPressテストサイト（https://xs956904.xsrv.jp/wp-admin/）へ手動でデプロイする。push、PR、マージ、リリースでは自動実行しない。
 
-Configure **Settings → Secrets and variables → Actions** in this repository:
+このリポジトリの **Settings → Secrets and variables → Actions** に以下を登録する。
 
-| Setting | Kind | Value |
+| 設定名 | 種別 | 内容 |
 | --- | --- | --- |
-| `TEST_SSH_PRIVATE_KEY` | Repository secret | SSH private key corresponding to the public key registered with XServer |
-| `TEST_SSH_KNOWN_HOSTS` | Repository secret | Independently verified SSH host key entry for port 10022 (e.g. `[hostname]:10022 ...`) |
+| `TEST_SSH_PRIVATE_KEY` | Repository secret | XServerに登録した公開鍵に対応するSSH秘密鍵 |
+| `TEST_SSH_KNOWN_HOSTS` | Repository secret | 独立した方法で検証したポート10022のSSHホスト鍵（例: `[hostname]:10022 ...`） |
 | `TEST_SSH_TARGET` | Repository variable | `user@host:/absolute/path/wp-content/plugins/marklane` |
 
-Enable SSH access in XServer and register the matching public key. Confirm the host key fingerprint through a trusted channel before creating `TEST_SSH_KNOWN_HOSTS`; do not trust an unverified `ssh-keyscan` result. Confirm the WordPress installation's **absolute filesystem path** over SSH before setting `TEST_SSH_TARGET`. The test-site URL is not an SSH hostname/path specification.
+XServer側でSSHを有効化し、公開鍵を登録する。`TEST_SSH_KNOWN_HOSTS` の登録前に信頼できる方法でホスト鍵のfingerprintを確認し、未検証の `ssh-keyscan` 結果をそのまま信用しない。`TEST_SSH_TARGET` には、SSHで確認したWordPress設置先の**絶対パス**を指定する。テストサイトのURLだけではSSH接続先や設置パスは確定しない。
 
-After merging, open **Actions → Deploy Test Site → Run workflow**, select `main`, and execute it. The workflow checks out the latest `main`, installs frozen frontend and production PHP dependencies, builds only `dist/marklane/`, then uses SSH port 10022 and `rsync` to copy files. It does not use `--delete`, modify WordPress database/settings, or change plugin activation. The deployed Git commit SHA appears in the Action log. No release tag/version increment is required; the WordPress plugin's displayed version may remain unchanged between test deployments.
+マージ後に **Actions → Deploy Test Site → Run workflow** を開き、`main` を選んで実行する。最新の `main` をチェックアウトし、Bunの依存とComposerの本番依存をインストールして `dist/marklane/` のみをビルドし、SSH（ポート10022）と `rsync` で転送する。`--delete` は使用せず、WordPressのデータベース・設定・プラグインの有効化状態は変更しない。デプロイしたGit commit SHAはActionのログで確認できる。タグ作成やバージョン更新は不要だが、テストデプロイ間でWordPress上の表示バージョンが変わらない場合がある。
 
-Only grant the deploy key access to the test environment. Verify the destination and SSH credentials before first execution, and check the plugin in the test WordPress admin after deployment. The first run becomes available after the workflow file is merged into `main`.
+デプロイ用の鍵はテスト環境だけに権限を限定する。初回実行前に接続先とSSH設定を確認し、転送後はテストサイトの管理画面でプラグインの動作を確認する。workflowの初回実行は、ファイルが `main` にマージされてから可能になる。
 
 ### WordPress.org Release
 - GitHubリポジトリのシークレットに `SVN_USERNAME` と `SVN_PASSWORD` を登録する。
