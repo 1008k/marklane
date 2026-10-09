@@ -102,8 +102,8 @@ Markdown原稿をWordPressの下書きへ取り込み、投稿設定と確認作
 - タクソノミーは既存のもののみを対象とするが、`category` と `post_tag` のターム追加だけはインポート時に許可する
 - Markdown 内の外部 URL は取得しない。コンテンツ中に残すだけとする
 - WordPress の `uploads` を年月ディレクトリで分けない運用を推奨する。同一ディレクトリ配置を優先するが、uploads全体とMedia Libraryのbasenameフォールバックも利用できる
-- Markdown 内の相対パス画像は、Markdown attachment と同じディレクトリを基準に解決し、対応する Media Library 画像 URL へ変換する
-- `featuredImage` が相対パスの場合も、Markdown attachment と同じディレクトリを基準に解決する
+- Markdown 内の相対パス画像は、メディアライブラリ選択時はMarkdown attachmentの保存ディレクトリ、ローカル入力時はuploadsの想定配置先を基準に解決し、既存のMedia Library画像URLへ変換する
+- `featuredImage` が相対パスの場合も、本文画像と同じ入力経路別の基準を使用する
 - 画像解決の正本実装は `Marklane_Media_Resolver` とし、本文画像と `featuredImage` は同じ探索規則を共有する
 - 実装に追加依存を入れる場合は、必要性と保守コストを説明できること
 
@@ -200,7 +200,7 @@ Markdown原稿をWordPressの下書きへ取り込み、投稿設定と確認作
 - 本文画像は標準的な Markdown 画像記法 `![alt](path)` を使う
 - 絶対 URL の画像はそのまま `post_content` に残す
 - メディアライブラリから選択したMarkdownでは、そのattachmentの保存ディレクトリを基準に相対パス画像を解決する。ローカル入力ではMarkdown attachmentは作らず、uploadsの想定配置先を基準とし、既存画像attachmentを探索する
-- 明示的な相対パスは Markdown attachment の保存ディレクトリ配下に限定し、`..`、絶対パス、symlink によるディレクトリ外参照は解決しない
+- 明示的な相対パスは、入力経路に応じたuploads内の基準ディレクトリ配下に限定し、`..`、絶対パス、symlinkによるディレクトリ外参照は解決しない
 - 相対パス画像は、対応する実ファイルが存在し、かつ WordPress の Media Library attachment として登録済みである必要がある
 - 管理画面で Markdown と補助画像を同時アップロードする場合、補助画像は Media Library へフラットに保存し、アップロード時にディレクトリ構造は保持しない
 - WordPress の `Settings > Media` にある `Organize my uploads into month- and year-based folders` はオフ運用を推奨する
@@ -281,7 +281,7 @@ featuredImage: "./hero.jpg"
 - `Extended Markdown` は既定で無効とし、外部埋め込み記法や外部 URL の展開は行わない
 - `Extended Markdown` の対応プロファイルは filter で絞り込めること
 - 管理画面で `Math rendering` を有効にした場合のみ、`$$...$$` の display math をローカル同梱の Temml とブラウザ標準の MathML でフロント側表示できる。追加アセットは数式ブロックを含むフロントページだけで読み込み、inline math は通常文中の通貨表記との衝突を避けるため展開しない
-- 相対パス画像は Markdown attachment と同じディレクトリにある Media Library 画像 attachment を探し、見つかった場合はその URL に置換する
+- 相対パス画像は入力元ごとの基準ディレクトリと既存のフォールバック規則でMedia Libraryの画像attachmentを探し、見つかった場合はそのURLへ置換する
 - 画像解決は `Marklane_Media_Resolver` が担当し、canonical URL の採用、最適化後拡張子フォールバック、uploads 全体の basename フォールバックを含む
 - 変換後 HTML を `post_content` に保存し、通常本文の表示時レンダリングは行わない。ただし `Math rendering` 有効時の数式ブロックは、保存済みの軽いラッパーHTMLをフロント側で MathML 表示へ変換する
 - 保存前の HTML は `wp_kses_post()` を通す
@@ -297,7 +297,7 @@ featuredImage: "./hero.jpg"
 3. YAML をパースする
 4. 本文 Markdown を抽出する
 5. Markdown を HTML に変換する
-6. 相対パス画像があれば Markdown attachment と同じディレクトリ基準で Media Library 画像へ解決する
+6. 相対パス画像があれば、メディアライブラリ経由では元attachmentの場所、ローカル入力ではuploadsの想定配置先を基準にMedia Library画像へ解決する
 7. `featuredImage` があれば同じ探索規則で解決する
 8. HTML をサニタイズする
 9. 保存対象の投稿タイプ、タクソノミー、タームを事前検証する
