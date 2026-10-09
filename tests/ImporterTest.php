@@ -2,6 +2,55 @@
 
 final class ImporterTest extends ImporterTestCase
 {
+    public function test_free_import_ignores_meta_with_warning_in_dry_run_and_import(): void
+    {
+        file_put_contents(
+            $this->markdownPath,
+            <<<'MD'
+            ---
+            title: Meta Ignored
+            slug: meta-ignored
+            postType: post
+            meta:
+              custom_key: value
+            ---
+            # Heading
+            Body
+            MD
+        );
+
+        $file = array(
+            'name' => 'meta-ignored.md',
+            'tmp_name' => $this->markdownPath,
+            'error' => UPLOAD_ERR_OK,
+        );
+        $settings = array(
+            'dry_run' => true,
+            'allow_update' => false,
+            'status_mode' => 'frontmatter',
+        );
+
+        $dry_run = $this->createImporter()->process($file, $settings);
+        self::assertTrue($dry_run['success']);
+        self::assertSame('create', $dry_run['action']);
+        self::assertSame(array(), $dry_run['preview']['extra_data']);
+        self::assertContains(
+            array('level' => 'warning', 'message' => '`meta` was ignored. Custom fields are available in Marklane Pro.'),
+            $dry_run['logs']
+        );
+
+        $settings['dry_run'] = false;
+        $result = $this->createImporter()->process($file, $settings);
+        self::assertTrue($result['success']);
+        self::assertSame('create', $result['action']);
+        self::assertContains(
+            array('level' => 'warning', 'message' => '`meta` was ignored. Custom fields are available in Marklane Pro.'),
+            $result['logs']
+        );
+        self::assertSame('Meta Ignored', $GLOBALS['Marklane_test_posts'][$result['post_id']]->post_title);
+        self::assertArrayNotHasKey('custom_key', $GLOBALS['Marklane_test_post_meta'][$result['post_id']] ?? array());
+    }
+
     public function test_import_preserves_backslashes_in_fenced_code_blocks(): void
     {
         file_put_contents(
