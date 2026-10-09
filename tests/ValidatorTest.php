@@ -230,28 +230,35 @@ final class ValidatorTest extends TestCase
         self::assertSame('./hero.jpg', $frontmatter['featuredImage']);
     }
 
-    public function test_it_rejects_meta_frontmatter(): void
+    public function test_it_ignores_meta_frontmatter_with_warning(): void
     {
         $validator = new Marklane_Validator();
         $logger = new Marklane_Logger();
 
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('`meta` is available in Marklane Pro.');
-
-        $validator->validate(
+        $result = $validator->validate(
             array(
                 'title' => 'Sample Post',
                 'slug' => 'sample-post',
                 'postType' => 'post',
-                'meta' => array(
-                    'custom_key' => 'value',
-                ),
+                'meta' => array('custom_key' => 'value'),
             ),
             array(
                 'post_types' => array('post'),
                 'taxonomies' => array('category', 'post_tag'),
             ),
             $logger
+        );
+
+        self::assertSame('Sample Post', $result['title']);
+        self::assertSame(array(), $result['extra_data']);
+        self::assertSame(
+            array(
+                array(
+                    'level' => 'warning',
+                    'message' => '`meta` was ignored. Custom fields are available in Marklane Pro.',
+                ),
+            ),
+            $logger->all()
         );
     }
 
