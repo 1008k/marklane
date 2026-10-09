@@ -132,8 +132,8 @@ Markdown原稿をWordPressの下書きへ取り込み、投稿設定と確認作
 - メディアライブラリで明示的にアップロード・選択した `.md` は attachment として保存・再利用する
 - Markdown 本文そのものは投稿メタへ二重保存しない
 - ローカル入力の元Markdownはサイト内に永続保存しない。元原稿の保管は利用者に委ねる。メディアライブラリ経由の元Markdownは既存attachmentを参照する
-- Marklane が保存した Markdown attachment には、生ファイルの SHA-256 を `_marklane_markdown_file_hash` attachment meta として保存し、重複ファイル探索に利用する
-- Markdown attachment の再利用は `_marklane_markdown_file_hash` 一致を優先し、hash meta を持たない旧 attachment の fallback 探索は既定 100 件を上限とする
+- 従来のMarklaneが保存したMarkdown attachmentには、生ファイルのSHA-256を `_marklane_markdown_file_hash` attachment metaとして保持している。ローカル入力では新たなattachmentを作成・再利用しない
+- 既存のMarkdown attachment探索用のハッシュ照合は互換用ヘルパーに残るが、ローカル入力からattachmentを探して自動再利用する処理は行わない
 - legacy fallback の上限は `marklane_markdown_attachment_legacy_scan_limit` filter で変更できる
 - Marklane は元 `.md` attachment に追加のアクセス制御を付与しない。ファイルURLの到達可否は WordPress、Webサーバー、CDN等のサイト側設定に従い、投稿の `draft` / `publish` 状態とは独立して扱う
 
@@ -145,7 +145,7 @@ Markdown原稿をWordPressの下書きへ取り込み、投稿設定と確認作
 - `_marklane_markdown_imported_at`
 - `source_hash` は、UTF-8 として読めたファイル全文を `LF` に正規化したうえで計算した `SHA-256` とする
 - import fingerprint は `source_hash` と、保存結果へ影響する投稿状態・日付モード・frontmatter救済・Markdown表示拡張・Polylang利用可否・明示した翻訳先の解決状態・fingerprint schema version から計算する
-- 同一投稿に対して `source_hash` と import fingerprint の両方が前回値と一致する場合は、保存処理をスキップして「変更なし」としてログを出す
+- 同一投稿に対して `source_hash` と import fingerprint の両方が前回値と一致する場合は、本文等の保存処理をスキップして「変更なし」としてログを出す。ただし本実行では、入力元に応じて `_marklane_markdown_attachment_id` を設定または削除する。Dry Runでは更新しない
 - `date_mode = current` は実行時刻自体が保存結果へ影響するため、fingerprint が一致しても保存をスキップしない
 
 ## 8. Frontmatter 仕様
@@ -199,7 +199,7 @@ Markdown原稿をWordPressの下書きへ取り込み、投稿設定と確認作
 ### 8.5 画像運用ルール
 - 本文画像は標準的な Markdown 画像記法 `![alt](path)` を使う
 - 絶対 URL の画像はそのまま `post_content` に残す
-- 相対パス画像は、インポート対象の Markdown attachment の保存ディレクトリを基準に解決する
+- メディアライブラリから選択したMarkdownでは、そのattachmentの保存ディレクトリを基準に相対パス画像を解決する。ローカル入力ではMarkdown attachmentは作らず、uploadsの想定配置先を基準とし、既存画像attachmentを探索する
 - 明示的な相対パスは Markdown attachment の保存ディレクトリ配下に限定し、`..`、絶対パス、symlink によるディレクトリ外参照は解決しない
 - 相対パス画像は、対応する実ファイルが存在し、かつ WordPress の Media Library attachment として登録済みである必要がある
 - 管理画面で Markdown と補助画像を同時アップロードする場合、補助画像は Media Library へフラットに保存し、アップロード時にディレクトリ構造は保持しない
