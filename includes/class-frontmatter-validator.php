@@ -24,10 +24,7 @@ class Marklane_Frontmatter_Validator
         }
 
         if (array_key_exists('meta', $frontmatter)) {
-            throw new Marklane_Frontmatter_Exception(
-                esc_html__('`meta` is available in Marklane Pro.', 'marklane'),
-                array('meta')
-            );
+            $logger->warning(__('`meta` was ignored. Custom fields are available in Marklane Pro.', 'marklane'));
         }
 
         return array();

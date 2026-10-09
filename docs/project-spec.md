@@ -264,7 +264,7 @@ featuredImage: "./hero.jpg"
 
 ### 10.3 保存ルール
 - `postType` がホワイトリスト外、または WordPress 上に存在しない場合はエラー
-- `meta` と `taxonomies` は無料版のサポート対象外とし、指定されていた場合は Pro 機能としてエラーにする
+- `meta` は無料版では保存せず、指定されていた場合は警告を出してほかの有効な項目のインポートを継続する。`taxonomies` は無料版では受け付けず、Pro機能としてエラーにする
 - `category` または `post_tag` のタームが存在しない場合は、Dry Run では作成予定として表示し、本実行では新規作成してから割り当てる
 
 ## 11. Markdown パーサー仕様
@@ -402,7 +402,7 @@ featuredImage: "./hero.jpg"
 
 ## 17. テスト方針
 - `Marklane_Frontmatter_Parser` では frontmatter 抽出、UTF-8 検証、YAML エラーを単体テストする
-- `Marklane_Validator` では補完後の必須値、ホワイトリスト、taxonomy 競合ルール、status 制約、`meta` 非対応を単体テストする
+- `Marklane_Validator` では補完後の必須値、ホワイトリスト、taxonomy 競合ルール、status 制約、`meta` の警告付き無視を単体テストする
 - `Marklane_Post_Mapper` では frontmatter から WordPress 保存データへの変換を単体テストする
 - `Marklane_Media_Resolver` では相対画像、`featuredImage`、canonical URL、basename フォールバック、代替拡張子フォールバックを単体寄りの統合テストで検証する
 - `Marklane_Importer` では `slug + post_type` および `slug + post_type + lang` による新規作成、更新、重複検出、Dry Run、Polylang 連携を統合テストする
