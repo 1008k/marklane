@@ -1054,6 +1054,30 @@ final class ImporterTest extends ImporterTestCase
         self::assertSame(999, $GLOBALS['Marklane_test_post_meta'][21]['_thumbnail_id']);
     }
 
+    public function test_existing_media_library_markdown_keeps_attachment_reference(): void
+    {
+        file_put_contents($this->existingAttachmentPath, (string) file_get_contents($this->markdownPath));
+
+        $result = $this->createImporter()->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->existingAttachmentPath,
+                'error' => UPLOAD_ERR_OK,
+                'attachment_id' => 501,
+                'is_existing_attachment' => true,
+            ),
+            array(
+                'dry_run' => false,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame(501, $result['attachment_id']);
+        self::assertSame(501, get_post_meta(21, '_marklane_markdown_attachment_id', true));
+    }
+
     public function test_save_post_persists_import_metadata(): void
     {
         $result = $this->createImporter()->process(
