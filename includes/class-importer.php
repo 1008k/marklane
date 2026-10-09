@@ -129,6 +129,12 @@ final class Marklane_Importer
                 && $this->has_same_import_fingerprint($existing_post, $import_fingerprint)
             ) {
                 $this->append_lookup_debug_logs($logger, $initial_preview);
+                $source_attachment_id = !empty($input->to_uploaded_file()['is_existing_attachment'])
+                    ? (int) ($input->to_uploaded_file()['attachment_id'] ?? 0)
+                    : 0;
+                if (!$dry_run) {
+                    $this->sync_source_attachment_meta((int) $existing_post->ID, $source_attachment_id);
+                }
                 $logger->warning(__('`source_hash` and import fingerprint match the previous import. Saving was skipped.', 'marklane'));
 
                 return $this->build_process_result(
@@ -136,7 +142,7 @@ final class Marklane_Importer
                     'no_change',
                     $dry_run,
                     (int) $existing_post->ID,
-                    0,
+                    $source_attachment_id,
                     $initial_preview,
                     $logger
                 );
@@ -1414,14 +1420,19 @@ final class Marklane_Importer
         }
 
         $imported_at = current_time('mysql', true);
+        $this->sync_source_attachment_meta($post_id, $attachment_id);
+        update_post_meta($post_id, '_marklane_markdown_source_hash', $source_hash);
+        update_post_meta($post_id, '_marklane_markdown_import_fingerprint', $import_fingerprint);
+        update_post_meta($post_id, '_marklane_markdown_imported_at', $imported_at);
+    }
+
+    private function sync_source_attachment_meta(int $post_id, int $attachment_id): void
+    {
         if ($attachment_id > 0) {
             update_post_meta($post_id, '_marklane_markdown_attachment_id', $attachment_id);
         } else {
             delete_post_meta($post_id, '_marklane_markdown_attachment_id');
         }
-        update_post_meta($post_id, '_marklane_markdown_source_hash', $source_hash);
-        update_post_meta($post_id, '_marklane_markdown_import_fingerprint', $import_fingerprint);
-        update_post_meta($post_id, '_marklane_markdown_imported_at', $imported_at);
     }
 
     private function set_external_featured_image(int $post_id, string $image_url): void
