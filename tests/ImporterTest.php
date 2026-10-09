@@ -1078,7 +1078,7 @@ final class ImporterTest extends ImporterTestCase
         self::assertSame(501, get_post_meta(21, '_marklane_markdown_attachment_id', true));
     }
 
-    public function test_no_change_reconciles_source_attachment_without_rewriting_post(): void
+    public function test_source_changes_force_reimport_even_when_content_hash_matches(): void
     {
         $importer = $this->createImporter();
         $local = array(
@@ -1102,18 +1102,18 @@ final class ImporterTest extends ImporterTestCase
 
         $selected = $importer->process($media, $options);
         self::assertTrue($selected['success']);
-        self::assertSame('no_change', $selected['action']);
+        self::assertSame('update', $selected['action']);
         self::assertSame(501, $selected['attachment_id']);
         self::assertSame(501, get_post_meta(21, '_marklane_markdown_attachment_id', true));
 
         $preview = $importer->process($local, array_merge($options, array('dry_run' => true)));
         self::assertTrue($preview['success']);
-        self::assertSame('no_change', $preview['action']);
+        self::assertSame('update', $preview['action']);
         self::assertSame(501, get_post_meta(21, '_marklane_markdown_attachment_id', true));
 
         $local_again = $importer->process($local, $options);
         self::assertTrue($local_again['success']);
-        self::assertSame('no_change', $local_again['action']);
+        self::assertSame('update', $local_again['action']);
         self::assertSame(0, $local_again['attachment_id']);
         self::assertEmpty(get_post_meta(21, '_marklane_markdown_attachment_id', true));
     }
