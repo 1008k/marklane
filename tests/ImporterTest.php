@@ -1070,9 +1070,7 @@ final class ImporterTest extends ImporterTestCase
         );
 
         self::assertTrue($result['success']);
-        // Content hash of markdownPath differs from existingAttachmentPath ('old markdown'),
-        // so a new attachment is created. Counter starts at 800, first new ID is 801.
-        self::assertSame(801, $GLOBALS['Marklane_test_post_meta'][21]['_marklane_markdown_attachment_id']);
+        self::assertArrayNotHasKey('_marklane_markdown_attachment_id', $GLOBALS['Marklane_test_post_meta'][21]);
         self::assertSame('2026-03-24 00:00:00', $GLOBALS['Marklane_test_post_meta'][21]['_marklane_markdown_imported_at']);
         self::assertSame(
             hash('sha256', (string) file_get_contents($this->markdownPath)),
