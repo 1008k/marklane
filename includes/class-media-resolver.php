@@ -51,7 +51,7 @@ final class Marklane_Media_Resolver
             }
         }
 
-        if ($existing_post instanceof WP_Post) {
+        if ($existing_post instanceof WP_Post && empty($uploaded_file['name'])) {
             $attachment_id = (int) get_post_meta($existing_post->ID, '_marklane_markdown_attachment_id', true);
             if ($attachment_id > 0 && $this->can_read_attachment($attachment_id)) {
                 $attachment_path = get_attached_file($attachment_id);
