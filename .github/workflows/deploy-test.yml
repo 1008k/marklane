@@ -1,0 +1,95 @@
+name: Deploy Test Site
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: marklane-test-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out latest main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+        with:
+          php-version: "8.1"
+          extensions: mbstring, dom, json, libxml, tokenizer, xml, xmlwriter, zip
+          tools: composer:v2
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.2"
+
+      - name: Build free distributable
+        shell: bash
+        run: |
+          set -euo pipefail
+          bun install --frozen-lockfile
+          bun run assets:sync
+          composer install --no-dev --prefer-dist --no-progress --no-interaction
+          php tools/build-dist.php --variant=free
+          test -f dist/marklane/marklane.php
+          test -f dist/marklane/readme.txt
+          test -f dist/marklane/assets/vendor/mermaid/mermaid.esm.min.mjs
+          test -d dist/marklane/assets/vendor/mermaid/chunks
+          test -d dist/marklane/includes
+          test -d dist/marklane/vendor
+          test ! -e dist/marklane/pro
+
+      - name: Deploy plugin over SSH
+        env:
+          TEST_SSH_PRIVATE_KEY: ${{ secrets.TEST_SSH_PRIVATE_KEY }}
+          TEST_SSH_KNOWN_HOSTS: ${{ secrets.TEST_SSH_KNOWN_HOSTS }}
+          TEST_SSH_TARGET: ${{ vars.TEST_SSH_TARGET }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          for key in TEST_SSH_PRIVATE_KEY TEST_SSH_KNOWN_HOSTS TEST_SSH_TARGET; do
+            if [[ -z "${!key}" ]]; then
+              echo "Missing test environment setting: $key" >&2
+              exit 1
+            fi
+          done
+
+          if [[ ! "$TEST_SSH_TARGET" =~ ^([a-zA-Z0-9_-]+)@([a-zA-Z0-9.-]+):(/[a-zA-Z0-9_./-]+/wp-content/plugins/marklane/?)$ ]]; then
+            echo "TEST_SSH_TARGET must be user@host:/absolute/path/wp-content/plugins/marklane" >&2
+            exit 1
+          fi
+          SSH_USER="${BASH_REMATCH[1]}"
+          SSH_HOST="${BASH_REMATCH[2]}"
+          PLUGIN_DIR="${BASH_REMATCH[3]}"
+          if [[ "/$PLUGIN_DIR/" == *"/../"* ]] || [[ "/$PLUGIN_DIR/" == *"/./"* ]]; then
+            echo "TEST_SSH_TARGET path must not contain traversal segments" >&2
+            exit 1
+          fi
+
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$TEST_SSH_PRIVATE_KEY" > ~/.ssh/test_deploy_key
+          printf '%s\n' "$TEST_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/test_deploy_key ~/.ssh/known_hosts
+          unset TEST_SSH_PRIVATE_KEY TEST_SSH_KNOWN_HOSTS
+
+          SSH_COMMAND="ssh -i $HOME/.ssh/test_deploy_key -p 10022 -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
+
+          $SSH_COMMAND "$SSH_USER@$SSH_HOST" "mkdir -p '$PLUGIN_DIR'"
+          rsync -rlz --no-perms --no-owner --no-group --omit-dir-times \
+            -e "$SSH_COMMAND" \
+            dist/marklane/ \
+            "$SSH_USER@$SSH_HOST:$PLUGIN_DIR/"
+
+          echo "Deployed $(git rev-parse HEAD) to the test plugin directory."
