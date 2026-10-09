@@ -145,7 +145,7 @@ Markdown原稿をWordPressの下書きへ取り込み、投稿設定と確認作
 - `_marklane_markdown_imported_at`
 - `source_hash` は、UTF-8 として読めたファイル全文を `LF` に正規化したうえで計算した `SHA-256` とする
 - import fingerprint は `source_hash` と、保存結果へ影響する投稿状態・日付モード・frontmatter救済・Markdown表示拡張・Polylang利用可否・明示した翻訳先の解決状態・fingerprint schema version から計算する
-- 同一投稿に対して `source_hash` と import fingerprint の両方が前回値と一致する場合は、本文等の保存処理をスキップして「変更なし」としてログを出す。ただし本実行では、入力元に応じて `_marklane_markdown_attachment_id` を設定または削除する。Dry Runでは更新しない
+- 同一投稿で `source_hash` と import fingerprint が一致し、かつ選択したMarkdown attachment ID（ローカル入力の場合は0）も前回と同じ場合のみ本文等の保存をスキップして「変更なし」としてログを出す。入力経路・attachmentが変わったときは相対画像を含め再解決して保存する。Dry Runは保存しない
 - `date_mode = current` は実行時刻自体が保存結果へ影響するため、fingerprint が一致しても保存をスキップしない
 
 ## 8. Frontmatter 仕様
