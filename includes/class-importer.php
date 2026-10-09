@@ -122,19 +122,20 @@ final class Marklane_Importer
                     ? $initial_preview['translation_targets']
                     : array()
             );
+            $source_attachment_id = !empty($input->to_uploaded_file()['is_existing_attachment'])
+                ? (int) ($input->to_uploaded_file()['attachment_id'] ?? 0)
+                : 0;
+            $previous_attachment_id = $existing_post instanceof WP_Post
+                ? (int) get_post_meta($existing_post->ID, '_marklane_markdown_attachment_id', true)
+                : 0;
             if (
                 $existing_post instanceof WP_Post
+                && $previous_attachment_id === $source_attachment_id
                 && $settings['date_mode'] !== 'current'
                 && $this->has_same_source_hash($existing_post, $context['source_hash'])
                 && $this->has_same_import_fingerprint($existing_post, $import_fingerprint)
             ) {
                 $this->append_lookup_debug_logs($logger, $initial_preview);
-                $source_attachment_id = !empty($input->to_uploaded_file()['is_existing_attachment'])
-                    ? (int) ($input->to_uploaded_file()['attachment_id'] ?? 0)
-                    : 0;
-                if (!$dry_run) {
-                    $this->sync_source_attachment_meta((int) $existing_post->ID, $source_attachment_id);
-                }
                 $logger->warning(__('`source_hash` and import fingerprint match the previous import. Saving was skipped.', 'marklane'));
 
                 return $this->build_process_result(
