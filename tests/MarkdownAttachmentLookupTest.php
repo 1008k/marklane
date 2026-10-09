@@ -134,7 +134,7 @@ final class MarkdownAttachmentLookupTest extends ImporterTestCase
         }
     }
 
-    public function test_new_markdown_attachment_stores_file_hash_meta(): void
+    public function test_local_markdown_import_does_not_create_attachment(): void
     {
         file_put_contents(
             $this->markdownPath,
@@ -164,17 +164,7 @@ final class MarkdownAttachmentLookupTest extends ImporterTestCase
         );
 
         self::assertTrue($result['success']);
-        self::assertGreaterThan(0, $result['attachment_id']);
-        $attachment_id = (int) $result['attachment_id'];
-        $attachment_path = (string) ($GLOBALS['Marklane_test_attachment_paths'][$attachment_id] ?? '');
-        self::assertNotSame('', $attachment_path);
-        self::assertSame(
-            hash_file('sha256', $attachment_path),
-            $GLOBALS['Marklane_test_post_meta'][$attachment_id]['_marklane_markdown_file_hash'] ?? null
-        );
-
-        if ($attachment_path !== '' && file_exists($attachment_path)) {
-            unlink($attachment_path);
-        }
+        self::assertSame(0, $result['attachment_id']);
+        self::assertSame(800, $GLOBALS['Marklane_test_next_attachment_id']);
     }
 }
