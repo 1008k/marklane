@@ -194,11 +194,11 @@ final class Marklane_Importer
                 );
             }
 
-            $attachment_context = $this->resolve_attachment_context($input, $existing_post, $logger);
-            $attachment_id = $attachment_context['attachment_id'];
-            $created_attachment = $attachment_context['created_attachment'];
+            $attachment_id = !empty($input->to_uploaded_file()['is_existing_attachment'])
+                ? (int) ($input->to_uploaded_file()['attachment_id'] ?? 0)
+                : 0;
 
-            if ($content_context['should_refresh_from_attachment']) {
+            if ($attachment_id > 0 && $content_context['should_refresh_from_attachment']) {
                 $content_context = $this->refresh_content_context_from_attachment(
                     $content_context,
                     $attachment_id,
@@ -1502,7 +1502,11 @@ final class Marklane_Importer
         }
 
         $imported_at = current_time('mysql', true);
-        update_post_meta($post_id, '_marklane_markdown_attachment_id', $attachment_id);
+        if ($attachment_id > 0) {
+            update_post_meta($post_id, '_marklane_markdown_attachment_id', $attachment_id);
+        } else {
+            delete_post_meta($post_id, '_marklane_markdown_attachment_id');
+        }
         update_post_meta($post_id, '_marklane_markdown_source_hash', $source_hash);
         update_post_meta($post_id, '_marklane_markdown_import_fingerprint', $import_fingerprint);
         update_post_meta($post_id, '_marklane_markdown_imported_at', $imported_at);
