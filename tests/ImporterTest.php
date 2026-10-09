@@ -447,7 +447,7 @@ final class ImporterTest extends ImporterTestCase
         );
     }
 
-    public function test_update_creates_new_markdown_attachment_when_uploaded_source_differs(): void
+    public function test_update_does_not_store_uploaded_markdown_attachment(): void
     {
         $result = $this->createImporter()->process(
             array(
@@ -464,12 +464,11 @@ final class ImporterTest extends ImporterTestCase
 
         self::assertTrue($result['success']);
         self::assertSame('update', $result['action']);
-        // Content hash of markdownPath differs from existingAttachmentPath ('old markdown'),
-        // so a new attachment is created. The ID must not be the pre-seeded 501.
-        self::assertNotSame(501, $result['attachment_id']);
+        self::assertSame(0, $result['attachment_id']);
+        self::assertSame('', get_post_meta(21, '_marklane_markdown_attachment_id', true));
     }
 
-    public function test_update_reuses_existing_markdown_attachment_even_when_uploaded_filename_differs(): void
+    public function test_update_keeps_existing_library_file_when_local_markdown_matches(): void
     {
         // Make attachment 501's file content identical to markdownPath so the
         // SHA-256 hash matches and the importer can reuse it rather than
@@ -494,13 +493,13 @@ final class ImporterTest extends ImporterTestCase
 
         self::assertTrue($result['success']);
         self::assertSame('update', $result['action']);
-        self::assertSame(501, $result['attachment_id']);
+        self::assertSame(0, $result['attachment_id']);
         self::assertStringContainsString('Sample Post', (string) file_get_contents($this->existingAttachmentPath));
 
         unlink($renamedPath);
     }
 
-    public function test_create_reuses_matching_attachment_from_media_library(): void
+    public function test_create_does_not_reuse_matching_attachment_from_media_library(): void
     {
         $createPath = tempnam(sys_get_temp_dir(), 'mui');
         file_put_contents(
@@ -539,7 +538,7 @@ final class ImporterTest extends ImporterTestCase
 
         self::assertTrue($result['success']);
         self::assertSame('create', $result['action']);
-        self::assertSame(601, $result['attachment_id']);
+        self::assertSame(0, $result['attachment_id']);
 
         unlink($createPath);
         unlink($existingLibraryPath);
@@ -584,14 +583,14 @@ final class ImporterTest extends ImporterTestCase
 
         self::assertTrue($result['success']);
         self::assertSame('create', $result['action']);
-        self::assertNotSame(603, $result['attachment_id']);
+        self::assertSame(0, $result['attachment_id']);
         self::assertSame('stale markdown', (string) file_get_contents($existingLibraryPath));
 
         unlink($createPath);
         unlink($existingLibraryPath);
     }
 
-    public function test_create_reuses_matching_attachment_even_when_library_filename_was_renamed(): void
+    public function test_create_does_not_reuse_library_attachment_when_filename_was_renamed(): void
     {
         $createPath = tempnam(sys_get_temp_dir(), 'mui');
         file_put_contents(
@@ -630,7 +629,7 @@ final class ImporterTest extends ImporterTestCase
 
         self::assertTrue($result['success']);
         self::assertSame('create', $result['action']);
-        self::assertSame(602, $result['attachment_id']);
+        self::assertSame(0, $result['attachment_id']);
 
         unlink($createPath);
         unlink($existingLibraryPath);
