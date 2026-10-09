@@ -63,18 +63,21 @@
     margin: 0;
 }
 
-/*
- * Follow WordPress core's admin accordion markup and spacing while keeping
- * this settings section on the native wp-admin background instead of a card.
- */
+/* Keep WordPress core's accordion behavior with a clear settings boundary. */
+.marklane-settings-accordion.accordion-container {
+    border: 1px solid #c3c4c7;
+    background: #fff;
+}
+
 .marklane-settings-accordion .accordion-section-content {
     padding: 10px 20px 15px;
-    background: transparent;
+    border-top: 1px solid #dcdcde;
+    background: #fff;
 }
 
 .marklane-settings-accordion h3.accordion-section-title {
     padding: 0 !important;
-    background: transparent;
+    background: #fff;
 }
 
 .marklane-settings-accordion .accordion-section-title::after {
