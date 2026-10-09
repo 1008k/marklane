@@ -128,9 +128,10 @@ Markdown原稿をWordPressの下書きへ取り込み、投稿設定と確認作
 - `.md` のアップロード許可は `upload_mimes` フィルタを利用して実装する
 - Markdown の最大ファイルサイズは既定 5 MiB とし、`marklane_max_markdown_bytes` filter でサイト要件に応じて変更できる
 - 許可する MIME type は `text/markdown` と `text/plain`
-- アップロードした `.md` は WordPress のアップロード領域に保存する
+- ローカルのドロップゾーンまたはOSファイル選択から読み込んだ `.md` は一時データとして処理し、メディアライブラリの attachment には登録しない
+- メディアライブラリで明示的にアップロード・選択した `.md` は attachment として保存・再利用する
 - Markdown 本文そのものは投稿メタへ二重保存しない
-- 元 Markdown のソース・オブ・トゥルースは、アップロード済みの `.md` attachment とする
+- ローカル入力の元Markdownはサイト内に永続保存しない。元原稿の保管は利用者に委ねる。メディアライブラリ経由の元Markdownは既存attachmentを参照する
 - Marklane が保存した Markdown attachment には、生ファイルの SHA-256 を `_marklane_markdown_file_hash` attachment meta として保存し、重複ファイル探索に利用する
 - Markdown attachment の再利用は `_marklane_markdown_file_hash` 一致を優先し、hash meta を持たない旧 attachment の fallback 探索は既定 100 件を上限とする
 - legacy fallback の上限は `marklane_markdown_attachment_legacy_scan_limit` filter で変更できる
@@ -304,11 +305,11 @@ featuredImage: "./hero.jpg"
 11. 通常は `slug + post_type`、Polylang 連携時は `slug + post_type + lang` による既存投稿判定を行う
 12. `source_hash` と import fingerprint を比較し、両方が前回値と一致する場合は保存をスキップする
 13. Dry Run の場合はここで終了し、保存予定内容とログだけを返す
-14. 本実行で新規アップロードファイルの場合のみ attachment として保存する
+14. 本実行ではメディアライブラリから選択したMarkdownのみ既存attachmentを参照する。ローカル入力のMarkdownはattachmentを作成しない
 15. 新規作成または更新を実行する
 16. カテゴリ、タグ、タクソノミー、アイキャッチを保存する
 17. `lang` があれば Polylang に投稿言語を設定し、`translations` で見つかった投稿を翻訳セットへ紐づける
-18. attachment ID、source hash、import fingerprint、imported at を投稿メタへ保存する
+18. source hash、import fingerprint、imported at を投稿メタへ保存する。メディアライブラリ経由の場合のみattachment IDを保存する
 19. ログを表示する
 
 ### 12.2 更新判定
@@ -416,7 +417,7 @@ featuredImage: "./hero.jpg"
 - frontmatter の `title`, `slug`, `excerpt`, `status`, `tags` が反映される
 - `category` に指定した値が WordPress の `category` taxonomy へ反映される
 - 既存 `postType` に値を保存できる
-- 元 `.md` の attachment ID、source hash、import fingerprint が投稿に紐付く
+- source hash、import fingerprintが投稿に紐付く。元 `.md` のattachment IDはメディアライブラリから選択した場合だけ保持する
 - Dry Run で内容確認できる
 - エラー時に原因が分かる
 - テスト方針と対象外の範囲が文書化されている
