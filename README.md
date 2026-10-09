@@ -49,13 +49,13 @@ Official site: <https://happas.jp/marklane/>
 ## Getting Started
 
 1.  **Draft Your Content**: Create a Markdown file with YAML frontmatter, or write plain Markdown and let the plugin derive defaults from the filename and first H1.
-2.  **Upload**: Navigate to `Tools > Marklane` and upload your Markdown file (or select one from the Media Library).
+2.  **Choose a file**: Navigate to `Tools > Marklane`, drop a local Markdown file or click the dropzone to open the file picker. Use **Select from Media Library** to retain or reuse source Markdown in WordPress.
 3.  **Dry Run**: Run `Dry Run` to review the transformation results, warnings, and image resolution status.
 4.  **Publish or Update**: If everything looks correct, run `Import` to create or update the post with those settings applied.
 
 If you enable `Ignore invalid frontmatter`, the plugin ignores only the invalid frontmatter keys and keeps the valid ones. If the YAML block itself is broken, it falls back to the filename and first H1 while keeping the selected post status and date options.
 
-> **Source Markdown storage:** Imported `.md` files are retained in the WordPress Media Library / uploads area as the source of truth for re-imports. Marklane does not add access control to those files, so a draft post does not imply that its source `.md` URL has the same visibility. For sensitive source material, review your site, uploads, CDN, and server access-control settings.
+> **Source Markdown storage:** Markdown selected through the local file picker or dropped into Marklane is imported without creating a Media Library attachment. Keep your original `.md` file if you need to re-import it. To retain source Markdown in WordPress, explicitly upload or select it through **Select from Media Library**. Media Library files are subject to your site's uploads/CDN access controls; a draft post does not automatically restrict access to the `.md` URL.
 
 ### Frontmatter Example
 
