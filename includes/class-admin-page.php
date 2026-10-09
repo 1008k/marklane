@@ -209,7 +209,7 @@ class Marklane_Admin_Page
                                                 id="marklane_markdown_file"
                                                 name="marklane_markdown_file[]"
                                                 accept=".md,text/markdown,text/plain,.jpg,.jpeg,.png,.gif,.webp,.avif"
-                                                <?php echo $is_custom_processor_active ? 'multiple' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static attribute string. ?>
+                                                multiple
                                                 style="position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;"
                                             >
                                         </div>
