@@ -342,7 +342,7 @@ featuredImage: "./hero.jpg"
 
 ## 13. 管理画面仕様
 - メニューは `ツール > Marklane` とする
-- 画面項目は、ドラッグドロップ領域、メディアライブラリ起動ボタン、既存 Markdown attachment 選択、投稿ステータス選択、既存 slug 更新の有無、`Dry Run` ボタン、`Import` ボタン、実行結果表示領域とする
+- 画面項目は、ドラッグドロップ兼OSファイル選択領域、独立したメディアライブラリ選択ボタン、投稿ステータス選択、既存 slug 更新の有無、`Dry Run` ボタン、`Import` ボタン、実行結果表示領域とする
 - 投稿ステータス選択には `frontmatter の値を使う`, `draft`, `publish` を用意する
 - `Ignore invalid frontmatter` オプションを用意し、有効時は frontmatter 起因のエラーで壊れたキーだけを warning として無視する。YAML 構文自体が壊れている場合は frontmatter 全体を無視して本文救済を行う
 - Dry Run は実保存を行わず、作成予定または更新予定、タイトル、slug、投稿タイプ、カテゴリ、タクソノミー、タグ、エラー、警告を表示する
