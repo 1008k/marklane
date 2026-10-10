@@ -11,6 +11,7 @@
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: marklane
+ * Domain Path: /languages
  */
 
 if (!defined('ABSPATH')) {
@@ -91,5 +92,9 @@ function marklane_bootstrap(): void
     marklane_register_upload_hooks();
     marklane_register_admin_page();
 }
+
+add_action('init', static function (): void {
+    load_plugin_textdomain('marklane', false, dirname(plugin_basename(__FILE__)) . '/languages');
+});
 
 add_action('plugins_loaded', 'marklane_bootstrap');
