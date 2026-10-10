@@ -501,3 +501,114 @@ msgstr "`translations`には連想配列を指定してください。"
 
 msgid "`translations` requires `lang` to be set."
 msgstr "`translations`を使うには`lang`の指定が必要です。"
+msgid "You do not have permission to import this post type."
+msgstr "この投稿タイプを取り込む権限がありません。"
+
+msgid "You do not have permission to update this post."
+msgstr "この投稿を更新する権限がありません。"
+
+msgid "You do not have permission to create this post."
+msgstr "この投稿を作成する権限がありません。"
+
+msgid "You do not have permission to publish this post."
+msgstr "この投稿を公開する権限がありません。"
+
+msgid "You do not have permission to assign terms in this taxonomy."
+msgstr "このタクソノミーのタームを割り当てる権限がありません。"
+
+msgid "You do not have permission to create terms in this taxonomy."
+msgstr "このタクソノミーのタームを作成する権限がありません。"
+
+msgid "You do not have permission to use this attachment."
+msgstr "この添付ファイルを使用する権限がありません。"
+
+msgid "Failed to create a temporary Markdown file."
+msgstr "一時Markdownファイルを作成できませんでした。"
+
+msgid "Failed to write the temporary Markdown file."
+msgstr "一時Markdownファイルに書き込めませんでした。"
+
+msgid "Only `.md` files can be imported."
+msgstr "取り込めるのは`.md`ファイルだけです。"
+
+msgid "The Markdown file must not contain NUL bytes."
+msgstr "MarkdownファイルにNUL文字は含められません。"
+
+msgid "The Markdown file must be valid UTF-8."
+msgstr "Markdownファイルは正しいUTF-8形式である必要があります。"
+
+msgid "Could not read the uploaded file."
+msgstr "アップロードされたファイルを読み込めませんでした。"
+
+msgid "Failed to read the uploaded file."
+msgstr "アップロードされたファイルの読み込みに失敗しました。"
+
+msgid "Markdown files must be UTF-8 encoded."
+msgstr "MarkdownファイルはUTF-8で保存してください。"
+
+msgid "YAML parser not found. Run `composer install`."
+msgstr "YAMLパーサーが見つかりません。`composer install`を実行してください。"
+
+msgid "Invalid YAML syntax."
+msgstr "YAMLの構文が無効です。"
+
+msgid "Frontmatter must parse to an associative array."
+msgstr "frontmatterは連想配列形式で指定してください。"
+
+msgid "Markdown content is empty."
+msgstr "Markdownの本文が空です。"
+
+msgid "Relative image `%s` could not be resolved because the Markdown source path in uploads was unavailable. Select a Markdown attachment from the Media Library, or keep the Markdown file and images in the same uploads directory."
+msgstr "相対画像`%s`を解決できません。uploads内のMarkdownの基準パスが利用できません。メディアライブラリからMarkdownを選択するか、uploads内でMarkdownと画像を同じディレクトリに配置してください。"
+
+msgid "Relative image `%s` was not found in the Markdown directory, optimized variant candidates, or matching Media Library entries."
+msgstr "相対画像`%s`がMarkdownのディレクトリ、最適化画像の候補、メディアライブラリのいずれにも見つかりません。"
+
+msgid "Relative image `%s` matched a file in uploads, but no Media Library attachment was registered for the resolved file."
+msgstr "相対画像`%s`に対応するファイルはuploadsにありますが、メディアライブラリには登録されていません。"
+
+msgid "`featuredImage` could not be delegated to FIFU."
+msgstr "`featuredImage`をFIFUで設定できませんでした。"
+
+msgid "`featuredImage` must reference an existing Media Library image attachment, or an external URL when FIFU is active."
+msgstr "`featuredImage`にはメディアライブラリの既存画像、またはFIFUが有効な場合は外部URLを指定してください。"
+
+msgid "`featuredImage` could not be resolved because the Markdown source path in uploads was unavailable. Select a Markdown attachment from the Media Library, or keep the Markdown file and images in the same uploads directory."
+msgstr "`featuredImage`を解決できません。uploads内のMarkdownの基準パスが利用できません。メディアライブラリからMarkdownを選択するか、uploads内でMarkdownと画像を同じディレクトリに配置してください。"
+
+msgid "`featuredImage` `%s` was not found in the Markdown directory, optimized variant candidates, or matching Media Library entries."
+msgstr "`featuredImage`の`%s`がMarkdownのディレクトリ、最適化画像の候補、メディアライブラリのいずれにも見つかりません。"
+
+msgid "`featuredImage` `%s` matched a file in uploads, but no Media Library attachment was registered for the resolved file."
+msgstr "`featuredImage`の`%s`に対応するファイルはuploadsにありますが、メディアライブラリには登録されていません。"
+
+msgid "Taxonomy `%s` does not exist."
+msgstr "タクソノミー`%s`は存在しません。"
+
+msgid "Post type `%1$s` does not support taxonomy `%2$s`."
+msgstr "投稿タイプ`%1$s`はタクソノミー`%2$s`に対応していません。"
+
+msgid "Term `%1$s` will be created in taxonomy `%2$s`."
+msgstr "タクソノミー`%2$s`にターム`%1$s`を作成します。"
+
+msgid "Term `%1$s` does not exist in taxonomy `%2$s`."
+msgstr "タクソノミー`%2$s`にターム`%1$s`は存在しません。"
+
+msgid "Failed to resolve term `%s`."
+msgstr "ターム`%s`を解決できませんでした。"
+
+msgid "Invalid term value `%s`."
+msgstr "タームの値`%s`が無効です。"
+
+msgid "Unknown error"
+msgstr "不明なエラー"
+
+msgid "Failed to create term `%1$s`. %2$s"
+msgstr "ターム`%1$s`を作成できませんでした。%2$s"
+
+msgid "Could not load the created term `%s`."
+msgstr "作成したターム`%s`を読み込めませんでした。"
+
+msgid "Created term `%1$s` in taxonomy `%2$s`."
+msgstr "タクソノミー`%2$s`にターム`%1$s`を作成しました。"
+
