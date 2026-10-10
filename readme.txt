@@ -163,6 +163,7 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 == Changelog ==
 
 = 1.9.0 =
+* Add Japanese translations for the admin interface and import results.
 * Add a dedicated Media Library button; Markdown imported through the dropzone is no longer added to the Media Library.
 * Simplify admin settings and import result controls.
 * Warn about unsupported `meta` fields while importing other content.
