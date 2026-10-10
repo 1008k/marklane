@@ -3,9 +3,9 @@
 ## [Unreleased]
 
 ## [1.9.0]
-- Import local Markdown without saving it to the Media Library, with a separate action for selecting saved files.
+- Add a dedicated button to open the Media Library and stop registering Markdown dropped into the dropzone as Media Library items.
 - Simplify admin settings and import result controls.
-- Warn about unsupported `meta` fields in the free plugin while importing other content.
+- Warn about unsupported `meta` fields while importing other content.
 
 ## [1.8.0]
 - Add an action to select another Markdown file after an import.
