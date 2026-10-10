@@ -615,3 +615,27 @@ msgstr "タクソノミー`%2$s`にターム`%1$s`を作成しました。"
 
 msgid "Some relative image paths could not be resolved automatically."
 msgstr "一部の相対画像パスを自動で解決できませんでした。"
+
+msgid "Note"
+msgstr "注記"
+
+msgid "Tip"
+msgstr "ヒント"
+
+msgid "Info"
+msgstr "情報"
+
+msgid "Important"
+msgstr "重要"
+
+msgid "Warning"
+msgstr "警告"
+
+msgid "Caution"
+msgstr "注意"
+
+msgid "Danger"
+msgstr "危険"
+
+msgid "Details"
+msgstr "詳細"
