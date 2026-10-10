@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ## [1.9.0]
+- Add Japanese translations for the admin interface and import results.
 - Add a dedicated button to open the Media Library and stop registering Markdown dropped into the dropzone as Media Library items.
 - Simplify admin settings and import result controls.
 - Warn about unsupported `meta` fields while importing other content.
