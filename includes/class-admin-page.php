@@ -188,8 +188,8 @@ class Marklane_Admin_Page
                                             <?php
                                             $markdown_images_help_tip = $this->render_help_tip(
                                                 $is_custom_processor_active
-                                                    ? __('Drag and drop one or more Markdown files together with related images. Supporting images are uploaded to Media Library as flat files, so folder paths such as images/foo.jpg are not preserved.', 'marklane')
-                                                    : __('Drag and drop one Markdown file together with related images. Supporting images are uploaded to Media Library as flat files, so folder paths such as images/foo.jpg are not preserved.', 'marklane')
+                                                    ? __('Markdown files imported here are not added to the Media Library. Supporting images are added as flat files, so folder paths such as images/foo.jpg are not preserved.', 'marklane')
+                                                    : __('Markdown files imported here are not added to the Media Library. Supporting images are added as flat files, so folder paths such as images/foo.jpg are not preserved.', 'marklane')
                                             );
                                             echo $markdown_images_help_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
                                             ?>
