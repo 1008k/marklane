@@ -4,7 +4,7 @@ Tags: markdown, import, importer, frontmatter, mermaid
 Requires at least: 5.6
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.8.0
+Stable tag: 1.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -162,19 +162,15 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 
 == Changelog ==
 
+= 1.9.0 =
+* Import local Markdown without saving source files to the Media Library; use the separate Media Library action to keep or reuse sources.
+* Improve import controls and result presentation to better match WordPress admin conventions.
+* Warn and continue when unsupported `meta` fields are present in the free plugin.
+
+
 = 1.8.0 =
 * Add a follow-up action after successful imports to reset the input and start another Markdown import.
 * Collapse infrequently changed admin options into advanced settings to shorten the path to Dry Run and Import.
 * Use Mermaid's official ESM lazy-loading build to reduce the initial JavaScript loaded on diagram pages.
-
-= 1.7.0 =
-* Strengthen Markdown upload validation and keep Markdown MIME handling scoped to the admin workflow.
-* Improve post and media lookup performance for large libraries with bounded queries and hash-based Markdown attachment reuse.
-* Re-run imports when output-affecting settings change by combining the source hash with an import fingerprint.
-* Improve rollback when a post or newly created taxonomy term cannot be persisted safely.
-
-= 1.6.4 =
-* Improve existing-post matching and restoration during re-imports.
-* Strengthen validation when resolving supplementary images and media.
 
 For the complete release history, see the [Marklane changelog](https://happas.jp/en/marklane/changelog/).
