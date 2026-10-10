@@ -214,5 +214,13 @@ return array(
         'Could not load the created term `%s`.' => '作成したターム`%s`を読み込めませんでした。',
         'Created term `%1$s` in taxonomy `%2$s`.' => 'タクソノミー`%2$s`にターム`%1$s`を作成しました。',
         'Some relative image paths could not be resolved automatically.' => '一部の相対画像パスを自動で解決できませんでした。',
+        'Note' => '注記',
+        'Tip' => 'ヒント',
+        'Info' => '情報',
+        'Important' => '重要',
+        'Warning' => '警告',
+        'Caution' => '注意',
+        'Danger' => '危険',
+        'Details' => '詳細',
     ),
 );
