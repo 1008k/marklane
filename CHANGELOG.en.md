@@ -3,20 +3,20 @@
 ## [Unreleased]
 
 ## [1.9.0]
-- Import local Markdown without storing it in the Media Library, while keeping saved Markdown selection as a separate action.
-- Refine admin controls and import results to better match WordPress UI conventions.
-- Warn and continue importing when unsupported `meta` fields are present in the free plugin.
+- Import local Markdown without saving it to the Media Library, with a separate action for selecting saved files.
+- Simplify admin settings and import result controls.
+- Warn about unsupported `meta` fields in the free plugin while importing other content.
 
 ## [1.8.0]
-- Add a follow-up action after successful imports to reset the input and start another Markdown import.
-- Collapse infrequently changed admin options into advanced settings to shorten the path to Dry Run and Import.
-- Use Mermaid's official ESM lazy-loading build to reduce the initial JavaScript loaded on diagram pages.
+- Add an action to select another Markdown file after an import.
+- Move less frequently used options into advanced settings to simplify the import screen.
+- Load Mermaid on demand to reduce initial page loading.
 
 ## [1.7.0]
-- Strengthen Markdown upload UTF-8 and MIME validation, and scope Markdown MIME handling to the admin import workflow.
-- Improve post, image, and Markdown attachment lookup performance for large media libraries with bounded queries and hash-first reuse.
-- Combine the source hash with an import fingerprint so output-affecting setting changes trigger the required re-import.
-- Improve rollback of newly created posts and unused taxonomy terms when persistence fails partway through an import.
+- Strengthen file format and character encoding validation for Markdown imports.
+- Reduce lookup overhead when re-importing posts on sites with large media libraries.
+- Update imported posts when changes to import settings affect the result.
+- Improve recovery of posts and taxonomy terms when an import fails during saving.
 
 ## [1.6.4]
 - Improve existing-post matching and restoration during re-imports.
@@ -33,13 +33,13 @@
 - Fix an issue where callout detection could pick up markers outside blockquotes and load unnecessary assets.
 
 ## [1.6.1]
-- Render `:::details` as a native collapsible element without JavaScript.
+- Support collapsible sections using `:::details`.
 - Add type-specific callout colors and CSS variables that can be overridden by themes.
 
 ## [1.6.0]
-- Add optional Extended Markdown settings for formatting callout syntaxes such as GitHub Alerts and Zenn messages.
-- Improve the saved HTML output for blockquote callouts such as GitHub Alerts.
-- Add an optional Math Rendering setting for `$$...$$` display math, and load additional assets only on pages that contain math.
+- Add optional support for GitHub Alerts and Zenn-style message blocks.
+- Improve the display of blockquote callouts.
+- Add optional rendering of `$...$` math blocks.
 - Fix an issue where backslashes disappeared when saving posts, including Windows paths in code blocks.
 
 ## [1.5.1]
@@ -57,7 +57,7 @@
 
 ## [1.4.7]
 - Adjust admin translations and review links based on Plugin Check feedback.
-- Improve temporary upload cache cleanup to comply with WordPress APIs.
+- Improve cleanup of temporary files after imports.
 
 ## [1.4.6]
 - Add a short description for WordPress.org.
@@ -77,7 +77,7 @@
 - Change the minimum PHP requirement to `8.1+`.
 
 ## [1.4.2]
-- Optimize admin assets and distribution packages.
+- Reduce admin page loading overhead.
 
 ## [1.4.1]
 - Improve existing-post matching when Polylang is in use.
@@ -95,7 +95,7 @@
 - Organize warning and success logs as readable admin notices during imports.
 
 ## [1.3.0]
-- Improve package metadata management for distribution builds.
+- Improve distribution packaging.
 
 ## [1.2.0]
 - Allow creating draft posts from Markdown without frontmatter by using the filename and first H1.
@@ -105,10 +105,10 @@
 - Change Dry Run from a checkbox to a dedicated execution button.
 
 ## [1.0.2]
-- Address Plugin Check warnings and prepare for localization.
+- Improve WordPress.org compatibility and prepare for localization.
 
 ## [1.0.1]
-- Organize Plugin Check fixes and adjust the package for WordPress.org distribution.
+- Improve packaging for WordPress.org distribution.
 
 ## [1.0.0]
 - Allow Markdown files to be uploaded from the WordPress admin and imported as posts.
