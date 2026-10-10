@@ -167,10 +167,15 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 * Improve import controls and result presentation to better match WordPress admin conventions.
 * Warn and continue when unsupported `meta` fields are present in the free plugin.
 
-
 = 1.8.0 =
 * Add a follow-up action after successful imports to reset the input and start another Markdown import.
 * Collapse infrequently changed admin options into advanced settings to shorten the path to Dry Run and Import.
 * Use Mermaid's official ESM lazy-loading build to reduce the initial JavaScript loaded on diagram pages.
+
+= 1.7.0 =
+* Strengthen Markdown upload validation and keep Markdown MIME handling scoped to the admin workflow.
+* Improve post and media lookup performance for large libraries with bounded queries and hash-based Markdown attachment reuse.
+* Re-run imports when output-affecting settings change by combining the source hash with an import fingerprint.
+* Improve rollback when a post or newly created taxonomy term cannot be persisted safely.
 
 For the complete release history, see the [Marklane changelog](https://happas.jp/en/marklane/changelog/).
