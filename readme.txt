@@ -163,19 +163,19 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 == Changelog ==
 
 = 1.9.0 =
-* Import local Markdown without saving source files to the Media Library; use the separate Media Library action to keep or reuse sources.
-* Improve import controls and result presentation to better match WordPress admin conventions.
-* Warn and continue when unsupported `meta` fields are present in the free plugin.
+* Import local Markdown without saving it to the Media Library; select saved files separately.
+* Simplify admin settings and import result controls.
+* Warn about unsupported `meta` fields while importing other content.
 
 = 1.8.0 =
-* Add a follow-up action after successful imports to reset the input and start another Markdown import.
-* Collapse infrequently changed admin options into advanced settings to shorten the path to Dry Run and Import.
-* Use Mermaid's official ESM lazy-loading build to reduce the initial JavaScript loaded on diagram pages.
+* Add an action to select another Markdown file after an import.
+* Move less frequently used options into advanced settings.
+* Load Mermaid on demand to reduce initial page loading.
 
 = 1.7.0 =
-* Strengthen Markdown upload validation and keep Markdown MIME handling scoped to the admin workflow.
-* Improve post and media lookup performance for large libraries with bounded queries and hash-based Markdown attachment reuse.
-* Re-run imports when output-affecting settings change by combining the source hash with an import fingerprint.
-* Improve rollback when a post or newly created taxonomy term cannot be persisted safely.
+* Strengthen file format and character encoding validation for Markdown imports.
+* Reduce lookup overhead when re-importing posts on sites with large media libraries.
+* Update imported posts when changes to import settings affect the result.
+* Improve recovery when an import fails during saving.
 
 For the complete release history, see the [Marklane changelog](https://happas.jp/en/marklane/changelog/).
