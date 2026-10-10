@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.9.0]
+- Import local Markdown without storing it in the Media Library, while keeping saved Markdown selection as a separate action.
+- Refine admin controls and import results to better match WordPress UI conventions.
+- Warn and continue importing when unsupported `meta` fields are present in the free plugin.
+
 ## [1.8.0]
 - Add a follow-up action after successful imports to reset the input and start another Markdown import.
 - Collapse infrequently changed admin options into advanced settings to shorten the path to Dry Run and Import.
