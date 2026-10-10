@@ -12,7 +12,7 @@ final class AttachmentQueryScopeTest extends ImporterTestCase
         parent::tearDown();
     }
 
-    public function test_markdown_reuse_queries_only_text_attachment_mime_types(): void
+    public function test_direct_markdown_import_does_not_query_markdown_attachments(): void
     {
         $calls = array();
         $GLOBALS['Marklane_test_get_posts_override'] = static function (array $args) use (&$calls): array {
@@ -56,13 +56,7 @@ final class AttachmentQueryScopeTest extends ImporterTestCase
             )
         );
 
-        self::assertNotEmpty($attachment_queries);
-        foreach ($attachment_queries as $query) {
-            self::assertSame(
-                array('text/plain', 'text/markdown', 'text/x-markdown'),
-                $query['post_mime_type'] ?? null
-            );
-        }
+        self::assertSame(array(), $attachment_queries);
     }
 
     public function test_media_index_queries_only_image_attachments(): void

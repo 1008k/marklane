@@ -26,7 +26,7 @@
 7. `Marklane_Post_Mapper` が WordPress 投稿データと taxonomy 反映内容へ写像する
 8. `Marklane_Importer` が Dry Run / 本実行、新規作成 / 更新、source hash 判定を制御する
 9. 本実行では投稿・taxonomy・画像を保存し、必要に応じて importer へ注入された extra data persister を呼び出す
-10. Markdown attachment ID、source hash、imported at を投稿メタへ保存する
+10. source hash、import fingerprint、imported at を投稿メタへ保存する。メディアライブラリの既存Markdown選択時のみattachment IDも保存する
 11. `Marklane_Logger` が結果、警告、失敗理由を管理画面表示向けに蓄積する
 
 ## 4. 主要責務
@@ -51,7 +51,7 @@
 
 ## 6. 境界方針
 - WordPress 標準 API で進められる処理を優先し、独自実装は Markdown 解析、画像解決、frontmatter 検証の境界に寄せます
-- `Marklane_Importer::process()` の公開契約はuploaded-file配列のまま維持し、Importer内部では入口で `Marklane_Markdown_Input` へ正規化します。`to_uploaded_file()` へ戻すのは既存の入力検証、Media Resolver、attachment保存との互換境界に限定します。Importer自体の公開入力型変更は、外部入力機能を採用する段階で別変更として扱います
+- `Marklane_Importer::process()` の公開契約はuploaded-file配列のまま維持し、Importer内部では入口で `Marklane_Markdown_Input` へ正規化します。`to_uploaded_file()` へ戻すのは既存の入力検証、Media Resolver、既存attachmentとの互換境界に限定します。Importer自体の公開入力型変更は、外部入力機能を採用する段階で別変更として扱います
 - 本文変換、入力検証、WordPress 保存、ログ管理を同じクラスへ混在させない方針です
 - 無料版本体は Pro クラスを直接参照しません。Pro 側から無料版の公開クラス、依存注入ポイント、filter、protected extension methods を利用する一方向の依存を維持します
 - Pro アドオンは無料版本体の共通フローを再利用し、独自ロジックだけを `pro/` 配下に持ちます

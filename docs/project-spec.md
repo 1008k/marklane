@@ -102,8 +102,8 @@ Markdown原稿をWordPressの下書きへ取り込み、投稿設定と確認作
 - タクソノミーは既存のもののみを対象とするが、`category` と `post_tag` のターム追加だけはインポート時に許可する
 - Markdown 内の外部 URL は取得しない。コンテンツ中に残すだけとする
 - WordPress の `uploads` を年月ディレクトリで分けない運用を推奨する。同一ディレクトリ配置を優先するが、uploads全体とMedia Libraryのbasenameフォールバックも利用できる
-- Markdown 内の相対パス画像は、Markdown attachment と同じディレクトリを基準に解決し、対応する Media Library 画像 URL へ変換する
-- `featuredImage` が相対パスの場合も、Markdown attachment と同じディレクトリを基準に解決する
+- Markdown 内の相対パス画像は、メディアライブラリ選択時はMarkdown attachmentの保存ディレクトリ、ローカル入力時はuploadsの想定配置先を基準に解決し、既存のMedia Library画像URLへ変換する
+- `featuredImage` が相対パスの場合も、本文画像と同じ入力経路別の基準を使用する
 - 画像解決の正本実装は `Marklane_Media_Resolver` とし、本文画像と `featuredImage` は同じ探索規則を共有する
 - 実装に追加依存を入れる場合は、必要性と保守コストを説明できること
 
@@ -128,11 +128,12 @@ Markdown原稿をWordPressの下書きへ取り込み、投稿設定と確認作
 - `.md` のアップロード許可は `upload_mimes` フィルタを利用して実装する
 - Markdown の最大ファイルサイズは既定 5 MiB とし、`marklane_max_markdown_bytes` filter でサイト要件に応じて変更できる
 - 許可する MIME type は `text/markdown` と `text/plain`
-- アップロードした `.md` は WordPress のアップロード領域に保存する
+- ローカルのドロップゾーンまたはOSファイル選択から読み込んだ `.md` は一時データとして処理し、メディアライブラリの attachment には登録しない
+- メディアライブラリで明示的にアップロード・選択した `.md` は attachment として保存・再利用する
 - Markdown 本文そのものは投稿メタへ二重保存しない
-- 元 Markdown のソース・オブ・トゥルースは、アップロード済みの `.md` attachment とする
-- Marklane が保存した Markdown attachment には、生ファイルの SHA-256 を `_marklane_markdown_file_hash` attachment meta として保存し、重複ファイル探索に利用する
-- Markdown attachment の再利用は `_marklane_markdown_file_hash` 一致を優先し、hash meta を持たない旧 attachment の fallback 探索は既定 100 件を上限とする
+- ローカル入力の元Markdownはサイト内に永続保存しない。元原稿の保管は利用者に委ねる。メディアライブラリ経由の元Markdownは既存attachmentを参照する
+- 従来のMarklaneが保存したMarkdown attachmentには、生ファイルのSHA-256を `_marklane_markdown_file_hash` attachment metaとして保持している。ローカル入力では新たなattachmentを作成・再利用しない
+- 既存のMarkdown attachment探索用のハッシュ照合は互換用ヘルパーに残るが、ローカル入力からattachmentを探して自動再利用する処理は行わない
 - legacy fallback の上限は `marklane_markdown_attachment_legacy_scan_limit` filter で変更できる
 - Marklane は元 `.md` attachment に追加のアクセス制御を付与しない。ファイルURLの到達可否は WordPress、Webサーバー、CDN等のサイト側設定に従い、投稿の `draft` / `publish` 状態とは独立して扱う
 
@@ -144,7 +145,7 @@ Markdown原稿をWordPressの下書きへ取り込み、投稿設定と確認作
 - `_marklane_markdown_imported_at`
 - `source_hash` は、UTF-8 として読めたファイル全文を `LF` に正規化したうえで計算した `SHA-256` とする
 - import fingerprint は `source_hash` と、保存結果へ影響する投稿状態・日付モード・frontmatter救済・Markdown表示拡張・Polylang利用可否・明示した翻訳先の解決状態・fingerprint schema version から計算する
-- 同一投稿に対して `source_hash` と import fingerprint の両方が前回値と一致する場合は、保存処理をスキップして「変更なし」としてログを出す
+- 同一投稿で `source_hash` と import fingerprint が一致し、かつ選択したMarkdown attachment ID（ローカル入力の場合は0）も前回と同じ場合のみ本文等の保存をスキップして「変更なし」としてログを出す。入力経路・attachmentが変わったときは相対画像を含め再解決して保存する。Dry Runは保存しない
 - `date_mode = current` は実行時刻自体が保存結果へ影響するため、fingerprint が一致しても保存をスキップしない
 
 ## 8. Frontmatter 仕様
@@ -198,8 +199,8 @@ Markdown原稿をWordPressの下書きへ取り込み、投稿設定と確認作
 ### 8.5 画像運用ルール
 - 本文画像は標準的な Markdown 画像記法 `![alt](path)` を使う
 - 絶対 URL の画像はそのまま `post_content` に残す
-- 相対パス画像は、インポート対象の Markdown attachment の保存ディレクトリを基準に解決する
-- 明示的な相対パスは Markdown attachment の保存ディレクトリ配下に限定し、`..`、絶対パス、symlink によるディレクトリ外参照は解決しない
+- メディアライブラリから選択したMarkdownでは、そのattachmentの保存ディレクトリを基準に相対パス画像を解決する。ローカル入力ではMarkdown attachmentは作らず、uploadsの想定配置先を基準とし、既存画像attachmentを探索する
+- 明示的な相対パスは、入力経路に応じたuploads内の基準ディレクトリ配下に限定し、`..`、絶対パス、symlinkによるディレクトリ外参照は解決しない
 - 相対パス画像は、対応する実ファイルが存在し、かつ WordPress の Media Library attachment として登録済みである必要がある
 - 管理画面で Markdown と補助画像を同時アップロードする場合、補助画像は Media Library へフラットに保存し、アップロード時にディレクトリ構造は保持しない
 - WordPress の `Settings > Media` にある `Organize my uploads into month- and year-based folders` はオフ運用を推奨する
@@ -280,7 +281,7 @@ featuredImage: "./hero.jpg"
 - `Extended Markdown` は既定で無効とし、外部埋め込み記法や外部 URL の展開は行わない
 - `Extended Markdown` の対応プロファイルは filter で絞り込めること
 - 管理画面で `Math rendering` を有効にした場合のみ、`$$...$$` の display math をローカル同梱の Temml とブラウザ標準の MathML でフロント側表示できる。追加アセットは数式ブロックを含むフロントページだけで読み込み、inline math は通常文中の通貨表記との衝突を避けるため展開しない
-- 相対パス画像は Markdown attachment と同じディレクトリにある Media Library 画像 attachment を探し、見つかった場合はその URL に置換する
+- 相対パス画像は入力元ごとの基準ディレクトリと既存のフォールバック規則でMedia Libraryの画像attachmentを探し、見つかった場合はそのURLへ置換する
 - 画像解決は `Marklane_Media_Resolver` が担当し、canonical URL の採用、最適化後拡張子フォールバック、uploads 全体の basename フォールバックを含む
 - 変換後 HTML を `post_content` に保存し、通常本文の表示時レンダリングは行わない。ただし `Math rendering` 有効時の数式ブロックは、保存済みの軽いラッパーHTMLをフロント側で MathML 表示へ変換する
 - 保存前の HTML は `wp_kses_post()` を通す
@@ -296,7 +297,7 @@ featuredImage: "./hero.jpg"
 3. YAML をパースする
 4. 本文 Markdown を抽出する
 5. Markdown を HTML に変換する
-6. 相対パス画像があれば Markdown attachment と同じディレクトリ基準で Media Library 画像へ解決する
+6. 相対パス画像があれば、メディアライブラリ経由では元attachmentの場所、ローカル入力ではuploadsの想定配置先を基準にMedia Library画像へ解決する
 7. `featuredImage` があれば同じ探索規則で解決する
 8. HTML をサニタイズする
 9. 保存対象の投稿タイプ、タクソノミー、タームを事前検証する
@@ -304,11 +305,11 @@ featuredImage: "./hero.jpg"
 11. 通常は `slug + post_type`、Polylang 連携時は `slug + post_type + lang` による既存投稿判定を行う
 12. `source_hash` と import fingerprint を比較し、両方が前回値と一致する場合は保存をスキップする
 13. Dry Run の場合はここで終了し、保存予定内容とログだけを返す
-14. 本実行で新規アップロードファイルの場合のみ attachment として保存する
+14. 本実行ではメディアライブラリから選択したMarkdownのみ既存attachmentを参照する。ローカル入力のMarkdownはattachmentを作成しない
 15. 新規作成または更新を実行する
 16. カテゴリ、タグ、タクソノミー、アイキャッチを保存する
 17. `lang` があれば Polylang に投稿言語を設定し、`translations` で見つかった投稿を翻訳セットへ紐づける
-18. attachment ID、source hash、import fingerprint、imported at を投稿メタへ保存する
+18. source hash、import fingerprint、imported at を投稿メタへ保存する。メディアライブラリ経由の場合のみattachment IDを保存する
 19. ログを表示する
 
 ### 12.2 更新判定
@@ -341,7 +342,7 @@ featuredImage: "./hero.jpg"
 
 ## 13. 管理画面仕様
 - メニューは `ツール > Marklane` とする
-- 画面項目は、ドラッグドロップ領域、メディアライブラリ起動ボタン、既存 Markdown attachment 選択、投稿ステータス選択、既存 slug 更新の有無、`Dry Run` ボタン、`Import` ボタン、実行結果表示領域とする
+- 画面項目は、ドラッグドロップ兼OSファイル選択領域、独立したメディアライブラリ選択ボタン、投稿ステータス選択、既存 slug 更新の有無、`Dry Run` ボタン、`Import` ボタン、実行結果表示領域とする
 - 投稿ステータス選択には `frontmatter の値を使う`, `draft`, `publish` を用意する
 - `Ignore invalid frontmatter` オプションを用意し、有効時は frontmatter 起因のエラーで壊れたキーだけを warning として無視する。YAML 構文自体が壊れている場合は frontmatter 全体を無視して本文救済を行う
 - Dry Run は実保存を行わず、作成予定または更新予定、タイトル、slug、投稿タイプ、カテゴリ、タクソノミー、タグ、エラー、警告を表示する
@@ -416,7 +417,7 @@ featuredImage: "./hero.jpg"
 - frontmatter の `title`, `slug`, `excerpt`, `status`, `tags` が反映される
 - `category` に指定した値が WordPress の `category` taxonomy へ反映される
 - 既存 `postType` に値を保存できる
-- 元 `.md` の attachment ID、source hash、import fingerprint が投稿に紐付く
+- source hash、import fingerprintが投稿に紐付く。元 `.md` のattachment IDはメディアライブラリから選択した場合だけ保持する
 - Dry Run で内容確認できる
 - エラー時に原因が分かる
 - テスト方針と対象外の範囲が文書化されている

@@ -447,7 +447,7 @@ final class ImporterTest extends ImporterTestCase
         );
     }
 
-    public function test_update_creates_new_markdown_attachment_when_uploaded_source_differs(): void
+    public function test_update_does_not_store_uploaded_markdown_attachment(): void
     {
         $result = $this->createImporter()->process(
             array(
@@ -464,12 +464,11 @@ final class ImporterTest extends ImporterTestCase
 
         self::assertTrue($result['success']);
         self::assertSame('update', $result['action']);
-        // Content hash of markdownPath differs from existingAttachmentPath ('old markdown'),
-        // so a new attachment is created. The ID must not be the pre-seeded 501.
-        self::assertNotSame(501, $result['attachment_id']);
+        self::assertSame(0, $result['attachment_id']);
+        self::assertEmpty(get_post_meta(21, '_marklane_markdown_attachment_id', true));
     }
 
-    public function test_update_reuses_existing_markdown_attachment_even_when_uploaded_filename_differs(): void
+    public function test_update_keeps_existing_library_file_when_local_markdown_matches(): void
     {
         // Make attachment 501's file content identical to markdownPath so the
         // SHA-256 hash matches and the importer can reuse it rather than
@@ -494,13 +493,13 @@ final class ImporterTest extends ImporterTestCase
 
         self::assertTrue($result['success']);
         self::assertSame('update', $result['action']);
-        self::assertSame(501, $result['attachment_id']);
+        self::assertSame(0, $result['attachment_id']);
         self::assertStringContainsString('Sample Post', (string) file_get_contents($this->existingAttachmentPath));
 
         unlink($renamedPath);
     }
 
-    public function test_create_reuses_matching_attachment_from_media_library(): void
+    public function test_create_does_not_reuse_matching_attachment_from_media_library(): void
     {
         $createPath = tempnam(sys_get_temp_dir(), 'mui');
         file_put_contents(
@@ -539,7 +538,7 @@ final class ImporterTest extends ImporterTestCase
 
         self::assertTrue($result['success']);
         self::assertSame('create', $result['action']);
-        self::assertSame(601, $result['attachment_id']);
+        self::assertSame(0, $result['attachment_id']);
 
         unlink($createPath);
         unlink($existingLibraryPath);
@@ -584,14 +583,14 @@ final class ImporterTest extends ImporterTestCase
 
         self::assertTrue($result['success']);
         self::assertSame('create', $result['action']);
-        self::assertNotSame(603, $result['attachment_id']);
+        self::assertSame(0, $result['attachment_id']);
         self::assertSame('stale markdown', (string) file_get_contents($existingLibraryPath));
 
         unlink($createPath);
         unlink($existingLibraryPath);
     }
 
-    public function test_create_reuses_matching_attachment_even_when_library_filename_was_renamed(): void
+    public function test_create_does_not_reuse_library_attachment_when_filename_was_renamed(): void
     {
         $createPath = tempnam(sys_get_temp_dir(), 'mui');
         file_put_contents(
@@ -630,7 +629,7 @@ final class ImporterTest extends ImporterTestCase
 
         self::assertTrue($result['success']);
         self::assertSame('create', $result['action']);
-        self::assertSame(602, $result['attachment_id']);
+        self::assertSame(0, $result['attachment_id']);
 
         unlink($createPath);
         unlink($existingLibraryPath);
@@ -1055,6 +1054,70 @@ final class ImporterTest extends ImporterTestCase
         self::assertSame(999, $GLOBALS['Marklane_test_post_meta'][21]['_thumbnail_id']);
     }
 
+    public function test_existing_media_library_markdown_keeps_attachment_reference(): void
+    {
+        file_put_contents($this->existingAttachmentPath, (string) file_get_contents($this->markdownPath));
+
+        $result = $this->createImporter()->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->existingAttachmentPath,
+                'error' => UPLOAD_ERR_OK,
+                'attachment_id' => 501,
+                'is_existing_attachment' => true,
+            ),
+            array(
+                'dry_run' => false,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame(501, $result['attachment_id']);
+        self::assertSame(501, get_post_meta(21, '_marklane_markdown_attachment_id', true));
+    }
+
+    public function test_source_changes_force_reimport_even_when_content_hash_matches(): void
+    {
+        $importer = $this->createImporter();
+        $local = array(
+            'name' => 'sample-post.md',
+            'tmp_name' => $this->markdownPath,
+            'error' => UPLOAD_ERR_OK,
+        );
+        $media = array(
+            'name' => 'sample-post.md',
+            'tmp_name' => $this->existingAttachmentPath,
+            'error' => UPLOAD_ERR_OK,
+            'attachment_id' => 501,
+            'is_existing_attachment' => true,
+        );
+        file_put_contents($this->existingAttachmentPath, (string) file_get_contents($this->markdownPath));
+        $options = array('dry_run' => false, 'allow_update' => true, 'status_mode' => 'frontmatter');
+
+        $first = $importer->process($local, $options);
+        self::assertTrue($first['success']);
+        self::assertSame(0, $first['attachment_id']);
+
+        $selected = $importer->process($media, $options);
+        self::assertTrue($selected['success']);
+        self::assertSame('update', $selected['action']);
+        self::assertSame(501, $selected['attachment_id']);
+        self::assertSame(501, get_post_meta(21, '_marklane_markdown_attachment_id', true));
+
+        $preview = $importer->process($local, array_merge($options, array('dry_run' => true)));
+        self::assertTrue($preview['success']);
+        self::assertSame('update', $preview['action']);
+        self::assertSame(501, get_post_meta(21, '_marklane_markdown_attachment_id', true));
+
+        $local_again = $importer->process($local, $options);
+        self::assertTrue($local_again['success']);
+        self::assertSame('update', $local_again['action']);
+        self::assertSame(0, $local_again['attachment_id']);
+        self::assertEmpty(get_post_meta(21, '_marklane_markdown_attachment_id', true));
+    }
+
     public function test_save_post_persists_import_metadata(): void
     {
         $result = $this->createImporter()->process(
@@ -1071,9 +1134,7 @@ final class ImporterTest extends ImporterTestCase
         );
 
         self::assertTrue($result['success']);
-        // Content hash of markdownPath differs from existingAttachmentPath ('old markdown'),
-        // so a new attachment is created. Counter starts at 800, first new ID is 801.
-        self::assertSame(801, $GLOBALS['Marklane_test_post_meta'][21]['_marklane_markdown_attachment_id']);
+        self::assertArrayNotHasKey('_marklane_markdown_attachment_id', $GLOBALS['Marklane_test_post_meta'][21]);
         self::assertSame('2026-03-24 00:00:00', $GLOBALS['Marklane_test_post_meta'][21]['_marklane_markdown_imported_at']);
         self::assertSame(
             hash('sha256', (string) file_get_contents($this->markdownPath)),

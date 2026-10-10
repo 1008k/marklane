@@ -167,7 +167,7 @@ class Marklane_Admin_Page
                         data-ajax-action="<?php echo esc_attr($this->get_ajax_action()); ?>"
                         data-clear-cache-action="<?php echo esc_attr($this->get_clear_cache_action()); ?>"
                         data-custom-processor-active="<?php echo $is_custom_processor_active ? '1' : '0'; ?>"
-                        data-select-prompt="<?php echo esc_attr($is_custom_processor_active ? __('Open Media Library or drag and drop Markdown files with related images here', 'marklane') : __('Open Media Library or drag and drop one Markdown file with related images here', 'marklane')); ?>"
+                        data-select-prompt="<?php echo esc_attr($is_custom_processor_active ? __('Select or drag and drop Markdown files with related images here', 'marklane') : __('Select or drag and drop one Markdown file with related images here', 'marklane')); ?>"
                         data-selected-label="<?php echo esc_attr__('Selected:', 'marklane'); ?>"
                         data-selected-media-label="<?php echo esc_attr__('Selected from Media Library:', 'marklane'); ?>"
                         data-media-title="<?php echo esc_attr($is_custom_processor_active ? __('Select Markdown files and images', 'marklane') : __('Select Markdown and images', 'marklane')); ?>"
@@ -199,7 +199,8 @@ class Marklane_Admin_Page
                                         <div id="marklane-dropzone" style="border:2px dashed #8c8f94; border-radius:8px; padding:24px; text-align:center; background:#fff; max-width:640px;">
                                             <p style="margin:0 0 8px; font-weight:600;"><?php echo esc_html($is_custom_processor_active ? __('Drag and drop Markdown files and any related images here', 'marklane') : __('Drag and drop one Markdown file and any related images here', 'marklane')); ?></p>
                                             <p id="marklane-dropzone-filename" data-default-message="<?php echo esc_attr($dropzone_message); ?>" style="margin:0 0 12px; color:#50575e;"><?php echo esc_html($dropzone_message); ?></p>
-                                            <button type="button" class="button" id="marklane-select-file"><?php echo esc_html__('Open Media Library', 'marklane'); ?></button>
+                                            <button type="button" class="button" id="marklane-select-file"><?php echo esc_html__('Choose files', 'marklane'); ?></button>
+                                            <p style="margin:12px 0 0;"><button type="button" class="button-link" id="marklane-select-media"><?php echo esc_html__('Select from Media Library', 'marklane'); ?></button></p>
                                             <input type="hidden" id="marklane_attachment_ids" name="marklane_attachment_ids" value="<?php echo esc_attr(implode(',', array_map('strval', $selected_attachment_ids))); ?>">
                                             <input type="hidden" id="marklane_selected_upload_count" name="marklane_selected_upload_count" value="0">
                                             <input type="hidden" id="marklane_execution_mode" name="marklane_execution_mode" value="import">
@@ -208,7 +209,7 @@ class Marklane_Admin_Page
                                                 id="marklane_markdown_file"
                                                 name="marklane_markdown_file[]"
                                                 accept=".md,text/markdown,text/plain,.jpg,.jpeg,.png,.gif,.webp,.avif"
-                                                <?php echo $is_custom_processor_active ? 'multiple' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static attribute string. ?>
+                                                multiple
                                                 style="position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;"
                                             >
                                         </div>
@@ -925,7 +926,7 @@ class Marklane_Admin_Page
             return sprintf(__('Previously loaded: %s', 'marklane'), $cached_filename);
         }
 
-        return __('Open Media Library or drag and drop Markdown and image files here', 'marklane');
+        return __('Choose Markdown and image files or drag and drop them here', 'marklane');
     }
 
     /**

@@ -22,6 +22,7 @@
         const input = document.getElementById('marklane_markdown_file');
         const dropzone = document.getElementById('marklane-dropzone');
         const button = document.getElementById('marklane-select-file');
+        const mediaButton = document.getElementById('marklane-select-media');
         const filename = document.getElementById('marklane-dropzone-filename');
         const attachmentIds = document.getElementById('marklane_attachment_ids');
         const selectedUploadCount = document.getElementById('marklane_selected_upload_count');
@@ -36,7 +37,7 @@
         let mediaFrame = null;
         let requestRevision = 0;
 
-        if (!input || !dropzone || !button || !filename || !attachmentIds || !selectedUploadCount || !form || submitButtons.length === 0 || !dryRunButton || !importButton || !submitSpinner || !submitStatus || !resultsContainer || !executionMode || !nonce || !ajaxUrl || !clearCacheAction) {
+        if (!input || !dropzone || !button || !mediaButton || !filename || !attachmentIds || !selectedUploadCount || !form || submitButtons.length === 0 || !dryRunButton || !importButton || !submitSpinner || !submitStatus || !resultsContainer || !executionMode || !nonce || !ajaxUrl || !clearCacheAction) {
             return;
         }
 
@@ -141,9 +142,21 @@
 
         enhanceCheckboxLabels();
 
-        button.addEventListener('click', () => {
+        button.addEventListener('click', (event) => {
+            event.stopPropagation();
+            input.click();
+        });
+
+        dropzone.addEventListener('click', (event) => {
+            if (event.target instanceof Element && event.target.closest('button, input')) {
+                return;
+            }
+            input.click();
+        });
+
+        mediaButton.addEventListener('click', (event) => {
+            event.stopPropagation();
             if (!window.wp || !window.wp.media) {
-                input.click();
                 return;
             }
 

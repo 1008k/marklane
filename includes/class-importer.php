@@ -80,7 +80,6 @@ final class Marklane_Importer
         $settings = $this->normalize_process_options($options);
         $dry_run = $settings['dry_run'];
         $attachment_id = 0;
-        $created_attachment = false;
         $new_post_id = 0;
         $existing_post = null;
         $existing_post_state = null;
@@ -123,8 +122,15 @@ final class Marklane_Importer
                     ? $initial_preview['translation_targets']
                     : array()
             );
+            $source_attachment_id = !empty($input->to_uploaded_file()['is_existing_attachment'])
+                ? (int) ($input->to_uploaded_file()['attachment_id'] ?? 0)
+                : 0;
+            $previous_attachment_id = $existing_post instanceof WP_Post
+                ? (int) get_post_meta($existing_post->ID, '_marklane_markdown_attachment_id', true)
+                : 0;
             if (
                 $existing_post instanceof WP_Post
+                && $previous_attachment_id === $source_attachment_id
                 && $settings['date_mode'] !== 'current'
                 && $this->has_same_source_hash($existing_post, $context['source_hash'])
                 && $this->has_same_import_fingerprint($existing_post, $import_fingerprint)
@@ -137,7 +143,7 @@ final class Marklane_Importer
                     'no_change',
                     $dry_run,
                     (int) $existing_post->ID,
-                    0,
+                    $source_attachment_id,
                     $initial_preview,
                     $logger
                 );
@@ -194,11 +200,11 @@ final class Marklane_Importer
                 );
             }
 
-            $attachment_context = $this->resolve_attachment_context($input, $existing_post, $logger);
-            $attachment_id = $attachment_context['attachment_id'];
-            $created_attachment = $attachment_context['created_attachment'];
+            $attachment_id = !empty($input->to_uploaded_file()['is_existing_attachment'])
+                ? (int) ($input->to_uploaded_file()['attachment_id'] ?? 0)
+                : 0;
 
-            if ($content_context['should_refresh_from_attachment']) {
+            if ($attachment_id > 0 && $content_context['should_refresh_from_attachment']) {
                 $content_context = $this->refresh_content_context_from_attachment(
                     $content_context,
                     $attachment_id,
@@ -279,10 +285,6 @@ final class Marklane_Importer
             }
 
             $this->rollback_created_terms($created_terms, $logger);
-
-            if ($created_attachment && $attachment_id > 0) {
-                wp_delete_attachment($attachment_id, true);
-            }
 
             $logger->error($throwable->getMessage());
 
@@ -754,36 +756,6 @@ final class Marklane_Importer
         );
     }
 
-    /**
-     * @param Marklane_Markdown_Input $input
-     * @return array{attachment_id: int, created_attachment: bool}
-     */
-    private function resolve_attachment_context(Marklane_Markdown_Input $input, ?WP_Post $existing_post, Marklane_Logger $logger): array
-    {
-        $uploaded_file = $input->to_uploaded_file();
-
-        if ($this->is_existing_attachment_payload($uploaded_file)) {
-            return array(
-                'attachment_id' => (int) $uploaded_file['attachment_id'],
-                'created_attachment' => false,
-            );
-        }
-
-        $matching_attachment_id = $this->find_matching_attachment($uploaded_file);
-        if ($matching_attachment_id > 0) {
-            $logger->info(__('Matching Markdown attachment was reused from the Media Library.', 'marklane'));
-
-            return array(
-                'attachment_id' => $matching_attachment_id,
-                'created_attachment' => false,
-            );
-        }
-
-        return array(
-            'attachment_id' => $this->store_attachment($uploaded_file),
-            'created_attachment' => true,
-        );
-    }
 
     /**
      * @param array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool} $content_context
@@ -1232,59 +1204,6 @@ final class Marklane_Importer
         return !empty($uploaded_file['is_existing_attachment']) && !empty($uploaded_file['attachment_id']);
     }
 
-    /**
-     * @param array<string, mixed> $uploaded_file
-     */
-    private function find_matching_attachment(array $uploaded_file): int
-    {
-        return marklane_find_matching_markdown_attachment($uploaded_file);
-    }
-
-    /**
-     * @param array<string, mixed> $uploaded_file
-     */
-    private function store_attachment(array $uploaded_file): int
-    {
-        if (!function_exists('wp_handle_upload') || !function_exists('wp_handle_sideload')) {
-            require_once ABSPATH . 'wp-admin/includes/file.php';
-        }
-
-        $upload_handler = !empty($uploaded_file['is_cached']) ? 'wp_handle_sideload' : 'wp_handle_upload';
-        $upload = $upload_handler(
-            $uploaded_file,
-            array(
-                'test_form' => false,
-                'test_type' => false,
-                'mimes' => array('md' => 'text/plain|text/markdown|text/x-markdown'),
-            )
-        );
-
-        if (!is_array($upload) || isset($upload['error'])) {
-            $message = is_array($upload) && isset($upload['error'])
-                ? (string) $upload['error']
-                : __('Failed to save the Markdown file.', 'marklane');
-            $safe_message = sanitize_text_field($message);
-            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message is handled server-side and not rendered directly.
-            throw new RuntimeException($safe_message);
-        }
-
-        $attachment_id = wp_insert_attachment(
-            array(
-                'post_mime_type' => isset($upload['type']) && $upload['type'] !== '' ? $upload['type'] : 'text/markdown',
-                'post_title' => sanitize_text_field(pathinfo((string) $uploaded_file['name'], PATHINFO_FILENAME)),
-                'post_status' => 'inherit',
-            ),
-            $upload['file']
-        );
-
-        if (is_wp_error($attachment_id) || !$attachment_id) {
-            throw new RuntimeException(__('Failed to create the attachment.', 'marklane'));
-        }
-
-        marklane_remember_markdown_attachment_hash((int) $attachment_id, (string) $upload['file']);
-
-        return (int) $attachment_id;
-    }
 
     /**
      * @param array<string, mixed> $mapping
@@ -1502,10 +1421,19 @@ final class Marklane_Importer
         }
 
         $imported_at = current_time('mysql', true);
-        update_post_meta($post_id, '_marklane_markdown_attachment_id', $attachment_id);
+        $this->sync_source_attachment_meta($post_id, $attachment_id);
         update_post_meta($post_id, '_marklane_markdown_source_hash', $source_hash);
         update_post_meta($post_id, '_marklane_markdown_import_fingerprint', $import_fingerprint);
         update_post_meta($post_id, '_marklane_markdown_imported_at', $imported_at);
+    }
+
+    private function sync_source_attachment_meta(int $post_id, int $attachment_id): void
+    {
+        if ($attachment_id > 0) {
+            update_post_meta($post_id, '_marklane_markdown_attachment_id', $attachment_id);
+        } else {
+            delete_post_meta($post_id, '_marklane_markdown_attachment_id');
+        }
     }
 
     private function set_external_featured_image(int $post_id, string $image_url): void
