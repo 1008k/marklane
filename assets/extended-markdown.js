@@ -43,7 +43,8 @@
             caution: 'Caution',
             danger: 'Danger'
         };
-        return labels[type] || type;
+        var translations = window.marklaneCalloutLabels || {};
+        return translations[type] || labels[type] || type;
     }
 
     function findMarker(paragraph) {
