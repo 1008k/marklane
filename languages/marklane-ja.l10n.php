@@ -222,5 +222,6 @@ return array(
         'Caution' => '注意',
         'Danger' => '危険',
         'Details' => '詳細',
+        'Markdown converter not found. Run `composer install`.' => 'Markdown変換ライブラリが見つかりません。`composer install`を実行してください。',
     ),
 );
