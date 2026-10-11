@@ -639,3 +639,6 @@ msgstr "危険"
 
 msgid "Details"
 msgstr "詳細"
+
+msgid "Markdown converter not found. Run `composer install`."
+msgstr "Markdown変換ライブラリが見つかりません。`composer install`を実行してください。"
