@@ -255,18 +255,13 @@ final class Marklane_Markdown_Converter
         $marker['node']->nodeValue = str_replace($marker['original'], '', $marker['node']->nodeValue);
         $this->remove_leading_break($first_paragraph);
 
-        $label = $document->createElement('span');
-        $label->setAttribute('class', 'marklane-callout__type');
-        $label->appendChild($document->createTextNode($this->get_callout_label($marker['type'])));
-
         $classes = trim($blockquote->getAttribute('class') . ' marklane-callout marklane-callout-' . $marker['type']);
         $blockquote->setAttribute('class', $classes);
-        $blockquote->insertBefore($label, $blockquote->firstChild);
         if ($marker['title'] !== '') {
             $title = $document->createElement('div');
             $title->setAttribute('class', 'marklane-callout__title');
             $title->appendChild($document->createTextNode($marker['title']));
-            $blockquote->insertBefore($title, $label->nextSibling);
+            $blockquote->insertBefore($title, $blockquote->firstChild);
         }
 
         if (trim($first_paragraph->textContent) === '' && $first_paragraph->getElementsByTagName('*')->length === 0) {
@@ -523,21 +518,6 @@ final class Marklane_Markdown_Converter
     private function is_supported_callout_type(string $type): bool
     {
         return in_array($type, array('note', 'tip', 'info', 'important', 'warning', 'caution', 'danger'), true);
-    }
-
-    private function get_callout_label(string $type): string
-    {
-        $labels = array(
-            'note' => __('Note', 'marklane'),
-            'tip' => __('Tip', 'marklane'),
-            'info' => __('Info', 'marklane'),
-            'important' => __('Important', 'marklane'),
-            'warning' => __('Warning', 'marklane'),
-            'caution' => __('Caution', 'marklane'),
-            'danger' => __('Danger', 'marklane'),
-        );
-
-        return $labels[$type] ?? ucfirst($type);
     }
 
     private function is_fence_line(string $line): bool
