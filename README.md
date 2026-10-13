@@ -207,21 +207,23 @@ add_filter(
 
 Themes can override these styles because Marklane outputs ordinary HTML classes. Each callout type also exposes one color custom property. Marklane derives the background and border from it with `color-mix()`:
 
-- `marklane-callout`
-- `marklane-callout__title` (only when a title is explicitly provided)
-- `marklane-callout__type` (visually hidden type label)
-- `marklane-callout-note`
-- `marklane-callout-tip`
-- `marklane-callout-info`
-- `marklane-callout-important`
-- `marklane-callout-warning`
-- `marklane-callout-caution`
-- `marklane-callout-danger`
-- `marklane-details`
-- `marklane-details__summary`
-- `marklane-details__content`
-- `marklane-mermaid`
-- `marklane-math`
+| Class | Purpose |
+| --- | --- |
+| `marklane-callout` | Callout container |
+| `marklane-callout__title` | Explicit callout title |
+| `marklane-callout__type` | Visually hidden type label for assistive technology |
+| `marklane-callout-note` | Note callout |
+| `marklane-callout-tip` | Tip callout |
+| `marklane-callout-info` | Info callout |
+| `marklane-callout-important` | Important callout |
+| `marklane-callout-warning` | Warning callout |
+| `marklane-callout-caution` | Caution callout |
+| `marklane-callout-danger` | Danger callout |
+| `marklane-details` | Collapsible details block |
+| `marklane-details__summary` | Details toggle label |
+| `marklane-details__content` | Details body |
+| `marklane-mermaid` | Mermaid diagram container |
+| `marklane-math` | Block math container |
 
 If your theme stylesheet loads after Marklane's stylesheet, the same selectors can override the defaults. Otherwise, use a more specific selector:
 
