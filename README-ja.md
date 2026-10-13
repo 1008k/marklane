@@ -220,7 +220,6 @@ add_filter(
 | --- | --- |
 | `marklane-callout` | Callout全体 |
 | `marklane-callout__title` | 明示的に指定したcalloutタイトル |
-| `marklane-callout__type` | 読み上げ用の種類名（画面上は非表示） |
 | `marklane-callout-note` | Noteのcallout |
 | `marklane-callout-tip` | Tipのcallout |
 | `marklane-callout-info` | Infoのcallout |
