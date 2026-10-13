@@ -83,13 +83,13 @@ translations:
 | `slug` | 投稿のスラッグ | ファイル名から補完 | 更新判定の主キーになります。 |
 | `postType` | 投稿タイプ | `post` | 登録済みのpublicな投稿タイプは既定で許可されますが、attachmentは除外されます。 |
 | `status` | 公開ステータス | `draft` | `draft` または `publish`。 |
-| `category` | | カテゴリ | 配列で指定。存在しない場合は新規作成します。 |
-| `tags` | | タグ | 配列で指定。存在しない場合は新規作成します。 |
-| `featuredImage` | | アイキャッチ画像 | 相対パス、Media LibraryのURL、またはFIFU有効時の外部URL。 |
-| `excerpt` | | 抜粋 | `post_excerpt` |
-| `date` | | 投稿日時 | ISO 8601等。`post_date` に反映されます。 |
-| `lang` | | Polylang言語コード | 例: `ja` |
-| `translations` | | Polylang翻訳紐づけ | `言語コード: スラッグ`の形式で指定。 |
+| `category` | カテゴリ | 更新時は変更しない | 配列で指定。存在しない場合は新規作成します。 |
+| `tags` | タグ | 指定なし | 配列で指定。存在しない場合は新規作成します。 |
+| `featuredImage` | アイキャッチ画像 | 指定なし | 相対パス、Media LibraryのURL、またはFIFU有効時の外部URL。 |
+| `excerpt` | 抜粋 | 空文字 | `post_excerpt` |
+| `date` | 投稿日時 | 指定なし | ISO 8601等。`post_date` に反映されます。 |
+| `lang` | Polylang言語コード | 指定なし | 例: `ja` |
+| `translations` | Polylang翻訳紐づけ | 指定なし | `言語コード: スラッグ`の形式で指定。 |
 
 ---
 
