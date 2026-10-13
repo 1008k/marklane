@@ -145,6 +145,20 @@ final class MarkdownConverterTest extends TestCase
         self::assertStringNotContainsString('[!NOTE]', $result['html']);
     }
 
+    public function test_it_preserves_images_in_untitled_callouts(): void
+    {
+        Marklane_Extended_Markdown_Integration::update_enabled(true);
+        $converter = new Marklane_Markdown_Converter();
+
+        $result = $converter->convert(
+            "> [!NOTE]\n> ![Diagram](diagram.png)"
+        );
+
+        self::assertStringContainsString('marklane-callout-note', $result['html']);
+        self::assertStringContainsString('<img', $result['html']);
+        self::assertStringContainsString('diagram.png', $result['html']);
+    }
+
     public function test_it_converts_display_math_blocks_when_math_rendering_is_enabled(): void
     {
         Marklane_Math_Integration::update_enabled(true);
