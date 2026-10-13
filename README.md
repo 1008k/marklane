@@ -84,13 +84,13 @@ translations:
 | `slug` | Post slug | Derived from filename | Used as the primary key for updates. |
 | `postType` | Post type | `post` | Public registered post types are allowed by default, except attachments. |
 | `status` | Post status | `draft` | `draft` or `publish`. |
-| `category` | | Categories | Array format. Created if missing. |
-| `tags` | | Tags | Array format. Created if missing. |
-| `featuredImage` | | Featured Image | Relative path, a Media Library URL, or an external URL when FIFU is active. |
-| `excerpt` | | Excerpt | Maps to `post_excerpt`. |
-| `date` | | Post Date | ISO 8601 etc. Maps to `post_date`. |
-| `lang` | | Polylang Language | Example: `en` |
-| `translations` | | Polylang Translations | Mapping format: `Language: Slug`. |
+| `category` | Categories | Unchanged on updates | Array format. Created if missing. |
+| `tags` | Tags | Not specified | Array format. Created if missing. |
+| `featuredImage` | Featured Image | Not specified | Relative path, a Media Library URL, or an external URL when FIFU is active. |
+| `excerpt` | Excerpt | Empty | Maps to `post_excerpt`. |
+| `date` | Post Date | Not specified | ISO 8601 etc. Maps to `post_date`. |
+| `lang` | Polylang Language | Not specified | Example: `en` |
+| `translations` | Polylang Translations | Not specified | Mapping format: `Language: Slug`. |
 
 ---
 
