@@ -104,7 +104,7 @@ final class Marklane_Math_Integration
 
     public function content_has_math(string $content): bool
     {
-        return $content !== '' && preg_match('/class="[^"]*\bmarklane-math\b[^"]*"/i', $content) === 1;
+        return $content !== '' && preg_match('/class="[^"]*\bmarklane-math(?=[[:space:]]|")[^"]*"/i', $content) === 1;
     }
 
     /**
