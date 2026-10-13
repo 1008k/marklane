@@ -139,7 +139,7 @@ final class MarkdownConverterTest extends TestCase
         );
 
         self::assertStringContainsString('<blockquote class="marklane-callout marklane-callout-note">', $result['html']);
-        self::assertStringContainsString('<span class="marklane-callout__type">Note</span>', $result['html']);
+        self::assertStringNotContainsString('marklane-callout__type', $result['html']);
         self::assertStringNotContainsString('<div class="marklane-callout__title">Note</div>', $result['html']);
         self::assertStringContainsString('<p>Remember this.</p>', $result['html']);
         self::assertStringNotContainsString('[!NOTE]', $result['html']);
@@ -263,7 +263,7 @@ final class MarkdownConverterTest extends TestCase
         );
 
         self::assertStringContainsString('<blockquote class="marklane-callout marklane-callout-warning">', $result['html']);
-        self::assertStringContainsString('<span class="marklane-callout__type">Warning</span>', $result['html']);
+        self::assertStringNotContainsString('marklane-callout__type', $result['html']);
         self::assertStringNotContainsString('<div class="marklane-callout__title">Warning</div>', $result['html']);
         self::assertStringNotContainsString('[!WARNING]', $result['html']);
         self::assertStringContainsString('<strong>important</strong>', $result['html']);
