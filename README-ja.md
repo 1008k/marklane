@@ -133,7 +133,7 @@ A: はい、任意で対応できます。`ツール > Marklane` でMathレン�
 
 **Q: テーマ側でこれらのスタイルを上書きできますか？**
 
-A: はい。拡張Markdownのcallout、Mermaidレンダリング、Mathレンダリングは通常のHTMLとCSSクラスで出力されるため、テーマ側のCSSで上書きできます。Marklaneは `marklane-callout`, `marklane-rendered-block`, `marklane-mermaid`, `marklane-math`, `marklane-math-display` などのクラスを出力します。テーマのCSSがMarklaneのCSSより後に読み込まれる場合は同じセレクタで上書きできます。そうでない場合は `.entry-content .marklane-callout` のように少し具体度を上げてください。
+A: はい。拡張Markdownのcallout、Mermaidレンダリング、Mathレンダリングは通常のHTMLとCSSクラスで出力されるため、テーマ側のCSSで上書きできます。Marklaneは `marklane-callout`, `marklane-mermaid`, `marklane-math` などのクラスを出力します。テーマのCSSがMarklaneのCSSより後に読み込まれる場合は同じセレクタで上書きできます。そうでない場合は `.entry-content .marklane-callout` のように少し具体度を上げてください。
 
 ## 画像運用のご注意
 
@@ -217,7 +217,8 @@ add_filter(
 これらの見た目はテーマ側のCSSで上書きできます。calloutの種類ごとに1つの色変数を用意し、背景色と枠線色は `color-mix()` で生成します。Marklaneは次のような通常のCSSクラスを出力します。
 
 - `marklane-callout`
-- `marklane-callout__title`
+- `marklane-callout__title`（明示的にタイトルを指定した場合のみ）
+- `marklane-callout__type`（読み上げ用の種類名。画面上では非表示）
 - `marklane-callout-note`
 - `marklane-callout-tip`
 - `marklane-callout-info`
@@ -228,10 +229,8 @@ add_filter(
 - `marklane-details`
 - `marklane-details__summary`
 - `marklane-details__content`
-- `marklane-rendered-block`
 - `marklane-mermaid`
 - `marklane-math`
-- `marklane-math-display`
 
 テーマのCSSがMarklaneのCSSより後に読み込まれる場合は同じセレクタで上書きできます。そうでない場合は、少し具体度を上げてください。
 
@@ -241,7 +240,7 @@ add_filter(
   --marklane-callout-color-warning: #9a6700;
 }
 
-.entry-content .marklane-rendered-block {
+.entry-content .marklane-math {
   margin-block: 1.5em;
 }
 
