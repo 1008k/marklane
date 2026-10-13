@@ -593,7 +593,7 @@ class Marklane_Admin_Page
 
     protected function is_custom_processor_active(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -604,7 +604,7 @@ class Marklane_Admin_Page
     protected function process_markdown_files(array $markdown_files, array $options): array
     {
         if (count($markdown_files) > 1) {
-            $markdown_files = array_slice($markdown_files, 0, 1);
+            return (new Marklane_Batch_Importer($this->importer))->process($markdown_files, $options);
         }
 
         return $this->importer->process(
