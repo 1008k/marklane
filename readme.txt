@@ -148,7 +148,9 @@ Yes, optionally. Enable Math rendering from `Tools > Marklane`, and Marklane wil
 
 = Can my theme override these styles? =
 
-Yes. Extended Markdown callouts, Mermaid rendering, and Math rendering use ordinary HTML and CSS classes, so themes can override them with their own CSS. Marklane outputs classes such as `marklane-callout`, `marklane-mermaid`, and `marklane-math`. Each callout type exposes one color variable, such as `--marklane-callout-color-note` or `--marklane-callout-color-warning`; Marklane derives its background and border colors with `color-mix()`.
+Yes. Your theme can customize callouts, Mermaid diagrams, and math blocks using CSS. Callout colors can also be customized with variables such as `--marklane-callout-color-note`.
+
+For styling examples and more information, see the [Marklane official guide](https://happas.jp/en/marklane/).
 
 = Does it work with Polylang? =
 
