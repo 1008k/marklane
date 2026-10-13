@@ -22,6 +22,9 @@ final class MathIntegrationTest extends TestCase
         self::assertTrue(
             $integration->content_has_math('<div class="marklane-math">x = y</div>')
         );
+        self::assertTrue(
+            $integration->content_has_math('<div class="marklane-math-display">x = y</div>')
+        );
         self::assertFalse(
             $integration->content_has_math('<div class="marklane-callout">x = y</div>')
         );
