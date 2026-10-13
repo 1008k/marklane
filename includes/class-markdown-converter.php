@@ -269,7 +269,7 @@ final class Marklane_Markdown_Converter
             $blockquote->insertBefore($title, $label->nextSibling);
         }
 
-        if (trim($first_paragraph->textContent) === '') {
+        if (trim($first_paragraph->textContent) === '' && $first_paragraph->getElementsByTagName('*')->length === 0) {
             $blockquote->removeChild($first_paragraph);
         }
     }
