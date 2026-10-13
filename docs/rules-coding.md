@@ -11,7 +11,7 @@
 
 ## Markdown / 保存仕様
 - Extended Markdownは最小限、グループ化、オプトインを基本にする。
-- `.marklane-callout`, `.marklane-callout__title`, `.marklane-callout-note`, `.marklane-callout-warning` など既存のDOM/CSS hookを互換性対象として扱う。
+- `.marklane-callout`、種類別の `.marklane-callout-*`、`.marklane-callout__title` などのDOM/CSS hookを維持する。既存記事の旧形式も考慮する。
 - テーマで対応できる見た目の調整は、プラグイン側の追加DOMや分岐を増やす前にCSS上書きで解決できるか確認する。
 - `post_content` に独自wrapper HTMLを永続化しない。保存内容はできるだけ読みやすいMarkdown/HTMLに保ち、必要な表示拡張はフロントエンド側で補助する。
 
