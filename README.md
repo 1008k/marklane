@@ -124,7 +124,7 @@ A: Yes, optionally. Enable Extended Markdown from `Tools > Marklane`, and Markla
 A: Yes, optionally. Enable Math rendering from `Tools > Marklane`, and Marklane will render display formulas written as `$$...$$` only on front-end pages that contain math blocks. Inline math is not expanded. Under the hood, Marklane converts the formulas to browser-native MathML with a bundled local renderer.
 
 **Q: Can my theme override these styles?**
-A: Yes. Extended Markdown callouts, Mermaid rendering, and Math rendering use ordinary HTML and CSS classes, so themes can override them with their own CSS. Marklane outputs classes such as `marklane-callout`, `marklane-rendered-block`, `marklane-mermaid`, `marklane-math`, and `marklane-math-display`. If your theme stylesheet loads after Marklane's stylesheet, the same selectors can override the defaults. Otherwise, use a more specific selector such as `.entry-content .marklane-callout`.
+A: Yes. Extended Markdown callouts, Mermaid rendering, and Math rendering use ordinary HTML and CSS classes, so themes can override them with their own CSS. Marklane outputs classes such as `marklane-callout`, `marklane-mermaid`, and `marklane-math`. If your theme stylesheet loads after Marklane's stylesheet, the same selectors can override the defaults. Otherwise, use a more specific selector such as `.entry-content .marklane-callout`.
 
 ---
 
@@ -208,7 +208,8 @@ add_filter(
 Themes can override these styles because Marklane outputs ordinary HTML classes. Each callout type also exposes one color custom property. Marklane derives the background and border from it with `color-mix()`:
 
 - `marklane-callout`
-- `marklane-callout__title`
+- `marklane-callout__title` (only when a title is explicitly provided)
+- `marklane-callout__type` (visually hidden type label)
 - `marklane-callout-note`
 - `marklane-callout-tip`
 - `marklane-callout-info`
@@ -219,10 +220,8 @@ Themes can override these styles because Marklane outputs ordinary HTML classes.
 - `marklane-details`
 - `marklane-details__summary`
 - `marklane-details__content`
-- `marklane-rendered-block`
 - `marklane-mermaid`
 - `marklane-math`
-- `marklane-math-display`
 
 If your theme stylesheet loads after Marklane's stylesheet, the same selectors can override the defaults. Otherwise, use a more specific selector:
 
@@ -232,7 +231,7 @@ If your theme stylesheet loads after Marklane's stylesheet, the same selectors c
   --marklane-callout-color-warning: #9a6700;
 }
 
-.entry-content .marklane-rendered-block {
+.entry-content .marklane-math {
   margin-block: 1.5em;
 }
 
