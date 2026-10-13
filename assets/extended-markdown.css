@@ -44,7 +44,7 @@
 .marklane-callout > .marklane-callout {
     margin-top: 0.85em;
     border-left-width: 0;
-    padding-left: calc(1em + 5px);
+    padding-left: 2.8em;
 }
 
 .marklane-callout > :last-child {
