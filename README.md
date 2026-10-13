@@ -78,12 +78,12 @@ translations:
 
 ## Frontmatter Specifications
 
-| Key | Required / Default | Description | Notes |
-| :--- | :---: | :--- | :--- |
-| `title` | Auto | Post title | Maps to `post_title`. If omitted, Marklane uses the first H1, then the filename. |
-| `slug` | Auto | Post slug | Used as the primary key for updates. If omitted, Marklane derives it from the filename. |
-| `postType` | | Post type | Defaults to `post`. Public registered post types are allowed by default, except attachments. |
-| `status` | | Post status | `draft` or `publish` (Default: `draft`) |
+| Key | Description | When omitted | Notes |
+| :--- | :--- | :--- | :--- |
+| `title` | Post title | First H1, then filename | Maps to `post_title`. |
+| `slug` | Post slug | Derived from filename | Used as the primary key for updates. |
+| `postType` | Post type | `post` | Public registered post types are allowed by default, except attachments. |
+| `status` | Post status | `draft` | `draft` or `publish`. |
 | `category` | | Categories | Array format. Created if missing. |
 | `tags` | | Tags | Array format. Created if missing. |
 | `featuredImage` | | Featured Image | Relative path, a Media Library URL, or an external URL when FIFU is active. |
