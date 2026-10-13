@@ -33,20 +33,6 @@
         return ['note', 'tip', 'info', 'important', 'warning', 'caution', 'danger'].indexOf(type) !== -1;
     }
 
-    function defaultTitle(type) {
-        var labels = {
-            note: 'Note',
-            tip: 'Tip',
-            info: 'Info',
-            important: 'Important',
-            warning: 'Warning',
-            caution: 'Caution',
-            danger: 'Danger'
-        };
-        var translations = window.marklaneCalloutLabels || {};
-        return translations[type] || labels[type] || type;
-    }
-
     function findMarker(paragraph) {
         var walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
         var node = walker.nextNode();
@@ -103,18 +89,13 @@
         marker.node.nodeValue = marker.node.nodeValue.replace(marker.original, '');
         removeLeadingBreak(firstParagraph);
 
-        var label = document.createElement('span');
-        label.className = 'marklane-callout__type';
-        label.textContent = defaultTitle(marker.type);
-
         blockquote.classList.add('marklane-callout', 'marklane-callout-' + marker.type);
-        blockquote.insertBefore(label, blockquote.firstChild);
 
         if (marker.title) {
             var title = document.createElement('div');
             title.className = 'marklane-callout__title';
             title.textContent = marker.title;
-            blockquote.insertBefore(title, label.nextSibling);
+            blockquote.insertBefore(title, blockquote.firstChild);
         }
 
         if (!firstParagraph.textContent.trim() && !firstParagraph.children.length) {
