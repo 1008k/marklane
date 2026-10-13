@@ -211,7 +211,6 @@ Themes can override these styles because Marklane outputs ordinary HTML classes.
 | --- | --- |
 | `marklane-callout` | Callout container |
 | `marklane-callout__title` | Explicit callout title |
-| `marklane-callout__type` | Visually hidden type label for assistive technology |
 | `marklane-callout-note` | Note callout |
 | `marklane-callout-tip` | Tip callout |
 | `marklane-callout-info` | Info callout |
