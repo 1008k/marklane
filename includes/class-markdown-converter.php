@@ -163,7 +163,7 @@ final class Marklane_Markdown_Converter
             return null;
         }
 
-        return '<div class="marklane-rendered-block marklane-math marklane-math-display">' . htmlspecialchars($math, ENT_NOQUOTES, 'UTF-8') . '</div>';
+        return '<div class="marklane-math">' . htmlspecialchars($math, ENT_NOQUOTES, 'UTF-8') . '</div>';
     }
 
     /**
@@ -255,13 +255,19 @@ final class Marklane_Markdown_Converter
         $marker['node']->nodeValue = str_replace($marker['original'], '', $marker['node']->nodeValue);
         $this->remove_leading_break($first_paragraph);
 
-        $title = $document->createElement('div');
-        $title->setAttribute('class', 'marklane-callout__title');
-        $title->appendChild($document->createTextNode($marker['title'] !== '' ? $marker['title'] : $this->get_callout_label($marker['type'])));
+        $label = $document->createElement('span');
+        $label->setAttribute('class', 'marklane-callout__type');
+        $label->appendChild($document->createTextNode($this->get_callout_label($marker['type'])));
 
         $classes = trim($blockquote->getAttribute('class') . ' marklane-callout marklane-callout-' . $marker['type']);
         $blockquote->setAttribute('class', $classes);
-        $blockquote->insertBefore($title, $blockquote->firstChild);
+        $blockquote->insertBefore($label, $blockquote->firstChild);
+        if ($marker['title'] !== '') {
+            $title = $document->createElement('div');
+            $title->setAttribute('class', 'marklane-callout__title');
+            $title->appendChild($document->createTextNode($marker['title']));
+            $blockquote->insertBefore($title, $label->nextSibling);
+        }
 
         if (trim($first_paragraph->textContent) === '') {
             $blockquote->removeChild($first_paragraph);
@@ -390,7 +396,7 @@ final class Marklane_Markdown_Converter
 
         return $this->render_alert_blockquote_markdown(
             $type,
-            $parsed['title'] !== '' ? $parsed['title'] : $this->get_callout_label($type),
+            $parsed['title'],
             $body,
             $math_enabled
         );
@@ -474,7 +480,7 @@ final class Marklane_Markdown_Converter
         $summary = htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
         return "\n"
-            . '<details class="marklane-rendered-block marklane-details">' . "\n"
+            . '<details class="marklane-details">' . "\n"
             . '<summary class="marklane-details__summary">' . $summary . '</summary>' . "\n"
             . '<div class="marklane-details__content">' . "\n\n"
             . $body . "\n\n"
