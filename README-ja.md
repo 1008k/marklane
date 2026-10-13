@@ -216,21 +216,23 @@ add_filter(
 
 これらの見た目はテーマ側のCSSで上書きできます。calloutの種類ごとに1つの色変数を用意し、背景色と枠線色は `color-mix()` で生成します。Marklaneは次のような通常のCSSクラスを出力します。
 
-- `marklane-callout`
-- `marklane-callout__title`（明示的にタイトルを指定した場合のみ）
-- `marklane-callout__type`（読み上げ用の種類名。画面上では非表示）
-- `marklane-callout-note`
-- `marklane-callout-tip`
-- `marklane-callout-info`
-- `marklane-callout-important`
-- `marklane-callout-warning`
-- `marklane-callout-caution`
-- `marklane-callout-danger`
-- `marklane-details`
-- `marklane-details__summary`
-- `marklane-details__content`
-- `marklane-mermaid`
-- `marklane-math`
+| クラス | 用途 |
+| --- | --- |
+| `marklane-callout` | Callout全体 |
+| `marklane-callout__title` | 明示的に指定したcalloutタイトル |
+| `marklane-callout__type` | 読み上げ用の種類名（画面上は非表示） |
+| `marklane-callout-note` | Noteのcallout |
+| `marklane-callout-tip` | Tipのcallout |
+| `marklane-callout-info` | Infoのcallout |
+| `marklane-callout-important` | Importantのcallout |
+| `marklane-callout-warning` | Warningのcallout |
+| `marklane-callout-caution` | Cautionのcallout |
+| `marklane-callout-danger` | Dangerのcallout |
+| `marklane-details` | 折りたたみブロック |
+| `marklane-details__summary` | 折りたたみの見出し |
+| `marklane-details__content` | 折りたたみの本文 |
+| `marklane-mermaid` | Mermaid図のコンテナ |
+| `marklane-math` | ブロック数式のコンテナ |
 
 テーマのCSSがMarklaneのCSSより後に読み込まれる場合は同じセレクタで上書きできます。そうでない場合は、少し具体度を上げてください。
 
