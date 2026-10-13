@@ -103,12 +103,23 @@
         marker.node.nodeValue = marker.node.nodeValue.replace(marker.original, '');
         removeLeadingBreak(firstParagraph);
 
-        var title = document.createElement('div');
-        title.className = 'marklane-callout__title';
-        title.textContent = marker.title || defaultTitle(marker.type);
+        var label = document.createElement('span');
+        label.className = 'marklane-callout__type';
+        label.textContent = defaultTitle(marker.type);
 
         blockquote.classList.add('marklane-callout', 'marklane-callout-' + marker.type);
-        blockquote.insertBefore(title, blockquote.firstChild);
+        blockquote.insertBefore(label, blockquote.firstChild);
+
+        if (marker.title) {
+            var title = document.createElement('div');
+            title.className = 'marklane-callout__title';
+            title.textContent = marker.title;
+            blockquote.insertBefore(title, label.nextSibling);
+        }
+
+        if (!firstParagraph.textContent.trim() && !firstParagraph.children.length) {
+            firstParagraph.remove();
+        }
     }
 
     function enhanceAll() {
