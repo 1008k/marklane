@@ -60,7 +60,7 @@ Marklane reads YAML frontmatter at the top of the Markdown file. Common keys inc
 * `lang`
 * `translations`
 
-`title` falls back to the first H1 and then the filename. `slug` falls back to the filename. `postType` defaults to `post`, and `status` defaults to `draft`.
+You can also import plain Markdown without frontmatter. Marklane creates a draft post, using the first H1 as its title (or the filename if there is no H1) and the filename as its slug.
 
 For more frontmatter keys and examples, see the [frontmatter guide](https://happas.jp/en/marklane/#yaml-frontmatter-example).
 
