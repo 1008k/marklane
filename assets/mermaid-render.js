@@ -62,7 +62,7 @@
 
       const codeBlock = block.tagName === 'CODE' ? block : pre.querySelector('code');
       const container = document.createElement('div');
-      container.className = 'marklane-rendered-block marklane-mermaid mermaid';
+      container.className = 'marklane-mermaid mermaid';
       container.textContent = codeBlock ? codeBlock.textContent || '' : pre.textContent || '';
       container.setAttribute('data-marklane-mermaid', '1');
       container.id = 'marklane-mermaid-' + index;
