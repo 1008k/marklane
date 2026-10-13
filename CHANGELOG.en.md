@@ -40,7 +40,7 @@
 ## [1.6.0]
 - Add optional support for GitHub Alerts and Zenn-style message blocks.
 - Improve the display of blockquote callouts.
-- Add optional rendering of `$...$` math blocks.
+- Add optional rendering of `$$...$$` math blocks.
 - Fix an issue where backslashes disappeared when saving posts, including Windows paths in code blocks.
 
 ## [1.5.1]
