@@ -78,19 +78,19 @@ translations:
 
 ## Frontmatter Specifications
 
-| Key | Required / Default | Description | Notes |
-| :--- | :---: | :--- | :--- |
-| `title` | Auto | Post title | Maps to `post_title`. If omitted, Marklane uses the first H1, then the filename. |
-| `slug` | Auto | Post slug | Used as the primary key for updates. If omitted, Marklane derives it from the filename. |
-| `postType` | | Post type | Defaults to `post`. Public registered post types are allowed by default, except attachments. |
-| `status` | | Post status | `draft` or `publish` (Default: `draft`) |
-| `category` | | Categories | Array format. Created if missing. |
-| `tags` | | Tags | Array format. Created if missing. |
-| `featuredImage` | | Featured Image | Relative path, a Media Library URL, or an external URL when FIFU is active. |
-| `excerpt` | | Excerpt | Maps to `post_excerpt`. |
-| `date` | | Post Date | ISO 8601 etc. Maps to `post_date`. |
-| `lang` | | Polylang Language | Example: `en` |
-| `translations` | | Polylang Translations | Mapping format: `Language: Slug`. |
+| Key | Description | When omitted | Notes |
+| :--- | :--- | :--- | :--- |
+| `title` | Post title | First H1, then filename | Maps to `post_title`. |
+| `slug` | Post slug | Derived from filename | Used as the primary key for updates. |
+| `postType` | Post type | `post` | Public registered post types are allowed by default, except attachments. |
+| `status` | Post status | `draft` | `draft` or `publish`. |
+| `category` | Categories | Unchanged on updates | Array format. Created if missing. |
+| `tags` | Tags | Not specified | Array format. Created if missing. |
+| `featuredImage` | Featured Image | Not specified | Relative path, a Media Library URL, or an external URL when FIFU is active. |
+| `excerpt` | Excerpt | Empty | Maps to `post_excerpt`. |
+| `date` | Post Date | Not specified | ISO 8601 etc. Maps to `post_date`. |
+| `lang` | Polylang Language | Not specified | Example: `en` |
+| `translations` | Polylang Translations | Not specified | Mapping format: `Language: Slug`. |
 
 ---
 
@@ -124,7 +124,7 @@ A: Yes, optionally. Enable Extended Markdown from `Tools > Marklane`, and Markla
 A: Yes, optionally. Enable Math rendering from `Tools > Marklane`, and Marklane will render display formulas written as `$$...$$` only on front-end pages that contain math blocks. Inline math is not expanded. Under the hood, Marklane converts the formulas to browser-native MathML with a bundled local renderer.
 
 **Q: Can my theme override these styles?**
-A: Yes. Extended Markdown callouts, Mermaid rendering, and Math rendering use ordinary HTML and CSS classes, so themes can override them with their own CSS. Marklane outputs classes such as `marklane-callout`, `marklane-rendered-block`, `marklane-mermaid`, `marklane-math`, and `marklane-math-display`. If your theme stylesheet loads after Marklane's stylesheet, the same selectors can override the defaults. Otherwise, use a more specific selector such as `.entry-content .marklane-callout`.
+A: Yes. Extended Markdown callouts, Mermaid rendering, and Math rendering use ordinary HTML and CSS classes, so themes can override them with their own CSS. Marklane outputs classes such as `marklane-callout`, `marklane-mermaid`, and `marklane-math`. If your theme stylesheet loads after Marklane's stylesheet, the same selectors can override the defaults. Otherwise, use a more specific selector such as `.entry-content .marklane-callout`.
 
 ---
 
@@ -207,22 +207,22 @@ add_filter(
 
 Themes can override these styles because Marklane outputs ordinary HTML classes. Each callout type also exposes one color custom property. Marklane derives the background and border from it with `color-mix()`:
 
-- `marklane-callout`
-- `marklane-callout__title`
-- `marklane-callout-note`
-- `marklane-callout-tip`
-- `marklane-callout-info`
-- `marklane-callout-important`
-- `marklane-callout-warning`
-- `marklane-callout-caution`
-- `marklane-callout-danger`
-- `marklane-details`
-- `marklane-details__summary`
-- `marklane-details__content`
-- `marklane-rendered-block`
-- `marklane-mermaid`
-- `marklane-math`
-- `marklane-math-display`
+| Class | Purpose |
+| --- | --- |
+| `marklane-callout` | Callout container |
+| `marklane-callout__title` | Explicit callout title |
+| `marklane-callout-note` | Note callout |
+| `marklane-callout-tip` | Tip callout |
+| `marklane-callout-info` | Info callout |
+| `marklane-callout-important` | Important callout |
+| `marklane-callout-warning` | Warning callout |
+| `marklane-callout-caution` | Caution callout |
+| `marklane-callout-danger` | Danger callout |
+| `marklane-details` | Collapsible details block |
+| `marklane-details__summary` | Details toggle label |
+| `marklane-details__content` | Details body |
+| `marklane-mermaid` | Mermaid diagram container |
+| `marklane-math` | Block math container |
 
 If your theme stylesheet loads after Marklane's stylesheet, the same selectors can override the defaults. Otherwise, use a more specific selector:
 
@@ -232,7 +232,7 @@ If your theme stylesheet loads after Marklane's stylesheet, the same selectors c
   --marklane-callout-color-warning: #9a6700;
 }
 
-.entry-content .marklane-rendered-block {
+.entry-content .marklane-math {
   margin-block: 1.5em;
 }
 

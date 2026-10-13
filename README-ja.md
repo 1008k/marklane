@@ -77,19 +77,19 @@ translations:
 
 ## Frontmatter仕様詳細
 
-| キー | 必須 / 補完 | 説明 | 備考 |
-| :--- | :---: | :--- | :--- |
-| `title` | 自動補完 | 投稿のタイトル | `post_title`。未指定時は最初のH1、なければファイル名から補完します。 |
-| `slug` | 自動補完 | 投稿のスラッグ | 更新判定の主キーになります。未指定時はファイル名から補完します。 |
-| `postType` | | 投稿タイプ | デフォルトは`post`です。登録済みのpublicな投稿タイプは既定で許可されますが、attachmentは除外されます。 |
-| `status` | | 公開ステータス | `draft` または `publish`（デフォルト: `draft`） |
-| `category` | | カテゴリ | 配列で指定。存在しない場合は新規作成します。 |
-| `tags` | | タグ | 配列で指定。存在しない場合は新規作成します。 |
-| `featuredImage` | | アイキャッチ画像 | 相対パス、Media LibraryのURL、またはFIFU有効時の外部URL。 |
-| `excerpt` | | 抜粋 | `post_excerpt` |
-| `date` | | 投稿日時 | ISO 8601等。`post_date` に反映されます。 |
-| `lang` | | Polylang言語コード | 例: `ja` |
-| `translations` | | Polylang翻訳紐づけ | `言語コード: スラッグ`の形式で指定。 |
+| キー | 説明 | 未指定時の動作 | 備考 |
+| :--- | :--- | :--- | :--- |
+| `title` | 投稿のタイトル | 最初のH1、なければファイル名 | `post_title`に反映します。 |
+| `slug` | 投稿のスラッグ | ファイル名から補完 | 更新判定の主キーになります。 |
+| `postType` | 投稿タイプ | `post` | 登録済みのpublicな投稿タイプは既定で許可されますが、attachmentは除外されます。 |
+| `status` | 公開ステータス | `draft` | `draft` または `publish`。 |
+| `category` | カテゴリ | 更新時は変更しない | 配列で指定。存在しない場合は新規作成します。 |
+| `tags` | タグ | 指定なし | 配列で指定。存在しない場合は新規作成します。 |
+| `featuredImage` | アイキャッチ画像 | 指定なし | 相対パス、Media LibraryのURL、またはFIFU有効時の外部URL。 |
+| `excerpt` | 抜粋 | 空文字 | `post_excerpt` |
+| `date` | 投稿日時 | 指定なし | ISO 8601等。`post_date` に反映されます。 |
+| `lang` | Polylang言語コード | 指定なし | 例: `ja` |
+| `translations` | Polylang翻訳紐づけ | 指定なし | `言語コード: スラッグ`の形式で指定。 |
 
 ---
 
@@ -133,7 +133,7 @@ A: はい、任意で対応できます。`ツール > Marklane` でMathレン�
 
 **Q: テーマ側でこれらのスタイルを上書きできますか？**
 
-A: はい。拡張Markdownのcallout、Mermaidレンダリング、Mathレンダリングは通常のHTMLとCSSクラスで出力されるため、テーマ側のCSSで上書きできます。Marklaneは `marklane-callout`, `marklane-rendered-block`, `marklane-mermaid`, `marklane-math`, `marklane-math-display` などのクラスを出力します。テーマのCSSがMarklaneのCSSより後に読み込まれる場合は同じセレクタで上書きできます。そうでない場合は `.entry-content .marklane-callout` のように少し具体度を上げてください。
+A: はい。拡張Markdownのcallout、Mermaidレンダリング、Mathレンダリングは通常のHTMLとCSSクラスで出力されるため、テーマ側のCSSで上書きできます。Marklaneは `marklane-callout`, `marklane-mermaid`, `marklane-math` などのクラスを出力します。テーマのCSSがMarklaneのCSSより後に読み込まれる場合は同じセレクタで上書きできます。そうでない場合は `.entry-content .marklane-callout` のように少し具体度を上げてください。
 
 ## 画像運用のご注意
 
@@ -216,22 +216,22 @@ add_filter(
 
 これらの見た目はテーマ側のCSSで上書きできます。calloutの種類ごとに1つの色変数を用意し、背景色と枠線色は `color-mix()` で生成します。Marklaneは次のような通常のCSSクラスを出力します。
 
-- `marklane-callout`
-- `marklane-callout__title`
-- `marklane-callout-note`
-- `marklane-callout-tip`
-- `marklane-callout-info`
-- `marklane-callout-important`
-- `marklane-callout-warning`
-- `marklane-callout-caution`
-- `marklane-callout-danger`
-- `marklane-details`
-- `marklane-details__summary`
-- `marklane-details__content`
-- `marklane-rendered-block`
-- `marklane-mermaid`
-- `marklane-math`
-- `marklane-math-display`
+| クラス | 用途 |
+| --- | --- |
+| `marklane-callout` | Callout全体 |
+| `marklane-callout__title` | 明示的に指定したcalloutタイトル |
+| `marklane-callout-note` | Noteのcallout |
+| `marklane-callout-tip` | Tipのcallout |
+| `marklane-callout-info` | Infoのcallout |
+| `marklane-callout-important` | Importantのcallout |
+| `marklane-callout-warning` | Warningのcallout |
+| `marklane-callout-caution` | Cautionのcallout |
+| `marklane-callout-danger` | Dangerのcallout |
+| `marklane-details` | 折りたたみブロック |
+| `marklane-details__summary` | 折りたたみの見出し |
+| `marklane-details__content` | 折りたたみの本文 |
+| `marklane-mermaid` | Mermaid図のコンテナ |
+| `marklane-math` | ブロック数式のコンテナ |
 
 テーマのCSSがMarklaneのCSSより後に読み込まれる場合は同じセレクタで上書きできます。そうでない場合は、少し具体度を上げてください。
 
@@ -241,7 +241,7 @@ add_filter(
   --marklane-callout-color-warning: #9a6700;
 }
 
-.entry-content .marklane-rendered-block {
+.entry-content .marklane-math {
   margin-block: 1.5em;
 }
 

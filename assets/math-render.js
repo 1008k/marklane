@@ -25,7 +25,7 @@
     }
 
     function renderAll() {
-        var mathBlocks = document.querySelectorAll('.marklane-math-display');
+        var mathBlocks = document.querySelectorAll('.marklane-math');
         if (mathBlocks.length === 0) {
             return;
         }

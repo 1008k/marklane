@@ -139,9 +139,24 @@ final class MarkdownConverterTest extends TestCase
         );
 
         self::assertStringContainsString('<blockquote class="marklane-callout marklane-callout-note">', $result['html']);
-        self::assertStringContainsString('<div class="marklane-callout__title">Note</div>', $result['html']);
+        self::assertStringNotContainsString('marklane-callout__type', $result['html']);
+        self::assertStringNotContainsString('<div class="marklane-callout__title">Note</div>', $result['html']);
         self::assertStringContainsString('<p>Remember this.</p>', $result['html']);
         self::assertStringNotContainsString('[!NOTE]', $result['html']);
+    }
+
+    public function test_it_preserves_images_in_untitled_callouts(): void
+    {
+        Marklane_Extended_Markdown_Integration::update_enabled(true);
+        $converter = new Marklane_Markdown_Converter();
+
+        $result = $converter->convert(
+            "> [!NOTE]\n> ![Diagram](diagram.png)"
+        );
+
+        self::assertStringContainsString('marklane-callout-note', $result['html']);
+        self::assertStringContainsString('<img', $result['html']);
+        self::assertStringContainsString('diagram.png', $result['html']);
     }
 
     public function test_it_converts_display_math_blocks_when_math_rendering_is_enabled(): void
@@ -157,7 +172,7 @@ final class MarkdownConverterTest extends TestCase
             MD
         );
 
-        self::assertStringContainsString('<div class="marklane-rendered-block marklane-math marklane-math-display">', $result['html']);
+        self::assertStringContainsString('<div class="marklane-math">', $result['html']);
         self::assertStringContainsString('\text{円換算支払額}', $result['html']);
         self::assertStringNotContainsString('<p>$$', $result['html']);
     }
@@ -173,7 +188,7 @@ final class MarkdownConverterTest extends TestCase
             MD
         );
 
-        self::assertStringContainsString('<div class="marklane-rendered-block marklane-math marklane-math-display">', $result['html']);
+        self::assertStringContainsString('<div class="marklane-math">', $result['html']);
         self::assertStringContainsString('\text{円換算支払額}', $result['html']);
         self::assertStringNotContainsString('$$', $result['html']);
     }
@@ -192,7 +207,7 @@ final class MarkdownConverterTest extends TestCase
         );
 
         self::assertStringContainsString('<blockquote class="marklane-callout marklane-callout-note">', $result['html']);
-        self::assertStringContainsString('<div class="marklane-rendered-block marklane-math marklane-math-display">', $result['html']);
+        self::assertStringContainsString('<div class="marklane-math">', $result['html']);
         self::assertStringContainsString('\text{実質負担コスト}', $result['html']);
         self::assertStringNotContainsString('$$', $result['html']);
     }
@@ -212,7 +227,7 @@ final class MarkdownConverterTest extends TestCase
         );
 
         self::assertStringContainsString('<blockquote class="marklane-callout marklane-callout-note">', $result['html']);
-        self::assertStringContainsString('<div class="marklane-rendered-block marklane-math marklane-math-display">', $result['html']);
+        self::assertStringContainsString('<div class="marklane-math">', $result['html']);
         self::assertStringContainsString('\text{実質負担コスト}', $result['html']);
         self::assertStringNotContainsString('$$', $result['html']);
         self::assertStringNotContainsString(':::message', $result['html']);
@@ -248,7 +263,8 @@ final class MarkdownConverterTest extends TestCase
         );
 
         self::assertStringContainsString('<blockquote class="marklane-callout marklane-callout-warning">', $result['html']);
-        self::assertStringContainsString('<div class="marklane-callout__title">Warning</div>', $result['html']);
+        self::assertStringNotContainsString('marklane-callout__type', $result['html']);
+        self::assertStringNotContainsString('<div class="marklane-callout__title">Warning</div>', $result['html']);
         self::assertStringNotContainsString('[!WARNING]', $result['html']);
         self::assertStringContainsString('<strong>important</strong>', $result['html']);
         self::assertStringNotContainsString(':::message', $result['html']);
@@ -267,7 +283,7 @@ final class MarkdownConverterTest extends TestCase
             MD
         );
 
-        self::assertStringContainsString('<details class="marklane-rendered-block marklane-details">', $result['html']);
+        self::assertStringContainsString('<details class="marklane-details">', $result['html']);
         self::assertStringContainsString('<summary class="marklane-details__summary">More info</summary>', $result['html']);
         self::assertStringContainsString('<div class="marklane-details__content">', $result['html']);
         self::assertStringContainsString('<strong>content</strong>', $result['html']);
@@ -289,8 +305,8 @@ final class MarkdownConverterTest extends TestCase
             MD
         );
 
-        self::assertStringContainsString('<details class="marklane-rendered-block marklane-details">', $result['html']);
-        self::assertStringContainsString('<div class="marklane-rendered-block marklane-math marklane-math-display">x = y</div>', $result['html']);
+        self::assertStringContainsString('<details class="marklane-details">', $result['html']);
+        self::assertStringContainsString('<div class="marklane-math">x = y</div>', $result['html']);
         self::assertStringNotContainsString('$$', $result['html']);
     }
 

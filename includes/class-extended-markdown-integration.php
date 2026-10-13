@@ -63,19 +63,6 @@ final class Marklane_Extended_Markdown_Integration
             file_exists($script_path) ? (string) filemtime($script_path) : false,
             true
         );
-        wp_add_inline_script(
-            self::SCRIPT_HANDLE,
-            'window.marklaneCalloutLabels = ' . wp_json_encode(array(
-                'note' => __('Note', 'marklane'),
-                'tip' => __('Tip', 'marklane'),
-                'info' => __('Info', 'marklane'),
-                'important' => __('Important', 'marklane'),
-                'warning' => __('Warning', 'marklane'),
-                'caution' => __('Caution', 'marklane'),
-                'danger' => __('Danger', 'marklane'),
-            )) . ';',
-            'before'
-        );
     }
 
     public function detect_callouts_in_main_query(): void

@@ -20,7 +20,10 @@ final class MathIntegrationTest extends TestCase
         $integration = new Marklane_Math_Integration();
 
         self::assertTrue(
-            $integration->content_has_math('<div class="marklane-math marklane-math-display">x = y</div>')
+            $integration->content_has_math('<div class="marklane-math">x = y</div>')
+        );
+        self::assertFalse(
+            $integration->content_has_math('<div class="marklane-math-display">x = y</div>')
         );
         self::assertFalse(
             $integration->content_has_math('<div class="marklane-callout">x = y</div>')
@@ -32,7 +35,7 @@ final class MathIntegrationTest extends TestCase
         Marklane_Math_Integration::update_enabled(true);
 
         $integration = new Marklane_Math_Integration();
-        $integration->track_math_usage_in_content('<div class="marklane-math marklane-math-display">x = y</div>');
+        $integration->track_math_usage_in_content('<div class="marklane-math">x = y</div>');
         $integration->enqueue_assets();
 
         self::assertArrayHasKey('marklane-math-renderer', $GLOBALS['Marklane_test_enqueued_styles']);
@@ -55,7 +58,7 @@ final class MathIntegrationTest extends TestCase
     {
         $integration = new Marklane_Math_Integration();
 
-        $integration->track_math_usage_in_content('<div class="marklane-math marklane-math-display">x = y</div>');
+        $integration->track_math_usage_in_content('<div class="marklane-math">x = y</div>');
         $integration->enqueue_assets();
         self::assertArrayNotHasKey('marklane-temml', $GLOBALS['Marklane_test_enqueued_scripts'] ?? array());
 

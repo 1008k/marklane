@@ -60,7 +60,7 @@ Marklane reads YAML frontmatter at the top of the Markdown file. Common keys inc
 * `lang`
 * `translations`
 
-`title` falls back to the first H1 and then the filename. `slug` falls back to the filename. `postType` defaults to `post`, and `status` defaults to `draft`.
+You can also import plain Markdown without frontmatter. Marklane creates a draft post, using the first H1 as its title (or the filename if there is no H1) and the filename as its slug.
 
 For more frontmatter keys and examples, see the [frontmatter guide](https://happas.jp/en/marklane/#yaml-frontmatter-example).
 
@@ -148,7 +148,9 @@ Yes, optionally. Enable Math rendering from `Tools > Marklane`, and Marklane wil
 
 = Can my theme override these styles? =
 
-Yes. Extended Markdown callouts, Mermaid rendering, and Math rendering use ordinary HTML and CSS classes, so themes can override them with their own CSS. Marklane outputs classes such as `marklane-callout`, `marklane-rendered-block`, `marklane-mermaid`, `marklane-math`, and `marklane-math-display`. Each callout type exposes one color variable, such as `--marklane-callout-color-note` or `--marklane-callout-color-warning`; Marklane derives its background and border colors with `color-mix()`.
+Yes. Your theme can customize callouts, Mermaid diagrams, and math blocks using CSS. Callout colors can also be customized with variables such as `--marklane-callout-color-note`.
+
+For styling examples and more information, see the [Marklane official guide](https://happas.jp/en/marklane/).
 
 = Does it work with Polylang? =
 
