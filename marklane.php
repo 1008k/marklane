@@ -21,7 +21,7 @@ if (!defined('ABSPATH')) {
 define('MARKLANE_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('MARKLANE_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('MARKLANE_VERSION', '1.9.0');
-define('MARKLANE_EXTENSION_API_VERSION', 1);
+define('MARKLANE_EXTENSION_API_VERSION', 2);
 
 $marklane_autoload = MARKLANE_PLUGIN_PATH . 'vendor/autoload.php';
 if (file_exists($marklane_autoload)) {
@@ -72,10 +72,6 @@ function marklane_create_importer(?Marklane_Frontmatter_Validator $frontmatter_v
 
 function marklane_register_admin_page(): void
 {
-    if (apply_filters('marklane_disable_default_admin_page', false)) {
-        return;
-    }
-
     $importer = marklane_create_importer();
     $admin_page = new Marklane_Admin_Page($importer);
     $admin_page->register();
