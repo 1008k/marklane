@@ -46,7 +46,11 @@ class Marklane_Frontmatter_Validator
         $normalized = array();
 
         foreach ($frontmatter['meta'] as $raw_key => $raw_value) {
-            $meta_key = sanitize_key((string) $raw_key);
+            if (!is_string($raw_key)) {
+                throw new Marklane_Frontmatter_Exception(__('`meta` must be an associative array.', 'marklane'), array('meta'));
+            }
+
+            $meta_key = sanitize_key($raw_key);
             if ($meta_key === '') {
                 throw new Marklane_Frontmatter_Exception(__('`meta` contains an invalid key.', 'marklane'), array('meta'));
             }
