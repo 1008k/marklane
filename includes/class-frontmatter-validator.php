@@ -55,14 +55,14 @@ class Marklane_Frontmatter_Validator
                 throw new Marklane_Frontmatter_Exception(__('`meta` contains an invalid key.', 'marklane'), array('meta'));
             }
 
-            $this->assert_meta_key_allowed($meta_key);
-            $normalized[$meta_key] = $this->normalize_meta_value($meta_key, $raw_value);
+            $this->assert_meta_key_allowed($meta_key, $raw_key);
+            $normalized[$meta_key] = $this->normalize_meta_value($meta_key, $raw_value, $raw_key);
         }
 
         return $normalized;
     }
 
-    private function assert_meta_key_allowed(string $meta_key): void
+    private function assert_meta_key_allowed(string $meta_key, string $raw_key): void
     {
         if (!$this->is_protected_or_reserved_meta_key($meta_key)) {
             return;
@@ -79,7 +79,7 @@ class Marklane_Frontmatter_Validator
                 __('`meta.%s` is protected and cannot be imported by default.', 'marklane'),
                 $meta_key
             ),
-            array('meta.' . $meta_key)
+            array('meta.' . $raw_key)
         );
     }
 
@@ -172,7 +172,7 @@ class Marklane_Frontmatter_Validator
      * @param mixed $raw_value
      * @return string|int|float|bool|array<int, string>
      */
-    private function normalize_meta_value(string $meta_key, $raw_value)
+    private function normalize_meta_value(string $meta_key, $raw_value, string $raw_key)
     {
         if (is_string($raw_value)) {
             return sanitize_text_field($raw_value);
@@ -186,7 +186,7 @@ class Marklane_Frontmatter_Validator
             throw new Marklane_Frontmatter_Exception(
                 /* translators: %s: sanitized custom field key from frontmatter meta. */
                 sprintf(__('`meta.%s` has an unsupported value type.', 'marklane'), $meta_key),
-                array('meta.' . $meta_key)
+                array('meta.' . $raw_key)
             );
         }
 
@@ -194,7 +194,7 @@ class Marklane_Frontmatter_Validator
             throw new Marklane_Frontmatter_Exception(
                 /* translators: %s: sanitized custom field key from frontmatter meta. */
                 sprintf(__('`meta.%s` must be a list of strings.', 'marklane'), $meta_key),
-                array('meta.' . $meta_key)
+                array('meta.' . $raw_key)
             );
         }
 
@@ -204,7 +204,7 @@ class Marklane_Frontmatter_Validator
                 throw new Marklane_Frontmatter_Exception(
                     /* translators: %s: sanitized custom field key from frontmatter meta. */
                     sprintf(__('Each item in `meta.%s` must be a string.', 'marklane'), $meta_key),
-                    array('meta.' . $meta_key)
+                    array('meta.' . $raw_key)
                 );
             }
 
@@ -213,7 +213,7 @@ class Marklane_Frontmatter_Validator
                 throw new Marklane_Frontmatter_Exception(
                     /* translators: %s: sanitized custom field key from frontmatter meta. */
                     sprintf(__('`meta.%s` contains an empty value.', 'marklane'), $meta_key),
-                    array('meta.' . $meta_key)
+                    array('meta.' . $raw_key)
                 );
             }
 
