@@ -1416,6 +1416,6 @@ final class ImporterTest extends ImporterTestCase
 
         self::assertTrue($result['success']);
         self::assertSame('Retained Title', $result['preview']['title']);
-        self::assertSame(array('subtitle' => 'Keep me'), $result['preview']['meta']);
+        self::assertSame(array('subtitle' => 'Keep me'), $result['preview']['extra_data']['meta']);
     }
 }
