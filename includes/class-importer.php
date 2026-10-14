@@ -1744,6 +1744,24 @@ final class Marklane_Importer
                 continue;
             }
 
+            if (strpos($field, 'meta.') === 0) {
+                $meta_key = substr($field, strlen('meta.'));
+                if (
+                    $meta_key !== ''
+                    && isset($frontmatter['meta'])
+                    && is_array($frontmatter['meta'])
+                    && array_key_exists($meta_key, $frontmatter['meta'])
+                ) {
+                    unset($frontmatter['meta'][$meta_key]);
+                    if ($frontmatter['meta'] === array()) {
+                        unset($frontmatter['meta']);
+                    }
+                    $removed_fields[] = $field;
+                }
+
+                continue;
+            }
+
             if (strpos($field, 'taxonomies.') === 0) {
                 $taxonomy = sanitize_key(substr($field, strlen('taxonomies.')));
                 if (
