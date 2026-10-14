@@ -52,7 +52,7 @@ class Marklane_Frontmatter_Validator
 
             $meta_key = sanitize_key($raw_key);
             if ($meta_key === '') {
-                throw new Marklane_Frontmatter_Exception(__('`meta` contains an invalid key.', 'marklane'), array('meta'));
+                throw new Marklane_Frontmatter_Exception(__('`meta` contains an invalid key.', 'marklane'), array('meta.' . $raw_key));
             }
 
             $this->assert_meta_key_allowed($meta_key, $raw_key);
@@ -119,11 +119,11 @@ class Marklane_Frontmatter_Validator
             }
 
             if ($taxonomy_key === 'category') {
-                throw new Marklane_Frontmatter_Exception(__('Use `category` instead of `taxonomies.category`.', 'marklane'), array('taxonomies.category'));
+                throw new Marklane_Frontmatter_Exception(__('Use `category` instead of `taxonomies.category`.', 'marklane'), array('taxonomies.' . (string) $taxonomy));
             }
 
             if ($taxonomy_key === 'post_tag') {
-                throw new Marklane_Frontmatter_Exception(__('Use `tags` instead of `taxonomies.post_tag`.', 'marklane'), array('taxonomies.post_tag'));
+                throw new Marklane_Frontmatter_Exception(__('Use `tags` instead of `taxonomies.post_tag`.', 'marklane'), array('taxonomies.' . (string) $taxonomy));
             }
 
             if (!in_array($taxonomy_key, $whitelist['taxonomies'] ?? array(), true)) {
@@ -136,7 +136,7 @@ class Marklane_Frontmatter_Validator
                 throw new Marklane_Frontmatter_Exception(
                     /* translators: %s: sanitized taxonomy key from frontmatter taxonomies. */
                     sprintf(__('`taxonomies.%s` must be an array.', 'marklane'), sanitize_key($taxonomy_key)),
-                    array('taxonomies.' . $taxonomy_key)
+                    array('taxonomies.' . (string) $taxonomy)
                 );
             }
 
@@ -146,7 +146,7 @@ class Marklane_Frontmatter_Validator
                     throw new Marklane_Frontmatter_Exception(
                         /* translators: %s: sanitized taxonomy key from frontmatter taxonomies. */
                         sprintf(__('Each item in `taxonomies.%s` must be a string.', 'marklane'), sanitize_key($taxonomy_key)),
-                        array('taxonomies.' . $taxonomy_key)
+                        array('taxonomies.' . (string) $taxonomy)
                     );
                 }
 
@@ -155,7 +155,7 @@ class Marklane_Frontmatter_Validator
                     throw new Marklane_Frontmatter_Exception(
                         /* translators: %s: sanitized taxonomy key from frontmatter taxonomies. */
                         sprintf(__('`taxonomies.%s` contains an empty value.', 'marklane'), sanitize_key($taxonomy_key)),
-                        array('taxonomies.' . $taxonomy_key)
+                        array('taxonomies.' . (string) $taxonomy)
                     );
                 }
 
