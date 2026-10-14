@@ -614,7 +614,7 @@ final class Marklane_Importer
                 && Marklane_Math_Integration::is_enabled(),
             'polylang_available' => $polylang_available,
             'translation_targets' => $translation_sync_targets,
-            'fingerprint_version' => 1,
+            'fingerprint_version' => 2,
         );
         $filtered_context = apply_filters('marklane_import_fingerprint_context', $fingerprint_context, $settings);
         if (is_array($filtered_context)) {
