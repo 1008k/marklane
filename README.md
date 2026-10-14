@@ -276,7 +276,3 @@ Implementation decisions live in `docs/rules-coding.md`, development commands li
 ## License
 
 [GPL-2.0-or-later](LICENSE). See [LICENSE](LICENSE) for more details.
-
-### Upgrading from Marklane Pro
-
-The next major release includes batch import, custom fields (`meta`), and custom taxonomies (`taxonomies`) in Marklane itself. Update Marklane, then deactivate and remove the old Marklane Pro add-on. No imported posts or custom fields need to be removed.
