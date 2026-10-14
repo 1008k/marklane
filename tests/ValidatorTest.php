@@ -10,7 +10,7 @@ final class ValidatorTest extends TestCase
         $logger = new Marklane_Logger();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('`taxonomies` is available in Marklane Pro.');
+        $this->expectExceptionMessage('Use `category` instead of `taxonomies.category`.');
 
         $validator->validate(
             array(
@@ -37,7 +37,7 @@ final class ValidatorTest extends TestCase
         $logger = new Marklane_Logger();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('`taxonomies` is available in Marklane Pro.');
+        $this->expectExceptionMessage('Use `tags` instead of `taxonomies.post_tag`.);
 
         $validator->validate(
             array(
@@ -250,14 +250,9 @@ final class ValidatorTest extends TestCase
         );
 
         self::assertSame('Sample Post', $result['title']);
-        self::assertSame(array(), $result['extra_data']);
+        self::assertSame(array('meta' => array('custom_key' => 'value')), $result['extra_data']);
         self::assertSame(
-            array(
-                array(
-                    'level' => 'warning',
-                    'message' => '`meta` was ignored. Custom fields are available in Marklane Pro.',
-                ),
-            ),
+            array(),
             $logger->all()
         );
     }
