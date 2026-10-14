@@ -1047,6 +1047,7 @@ require_once dirname(__DIR__) . '/includes/class-math-integration.php';
 require_once dirname(__DIR__) . '/includes/class-markdown-converter.php';
 require_once dirname(__DIR__) . '/includes/class-mermaid-integration.php';
 require_once dirname(__DIR__) . '/includes/class-frontmatter-validator.php';
+require_once dirname(__DIR__) . '/includes/class-meta-persister.php';
 require_once dirname(__DIR__) . '/includes/class-capability-guard.php';
 require_once dirname(__DIR__) . '/includes/class-media-resolver.php';
 require_once dirname(__DIR__) . '/includes/class-post-mapper.php';
