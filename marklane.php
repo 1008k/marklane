@@ -36,6 +36,7 @@ require_once MARKLANE_PLUGIN_PATH . 'includes/class-math-integration.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-markdown-converter.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-mermaid-integration.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-frontmatter-validator.php';
+require_once MARKLANE_PLUGIN_PATH . 'includes/class-meta-persister.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-validator.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-capability-guard.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-post-mapper.php';
@@ -65,7 +66,7 @@ function marklane_create_importer(?Marklane_Frontmatter_Validator $frontmatter_v
         new Marklane_Post_Mapper(),
         marklane_get_whitelist(),
         null,
-        $extra_data_persister
+        $extra_data_persister ?? array(new Marklane_Meta_Persister(), 'persist')
     );
 }
 
