@@ -37,7 +37,7 @@ final class ValidatorTest extends TestCase
         $logger = new Marklane_Logger();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Use `tags` instead of `taxonomies.post_tag`.);
+        $this->expectExceptionMessage('Use `tags` instead of `taxonomies.post_tag`.');
 
         $validator->validate(
             array(
