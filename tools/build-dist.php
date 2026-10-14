@@ -258,9 +258,8 @@ function create_zip_archive(string $source_directory, string $zip_path, string $
  */
 function resolve_build_variants(array $argv, string $root, string $dist_root): array
 {
-    $requested = 'all';
+    $requested = 'free';
     $free_meta = load_build_meta($root . DIRECTORY_SEPARATOR . 'plugin-meta.json');
-    $pro_meta = load_build_meta($root . DIRECTORY_SEPARATOR . 'pro' . DIRECTORY_SEPARATOR . 'plugin-meta.json');
 
     foreach ($argv as $argument) {
         if (str_starts_with($argument, '--variant=')) {
@@ -300,26 +299,10 @@ function resolve_build_variants(array $argv, string $root, string $dist_root): a
             ),
             'readme_source' => 'readme.txt',
         ),
-        'pro' => array(
-            'name' => 'pro',
-            'plugin_slug' => $pro_meta['slug'],
-            'source_dir' => $root . DIRECTORY_SEPARATOR . 'pro',
-            'dist_dir' => $dist_root . DIRECTORY_SEPARATOR . $pro_meta['slug'],
-            'zip_path' => $dist_root . DIRECTORY_SEPARATOR . $pro_meta['slug'] . '.zip',
-            'skip_prefixes' => array(),
-            'files_to_copy' => array(
-                'LICENSE',
-                $pro_meta['bootstrapFile'],
-            ),
-            'directories_to_copy' => array(
-                'includes',
-                'languages',
-            ),
-            'readme_source' => 'readme.txt',
-        ),
+
     );
 
-    if ($requested === 'all') {
+    if ($requested === 'all' || $requested === 'free') {
         return array_values($variants);
     }
 
