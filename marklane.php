@@ -94,4 +94,4 @@ add_action('init', static function (): void {
     load_plugin_textdomain('marklane', false, dirname(plugin_basename(__FILE__)) . '/languages');
 });
 
-add_action('plugins_loaded', 'marklane_bootstrap');
+add_action('init', 'marklane_bootstrap', 20);
