@@ -6,7 +6,6 @@
 - `marklane.php` がプラグインの起点です
 - Composer オートロードを読み込み、`includes/` 配下のクラスをロードします
 - `plugins_loaded` で `marklane_bootstrap()` を実行し、MIME type 許可、ホワイトリスト、管理画面向けサービス組み立てを行います
-- Pro アドオンは `pro/marklane-pro.php` を別エントリポイントに持ち、無料版本体の公開クラスと注入ポイントへ接続します
 
 ## 2. 実行レイヤ
 - UI / 入力レイヤ: `Marklane_Admin_Page`, `Marklane_Admin_Request`, `Marklane_Markdown_Input`
@@ -14,7 +13,7 @@
 - 変換/検証レイヤ: `Marklane_Frontmatter_Parser`, `Marklane_Markdown_Converter`, `Marklane_Validator`, `Marklane_Frontmatter_Validator`
 - WordPress永続化/解決レイヤ: `Marklane_Post_Mapper`, `Marklane_Media_Resolver`
 - 監視/通知レイヤ: `Marklane_Logger`
-- Pro拡張レイヤ: `Marklane_Pro_Meta_Validator`, `Marklane_Pro_Meta_Persister`, `Marklane_Pro_Batch_Importer`, `Marklane_Pro_Admin_Page`
+- バッチ処理: `Marklane_Batch_Importer`。追加フィールドの保存: `Marklane_Meta_Persister`
 
 ## 3. 標準フロー
 1. 管理画面で Markdown ファイルまたは既存 attachment を受け付ける
@@ -36,11 +35,7 @@
 - `Marklane_Post_Mapper`: frontmatter を WordPress 投稿配列と taxonomy 操作へ落とし込みます
 - `Marklane_Media_Resolver`: relative image と `featuredImage` の解決を一元化します
 - `Marklane_Validator`: 投稿タイプ、taxonomy、frontmatter、翻訳関連の整合を確認します
-- `Marklane_Frontmatter_Validator`: frontmatter の拡張データ検証における注入ポイントです。無料版既定実装は Pro 専用キーを拒否します
-- `Marklane_Pro_Meta_Validator`: Pro の `meta` / `taxonomies` を検証して `extra_data` へ変換します
-- `Marklane_Pro_Meta_Persister`: importer へ callback として注入され、Pro の custom field を保存します
-- `Marklane_Pro_Batch_Importer`: 共通 importer を複数入力に対して順番に呼び出します
-- `Marklane_Pro_Admin_Page`: `Marklane_Admin_Page` を継承し、共通UIを維持したままバッチ実行へ差し替えます
+- `Marklane_Frontmatter_Validator`: frontmatter の拡張データ検証における注入ポイントです。既定実装は `meta` と `taxonomies` を検証します
 
 ## 5. 拡張ポイント
 - `marklane_create_importer($frontmatter_validator, $extra_data_persister)`: frontmatter の追加検証と extra data 保存処理を依存注入するための組み立て関数です
