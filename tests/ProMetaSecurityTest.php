@@ -172,4 +172,36 @@ final class ProMetaSecurityTest extends TestCase
 
         self::assertSame('Allowed', $GLOBALS['Marklane_test_post_meta'][321]['subtitle']);
     }
+
+    public function test_invalid_meta_key_reports_raw_nested_path(): void
+    {
+        $validator = new Marklane_Frontmatter_Validator();
+
+        try {
+            $validator->validate(
+                array('meta' => array('good' => 'value', '!!!' => 'bad')),
+                array(),
+                new Marklane_Logger()
+            );
+            self::fail('Expected a frontmatter validation error.');
+        } catch (Marklane_Frontmatter_Exception $exception) {
+            self::assertSame(array('meta.!!!'), $exception->get_fields());
+        }
+    }
+
+    public function test_invalid_taxonomy_value_reports_raw_nested_path(): void
+    {
+        $validator = new Marklane_Frontmatter_Validator();
+
+        try {
+            $validator->validate(
+                array('taxonomies' => array('plugin type' => 'not-an-array')),
+                array('taxonomies' => array('plugintype')),
+                new Marklane_Logger()
+            );
+            self::fail('Expected a frontmatter validation error.');
+        } catch (Marklane_Frontmatter_Exception $exception) {
+            self::assertSame(array('taxonomies.plugin type'), $exception->get_fields());
+        }
+    }
 }
