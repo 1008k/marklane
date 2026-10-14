@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-final class Marklane_Batch_Importer
+class Marklane_Batch_Importer
 {
     private const DEFAULT_MAX_FILES = 50;
 
@@ -68,7 +68,7 @@ final class Marklane_Batch_Importer
 
     private function get_max_files(): int
     {
-        $max_files = (int) apply_filters('marklane_batch_max_files', self::DEFAULT_MAX_FILES);
+        $max_files = (int) apply_filters('marklane_batch_max_files', apply_filters('marklane_pro_batch_max_files', self::DEFAULT_MAX_FILES));
 
         return max(1, $max_files);
     }
