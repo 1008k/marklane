@@ -1052,6 +1052,7 @@ require_once dirname(__DIR__) . '/includes/class-media-resolver.php';
 require_once dirname(__DIR__) . '/includes/class-post-mapper.php';
 require_once dirname(__DIR__) . '/includes/class-validator.php';
 require_once dirname(__DIR__) . '/includes/class-importer.php';
+require_once dirname(__DIR__) . '/includes/class-batch-importer.php';
 require_once dirname(__DIR__) . '/includes/class-admin-page.php';
 require_once dirname(__DIR__) . '/includes/functions-whitelist.php';
 require_once dirname(__DIR__) . '/pro/includes/class-pro-meta-validator.php';
