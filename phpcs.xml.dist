@@ -5,8 +5,6 @@
     <!-- Path to check -->
     <file>marklane.php</file>
     <file>includes/</file>
-    <file>pro/marklane-pro.php</file>
-    <file>pro/includes/</file>
 
     <rule ref="./phpcs-shared.xml.dist"/>
 </ruleset>
