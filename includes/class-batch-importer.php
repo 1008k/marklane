@@ -1,0 +1,188 @@
+<?php
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+class Marklane_Batch_Importer
+{
+    private const DEFAULT_MAX_FILES = 50;
+
+    private Marklane_Importer $importer;
+
+    public function __construct(Marklane_Importer $importer)
+    {
+        $this->importer = $importer;
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $uploaded_files
+     * @param array{dry_run?: bool, allow_update?: bool, status_mode?: string, stop_on_error?: bool} $options
+     * @return array<string, mixed>
+     */
+    public function process(array $uploaded_files, array $options): array
+    {
+        $max_files = $this->get_max_files();
+        if (count($uploaded_files) > $max_files) {
+            return $this->build_batch_limit_result(count($uploaded_files), $max_files, $options);
+        }
+
+        $results = array();
+        $success_count = 0;
+        $error_count = 0;
+        $warning_count = 0;
+        $stopped_on_error = false;
+        $stop_on_error = !empty($options['stop_on_error']);
+
+        foreach ($uploaded_files as $index => $uploaded_file) {
+            $result = $this->process_single_file($uploaded_file, $options);
+            $results[] = $this->build_result_entry($index, $uploaded_file, $result);
+
+            if (!empty($result['success'])) {
+                ++$success_count;
+            } else {
+                ++$error_count;
+            }
+
+            if ($this->result_has_warning($result)) {
+                ++$warning_count;
+            }
+
+            if (!$result['success'] && $stop_on_error) {
+                $stopped_on_error = true;
+                break;
+            }
+        }
+
+        return array(
+            'success' => $error_count === 0,
+            'dry_run' => !empty($options['dry_run']),
+            'processed_count' => count($results),
+            'success_count' => $success_count,
+            'error_count' => $error_count,
+            'warning_count' => $warning_count,
+            'stopped_on_error' => $stopped_on_error,
+            'results' => $results,
+        );
+    }
+
+    private function get_max_files(): int
+    {
+        $max_files = (int) apply_filters('marklane_pro_batch_max_files', self::DEFAULT_MAX_FILES);
+
+        return max(1, $max_files);
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     * @return array<string, mixed>
+     */
+    private function build_batch_limit_result(int $requested_count, int $max_files, array $options): array
+    {
+        return array(
+            'success' => false,
+            'dry_run' => !empty($options['dry_run']),
+            'processed_count' => 0,
+            'success_count' => 0,
+            'error_count' => 1,
+            'warning_count' => 0,
+            'stopped_on_error' => false,
+            'results' => array(
+                array(
+                    'index' => -1,
+                    'source_name' => __('Batch request', 'marklane-pro'),
+                    'input_attachment_id' => 0,
+                    'success' => false,
+                    'action' => 'error',
+                    'dry_run' => !empty($options['dry_run']),
+                    'post_id' => 0,
+                    'attachment_id' => 0,
+                    'slug' => '',
+                    'post_type' => '',
+                    'preview' => array(),
+                    'logs' => array(
+                        array(
+                            'level' => 'error',
+                            'message' => sprintf(
+                                /* translators: 1: requested Markdown file count, 2: maximum allowed file count. */
+                                __('Batch import requested %1$d Markdown files, but the per-request limit is %2$d.', 'marklane-pro'),
+                                $requested_count,
+                                $max_files
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $uploaded_file
+     * @param array<string, mixed> $options
+     * @return array<string, mixed>
+     */
+    private function process_single_file(array $uploaded_file, array $options): array
+    {
+        if (!isset($uploaded_file['name'], $uploaded_file['tmp_name'])) {
+            return array(
+                'success' => false,
+                'action' => 'error',
+                'dry_run' => !empty($options['dry_run']),
+                'post_id' => 0,
+                'attachment_id' => 0,
+                'preview' => array(),
+                'logs' => array(
+                    array(
+                        'level' => 'error',
+                        'message' => __('Invalid batch item. Each item must include `name` and `tmp_name`.', 'marklane-pro'),
+                    ),
+                ),
+            );
+        }
+
+        return $this->importer->process($uploaded_file, $options);
+    }
+
+    /**
+     * @param array<string, mixed> $uploaded_file
+     * @param array<string, mixed> $result
+     * @return array<string, mixed>
+     */
+    private function build_result_entry(int $index, array $uploaded_file, array $result): array
+    {
+        $preview = isset($result['preview']) && is_array($result['preview']) ? $result['preview'] : array();
+
+        return array(
+            'index' => $index,
+            'source_name' => isset($uploaded_file['name']) ? (string) $uploaded_file['name'] : '',
+            'input_attachment_id' => isset($uploaded_file['attachment_id']) ? (int) $uploaded_file['attachment_id'] : 0,
+            'success' => !empty($result['success']),
+            'action' => isset($result['action']) ? (string) $result['action'] : '',
+            'dry_run' => !empty($result['dry_run']),
+            'post_id' => isset($result['post_id']) ? (int) $result['post_id'] : 0,
+            'attachment_id' => isset($result['attachment_id']) ? (int) $result['attachment_id'] : 0,
+            'slug' => isset($preview['slug']) ? (string) $preview['slug'] : '',
+            'post_type' => isset($preview['post_type']) ? (string) $preview['post_type'] : '',
+            'preview' => $preview,
+            'logs' => isset($result['logs']) && is_array($result['logs']) ? $result['logs'] : array(),
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $result
+     */
+    private function result_has_warning(array $result): bool
+    {
+        if (!isset($result['logs']) || !is_array($result['logs'])) {
+            return false;
+        }
+
+        foreach ($result['logs'] as $log) {
+            if (is_array($log) && isset($log['level']) && $log['level'] === 'warning') {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}
