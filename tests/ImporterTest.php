@@ -1392,4 +1392,31 @@ final class ImporterTest extends ImporterTestCase
         self::assertSame('ja', $result['preview']['lang']);
         self::assertSame(array(), $GLOBALS['Marklane_test_polylang_translations']);
     }
+
+    public function test_recovery_ignores_protected_meta_and_taxonomy_alias_without_dropping_valid_fields(): void
+    {
+        file_put_contents(
+            $this->markdownPath,
+            "---\ntitle: Retained Title\nslug: sample-post\nmeta:\n  _private_key: no\n  subtitle: Keep me\ntaxonomies:\n  category:\n    - wrong-place\n  plugin_type:\n    - featured\n---\n# Heading\n"
+        );
+
+        $result = $this->createImporter()->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => true,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+                'recover_invalid_frontmatter' => true,
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame('Retained Title', $result['preview']['title']);
+        self::assertSame(array('subtitle' => 'Keep me'), $result['preview']['meta']);
+        self::assertSame(array('plugin_type' => array('featured')), $result['preview']['taxonomies']);
+    }
 }
