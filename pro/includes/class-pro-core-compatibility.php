@@ -10,7 +10,9 @@ final class Marklane_Pro_Core_Compatibility
 
     public static function has_required_classes(): bool
     {
-        return class_exists('Marklane_Importer') && class_exists('Marklane_Frontmatter_Validator');
+        return class_exists('Marklane_Importer')
+            && class_exists('Marklane_Frontmatter_Validator')
+            && class_exists('Marklane_Batch_Importer');
     }
 
     public static function supports_api_version(?int $api_version): bool
