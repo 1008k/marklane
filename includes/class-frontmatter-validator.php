@@ -64,7 +64,7 @@ class Marklane_Frontmatter_Validator
             return;
         }
 
-        $allowed = (bool) apply_filters('marklane_pro_allow_protected_meta_key', false, $meta_key);
+        $allowed = (bool) apply_filters('marklane_allow_protected_meta_key', false, $meta_key);
         if ($allowed) {
             return;
         }
