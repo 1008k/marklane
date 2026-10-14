@@ -117,7 +117,7 @@ abstract class ImporterTestCase extends TestCase
                 'meta_keys' => array(),
             ),
             null,
-            $extraDataPersister
+            $extraDataPersister ?? array(new Marklane_Meta_Persister(), 'persist')
         );
     }
 }
