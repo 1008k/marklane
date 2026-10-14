@@ -6,7 +6,7 @@ final class ProMetaSecurityTest extends TestCase
 {
     protected function tearDown(): void
     {
-        remove_all_filters('marklane_pro_allow_protected_meta_key');
+        remove_all_filters('marklane_allow_protected_meta_key');
         unset($GLOBALS['Marklane_test_capabilities'], $GLOBALS['Marklane_test_post_meta']);
     }
 
@@ -78,7 +78,7 @@ final class ProMetaSecurityTest extends TestCase
     public function test_filter_can_explicitly_allow_protected_meta(): void
     {
         add_filter(
-            'marklane_pro_allow_protected_meta_key',
+            'marklane_allow_protected_meta_key',
             static function (bool $allowed, string $meta_key): bool {
                 return $meta_key === '_private_key' ? true : $allowed;
             },
