@@ -12,7 +12,7 @@ final class ProMetaSecurityTest extends TestCase
 
     public function test_validator_keeps_arbitrary_non_protected_meta_available(): void
     {
-        $validator = new Marklane_Pro_Meta_Validator();
+        $validator = new Marklane_Frontmatter_Validator();
         $logger = new Marklane_Logger();
 
         $extra_data = $validator->validate(
@@ -39,7 +39,7 @@ final class ProMetaSecurityTest extends TestCase
 
     public function test_validator_rejects_protected_meta_by_default(): void
     {
-        $validator = new Marklane_Pro_Meta_Validator();
+        $validator = new Marklane_Frontmatter_Validator();
         $logger = new Marklane_Logger();
 
         $this->expectException(Marklane_Frontmatter_Exception::class);
@@ -58,7 +58,7 @@ final class ProMetaSecurityTest extends TestCase
 
     public function test_validator_rejects_marklane_reserved_meta_by_default(): void
     {
-        $validator = new Marklane_Pro_Meta_Validator();
+        $validator = new Marklane_Frontmatter_Validator();
         $logger = new Marklane_Logger();
 
         $this->expectException(Marklane_Frontmatter_Exception::class);
@@ -86,7 +86,7 @@ final class ProMetaSecurityTest extends TestCase
             2
         );
 
-        $validator = new Marklane_Pro_Meta_Validator();
+        $validator = new Marklane_Frontmatter_Validator();
         $logger = new Marklane_Logger();
 
         $extra_data = $validator->validate(
@@ -115,7 +115,7 @@ final class ProMetaSecurityTest extends TestCase
             'edit_post_meta:321:subtitle' => false,
         );
 
-        $persister = new Marklane_Pro_Meta_Persister();
+        $persister = new Marklane_Meta_Persister();
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('You do not have permission to edit custom field `subtitle`.');
@@ -136,7 +136,7 @@ final class ProMetaSecurityTest extends TestCase
             'edit_post_meta:321:subtitle' => true,
         );
 
-        $persister = new Marklane_Pro_Meta_Persister();
+        $persister = new Marklane_Meta_Persister();
         $persister->persist(
             321,
             array(
