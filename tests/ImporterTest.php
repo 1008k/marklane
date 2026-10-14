@@ -910,7 +910,7 @@ final class ImporterTest extends ImporterTestCase
         );
 
         $result = $this->createImporter(
-            new Marklane_Pro_Meta_Validator()
+            new Marklane_Frontmatter_Validator()
         )->process(
             array(
                 'name' => 'sample-post.md',
@@ -1162,10 +1162,10 @@ final class ImporterTest extends ImporterTestCase
         );
 
         $result = $this->createImporter(
-            new Marklane_Pro_Meta_Validator(),
+            new Marklane_Frontmatter_Validator(),
             null,
             static function (int $post_id, array $extra_data): void {
-                (new Marklane_Pro_Meta_Persister())->persist($post_id, $extra_data);
+                (new Marklane_Meta_Persister())->persist($post_id, $extra_data);
             }
         )->process(
             array(
@@ -1213,7 +1213,7 @@ final class ImporterTest extends ImporterTestCase
         );
 
         $dry_run_result = $this->createImporter(
-            new Marklane_Pro_Meta_Validator()
+            new Marklane_Frontmatter_Validator()
         )->process(
             array(
                 'name' => 'sample-post.md',
@@ -1238,10 +1238,10 @@ final class ImporterTest extends ImporterTestCase
         );
 
         $save_result = $this->createImporter(
-            new Marklane_Pro_Meta_Validator(),
+            new Marklane_Frontmatter_Validator(),
             null,
             static function (int $post_id, array $extra_data): void {
-                (new Marklane_Pro_Meta_Persister())->persist($post_id, $extra_data);
+                (new Marklane_Meta_Persister())->persist($post_id, $extra_data);
             }
         )->process(
             array(
@@ -1280,10 +1280,10 @@ final class ImporterTest extends ImporterTestCase
         );
 
         $result = $this->createImporter(
-            new Marklane_Pro_Meta_Validator(),
+            new Marklane_Frontmatter_Validator(),
             null,
             static function (int $post_id, array $extra_data): void {
-                (new Marklane_Pro_Meta_Persister())->persist($post_id, $extra_data);
+                (new Marklane_Meta_Persister())->persist($post_id, $extra_data);
             }
         )->process(
             array(
@@ -1325,10 +1325,10 @@ final class ImporterTest extends ImporterTestCase
         );
 
         $result = $this->createImporter(
-            new Marklane_Pro_Meta_Validator(),
+            new Marklane_Frontmatter_Validator(),
             null,
             static function (int $post_id, array $extra_data): void {
-                (new Marklane_Pro_Meta_Persister())->persist($post_id, $extra_data);
+                (new Marklane_Meta_Persister())->persist($post_id, $extra_data);
             }
         )->process(
             array(
