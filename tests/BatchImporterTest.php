@@ -2,6 +2,17 @@
 
 final class BatchImporterTest extends ImporterTestCase
 {
+    public function test_pro_batch_importer_reuses_core_implementation(): void
+    {
+        $importer = $this->createImporter();
+
+        self::assertInstanceOf(Marklane_Batch_Importer::class, new Marklane_Pro_Batch_Importer($importer));
+        self::assertSame(
+            (new Marklane_Batch_Importer($importer))->process(array(), array('dry_run' => true)),
+            (new Marklane_Pro_Batch_Importer($importer))->process(array(), array('dry_run' => true))
+        );
+    }
+
     public function test_it_processes_multiple_files_and_continues_after_error(): void
     {
         $validPath = tempnam(sys_get_temp_dir(), 'mui');
