@@ -1423,6 +1423,7 @@ final class ImporterTest extends ImporterTestCase
     {
         $invalid_values = array(
             "  bad: {nested: value}\n",
+            "  'bad key': {nested: value}\n",
             "  bad: [first, {nested: value}]\n",
             "  bad: [first, 2]\n",
             "  bad: [first, '']\n",
