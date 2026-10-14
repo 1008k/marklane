@@ -1418,4 +1418,39 @@ final class ImporterTest extends ImporterTestCase
         self::assertSame('Retained Title', $result['preview']['title']);
         self::assertSame(array('subtitle' => 'Keep me'), $result['preview']['extra_data']['meta']);
     }
+
+    public function test_recovery_keeps_valid_meta_when_another_value_is_invalid(): void
+    {
+        $invalid_values = array(
+            "  bad: {nested: value}\\n",
+            "  bad: [first, {nested: value}]\\n",
+            "  bad: [first, 2]\\n",
+            "  bad: [first, '']\\n",
+        );
+
+        foreach ($invalid_values as $invalid_value) {
+            file_put_contents(
+                $this->markdownPath,
+                "---\\ntitle: Retained Title\\nslug: invalid-meta-recovery\\nmeta:\\n  subtitle: Keep me\\n"
+                . $invalid_value
+                . "---\\n# Heading\\n"
+            );
+
+            $result = $this->createImporter()->process(
+                array(
+                    'name' => 'sample-post.md',
+                    'tmp_name' => $this->markdownPath,
+                    'error' => UPLOAD_ERR_OK,
+                ),
+                array(
+                    'dry_run' => true,
+                    'recover_invalid_frontmatter' => true,
+                )
+            );
+
+            self::assertTrue($result['success']);
+            self::assertSame(array('subtitle' => 'Keep me'), $result['preview']['extra_data']['meta']);
+        }
+    }
+
 }
