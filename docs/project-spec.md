@@ -252,11 +252,11 @@ featuredImage: "./hero.jpg"
 ## カスタムフィールドとカスタムタクソノミー
 
 - frontmatter の `meta` は `meta_key => value` の連想配列として受け付ける。値は文字列、整数、浮動小数点、真偽値、一次元の文字列配列に限る。文字列配列は単一meta値として保存する。
-- meta key は `sanitize_key()` で正規化する。WordPressのprotected metaと `_marklane_*`、`_thumbnail_id` は既定で拒否し、特殊な環境では `marklane_pro_allow_protected_meta_key` filter によるキー単位の明示許可を維持する。
+- meta key は `sanitize_key()` で正規化する。WordPressのprotected metaと `_marklane_*`、`_thumbnail_id` は既定で拒否し、特殊な環境では `marklane_allow_protected_meta_key` filter によるキー単位の明示許可を維持する。
 - 保存時は `edit_post_meta` capability を投稿ID・キーごとに確認する。Dry Runと本実行は同じキー・値の検証を通るが、投稿IDを要する権限は実保存時に確認する。
 - `taxonomies` は `taxonomy => string[]`。publicかつ `show_ui` が有効な既存タクソノミーのみ対象とし、タームの新規作成は `category` と `post_tag` のみ許可する。
 - 一部のバッチ項目が失敗しても後続を続け、ファイル単位で成功・警告・失敗・変更なしを報告する。受信数が選択数に満たない場合は一部だけ保存しない。
-- 既存Proアドオンは本体へ機能統合したため、次期メジャー更新後は停止する。本体は旧Proアドオンからの管理画面非表示フィルターを採用しない。
+- バッチ取り込み、カスタムフィールド、カスタムタクソノミーはMarklane本体で提供する。Proアドオンは配布しない。
 
 ## 9. カテゴリとタグの運用ルール
 - カテゴリ指定は `category` に一本化する
@@ -280,7 +280,7 @@ featuredImage: "./hero.jpg"
 
 ### 10.3 保存ルール
 - `postType` がホワイトリスト外、または WordPress 上に存在しない場合はエラー
-- `meta` は無料版では保存せず、指定されていた場合は警告を出してほかの有効な項目のインポートを継続する。`taxonomies` は無料版では受け付けず、Pro機能としてエラーにする
+- `meta` は許可されたキーと値型を検証して投稿メタに保存し、`taxonomies` は許可された既存タクソノミーへタームを割り当てる
 - `category` または `post_tag` のタームが存在しない場合は、Dry Run では作成予定として表示し、本実行では新規作成してから割り当てる
 
 ## 11. Markdown パーサー仕様
