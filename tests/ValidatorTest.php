@@ -299,7 +299,7 @@ final class ValidatorTest extends TestCase
 
     public function test_pro_meta_validator_normalizes_allowed_values(): void
     {
-        $validator = new Marklane_Pro_Meta_Validator();
+        $validator = new Marklane_Frontmatter_Validator();
         $logger = new Marklane_Logger();
 
         $extra_data = $validator->validate(
@@ -337,7 +337,7 @@ final class ValidatorTest extends TestCase
 
     public function test_pro_meta_validator_accepts_arbitrary_sanitizable_key(): void
     {
-        $validator = new Marklane_Pro_Meta_Validator();
+        $validator = new Marklane_Frontmatter_Validator();
         $logger = new Marklane_Logger();
 
         $extra_data = $validator->validate(
@@ -363,7 +363,7 @@ final class ValidatorTest extends TestCase
 
     public function test_pro_meta_validator_rejects_nested_array(): void
     {
-        $validator = new Marklane_Pro_Meta_Validator();
+        $validator = new Marklane_Frontmatter_Validator();
         $logger = new Marklane_Logger();
 
         $this->expectException(RuntimeException::class);
@@ -385,7 +385,7 @@ final class ValidatorTest extends TestCase
 
     public function test_pro_meta_validator_accepts_lang_without_whitelist(): void
     {
-        $validator = new Marklane_Pro_Meta_Validator();
+        $validator = new Marklane_Frontmatter_Validator();
         $logger = new Marklane_Logger();
 
         $extra_data = $validator->validate(
@@ -411,7 +411,7 @@ final class ValidatorTest extends TestCase
 
     public function test_pro_meta_validator_accepts_custom_taxonomies(): void
     {
-        $validator = new Marklane_Pro_Meta_Validator();
+        $validator = new Marklane_Frontmatter_Validator();
         $logger = new Marklane_Logger();
 
         $extra_data = $validator->validate(
@@ -439,7 +439,7 @@ final class ValidatorTest extends TestCase
 
     public function test_pro_meta_validator_rejects_taxonomies_category_alias(): void
     {
-        $validator = new Marklane_Pro_Meta_Validator();
+        $validator = new Marklane_Frontmatter_Validator();
         $logger = new Marklane_Logger();
 
         $this->expectException(RuntimeException::class);
