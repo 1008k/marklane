@@ -488,6 +488,13 @@ class Marklane_Admin_Page
         $request_files = $request->get_uploaded_files();
         $selected_upload_count = $request->get_selected_upload_count();
 
+        if (empty($selected_attachments) && $selected_upload_count > count($request_files)) {
+            return $this->build_import_error_result(
+                new RuntimeException(__('Not all selected files reached the server. Reduce the selection or increase the PHP upload limit.', 'marklane')),
+                $dry_run
+            );
+        }
+
         if (!empty($request_files)) {
             $this->upload_helper->cache_uploaded_files($request_files);
             $cached_uploads = $this->upload_helper->get_cached_uploads();
@@ -823,7 +830,7 @@ class Marklane_Admin_Page
     {
         $uploaded_files = array();
         foreach ($request_files as $request_file) {
-            if ($this->upload_helper->has_uploaded_file($request_file)) {
+            if (!empty($request_file['name']) && (isset($request_file['error']) || $this->upload_helper->has_uploaded_file($request_file))) {
                 $uploaded_files[] = $request_file;
             }
         }
