@@ -9,7 +9,6 @@ documents:
   contributing: CONTRIBUTING.md
   changelog: CHANGELOG.md
   changelog_en: CHANGELOG.en.md
-  changelog_pro: CHANGELOG-pro.md
   coding_rules: docs/rules-coding.md
   ux_rules: docs/rules-ux.md
   project_spec: docs/project-spec.md
@@ -27,7 +26,6 @@ precedence:
   - docs/project-history.md
   - CHANGELOG.md
   - CHANGELOG.en.md
-  - CHANGELOG-pro.md
 
 read_path:
   required:
@@ -48,7 +46,6 @@ read_path:
       - CONTRIBUTING.md
       - CHANGELOG.md
       - CHANGELOG.en.md
-      - CHANGELOG-pro.md
     policy_migration:
       - docs/project-spec.md
       - docs/rules-coding.md
@@ -62,5 +59,4 @@ read_path:
     - ARCHITECTURE.md
     - CHANGELOG.md
     - CHANGELOG.en.md
-    - CHANGELOG-pro.md
     - docs/project-history.md
