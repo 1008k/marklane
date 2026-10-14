@@ -115,11 +115,11 @@ class Marklane_Frontmatter_Validator
             }
 
             if ($taxonomy_key === 'category') {
-                throw new Marklane_Frontmatter_Exception(__('Use `category` instead of `taxonomies.category`.', 'marklane'), array('category'));
+                throw new Marklane_Frontmatter_Exception(__('Use `category` instead of `taxonomies.category`.', 'marklane'), array('taxonomies.category'));
             }
 
             if ($taxonomy_key === 'post_tag') {
-                throw new Marklane_Frontmatter_Exception(__('Use `tags` instead of `taxonomies.post_tag`.', 'marklane'), array('tags'));
+                throw new Marklane_Frontmatter_Exception(__('Use `tags` instead of `taxonomies.post_tag`.', 'marklane'), array('taxonomies.post_tag'));
             }
 
             if (!in_array($taxonomy_key, $whitelist['taxonomies'] ?? array(), true)) {
