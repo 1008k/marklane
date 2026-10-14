@@ -21,6 +21,8 @@ if (!defined('ABSPATH')) {
 define('MARKLANE_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('MARKLANE_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('MARKLANE_VERSION', '1.9.0');
+// Older Marklane Pro versions accept only extension API v1.
+define('MARKLANE_EXTENSION_API_VERSION', 2);
 
 $marklane_autoload = MARKLANE_PLUGIN_PATH . 'vendor/autoload.php';
 if (file_exists($marklane_autoload)) {
