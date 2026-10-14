@@ -13,13 +13,11 @@ documents:
   coding_rules: docs/rules-coding.md
   ux_rules: docs/rules-ux.md
   project_spec: docs/project-spec.md
-  pro_spec: docs/pro-spec.md
   project_history: docs/project-history.md
 
 precedence:
   - docs/policy-index.yaml
   - docs/project-spec.md
-  - docs/pro-spec.md
   - docs/rules-coding.md
   - docs/rules-ux.md
   - README.md
@@ -46,8 +44,6 @@ read_path:
     public_product_documentation:
       - README.md
       - README-ja.md
-    pro:
-      - docs/pro-spec.md
     release:
       - CONTRIBUTING.md
       - CHANGELOG.md
