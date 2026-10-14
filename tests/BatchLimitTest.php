@@ -13,7 +13,7 @@ final class BatchLimitTest extends ImporterTestCase
             );
         }
 
-        $batch_importer = new Marklane_Pro_Batch_Importer($this->createImporter());
+        $batch_importer = new Marklane_Batch_Importer($this->createImporter());
         $result = $batch_importer->process(
             $files,
             array(
@@ -38,13 +38,13 @@ final class BatchLimitTest extends ImporterTestCase
     public function test_batch_limit_can_be_adjusted_with_filter(): void
     {
         add_filter(
-            'marklane_pro_batch_max_files',
+            'marklane_batch_max_files',
             static function (): int {
                 return 2;
             }
         );
 
-        $batch_importer = new Marklane_Pro_Batch_Importer($this->createImporter());
+        $batch_importer = new Marklane_Batch_Importer($this->createImporter());
         $result = $batch_importer->process(
             array(
                 array(
@@ -73,6 +73,6 @@ final class BatchLimitTest extends ImporterTestCase
             $result['results'][0]['logs'][0]['message']
         );
 
-        remove_all_filters('marklane_pro_batch_max_files');
+        remove_all_filters('marklane_batch_max_files');
     }
 }
