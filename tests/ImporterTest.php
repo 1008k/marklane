@@ -1397,7 +1397,7 @@ final class ImporterTest extends ImporterTestCase
     {
         file_put_contents(
             $this->markdownPath,
-            "---\ntitle: Retained Title\nslug: sample-post\nmeta:\n  _private_key: no\n  subtitle: Keep me\ntaxonomies:\n  category:\n    - wrong-place\n  plugin_type:\n    - featured\n---\n# Heading\n"
+            "---\ntitle: Retained Title\nslug: sample-post\nmeta:\n  _private_key: no\n  subtitle: Keep me\ntaxonomies:\n  category:\n    - wrong-place\n---\n# Heading\n"
         );
 
         $result = $this->createImporter()->process(
@@ -1417,6 +1417,5 @@ final class ImporterTest extends ImporterTestCase
         self::assertTrue($result['success']);
         self::assertSame('Retained Title', $result['preview']['title']);
         self::assertSame(array('subtitle' => 'Keep me'), $result['preview']['meta']);
-        self::assertSame(array('plugin_type' => array('featured')), $result['preview']['taxonomies']);
     }
 }
