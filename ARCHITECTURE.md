@@ -39,17 +39,13 @@
 
 ## 5. 拡張ポイント
 - `marklane_create_importer($frontmatter_validator, $extra_data_persister)`: frontmatter の追加検証と extra data 保存処理を依存注入するための組み立て関数です
-- `marklane_disable_default_admin_page`: Pro など別実装が標準管理画面登録を抑止するための filter です
 - `marklane_whitelist`: 保存対象 post type、taxonomy などの既定 whitelist を環境側で調整するための filter です
-- `Marklane_Admin_Page` の protected extension methods: Pro は `get_ajax_action()`, `get_nonce_action()`, `is_custom_processor_active()`, `process_markdown_files()` などを override して共通UIを拡張します
 - Markdown / 表示拡張ごとの filter は各 integration クラスに局所化し、必要な設定だけ差し替えられる構成です
 
 ## 6. 境界方針
 - WordPress 標準 API で進められる処理を優先し、独自実装は Markdown 解析、画像解決、frontmatter 検証の境界に寄せます
 - `Marklane_Importer::process()` の公開契約はuploaded-file配列のまま維持し、Importer内部では入口で `Marklane_Markdown_Input` へ正規化します。`to_uploaded_file()` へ戻すのは既存の入力検証、Media Resolver、既存attachmentとの互換境界に限定します。Importer自体の公開入力型変更は、外部入力機能を採用する段階で別変更として扱います
 - 本文変換、入力検証、WordPress 保存、ログ管理を同じクラスへ混在させない方針です
-- 無料版本体は Pro クラスを直接参照しません。Pro 側から無料版の公開クラス、依存注入ポイント、filter、protected extension methods を利用する一方向の依存を維持します
-- Pro アドオンは無料版本体の共通フローを再利用し、独自ロジックだけを `pro/` 配下に持ちます
 - 実装に存在しない hook を公開 API として文書化しません。新しい extension point を追加する場合は実装・テスト・文書を同時に更新します
 
 ## 7. 依存
