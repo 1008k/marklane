@@ -34,7 +34,7 @@ jobs:
         with:
           bun-version: "1.4.2"
 
-      - name: Build free distributable
+      - name: Build distributable
         shell: bash
         run: |
           set -euo pipefail
