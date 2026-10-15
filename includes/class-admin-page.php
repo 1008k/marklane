@@ -485,7 +485,11 @@ class Marklane_Admin_Page
 
         $cached_uploads = $this->upload_helper->get_cached_uploads();
         try {
-            $selected_attachments = $this->get_requested_attachments($request->get_attachment_ids());
+            $requested_attachment_ids = $request->get_attachment_ids();
+            $selected_attachments = $this->get_requested_attachments($requested_attachment_ids);
+            if (count($selected_attachments) !== count($requested_attachment_ids)) {
+                throw new RuntimeException(__('Some selected Media Library files are no longer available. Select them again.', 'marklane'));
+            }
         } catch (Throwable $throwable) {
             return $this->build_import_error_result($throwable, $dry_run);
         }
