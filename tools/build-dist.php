@@ -258,8 +258,8 @@ function create_zip_archive(string $source_directory, string $zip_path, string $
  */
 function resolve_build_variants(array $argv, string $root, string $dist_root): array
 {
-    $requested = 'free';
-    $free_meta = load_build_meta($root . DIRECTORY_SEPARATOR . 'plugin-meta.json');
+    $requested = 'marklane';
+    $plugin_meta = load_build_meta($root . DIRECTORY_SEPARATOR . 'plugin-meta.json');
 
     foreach ($argv as $argument) {
         if (str_starts_with($argument, '--variant=')) {
@@ -268,18 +268,16 @@ function resolve_build_variants(array $argv, string $root, string $dist_root): a
     }
 
     $variants = array(
-        'free' => array(
-            'name' => 'free',
-            'plugin_slug' => $free_meta['slug'],
+        'marklane' => array(
+            'name' => 'marklane',
+            'plugin_slug' => $plugin_meta['slug'],
             'source_dir' => $root,
-            'dist_dir' => $dist_root . DIRECTORY_SEPARATOR . $free_meta['slug'],
-            'zip_path' => $dist_root . DIRECTORY_SEPARATOR . $free_meta['slug'] . '.zip',
-            'skip_prefixes' => array(
-                'pro/',
-            ),
+            'dist_dir' => $dist_root . DIRECTORY_SEPARATOR . $plugin_meta['slug'],
+            'zip_path' => $dist_root . DIRECTORY_SEPARATOR . $plugin_meta['slug'] . '.zip',
+            'skip_prefixes' => array(),
             'files_to_copy' => array(
                 'LICENSE',
-                $free_meta['bootstrapFile'],
+                $plugin_meta['bootstrapFile'],
                 'composer.json',
                 'assets/extended-markdown.css',
                 'assets/extended-markdown.js',
@@ -302,7 +300,7 @@ function resolve_build_variants(array $argv, string $root, string $dist_root): a
 
     );
 
-    if ($requested === 'all' || $requested === 'free') {
+    if ($requested === 'all' || $requested === 'marklane') {
         return array_values($variants);
     }
 

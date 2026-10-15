@@ -82,14 +82,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          php tools/build-dist.php --variant=free
+          php tools/build-dist.php
           test -f dist/marklane/marklane.php
           test -f dist/marklane/readme.txt
           test -f dist/marklane/assets/vendor/mermaid/mermaid.esm.min.mjs
           test -d dist/marklane/assets/vendor/mermaid/chunks
           test -d dist/marklane/includes
           test -d dist/marklane/vendor
-          test ! -e dist/marklane/pro
           test -f .wordpress-org/icon-128x128.png
           test -f .wordpress-org/icon-256x256.png
           test -f .wordpress-org/screenshot-1.png

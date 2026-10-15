@@ -1046,7 +1046,7 @@ final class ImporterTest extends ImporterTestCase
         );
     }
 
-    public function test_pro_meta_lang_is_included_in_preview_and_saved(): void
+    public function test_meta_lang_is_included_in_preview_and_saved(): void
     {
         file_put_contents(
             $this->markdownPath,
@@ -1113,7 +1113,7 @@ final class ImporterTest extends ImporterTestCase
         self::assertTrue($save_result['success']);
     }
 
-    public function test_pro_meta_persister_preserves_backslashes_in_string_and_list_values(): void
+    public function test_meta_persister_preserves_backslashes_in_string_and_list_values(): void
     {
         file_put_contents(
             $this->markdownPath,

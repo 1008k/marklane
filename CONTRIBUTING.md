@@ -99,7 +99,6 @@ XServer側でSSHを有効化し、公開鍵を登録する。`TEST_SSH_KNOWN_HOS
 - GitHubリポジトリのシークレットに `SVN_USERNAME` と `SVN_PASSWORD` を登録する。
 - `plugin-meta.json` の `version`、`marklane.php` の `Version:` と `MARKLANE_VERSION`、`readme.txt` の `Stable tag:` を同じ値にする。
 - `1.4.5` のようなセマンティックバージョンタグをpushすると、`.github/workflows/release.yml` が`dist/marklane` をWordPress.org SVNへデプロイする。
-- release workflowは `dist/marklane/pro` が存在しないことを検証する。
 - WordPress.org用のアイコンとスクリーンショットは `.wordpress-org/` で管理し、release workflowがSVNの `assets/` へ同期する。
 - `.wordpress-org/` のみを更新する場合は `update-wordpress-org-assets.yml` でassetsだけを同期する。
 

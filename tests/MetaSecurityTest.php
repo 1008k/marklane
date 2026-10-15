@@ -2,7 +2,7 @@
 
 use PHPUnit\Framework\TestCase;
 
-final class ProMetaSecurityTest extends TestCase
+final class MetaSecurityTest extends TestCase
 {
     protected function tearDown(): void
     {

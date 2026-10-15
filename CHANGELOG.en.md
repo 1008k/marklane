@@ -66,7 +66,6 @@
 ## [1.4.5]
 - Add links to the official page, frontmatter examples, and review page in the admin screen.
 - Improve temporary upload cache cleanup after imports.
-- Organize custom taxonomy mapping as a Pro-only feature.
 
 ## [1.4.4]
 - Strengthen validation for supplementary image uploads.
