@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [2.0.0]
 - Import multiple Markdown files and review results for each file.
 - Import custom fields and custom taxonomies from frontmatter.
 - Distinguish callout types visually and for assistive technology without adding default headings.
