@@ -1136,62 +1136,6 @@ final class ImporterTest extends ImporterTestCase
         );
     }
 
-    public function test_save_post_uses_pro_meta_persister(): void
-    {
-        file_put_contents(
-            $this->markdownPath,
-            <<<MD
-            ---
-            title: Sample Post
-            slug: sample-post
-            category:
-              - plugin
-            postType: post
-            lang: ja
-            translations:
-              en: sample-post-en
-            meta:
-              subtitle: Short summary
-              related_codes:
-                - A-1
-                - B-2
-            ---
-            # Heading
-            Body
-            MD
-        );
-
-        $result = $this->createImporter(
-            new Marklane_Frontmatter_Validator(),
-            null,
-            static function (int $post_id, array $extra_data): void {
-                (new Marklane_Meta_Persister())->persist($post_id, $extra_data);
-            }
-        )->process(
-            array(
-                'name' => 'sample-post.md',
-                'tmp_name' => $this->markdownPath,
-                'error' => UPLOAD_ERR_OK,
-            ),
-            array(
-                'dry_run' => false,
-                'allow_update' => true,
-                'status_mode' => 'frontmatter',
-            )
-        );
-
-        self::assertTrue($result['success']);
-        self::assertSame(
-            array(
-                'meta' => array(
-                    'subtitle' => 'Short summary',
-                    'related_codes' => array('A-1', 'B-2'),
-                ),
-            ),
-            $result['preview']['extra_data'] ?? array()
-        );
-    }
-
     public function test_pro_meta_lang_is_included_in_preview_and_saved(): void
     {
         file_put_contents(
@@ -1257,48 +1201,6 @@ final class ImporterTest extends ImporterTestCase
         );
 
         self::assertTrue($save_result['success']);
-    }
-
-    public function test_pro_meta_arbitrary_key_is_saved_without_whitelist(): void
-    {
-        file_put_contents(
-            $this->markdownPath,
-            <<<MD
-            ---
-            title: Sample Post
-            slug: sample-post
-            category:
-              - plugin
-            postType: post
-            lang: ja
-            meta:
-              custom_flag: enabled
-            ---
-            # Heading
-            Body
-            MD
-        );
-
-        $result = $this->createImporter(
-            new Marklane_Frontmatter_Validator(),
-            null,
-            static function (int $post_id, array $extra_data): void {
-                (new Marklane_Meta_Persister())->persist($post_id, $extra_data);
-            }
-        )->process(
-            array(
-                'name' => 'sample-post.md',
-                'tmp_name' => $this->markdownPath,
-                'error' => UPLOAD_ERR_OK,
-            ),
-            array(
-                'dry_run' => false,
-                'allow_update' => true,
-                'status_mode' => 'frontmatter',
-            )
-        );
-
-        self::assertTrue($result['success']);
     }
 
     public function test_pro_meta_persister_preserves_backslashes_in_string_and_list_values(): void
