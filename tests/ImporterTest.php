@@ -523,6 +523,12 @@ final class ImporterTest extends ImporterTestCase
         $GLOBALS['Marklane_test_posts'][602] = new WP_Post(602, 'new-garden-log-1', 'attachment', 'new-garden-log-1', 'inherit');
         $GLOBALS['Marklane_test_attachment_paths'][602] = $renamedLibraryPath;
 
+        // Stale same-name library content must remain untouched as well.
+        $staleLibraryPath = $this->uploadBaseDir . '/new-garden-log.md';
+        file_put_contents($staleLibraryPath, 'stale markdown');
+        $GLOBALS['Marklane_test_posts'][603] = new WP_Post(603, 'new-garden-log', 'attachment', 'new-garden-log', 'inherit');
+        $GLOBALS['Marklane_test_attachment_paths'][603] = $staleLibraryPath;
+
         $result = $this->createImporter()->process(
             array(
                 'name' => 'new-garden-log.md',
@@ -539,56 +545,13 @@ final class ImporterTest extends ImporterTestCase
         self::assertTrue($result['success']);
         self::assertSame('create', $result['action']);
         self::assertSame(0, $result['attachment_id']);
+
+        self::assertSame('stale markdown', (string) file_get_contents($staleLibraryPath));
 
         unlink($createPath);
         unlink($existingLibraryPath);
         unlink($renamedLibraryPath);
-    }
-
-    public function test_create_does_not_replace_same_named_markdown_attachment_contents(): void
-    {
-        $createPath = tempnam(sys_get_temp_dir(), 'mui');
-        file_put_contents(
-            $createPath,
-            <<<MD
-            ---
-            title: New Garden Log
-            slug: new-garden-log
-            category:
-              - plugin
-            excerpt: Updated source
-            postType: post
-            ---
-            # Fresh Entry
-            Updated body
-            MD
-        );
-
-        $existingLibraryPath = $this->uploadBaseDir . '/new-garden-log.md';
-        file_put_contents($existingLibraryPath, 'stale markdown');
-        $GLOBALS['Marklane_test_posts'][603] = new WP_Post(603, 'new-garden-log', 'attachment', 'new-garden-log', 'inherit');
-        $GLOBALS['Marklane_test_attachment_paths'][603] = $existingLibraryPath;
-
-        $result = $this->createImporter()->process(
-            array(
-                'name' => 'new-garden-log.md',
-                'tmp_name' => $createPath,
-                'error' => UPLOAD_ERR_OK,
-            ),
-            array(
-                'dry_run' => false,
-                'allow_update' => true,
-                'status_mode' => 'frontmatter',
-            )
-        );
-
-        self::assertTrue($result['success']);
-        self::assertSame('create', $result['action']);
-        self::assertSame(0, $result['attachment_id']);
-        self::assertSame('stale markdown', (string) file_get_contents($existingLibraryPath));
-
-        unlink($createPath);
-        unlink($existingLibraryPath);
+        unlink($staleLibraryPath);
     }
 
     public function test_it_imports_markdown_without_frontmatter_using_filename_and_h1_defaults(): void
