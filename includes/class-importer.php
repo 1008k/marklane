@@ -92,10 +92,10 @@ final class Marklane_Importer
             $settings = $context['settings'];
             $dry_run = $settings['dry_run'];
             $existing_post = $context['existing_post'];
-            $this->capability_guard->assert_can_save_post($context['mapping']['post'], $existing_post);
             $context = $this->prepare_taxonomy_context_with_recovery($input, $context, $logger);
             $settings = $context['settings'];
             $existing_post = $context['existing_post'];
+            $this->capability_guard->assert_can_save_post($context['mapping']['post'], $existing_post);
             $initial_preview = $this->build_initial_preview($context);
 
             if ($existing_post instanceof WP_Post && !$settings['allow_update']) {
