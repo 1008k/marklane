@@ -1357,7 +1357,7 @@ final class ImporterTest extends ImporterTestCase
             )
         );
 
-        self::assertTrue($result['success']);
+        self::assertTrue($result['success'], json_encode($result['logs']));
         self::assertSame('create', $result['action']);
         self::assertNotSame(21, $result['post_id']);
         self::assertSame('Japanese Post', $GLOBALS['Marklane_test_posts'][21]->post_title);
