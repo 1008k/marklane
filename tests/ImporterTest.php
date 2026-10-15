@@ -1336,6 +1336,7 @@ final class ImporterTest extends ImporterTestCase
 
     public function test_recovery_removes_missing_term_using_raw_taxonomy_alias(): void
     {
+        $GLOBALS['Marklane_test_capabilities']['edit_post:21'] = false;
         file_put_contents(
             $this->markdownPath,
             "---\ntitle: Taxonomy Alias Recovery\nslug: sample-post\nlang: ja\nmeta:\n  subtitle: Keep me\ntaxonomies:\n  'plugin_type ':\n    - missing-term\n---\n# Heading\n"
