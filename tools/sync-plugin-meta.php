@@ -13,15 +13,15 @@ if (isset($_SERVER['SCRIPT_FILENAME']) && realpath((string) $_SERVER['SCRIPT_FIL
 function run_sync_plugin_meta(array $argv): int
 {
     $root = dirname(__DIR__);
-    $free_meta = load_plugin_meta($root . DIRECTORY_SEPARATOR . 'plugin-meta.json');
+    $plugin_meta = load_plugin_meta($root . DIRECTORY_SEPARATOR . 'plugin-meta.json');
     $check_only = in_array('--check', $argv, true);
 
     $updates = array(
         update_file(
-            $root . DIRECTORY_SEPARATOR . $free_meta['bootstrapFile'],
+            $root . DIRECTORY_SEPARATOR . $plugin_meta['bootstrapFile'],
             sync_plugin_header(
-                read_file($root . DIRECTORY_SEPARATOR . $free_meta['bootstrapFile']),
-                $free_meta
+                read_file($root . DIRECTORY_SEPARATOR . $plugin_meta['bootstrapFile']),
+                $plugin_meta
             ),
             $check_only
         ),
@@ -29,7 +29,7 @@ function run_sync_plugin_meta(array $argv): int
             $root . DIRECTORY_SEPARATOR . 'readme.txt',
             sync_wporg_readme(
                 read_file($root . DIRECTORY_SEPARATOR . 'readme.txt'),
-                $free_meta
+                $plugin_meta
             ),
             $check_only
         ),
