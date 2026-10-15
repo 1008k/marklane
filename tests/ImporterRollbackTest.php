@@ -26,6 +26,7 @@ final class ImporterRollbackTest extends ImporterTestCase
 
         $importer = $this->createImporter();
         $method = new ReflectionMethod(Marklane_Importer::class, 'restore_existing_post_state');
+        $method->setAccessible(true);
         $method->invoke(
             $importer,
             21,
@@ -46,6 +47,20 @@ final class ImporterRollbackTest extends ImporterTestCase
         );
 
         self::assertSame($original, $GLOBALS['Marklane_test_post_meta'][21]['custom_payload']);
+    }
+
+    public function test_deep_slashing_preserves_object_property_strings(): void
+    {
+        $importer = $this->createImporter();
+        $method = new ReflectionMethod(Marklane_Importer::class, 'slash_meta_value');
+        $method->setAccessible(true);
+        $original = (object) array('path' => 'C:\\docs', 'nested' => array('text' => '"quoted"'));
+
+        $result = $method->invoke($importer, $original);
+
+        self::assertSame('C:\\docs', $original->path);
+        self::assertSame(wp_slash($original->path), $result->path);
+        self::assertSame(wp_slash('"quoted"'), $result->nested['text']);
     }
 
     public function test_new_post_is_removed_when_downstream_persistence_fails(): void
