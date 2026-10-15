@@ -152,6 +152,10 @@ Yes. Your theme can customize callouts, Mermaid diagrams, and math blocks using 
 
 For styling examples and more information, see the [Marklane official guide](https://happas.jp/en/marklane/).
 
+= Is Marklane free? =
+
+Yes. Marklane is completely free, and all features are available without payment. If you find it useful, you can optionally [support its development on GitHub Sponsors](https://github.com/sponsors/1008k).
+
 = Does it work with Polylang? =
 
 Yes.
@@ -164,6 +168,11 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 
 == Changelog ==
 
+= 2.0.0 =
+* Import multiple Markdown files and review the results for each file.
+* Import custom fields and custom taxonomies from frontmatter.
+* Improve callout presentation with clearer visual and accessible type indicators.
+
 = 1.9.0 =
 * Add Japanese translations for the admin interface and import results.
 * Add a dedicated Media Library button; Markdown imported through the dropzone is no longer added to the Media Library.
@@ -174,11 +183,5 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 * Add an action to select another Markdown file after an import.
 * Move less frequently used options into advanced settings.
 * Load Mermaid on demand to reduce initial page loading.
-
-= 1.7.0 =
-* Strengthen file format and character encoding validation for Markdown imports.
-* Reduce lookup overhead when re-importing posts on sites with large media libraries.
-* Update imported posts when changes to import settings affect the result.
-* Improve recovery when an import fails during saving.
 
 For the complete release history, see the [Marklane changelog](https://happas.jp/en/marklane/changelog/).
