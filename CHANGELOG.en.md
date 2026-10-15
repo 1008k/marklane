@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Add an optional development sponsorship link to the admin screen.
 
 ## [1.9.0]
 - Add Japanese translations for the admin interface and import results.
