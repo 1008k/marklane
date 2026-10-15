@@ -19,6 +19,35 @@ final class Marklane_Rollback_Test_Validator extends Marklane_Frontmatter_Valida
 
 final class ImporterRollbackTest extends ImporterTestCase
 {
+    public function test_restoring_existing_post_preserves_escaped_meta_values(): void
+    {
+        $original = '{"path":"C:\\\\docs","quote":"\\\"text\\\""}';
+        $GLOBALS['Marklane_test_post_meta'][21]['custom_payload'] = 'changed';
+
+        $importer = $this->createImporter();
+        $method = new ReflectionMethod(Marklane_Importer::class, 'restore_existing_post_state');
+        $method->invoke(
+            $importer,
+            21,
+            array(
+                'post' => array(
+                    'ID' => 21,
+                    'post_name' => 'sample-post',
+                    'post_type' => 'post',
+                    'post_title' => 'Japanese Post',
+                    'post_status' => 'draft',
+                ),
+                'terms' => array(),
+                'meta' => array(
+                    'custom_payload' => array('exists' => true, 'value' => $original),
+                ),
+                'translations' => array(),
+            )
+        );
+
+        self::assertSame($original, $GLOBALS['Marklane_test_post_meta'][21]['custom_payload']);
+    }
+
     public function test_new_post_is_removed_when_downstream_persistence_fails(): void
     {
         file_put_contents(
