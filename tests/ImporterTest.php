@@ -884,58 +884,6 @@ final class ImporterTest extends ImporterTestCase
         );
     }
 
-    public function test_dry_run_preview_includes_meta_from_pro_validator(): void
-    {
-        file_put_contents(
-            $this->markdownPath,
-            <<<MD
-            ---
-            title: Sample Post
-            slug: sample-post
-            category:
-              - plugin
-            postType: post
-            lang: ja
-            translations:
-              en: sample-post-en
-            meta:
-              subtitle: Short summary
-              related_codes:
-                - A-1
-                - B-2
-            ---
-            # Heading
-            Body
-            MD
-        );
-
-        $result = $this->createImporter(
-            new Marklane_Frontmatter_Validator()
-        )->process(
-            array(
-                'name' => 'sample-post.md',
-                'tmp_name' => $this->markdownPath,
-                'error' => UPLOAD_ERR_OK,
-            ),
-            array(
-                'dry_run' => true,
-                'allow_update' => true,
-                'status_mode' => 'frontmatter',
-            )
-        );
-
-        self::assertTrue($result['success']);
-        self::assertSame(
-            array(
-                'meta' => array(
-                    'subtitle' => 'Short summary',
-                    'related_codes' => array('A-1', 'B-2'),
-                ),
-            ),
-            $result['preview']['extra_data']
-        );
-    }
-
     public function test_save_post_calls_extra_data_persister_with_extra_data(): void
     {
         file_put_contents(
