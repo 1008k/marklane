@@ -111,4 +111,70 @@ final class ImportFingerprintTest extends ImporterTestCase
         self::assertSame($first['post_id'], $second['post_id']);
         self::assertSame('publish', $GLOBALS['Marklane_test_posts'][$first['post_id']]->post_status);
     }
+    public function test_changed_protected_meta_policy_reimports_identical_source(): void
+    {
+        file_put_contents(
+            $this->markdownPath,
+            "---\ntitle: Fingerprint Policy\nslug: fingerprint-policy\nmeta:\n  _private_key: permitted\n  subtitle: retained\n---\n# Heading\n"
+        );
+        $upload = array(
+            'name' => 'fingerprint-policy.md',
+            'tmp_name' => $this->markdownPath,
+            'error' => UPLOAD_ERR_OK,
+        );
+        $options = array(
+            'dry_run' => false,
+            'allow_update' => true,
+            'recover_invalid_frontmatter' => true,
+        );
+
+        $first = $this->createImporter()->process($upload, $options);
+        self::assertTrue($first['success']);
+        self::assertSame('create', $first['action']);
+        self::assertSame('retained', get_post_meta($first['post_id'], 'subtitle', true));
+
+        add_filter('marklane_allow_protected_meta_key', '__return_true');
+        try {
+            $second = $this->createImporter()->process($upload, $options);
+            self::assertTrue($second['success']);
+            self::assertSame('update', $second['action']);
+            self::assertSame('permitted', get_post_meta($second['post_id'], '_private_key', true));
+        } finally {
+            remove_all_filters('marklane_allow_protected_meta_key');
+        }
+    }
+
+    public function test_missing_custom_term_becomes_importable_without_source_change(): void
+    {
+        file_put_contents(
+            $this->markdownPath,
+            "---\ntitle: Term Recovery\nslug: fingerprint-term-recovery\ntaxonomies:\n  plugin_type: [featured]\n---\n# Heading\n"
+        );
+        $upload = array(
+            'name' => 'term-recovery.md',
+            'tmp_name' => $this->markdownPath,
+            'error' => UPLOAD_ERR_OK,
+        );
+        $options = array(
+            'allow_update' => true,
+            'recover_invalid_frontmatter' => true,
+        );
+        $whitelist = array(
+            'post_types' => array('post'),
+            'taxonomies' => array('plugin_type'),
+        );
+
+        $first = $this->createImporter(null, $whitelist)->process($upload, $options);
+        self::assertTrue($first['success']);
+        self::assertSame('create', $first['action']);
+
+        $GLOBALS['Marklane_test_terms']['plugin_type']['featured'] =
+            new WP_Term(50, 'featured', 'plugin_type', 'featured');
+
+        $second = $this->createImporter(null, $whitelist)->process($upload, $options);
+        self::assertTrue($second['success']);
+        self::assertSame('update', $second['action']);
+        self::assertSame(array(50), $GLOBALS['Marklane_test_object_terms'][$second['post_id']]['plugin_type']);
+    }
+
 }

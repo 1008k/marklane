@@ -24,6 +24,21 @@ function marklane_get_whitelist(): array
         'meta_keys' => array(),
     );
 
+    if (function_exists('get_taxonomies')) {
+        $registered = get_taxonomies(array('public' => true), 'objects');
+        if (is_array($registered)) {
+            foreach ($registered as $taxonomy => $object) {
+                $taxonomy = sanitize_key((string) $taxonomy);
+                if ($taxonomy === '' || (is_object($object) && empty($object->show_ui))) {
+                    continue;
+                }
+                $whitelist['taxonomies'][] = $taxonomy;
+            }
+        }
+    }
+
+    $whitelist['taxonomies'] = array_values(array_unique($whitelist['taxonomies']));
+
     return (array) apply_filters('marklane_whitelist', $whitelist);
 }
 

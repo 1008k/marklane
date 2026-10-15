@@ -24,8 +24,8 @@ Official site: <https://happas.jp/marklane/>
 
 ## Core Features
 
-- **Fast Markdown Publishing**: Import prepared Markdown files from the WordPress admin.
-- **YAML-Controlled Post Settings**: Set title, slug, status, date, categories, tags, featured image, and language links from frontmatter.
+- **Single or Batch Import**: Import one or multiple Markdown files from the WordPress admin.
+- **YAML-Controlled Post Settings**: Set title, slug, status, date, categories, tags, custom taxonomies, custom fields, featured image, and language links from frontmatter.
 - **Safe Re-Imports**: Update existing posts by slug instead of creating duplicates.
 - **Dry Run Preview**: Review the planned create/update action, taxonomy mapping, image resolution, warnings, and errors before saving.
 - **Media Library Image Resolution**: Resolve relative Markdown image paths and `featuredImage` against existing attachments.
@@ -49,7 +49,7 @@ Official site: <https://happas.jp/marklane/>
 ## Getting Started
 
 1.  **Draft Your Content**: Create a Markdown file with YAML frontmatter, or write plain Markdown and let the plugin derive defaults from the filename and first H1.
-2.  **Choose a file**: Navigate to `Tools > Marklane`, drop a local Markdown file or click the dropzone to open the file picker. Use **Select from Media Library** to retain or reuse source Markdown in WordPress.
+2.  **Choose files**: Navigate to `Tools > Marklane`, drop local Markdown files or click the dropzone to open the file picker. Use **Select from Media Library** to retain or reuse source Markdown in WordPress.
 3.  **Dry Run**: Run `Dry Run` to review the transformation results, warnings, and image resolution status.
 4.  **Publish or Update**: If everything looks correct, run `Import` to create or update the post with those settings applied.
 

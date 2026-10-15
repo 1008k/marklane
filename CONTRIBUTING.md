@@ -55,11 +55,10 @@ studio wp plugin activate marklane
 - 本番向け依存に絞る場合: `composer install --no-dev`
 
 ### Before Merging
-- `plugin-meta.json` または `pro/plugin-meta.json` を更新した場合は `composer sync-meta` を実行して配布メタデータを同期する。
+- `plugin-meta.json` を更新した場合は `composer sync-meta` を実行して配布メタデータを同期する。
 - 配布確認が必要な変更では `composer build-dist` で成果物を作り直す。
 - WordPress.org の `readme.txt` 先頭タイトルは検索・訴求用の公開名として扱い、プラグインヘッダーの `Plugin Name: Marklane` と意図的に異なる。`mismatched_plugin_name` は release workflow で個別に許容し、警告解消だけを目的に両者を揃えない。
 - `CHANGELOG.md` は配布物の動作に関わる利用者向け変更だけを1行で簡潔に記録し、理由や実装詳細はcommitやPRに寄せる。
-- Pro専用機能の公開変更は `CHANGELOG-pro.md` に記録する。
 
 ### CI policy
 - 本番依存のセキュリティ監査はPRごとには実行せず、リリース時の `composer audit:security` または必要な手動確認で実行する。
@@ -80,7 +79,7 @@ studio wp plugin activate marklane
 
 ### テストサイトへの手動デプロイ
 
-**Deploy Test Site** workflowは、最新の `main` からMarklane無料版をビルドし、WordPressテストサイト（https://xs956904.xsrv.jp/wp-admin/）へ手動でデプロイする。push、PR、マージ、リリースでは自動実行しない。
+**Deploy Test Site** workflowは、最新の `main` からMarklaneをビルドし、WordPressテストサイト（https://xs956904.xsrv.jp/wp-admin/）へ手動でデプロイする。push、PR、マージ、リリースでは自動実行しない。
 
 このリポジトリの **Settings → Secrets and variables → Actions** に以下を登録する。
 
@@ -99,14 +98,14 @@ XServer側でSSHを有効化し、公開鍵を登録する。`TEST_SSH_KNOWN_HOS
 ### WordPress.org Release
 - GitHubリポジトリのシークレットに `SVN_USERNAME` と `SVN_PASSWORD` を登録する。
 - `plugin-meta.json` の `version`、`marklane.php` の `Version:` と `MARKLANE_VERSION`、`readme.txt` の `Stable tag:` を同じ値にする。
-- `1.4.5` のようなセマンティックバージョンタグをpushすると、`.github/workflows/release.yml` が無料版の `dist/marklane` をWordPress.org SVNへデプロイする。
-- Proコードは無料版配布物に含めない。release workflowは `dist/marklane/pro` が存在しないことを検証する。
+- `1.4.5` のようなセマンティックバージョンタグをpushすると、`.github/workflows/release.yml` が`dist/marklane` をWordPress.org SVNへデプロイする。
+- release workflowは `dist/marklane/pro` が存在しないことを検証する。
 - WordPress.org用のアイコンとスクリーンショットは `.wordpress-org/` で管理し、release workflowがSVNの `assets/` へ同期する。
 - `.wordpress-org/` のみを更新する場合は `update-wordpress-org-assets.yml` でassetsだけを同期する。
 
 ## Related Files
 - 参照順と優先順位: `docs/policy-index.yaml`
 - 実装ルール: `docs/rules-coding.md`
-- 無料版仕様: `docs/project-spec.md`
+- 現行仕様: `docs/project-spec.md`
 - 実装構造: `ARCHITECTURE.md`
 - 長期的な判断理由: `docs/project-history.md`

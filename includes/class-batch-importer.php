@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-final class Marklane_Pro_Batch_Importer
+class Marklane_Batch_Importer
 {
     private const DEFAULT_MAX_FILES = 50;
 
@@ -68,7 +68,7 @@ final class Marklane_Pro_Batch_Importer
 
     private function get_max_files(): int
     {
-        $max_files = (int) apply_filters('marklane_pro_batch_max_files', self::DEFAULT_MAX_FILES);
+        $max_files = (int) apply_filters('marklane_batch_max_files', self::DEFAULT_MAX_FILES);
 
         return max(1, $max_files);
     }
@@ -90,7 +90,7 @@ final class Marklane_Pro_Batch_Importer
             'results' => array(
                 array(
                     'index' => -1,
-                    'source_name' => __('Batch request', 'marklane-pro'),
+                    'source_name' => __('Batch request', 'marklane'),
                     'input_attachment_id' => 0,
                     'success' => false,
                     'action' => 'error',
@@ -105,7 +105,7 @@ final class Marklane_Pro_Batch_Importer
                             'level' => 'error',
                             'message' => sprintf(
                                 /* translators: 1: requested Markdown file count, 2: maximum allowed file count. */
-                                __('Batch import requested %1$d Markdown files, but the per-request limit is %2$d.', 'marklane-pro'),
+                                __('Batch import requested %1$d Markdown files, but the per-request limit is %2$d.', 'marklane'),
                                 $requested_count,
                                 $max_files
                             ),
@@ -134,7 +134,7 @@ final class Marklane_Pro_Batch_Importer
                 'logs' => array(
                     array(
                         'level' => 'error',
-                        'message' => __('Invalid batch item. Each item must include `name` and `tmp_name`.', 'marklane-pro'),
+                        'message' => __('Invalid batch item. Each item must include `name` and `tmp_name`.', 'marklane'),
                     ),
                 ),
             );

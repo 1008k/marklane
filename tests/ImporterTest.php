@@ -2,7 +2,7 @@
 
 final class ImporterTest extends ImporterTestCase
 {
-    public function test_free_import_ignores_meta_with_warning_in_dry_run_and_import(): void
+    public function test_core_import_previews_and_persists_meta(): void
     {
         file_put_contents(
             $this->markdownPath,
@@ -33,22 +33,16 @@ final class ImporterTest extends ImporterTestCase
         $dry_run = $this->createImporter()->process($file, $settings);
         self::assertTrue($dry_run['success']);
         self::assertSame('create', $dry_run['action']);
-        self::assertSame(array(), $dry_run['preview']['extra_data']);
-        self::assertContains(
-            array('level' => 'warning', 'message' => '`meta` was ignored. Custom fields are available in Marklane Pro.'),
-            $dry_run['logs']
-        );
+        self::assertSame(array('meta' => array('custom_key' => 'value')), $dry_run['preview']['extra_data']);
+
 
         $settings['dry_run'] = false;
         $result = $this->createImporter()->process($file, $settings);
         self::assertTrue($result['success']);
         self::assertSame('create', $result['action']);
-        self::assertContains(
-            array('level' => 'warning', 'message' => '`meta` was ignored. Custom fields are available in Marklane Pro.'),
-            $result['logs']
-        );
+
         self::assertSame('Meta Ignored', $GLOBALS['Marklane_test_posts'][$result['post_id']]->post_title);
-        self::assertArrayNotHasKey('custom_key', $GLOBALS['Marklane_test_post_meta'][$result['post_id']] ?? array());
+        self::assertSame('value', $GLOBALS['Marklane_test_post_meta'][$result['post_id']]['custom_key']);
     }
 
     public function test_import_preserves_backslashes_in_fenced_code_blocks(): void
@@ -890,58 +884,6 @@ final class ImporterTest extends ImporterTestCase
         );
     }
 
-    public function test_dry_run_preview_includes_meta_from_pro_validator(): void
-    {
-        file_put_contents(
-            $this->markdownPath,
-            <<<MD
-            ---
-            title: Sample Post
-            slug: sample-post
-            category:
-              - plugin
-            postType: post
-            lang: ja
-            translations:
-              en: sample-post-en
-            meta:
-              subtitle: Short summary
-              related_codes:
-                - A-1
-                - B-2
-            ---
-            # Heading
-            Body
-            MD
-        );
-
-        $result = $this->createImporter(
-            new Marklane_Pro_Meta_Validator()
-        )->process(
-            array(
-                'name' => 'sample-post.md',
-                'tmp_name' => $this->markdownPath,
-                'error' => UPLOAD_ERR_OK,
-            ),
-            array(
-                'dry_run' => true,
-                'allow_update' => true,
-                'status_mode' => 'frontmatter',
-            )
-        );
-
-        self::assertTrue($result['success']);
-        self::assertSame(
-            array(
-                'meta' => array(
-                    'subtitle' => 'Short summary',
-                    'related_codes' => array('A-1', 'B-2'),
-                ),
-            ),
-            $result['preview']['extra_data']
-        );
-    }
-
     public function test_save_post_calls_extra_data_persister_with_extra_data(): void
     {
         file_put_contents(
@@ -1142,62 +1084,6 @@ final class ImporterTest extends ImporterTestCase
         );
     }
 
-    public function test_save_post_uses_pro_meta_persister(): void
-    {
-        file_put_contents(
-            $this->markdownPath,
-            <<<MD
-            ---
-            title: Sample Post
-            slug: sample-post
-            category:
-              - plugin
-            postType: post
-            lang: ja
-            translations:
-              en: sample-post-en
-            meta:
-              subtitle: Short summary
-              related_codes:
-                - A-1
-                - B-2
-            ---
-            # Heading
-            Body
-            MD
-        );
-
-        $result = $this->createImporter(
-            new Marklane_Pro_Meta_Validator(),
-            null,
-            static function (int $post_id, array $extra_data): void {
-                (new Marklane_Pro_Meta_Persister())->persist($post_id, $extra_data);
-            }
-        )->process(
-            array(
-                'name' => 'sample-post.md',
-                'tmp_name' => $this->markdownPath,
-                'error' => UPLOAD_ERR_OK,
-            ),
-            array(
-                'dry_run' => false,
-                'allow_update' => true,
-                'status_mode' => 'frontmatter',
-            )
-        );
-
-        self::assertTrue($result['success']);
-        self::assertSame(
-            array(
-                'meta' => array(
-                    'subtitle' => 'Short summary',
-                    'related_codes' => array('A-1', 'B-2'),
-                ),
-            ),
-            $result['preview']['extra_data'] ?? array()
-        );
-    }
-
     public function test_pro_meta_lang_is_included_in_preview_and_saved(): void
     {
         file_put_contents(
@@ -1219,7 +1105,7 @@ final class ImporterTest extends ImporterTestCase
         );
 
         $dry_run_result = $this->createImporter(
-            new Marklane_Pro_Meta_Validator()
+            new Marklane_Frontmatter_Validator()
         )->process(
             array(
                 'name' => 'sample-post.md',
@@ -1244,10 +1130,10 @@ final class ImporterTest extends ImporterTestCase
         );
 
         $save_result = $this->createImporter(
-            new Marklane_Pro_Meta_Validator(),
+            new Marklane_Frontmatter_Validator(),
             null,
             static function (int $post_id, array $extra_data): void {
-                (new Marklane_Pro_Meta_Persister())->persist($post_id, $extra_data);
+                (new Marklane_Meta_Persister())->persist($post_id, $extra_data);
             }
         )->process(
             array(
@@ -1263,48 +1149,6 @@ final class ImporterTest extends ImporterTestCase
         );
 
         self::assertTrue($save_result['success']);
-    }
-
-    public function test_pro_meta_arbitrary_key_is_saved_without_whitelist(): void
-    {
-        file_put_contents(
-            $this->markdownPath,
-            <<<MD
-            ---
-            title: Sample Post
-            slug: sample-post
-            category:
-              - plugin
-            postType: post
-            lang: ja
-            meta:
-              custom_flag: enabled
-            ---
-            # Heading
-            Body
-            MD
-        );
-
-        $result = $this->createImporter(
-            new Marklane_Pro_Meta_Validator(),
-            null,
-            static function (int $post_id, array $extra_data): void {
-                (new Marklane_Pro_Meta_Persister())->persist($post_id, $extra_data);
-            }
-        )->process(
-            array(
-                'name' => 'sample-post.md',
-                'tmp_name' => $this->markdownPath,
-                'error' => UPLOAD_ERR_OK,
-            ),
-            array(
-                'dry_run' => false,
-                'allow_update' => true,
-                'status_mode' => 'frontmatter',
-            )
-        );
-
-        self::assertTrue($result['success']);
     }
 
     public function test_pro_meta_persister_preserves_backslashes_in_string_and_list_values(): void
@@ -1331,10 +1175,10 @@ final class ImporterTest extends ImporterTestCase
         );
 
         $result = $this->createImporter(
-            new Marklane_Pro_Meta_Validator(),
+            new Marklane_Frontmatter_Validator(),
             null,
             static function (int $post_id, array $extra_data): void {
-                (new Marklane_Pro_Meta_Persister())->persist($post_id, $extra_data);
+                (new Marklane_Meta_Persister())->persist($post_id, $extra_data);
             }
         )->process(
             array(
@@ -1398,4 +1242,128 @@ final class ImporterTest extends ImporterTestCase
         self::assertSame('ja', $result['preview']['lang']);
         self::assertSame(array(), $GLOBALS['Marklane_test_polylang_translations']);
     }
+
+    public function test_recovery_ignores_protected_meta_and_taxonomy_alias_without_dropping_valid_fields(): void
+    {
+        file_put_contents(
+            $this->markdownPath,
+            "---\ntitle: Retained Title\nslug: nested-recovery-case\nmeta:\n  _private_key: no\n  subtitle: Keep me\ntaxonomies:\n  category:\n    - wrong-place\n---\n# Heading\n"
+        );
+
+        $result = $this->createImporter()->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => true,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+                'recover_invalid_frontmatter' => true,
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame('Retained Title', $result['preview']['title']);
+        self::assertSame(array('subtitle' => 'Keep me'), $result['preview']['extra_data']['meta']);
+    }
+
+    public function test_recovery_keeps_valid_meta_when_another_value_is_invalid(): void
+    {
+        $invalid_values = array(
+            "  bad: {nested: value}\n",
+            "  'bad key': {nested: value}\n",
+            "  bad: [first, {nested: value}]\n",
+            "  bad: [first, 2]\n",
+            "  bad: [first, '']\n",
+        );
+
+        foreach ($invalid_values as $invalid_value) {
+            file_put_contents(
+                $this->markdownPath,
+                "---\ntitle: Retained Title\nslug: invalid-meta-recovery\nmeta:\n  subtitle: Keep me\n"
+                . $invalid_value
+                . "---\n# Heading\n"
+            );
+
+            $result = $this->createImporter()->process(
+                array(
+                    'name' => 'sample-post.md',
+                    'tmp_name' => $this->markdownPath,
+                    'error' => UPLOAD_ERR_OK,
+                ),
+                array(
+                    'dry_run' => true,
+                    'recover_invalid_frontmatter' => true,
+                )
+            );
+
+            self::assertTrue($result['success']);
+            self::assertSame(array('subtitle' => 'Keep me'), $result['preview']['extra_data']['meta']);
+        }
+    }
+    public function test_invalid_taxonomy_key_recovery_retains_valid_sibling(): void
+    {
+        $GLOBALS['Marklane_test_terms']['plugin_type']['featured'] = new WP_Term(50, 'featured', 'plugin_type', 'featured');
+        file_put_contents(
+            $this->markdownPath,
+            "---\ntitle: Nested Taxonomy Recovery\nslug: nested-taxonomy-recovery\ntaxonomies:\n  plugin_type:\n    - featured\n  '!!!':\n    - invalid\n---\n# Heading\n"
+        );
+
+        $importer = $this->createImporter(null, array(
+            'post_types' => array('post'),
+            'taxonomies' => array('category', 'post_tag', 'plugin_type'),
+        ));
+        $result = $importer->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => true,
+                'recover_invalid_frontmatter' => true,
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame(
+            array('plugin_type' => array('featured')),
+            $result['preview']['extra_data']['taxonomies']
+        );
+    }
+
+    public function test_recovery_removes_missing_term_using_raw_taxonomy_alias(): void
+    {
+        $GLOBALS['Marklane_test_capabilities']['edit_post:21'] = false;
+        file_put_contents(
+            $this->markdownPath,
+            "---\ntitle: Taxonomy Alias Recovery\nslug: sample-post\nlang: ja\nmeta:\n  subtitle: Keep me\ntaxonomies:\n  'plugin_type ':\n    - missing-term\n---\n# Heading\n"
+        );
+
+        $result = $this->createImporter(null, array(
+            'post_types' => array('post'),
+            'taxonomies' => array('category', 'post_tag', 'plugin_type'),
+        ))->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => false,
+                'allow_update' => true,
+                'recover_invalid_frontmatter' => true,
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame('create', $result['action']);
+        self::assertNotSame(21, $result['post_id']);
+        self::assertSame('Japanese Post', $GLOBALS['Marklane_test_posts'][21]->post_title);
+        self::assertSame(array('subtitle' => 'Keep me'), $result['preview']['extra_data']['meta']);
+        self::assertArrayNotHasKey('taxonomies', $result['preview']['extra_data']);
+    }
+
 }

@@ -92,6 +92,9 @@ final class Marklane_Importer
             $settings = $context['settings'];
             $dry_run = $settings['dry_run'];
             $existing_post = $context['existing_post'];
+            $context = $this->prepare_taxonomy_context_with_recovery($input, $context, $logger);
+            $settings = $context['settings'];
+            $existing_post = $context['existing_post'];
             $this->capability_guard->assert_can_save_post($context['mapping']['post'], $existing_post);
             $initial_preview = $this->build_initial_preview($context);
 
@@ -118,6 +121,7 @@ final class Marklane_Importer
                 $context['source_hash'],
                 $settings,
                 $context['polylang_available'],
+                $context['mapping']['extra_data'],
                 isset($initial_preview['translation_targets']) && is_array($initial_preview['translation_targets'])
                     ? $initial_preview['translation_targets']
                     : array()
@@ -164,6 +168,13 @@ final class Marklane_Importer
             $settings = $context['settings'];
             $existing_post = $context['existing_post'];
             $content_context = $content_resolution['content_context'];
+            $import_fingerprint = $this->build_import_fingerprint(
+                $context['source_hash'],
+                $settings,
+                $context['polylang_available'],
+                $content_context['mapping']['extra_data'],
+                $content_context['translation_targets']
+            );
             $preview = $this->build_preview(
                 $content_context['mapping'],
                 $content_context['resolved_terms'],
@@ -425,7 +436,7 @@ final class Marklane_Importer
                     throw $exception;
                 }
 
-                $requires_new_post = $requires_new_post || $this->removed_fields_require_new_post($removed_fields);
+                $requires_new_post = true;
                 if ($requires_new_post) {
                     $settings['allow_update'] = false;
                 }
@@ -564,6 +575,63 @@ final class Marklane_Importer
         );
     }
 
+    /**
+     * Validate taxonomy references before checking the import fingerprint.
+     * This pass never creates terms or updates posts.
+     *
+     * @param Marklane_Markdown_Input $input
+     * @param array<string, mixed> $context
+     * @return array<string, mixed>
+     */
+    private function prepare_taxonomy_context_with_recovery(
+        Marklane_Markdown_Input $input,
+        array $context,
+        Marklane_Logger $logger
+    ): array {
+        while (true) {
+            try {
+                $this->mapper->resolve_terms(
+                    $context['mapping']['taxonomy_slugs'],
+                    (string) $context['mapping']['post']['post_type'],
+                    false,
+                    $logger
+                );
+
+                return $context;
+            } catch (Marklane_Frontmatter_Exception $exception) {
+                if (
+                    !$context['settings']['recover_invalid_frontmatter']
+                    || !empty($context['parsed']['frontmatter_recovery'])
+                ) {
+                    throw $exception;
+                }
+
+                $parsed = $context['parsed'];
+                $removed_fields = $this->remove_recoverable_frontmatter_fields(
+                    $parsed['frontmatter'],
+                    $exception->get_fields()
+                );
+                if ($removed_fields === array()) {
+                    throw $exception;
+                }
+
+                $requires_new_post = true;
+                $settings = $context['settings'];
+                if ($requires_new_post) {
+                    $settings['allow_update'] = false;
+                }
+                $this->log_partial_frontmatter_recovery($logger, $removed_fields, $requires_new_post);
+                $context = $this->prepare_import_context(
+                    $input,
+                    $settings,
+                    $parsed,
+                    $logger,
+                    $requires_new_post
+                );
+            }
+        }
+    }
+
     private function has_same_source_hash(WP_Post $existing_post, string $source_hash): bool
     {
         $previous_hash = (string) get_post_meta($existing_post->ID, '_marklane_markdown_source_hash', true);
@@ -586,6 +654,7 @@ final class Marklane_Importer
         string $source_hash,
         array $settings,
         bool $polylang_available,
+        array $extra_data,
         array $translation_targets
     ): string {
         $translation_sync_targets = array();
@@ -605,6 +674,7 @@ final class Marklane_Importer
 
         $fingerprint_context = array(
             'source_hash' => $source_hash,
+            'extra_data' => $extra_data,
             'status_mode' => $settings['status_mode'],
             'date_mode' => $settings['date_mode'],
             'recover_invalid_frontmatter' => $settings['recover_invalid_frontmatter'],
@@ -614,7 +684,7 @@ final class Marklane_Importer
                 && Marklane_Math_Integration::is_enabled(),
             'polylang_available' => $polylang_available,
             'translation_targets' => $translation_sync_targets,
-            'fingerprint_version' => 1,
+            'fingerprint_version' => 2,
         );
         $filtered_context = apply_filters('marklane_import_fingerprint_context', $fingerprint_context, $settings);
         if (is_array($filtered_context)) {
@@ -674,7 +744,7 @@ final class Marklane_Importer
                 }
 
                 $recovered_settings = $context['settings'];
-                $requires_new_post = $this->removed_fields_require_new_post($removed_fields);
+                $requires_new_post = true;
                 if ($requires_new_post) {
                     $recovered_settings['allow_update'] = false;
                 }
@@ -1744,8 +1814,36 @@ final class Marklane_Importer
                 continue;
             }
 
+            if (strpos($field, 'meta.') === 0) {
+                $meta_key = substr($field, strlen('meta.'));
+                if (
+                    $meta_key !== ''
+                    && isset($frontmatter['meta'])
+                    && is_array($frontmatter['meta'])
+                    && array_key_exists($meta_key, $frontmatter['meta'])
+                ) {
+                    unset($frontmatter['meta'][$meta_key]);
+                    if ($frontmatter['meta'] === array()) {
+                        unset($frontmatter['meta']);
+                    }
+                    $removed_fields[] = $field;
+                }
+
+                continue;
+            }
+
             if (strpos($field, 'taxonomies.') === 0) {
-                $taxonomy = sanitize_key(substr($field, strlen('taxonomies.')));
+                $taxonomy = substr($field, strlen('taxonomies.'));
+                if ($taxonomy !== '' && isset($frontmatter['taxonomies']) && is_array($frontmatter['taxonomies'])) {
+                    if (!array_key_exists($taxonomy, $frontmatter['taxonomies'])) {
+                        foreach (array_keys($frontmatter['taxonomies']) as $raw_taxonomy) {
+                            if (is_string($raw_taxonomy) && sanitize_key($raw_taxonomy) === $taxonomy) {
+                                $taxonomy = $raw_taxonomy;
+                                break;
+                            }
+                        }
+                    }
+                }
                 if (
                     $taxonomy !== ''
                     && isset($frontmatter['taxonomies'])
@@ -1802,20 +1900,6 @@ final class Marklane_Importer
                 implode(', ', $formatted_fields)
             )
         );
-    }
-
-    /**
-     * @param array<int, string> $removed_fields
-     */
-    private function removed_fields_require_new_post(array $removed_fields): bool
-    {
-        foreach ($removed_fields as $field) {
-            if (in_array($field, array('slug', 'postType', 'lang'), true)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }
 // phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped

@@ -27,10 +27,8 @@ final class WhitelistTest extends TestCase
         $this->assertSame(array('post', 'page', 'news'), $whitelist['post_types']);
     }
 
-    public function test_pro_whitelist_adds_public_custom_taxonomies(): void
+    public function test_core_whitelist_adds_public_custom_taxonomies(): void
     {
-        require_once dirname(__DIR__) . '/pro/marklane-pro.php';
-
         $GLOBALS['Marklane_test_registered_taxonomies'] = array(
             'category' => (object) array('public' => true, 'show_ui' => true),
             'post_tag' => (object) array('public' => true, 'show_ui' => true),

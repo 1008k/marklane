@@ -14,7 +14,6 @@ function run_sync_plugin_meta(array $argv): int
 {
     $root = dirname(__DIR__);
     $free_meta = load_plugin_meta($root . DIRECTORY_SEPARATOR . 'plugin-meta.json');
-    $pro_meta = load_plugin_meta($root . DIRECTORY_SEPARATOR . 'pro' . DIRECTORY_SEPARATOR . 'plugin-meta.json');
     $check_only = in_array('--check', $argv, true);
 
     $updates = array(
@@ -31,22 +30,6 @@ function run_sync_plugin_meta(array $argv): int
             sync_wporg_readme(
                 read_file($root . DIRECTORY_SEPARATOR . 'readme.txt'),
                 $free_meta
-            ),
-            $check_only
-        ),
-        update_file(
-            $root . DIRECTORY_SEPARATOR . 'pro' . DIRECTORY_SEPARATOR . $pro_meta['bootstrapFile'],
-            sync_plugin_header(
-                read_file($root . DIRECTORY_SEPARATOR . 'pro' . DIRECTORY_SEPARATOR . $pro_meta['bootstrapFile']),
-                $pro_meta
-            ),
-            $check_only
-        ),
-        update_file(
-            $root . DIRECTORY_SEPARATOR . 'pro' . DIRECTORY_SEPARATOR . 'readme.txt',
-            sync_wporg_readme(
-                read_file($root . DIRECTORY_SEPARATOR . 'pro' . DIRECTORY_SEPARATOR . 'readme.txt'),
-                $pro_meta
             ),
             $check_only
         ),

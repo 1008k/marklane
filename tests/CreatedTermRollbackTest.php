@@ -13,6 +13,8 @@ final class CreatedTermRollbackTest extends ImporterTestCase
             category:
               - temporary-category
             postType: post
+            meta:
+              subtitle: triggers-persistence
             ---
             # Term Rollback
 
@@ -20,18 +22,13 @@ final class CreatedTermRollbackTest extends ImporterTestCase
             MD
         );
 
-        $validator = new class extends Marklane_Frontmatter_Validator {
-            public function validate(array $frontmatter, array $whitelist, Marklane_Logger $logger): array
-            {
-                return array(
-                    'taxonomies' => array(
-                        'plugin_type' => array('missing-plugin-type'),
-                    ),
-                );
+        $result = $this->createImporter(
+            null,
+            null,
+            static function (): void {
+                throw new RuntimeException('Simulated persistence failure.');
             }
-        };
-
-        $result = $this->createImporter($validator)->process(
+        )->process(
             array(
                 'name' => 'term-rollback.md',
                 'tmp_name' => $this->markdownPath,

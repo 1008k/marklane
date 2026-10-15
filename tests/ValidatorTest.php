@@ -10,7 +10,7 @@ final class ValidatorTest extends TestCase
         $logger = new Marklane_Logger();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('`taxonomies` is available in Marklane Pro.');
+        $this->expectExceptionMessage('Use `category` instead of `taxonomies.category`.');
 
         $validator->validate(
             array(
@@ -37,7 +37,7 @@ final class ValidatorTest extends TestCase
         $logger = new Marklane_Logger();
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('`taxonomies` is available in Marklane Pro.');
+        $this->expectExceptionMessage('Use `tags` instead of `taxonomies.post_tag`.');
 
         $validator->validate(
             array(
@@ -250,14 +250,9 @@ final class ValidatorTest extends TestCase
         );
 
         self::assertSame('Sample Post', $result['title']);
-        self::assertSame(array(), $result['extra_data']);
+        self::assertSame(array('meta' => array('custom_key' => 'value')), $result['extra_data']);
         self::assertSame(
-            array(
-                array(
-                    'level' => 'warning',
-                    'message' => '`meta` was ignored. Custom fields are available in Marklane Pro.',
-                ),
-            ),
+            array(),
             $logger->all()
         );
     }
@@ -304,7 +299,7 @@ final class ValidatorTest extends TestCase
 
     public function test_pro_meta_validator_normalizes_allowed_values(): void
     {
-        $validator = new Marklane_Pro_Meta_Validator();
+        $validator = new Marklane_Frontmatter_Validator();
         $logger = new Marklane_Logger();
 
         $extra_data = $validator->validate(
@@ -340,35 +335,9 @@ final class ValidatorTest extends TestCase
         );
     }
 
-    public function test_pro_meta_validator_accepts_arbitrary_sanitizable_key(): void
-    {
-        $validator = new Marklane_Pro_Meta_Validator();
-        $logger = new Marklane_Logger();
-
-        $extra_data = $validator->validate(
-            array(
-                'postType' => 'post',
-                'meta' => array(
-                    'secret_key' => 'value',
-                ),
-            ),
-            array(),
-            $logger
-        );
-
-        self::assertSame(
-            array(
-                'meta' => array(
-                    'secret_key' => 'value',
-                ),
-            ),
-            $extra_data
-        );
-    }
-
     public function test_pro_meta_validator_rejects_nested_array(): void
     {
-        $validator = new Marklane_Pro_Meta_Validator();
+        $validator = new Marklane_Frontmatter_Validator();
         $logger = new Marklane_Logger();
 
         $this->expectException(RuntimeException::class);
@@ -390,7 +359,7 @@ final class ValidatorTest extends TestCase
 
     public function test_pro_meta_validator_accepts_lang_without_whitelist(): void
     {
-        $validator = new Marklane_Pro_Meta_Validator();
+        $validator = new Marklane_Frontmatter_Validator();
         $logger = new Marklane_Logger();
 
         $extra_data = $validator->validate(
@@ -416,7 +385,7 @@ final class ValidatorTest extends TestCase
 
     public function test_pro_meta_validator_accepts_custom_taxonomies(): void
     {
-        $validator = new Marklane_Pro_Meta_Validator();
+        $validator = new Marklane_Frontmatter_Validator();
         $logger = new Marklane_Logger();
 
         $extra_data = $validator->validate(
@@ -444,7 +413,7 @@ final class ValidatorTest extends TestCase
 
     public function test_pro_meta_validator_rejects_taxonomies_category_alias(): void
     {
-        $validator = new Marklane_Pro_Meta_Validator();
+        $validator = new Marklane_Frontmatter_Validator();
         $logger = new Marklane_Logger();
 
         $this->expectException(RuntimeException::class);
@@ -463,4 +432,19 @@ final class ValidatorTest extends TestCase
             $logger
         );
     }
+    public function test_taxonomy_normalization_collision_is_rejected(): void
+    {
+        $validator = new Marklane_Frontmatter_Validator();
+        $this->expectException(Marklane_Frontmatter_Exception::class);
+        $this->expectExceptionMessage('duplicate normalized keys');
+        $validator->validate(
+            array('taxonomies' => array(
+                'plugin type' => array('featured'),
+                'plugintype' => array('beta'),
+            )),
+            array('taxonomies' => array('plugintype')),
+            new Marklane_Logger()
+        );
+    }
+
 }

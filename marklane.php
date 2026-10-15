@@ -21,7 +21,8 @@ if (!defined('ABSPATH')) {
 define('MARKLANE_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('MARKLANE_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('MARKLANE_VERSION', '1.9.0');
-define('MARKLANE_EXTENSION_API_VERSION', 1);
+// Older Marklane Pro versions accept only extension API v1.
+define('MARKLANE_EXTENSION_API_VERSION', 2);
 
 $marklane_autoload = MARKLANE_PLUGIN_PATH . 'vendor/autoload.php';
 if (file_exists($marklane_autoload)) {
@@ -36,11 +37,13 @@ require_once MARKLANE_PLUGIN_PATH . 'includes/class-math-integration.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-markdown-converter.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-mermaid-integration.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-frontmatter-validator.php';
+require_once MARKLANE_PLUGIN_PATH . 'includes/class-meta-persister.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-validator.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-capability-guard.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-post-mapper.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-media-resolver.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-importer.php';
+require_once MARKLANE_PLUGIN_PATH . 'includes/class-batch-importer.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-admin-request.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-admin-upload-helper.php';
 require_once MARKLANE_PLUGIN_PATH . 'includes/class-admin-result-renderer.php';
@@ -64,16 +67,12 @@ function marklane_create_importer(?Marklane_Frontmatter_Validator $frontmatter_v
         new Marklane_Post_Mapper(),
         marklane_get_whitelist(),
         null,
-        $extra_data_persister
+        $extra_data_persister ?? array(new Marklane_Meta_Persister(), 'persist')
     );
 }
 
 function marklane_register_admin_page(): void
 {
-    if (apply_filters('marklane_disable_default_admin_page', false)) {
-        return;
-    }
-
     $importer = marklane_create_importer();
     $admin_page = new Marklane_Admin_Page($importer);
     $admin_page->register();
@@ -97,4 +96,4 @@ add_action('init', static function (): void {
     load_plugin_textdomain('marklane', false, dirname(plugin_basename(__FILE__)) . '/languages');
 });
 
-add_action('plugins_loaded', 'marklane_bootstrap');
+add_action('init', 'marklane_bootstrap', 20);

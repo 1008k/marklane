@@ -481,12 +481,23 @@ class Marklane_Admin_Page
 
         $cached_uploads = $this->upload_helper->get_cached_uploads();
         try {
-            $selected_attachments = $this->get_requested_attachments($request->get_attachment_ids());
+            $requested_attachment_ids = $request->get_attachment_ids();
+            $selected_attachments = $this->get_requested_attachments($requested_attachment_ids);
+            if (count($selected_attachments) !== count($requested_attachment_ids)) {
+                throw new RuntimeException(__('Some selected Media Library files are no longer available. Select them again.', 'marklane'));
+            }
         } catch (Throwable $throwable) {
             return $this->build_import_error_result($throwable, $dry_run);
         }
         $request_files = $request->get_uploaded_files();
         $selected_upload_count = $request->get_selected_upload_count();
+
+        if (empty($selected_attachments) && $selected_upload_count > count($request_files)) {
+            return $this->build_import_error_result(
+                new RuntimeException(__('Not all selected files reached the server. Reduce the selection or increase the PHP upload limit.', 'marklane')),
+                $dry_run
+            );
+        }
 
         if (!empty($request_files)) {
             $this->upload_helper->cache_uploaded_files($request_files);
@@ -593,7 +604,7 @@ class Marklane_Admin_Page
 
     protected function is_custom_processor_active(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -604,7 +615,7 @@ class Marklane_Admin_Page
     protected function process_markdown_files(array $markdown_files, array $options): array
     {
         if (count($markdown_files) > 1) {
-            $markdown_files = array_slice($markdown_files, 0, 1);
+            return (new Marklane_Batch_Importer($this->importer))->process($markdown_files, $options);
         }
 
         return $this->importer->process(
@@ -823,7 +834,7 @@ class Marklane_Admin_Page
     {
         $uploaded_files = array();
         foreach ($request_files as $request_file) {
-            if ($this->upload_helper->has_uploaded_file($request_file)) {
+            if (!empty($request_file['name']) && (isset($request_file['error']) || $this->upload_helper->has_uploaded_file($request_file))) {
                 $uploaded_files[] = $request_file;
             }
         }

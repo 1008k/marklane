@@ -86,7 +86,7 @@ final class AuthorizationIntegrationTest extends ImporterTestCase
 
         self::assertFalse($result['success']);
         self::assertSame('error', $result['action']);
-        self::assertSame('You do not have permission to update this post.', $result['logs'][0]['message']);
+        self::assertSame('You do not have permission to update this post.', $result['logs'][count($result['logs']) - 1]['message']);
     }
 
     public function test_no_change_result_requires_object_edit_capability(): void
@@ -111,6 +111,6 @@ final class AuthorizationIntegrationTest extends ImporterTestCase
 
         self::assertFalse($result['success']);
         self::assertSame('error', $result['action']);
-        self::assertSame('You do not have permission to update this post.', $result['logs'][0]['message']);
+        self::assertSame('You do not have permission to update this post.', $result['logs'][count($result['logs']) - 1]['message']);
     }
 }

@@ -30,7 +30,7 @@ final class BatchImporterTest extends ImporterTestCase
             MD
         );
 
-        $batchImporter = new Marklane_Pro_Batch_Importer($this->createImporter());
+        $batchImporter = new Marklane_Batch_Importer($this->createImporter());
         $result = $batchImporter->process(
             array(
                 array(
@@ -85,7 +85,7 @@ final class BatchImporterTest extends ImporterTestCase
             MD
         );
 
-        $batchImporter = new Marklane_Pro_Batch_Importer($this->createImporter());
+        $batchImporter = new Marklane_Batch_Importer($this->createImporter());
         $result = $batchImporter->process(
             array(
                 array(
@@ -119,7 +119,7 @@ final class BatchImporterTest extends ImporterTestCase
 
     public function test_it_reports_invalid_batch_item_without_calling_importer(): void
     {
-        $batchImporter = new Marklane_Pro_Batch_Importer($this->createImporter());
+        $batchImporter = new Marklane_Batch_Importer($this->createImporter());
         $result = $batchImporter->process(
             array(
                 array(

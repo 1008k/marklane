@@ -1,21 +1,27 @@
 # プロジェクト仕様書
 
-この文書は `Marklane` 無料版の正本仕様です。日々の実装判断は `docs/rules-coding.md`、実装構造は `ARCHITECTURE.md`、セットアップと運用は `README.md` を参照してください。Pro固有の仕様は `docs/pro-spec.md` を参照してください。
+この文書は `Marklane` の正本仕様です。実装判断は `docs/rules-coding.md`、構造は `ARCHITECTURE.md`、セットアップと運用は `README.md` を参照してください。
 
 ## この文書の位置づけ
-- この文書は無料版として「何を作るか」「どこまでを対象にするか」「何を満たせばよいか」を定義する
+- この文書は単一プラグインとして「何を作るか」「どこまでを対象にするか」「何を満たせばよいか」を定義する
 - 実装ルールやコーディングスタイルは `docs/rules-coding.md` で管理する
 - 実装と衝突した場合は、この文書と `docs/rules-coding.md` を見直し、必要なら両方を更新する
 - 実装や文書更新の前に、完了条件と確認方法を明確にする
-- Pro固有の仕様は、この文書へ直接混在させず `docs/pro-spec.md` で管理する
 - 未採用の将来機能はGitHub Issueを正本とし、この文書には現在有効な仕様だけを置く
+
+
+### バッチ取り込み
+- 複数のMarkdownファイルを選択した場合、各ファイルを単体と同じインポート処理で順番に実行する。
+- Dry Runと本実行の両方に対応し、結果はファイルごとに表示する。原則として一部の失敗で残りを停止しない。
+- 1回のリクエスト上限は既定50件とし、`marklane_batch_max_files`フィルターで変更できる。超過時は処理前にエラーとする。
+- 単一ファイルを選んだ場合は従来と同じ処理・結果を使う。
 
 ## 1. プロジェクト概要
 - プロジェクト名: `Marklane`
 - 想定カテゴリ: `WordPress plugin`
 - 目的: Markdown 記事を WordPress へ安全に取り込み、frontmatter をもとに既存投稿を新規作成または更新できるようにする
 - 主な対象ユーザー: サイト運用者、WordPress の編集担当者
-- 対象範囲: WordPress 管理画面からの単一 `.md` ファイル取り込みと、その結果確認
+- 対象範囲: WordPress 管理画面からの単体・複数 `.md` ファイル取り込みと、その結果確認
 
 ## 公開向けプロダクト情報
 
@@ -61,7 +67,7 @@ Markdownで原稿を管理するWordPress運用者が、転記せず下書きと
 
 ### 制約・対象外
 
-- 対象は、単一サイトのWordPress管理画面から行う単一の`.md`ファイル取り込みです。マルチサイト、複数ファイル一括取り込み、ZIP、REST API、WP-CLIには対応しません。
+- 対象は、単一サイトのWordPress管理画面から行う単一または複数の`.md`ファイル取り込みです。マルチサイト、ZIP、REST API、WP-CLIには対応しません。
 - Block Editor固有のblocks、block themes、Interactivity API、wp-playground連携は、個別に仕様へ採用するまで対象外とします。
 - カスタム投稿タイプ、カスタムフィールド、タクソノミーの定義や設計は行いません。
 - 外部画像URLの自動ダウンロードは行いません。`featuredImage`の外部URLはFIFUが有効な場合に限ります。
@@ -92,7 +98,7 @@ Markdown原稿をWordPressの下書きへ取り込み、投稿設定と確認作
 - タクソノミーの新規設計
 - Markdown エディタや差分エディタの提供
 - 画像の自動ダウンロード、アイキャッチ自動生成、OGP 生成
-- 複数ファイル一括取り込み、ZIP 取り込み、REST API 取り込み、WP-CLI 取り込み
+- ZIP 取り込み、REST API 取り込み、WP-CLI 取り込み
 - ACF / Pods の代替になる汎用データモデリング機能
 
 ## 4. 運用前提と既定値
@@ -110,7 +116,7 @@ Markdown原稿をWordPressの下書きへ取り込み、投稿設定と確認作
 ## 5. 対応範囲
 
 ### 5.1 入力
-- 単一の `.md` ファイル
+- 単体または複数の `.md` ファイル（1件5 MiB以下、1回最大50件）
 - 既定の最大ファイルサイズは 5 MiB とする
 - UTF-8 エンコード
 - 改行コードは `LF` / `CRLF` を許容
@@ -122,7 +128,7 @@ Markdown原稿をWordPressの下書きへ取り込み、投稿設定と確認作
 ### 5.3 対象 WordPress 要素
 - 標準投稿 `post`
 - 既存のpublicなカスタム投稿タイプ
-- 無料版で扱うタクソノミーは `category` と `post_tag`。カスタムタクソノミー入力はProのみ対応する
+- 既存の `category`、`post_tag`、publicかつ管理画面で扱えるカスタムタクソノミーへ割り当てられる
 
 ## 6. ファイルアップロード仕様
 - `.md` のアップロード許可は `upload_mimes` フィルタを利用して実装する
@@ -189,7 +195,7 @@ Markdown原稿をWordPressの下書きへ取り込み、投稿設定と確認作
 - `date`: 任意の投稿日。妥当な日時として解釈できる場合は `post_date` / `post_date_gmt` として保存する。`2026-03-27T18:45:00` や `2026-03-27T18:45:00+09:00` のような ISO 8601 形式を受け付ける
 - `lang`: Polylang の言語 slug。指定時は Polylang が有効で、対象投稿タイプを管理している必要がある
 - `translations`: `language => slug` の連想配列。Polylang の翻訳候補を frontmatter だけで表現する。現在の `lang` を含める場合は `slug` と一致している必要がある
-- `taxonomies`: 無料版では未対応とし、指定されていた場合は Pro 機能としてエラーにする
+- `taxonomies`: publicかつ `show_ui` が有効な既存タクソノミーの `taxonomy => string[]`。`category`・`post_tag` はそれぞれ `category`・`tags` を使う
 - `featuredImage`: アイキャッチとして設定する画像参照。Markdown attachment からの相対パス、または絶対 URL を受け付ける。相対パスは Media Library に登録済みの画像 attachment を解決できない場合エラー。絶対 URL は Media Library の既存 attachment URL と一致すれば通常のアイキャッチとして設定し、FIFU が有効な場合のみ外部 URL のまま設定できる。画像最適化プラグインで同じ basename の `avif` / `webp` などへ変換されている場合は、その代替拡張子も解決対象に含める
 
 `translations` の値は、各言語版の既存 WordPress 投稿を探すための `slug` として扱う。
@@ -243,6 +249,15 @@ featuredImage: "./hero.jpg"
 ---
 ```
 
+## カスタムフィールドとカスタムタクソノミー
+
+- frontmatter の `meta` は `meta_key => value` の連想配列として受け付ける。値は文字列、整数、浮動小数点、真偽値、一次元の文字列配列に限る。文字列配列は単一meta値として保存する。
+- meta key は `sanitize_key()` で正規化する。WordPressのprotected metaと `_marklane_*`、`_thumbnail_id` は既定で拒否し、特殊な環境では `marklane_allow_protected_meta_key` filter によるキー単位の明示許可を維持する。
+- 保存時は `edit_post_meta` capability を投稿ID・キーごとに確認する。Dry Runと本実行は同じキー・値の検証を通るが、投稿IDを要する権限は実保存時に確認する。
+- `taxonomies` は `taxonomy => string[]`。publicかつ `show_ui` が有効な既存タクソノミーのみ対象とし、タームの新規作成は `category` と `post_tag` のみ許可する。
+- 一部のバッチ項目が失敗しても後続を続け、ファイル単位で成功・警告・失敗・変更なしを報告する。受信数が選択数に満たない場合は一部だけ保存しない。
+- バッチ取り込み、カスタムフィールド、カスタムタクソノミーはMarklane本体で提供する。Proアドオンは配布しない。
+
 ## 9. カテゴリとタグの運用ルール
 - カテゴリ指定は `category` に一本化する
 - タグ指定は `tags` に一本化する
@@ -265,7 +280,7 @@ featuredImage: "./hero.jpg"
 
 ### 10.3 保存ルール
 - `postType` がホワイトリスト外、または WordPress 上に存在しない場合はエラー
-- `meta` は無料版では保存せず、指定されていた場合は警告を出してほかの有効な項目のインポートを継続する。`taxonomies` は無料版では受け付けず、Pro機能としてエラーにする
+- `meta` は許可されたキーと値型を検証して投稿メタに保存し、`taxonomies` は許可された既存タクソノミーへタームを割り当てる
 - `category` または `post_tag` のタームが存在しない場合は、Dry Run では作成予定として表示し、本実行では新規作成してから割り当てる
 
 ## 11. Markdown パーサー仕様
