@@ -123,7 +123,11 @@ class Marklane_Frontmatter_Validator
 
             $taxonomy_key = sanitize_key($taxonomy);
             if ($taxonomy_key === '') {
-                throw new Marklane_Frontmatter_Exception(__('`taxonomies` contains an invalid key.', 'marklane'), array('taxonomies'));
+                throw new Marklane_Frontmatter_Exception(__('`taxonomies` contains an invalid key.', 'marklane'), array('taxonomies.' . $taxonomy));
+            }
+
+            if (array_key_exists($taxonomy_key, $taxonomies)) {
+                throw new Marklane_Frontmatter_Exception(__('`taxonomies` contains duplicate normalized keys.', 'marklane'), array('taxonomies.' . $taxonomy));
             }
 
             if ($taxonomy_key === 'category') {
