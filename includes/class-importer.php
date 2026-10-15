@@ -118,6 +118,7 @@ final class Marklane_Importer
                 $context['source_hash'],
                 $settings,
                 $context['polylang_available'],
+                $context['mapping']['extra_data'],
                 isset($initial_preview['translation_targets']) && is_array($initial_preview['translation_targets'])
                     ? $initial_preview['translation_targets']
                     : array()
@@ -586,6 +587,7 @@ final class Marklane_Importer
         string $source_hash,
         array $settings,
         bool $polylang_available,
+        array $extra_data,
         array $translation_targets
     ): string {
         $translation_sync_targets = array();
@@ -605,6 +607,7 @@ final class Marklane_Importer
 
         $fingerprint_context = array(
             'source_hash' => $source_hash,
+            'extra_data' => $extra_data,
             'status_mode' => $settings['status_mode'],
             'date_mode' => $settings['date_mode'],
             'recover_invalid_frontmatter' => $settings['recover_invalid_frontmatter'],
