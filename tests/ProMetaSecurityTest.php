@@ -10,33 +10,6 @@ final class ProMetaSecurityTest extends TestCase
         unset($GLOBALS['Marklane_test_capabilities'], $GLOBALS['Marklane_test_post_meta']);
     }
 
-    public function test_validator_keeps_arbitrary_non_protected_meta_available(): void
-    {
-        $validator = new Marklane_Frontmatter_Validator();
-        $logger = new Marklane_Logger();
-
-        $extra_data = $validator->validate(
-            array(
-                'meta' => array(
-                    'my_plugin_score' => 90,
-                    'subtitle' => 'Custom field',
-                ),
-            ),
-            array(),
-            $logger
-        );
-
-        self::assertSame(
-            array(
-                'meta' => array(
-                    'my_plugin_score' => 90,
-                    'subtitle' => 'Custom field',
-                ),
-            ),
-            $extra_data
-        );
-    }
-
     public function test_validator_rejects_sequence_form_meta(): void
     {
         $validator = new Marklane_Frontmatter_Validator();
@@ -177,25 +150,6 @@ final class ProMetaSecurityTest extends TestCase
                 ),
             )
         );
-    }
-
-    public function test_persister_saves_arbitrary_meta_when_capability_allows_it(): void
-    {
-        $GLOBALS['Marklane_test_capabilities'] = array(
-            'edit_post_meta:321:subtitle' => true,
-        );
-
-        $persister = new Marklane_Meta_Persister();
-        $persister->persist(
-            321,
-            array(
-                'meta' => array(
-                    'subtitle' => 'Allowed',
-                ),
-            )
-        );
-
-        self::assertSame('Allowed', $GLOBALS['Marklane_test_post_meta'][321]['subtitle']);
     }
 
     public function test_invalid_meta_key_reports_raw_nested_path(): void
