@@ -650,4 +650,4 @@ msgid "If you find Marklane useful, you can support its ongoing development."
 msgstr "Marklaneが役に立ったら、継続的な開発を支援できます。"
 
 msgid "Sponsor on GitHub"
-msgstr "GitHubで支援する"
+msgstr "GitHubで支援"
