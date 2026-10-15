@@ -1408,7 +1408,7 @@ final class Marklane_Importer
         foreach ($state['meta'] as $meta_key => $meta_state) {
             delete_post_meta($post_id, $meta_key);
             if ($meta_state['exists']) {
-                update_post_meta($post_id, $meta_key, $meta_state['value']);
+                update_post_meta($post_id, $meta_key, wp_slash($meta_state['value']));
             }
         }
 
