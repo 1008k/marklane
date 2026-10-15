@@ -113,15 +113,17 @@ final class Marklane_Admin_Upload_Helper
             return;
         }
 
-        $upload_dir = wp_upload_dir();
-        if (!empty($upload_dir['error'])) {
+        $cache_root = $this->get_private_cache_root();
+        if ($cache_root === '') {
             return;
         }
 
-        $cache_dir = trailingslashit($upload_dir['basedir']) . 'marklane-pending/' . wp_generate_password(12, false, false);
+        $this->prune_expired_cache_directories($cache_root);
+        $cache_dir = $cache_root . '/' . wp_generate_password(24, false, false);
         if (!wp_mkdir_p($cache_dir)) {
             return;
         }
+        chmod($cache_dir, 0700);
 
         $cached_files = array();
         foreach ($files_to_cache as $uploaded_file) {
@@ -421,6 +423,67 @@ final class Marklane_Admin_Upload_Helper
         return ($current_timestamp - $updated_timestamp) > self::CACHE_TTL_SECONDS;
     }
 
+    private function get_private_cache_root(): string
+    {
+        $temp_dir = realpath(sys_get_temp_dir());
+        if ($temp_dir === false || !is_dir($temp_dir)) {
+            return '';
+        }
+
+        $temp_dir = wp_normalize_path($temp_dir);
+        foreach (array(defined('ABSPATH') ? ABSPATH : '', (string) (wp_upload_dir()['basedir'] ?? '')) as $public_dir) {
+            $real_public_dir = realpath($public_dir);
+            if ($real_public_dir === false) {
+                continue;
+            }
+
+            $public_dir_path = rtrim(wp_normalize_path($real_public_dir), '/');
+            if ($temp_dir === $public_dir_path || str_starts_with($temp_dir . '/', $public_dir_path . '/')) {
+                return '';
+            }
+        }
+
+        $cache_root = $temp_dir . '/marklane-pending-' . substr(hash('sha256', __DIR__), 0, 12);
+        if (!is_dir($cache_root) && !mkdir($cache_root, 0700)) {
+            return '';
+        }
+
+        if (!is_dir($cache_root) || !is_writable($cache_root)) {
+            return '';
+        }
+
+        chmod($cache_root, 0700);
+
+        return wp_normalize_path($cache_root);
+    }
+
+    private function prune_expired_cache_directories(string $cache_root): void
+    {
+        $directories = glob($cache_root . '/*', GLOB_ONLYDIR);
+        if (!is_array($directories)) {
+            return;
+        }
+
+        foreach ($directories as $directory) {
+            if (is_link($directory) || (int) filemtime($directory) >= time() - self::CACHE_TTL_SECONDS) {
+                continue;
+            }
+
+            $files = glob($directory . '/*');
+            if (!is_array($files)) {
+                continue;
+            }
+
+            foreach ($files as $file) {
+                if (is_file($file) || is_link($file)) {
+                    unlink($file);
+                }
+            }
+
+            rmdir($directory);
+        }
+    }
+
     private function remove_empty_cache_directory(string $directory): void
     {
         $directory = wp_normalize_path($directory);
@@ -428,12 +491,7 @@ final class Marklane_Admin_Upload_Helper
             return;
         }
 
-        $upload_dir = wp_upload_dir();
-        if (empty($upload_dir['basedir']) || !is_string($upload_dir['basedir'])) {
-            return;
-        }
-
-        $cache_root = wp_normalize_path(trailingslashit($upload_dir['basedir']) . 'marklane-pending');
+        $cache_root = $this->get_private_cache_root();
         if ($cache_root === '' || !is_dir($cache_root)) {
             return;
         }
