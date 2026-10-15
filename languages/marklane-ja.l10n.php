@@ -223,5 +223,8 @@ return array(
         'Danger' => '危険',
         'Details' => '詳細',
         'Markdown converter not found. Run `composer install`.' => 'Markdown変換ライブラリが見つかりません。`composer install`を実行してください。',
+        'Support development' => '開発を支援',
+        'If you find Marklane useful, you can support its ongoing development.' => 'Marklaneが役に立ったら、継続的な開発を支援できます。',
+        'Sponsor on GitHub' => 'GitHubで支援する',
     ),
 );
