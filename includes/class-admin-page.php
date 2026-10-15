@@ -113,9 +113,6 @@ class Marklane_Admin_Page
 
         if ($request->is_import_submission()) {
             check_admin_referer($this->get_nonce_action(), 'marklane_nonce');
-            Marklane_Mermaid_Integration::update_enabled(!empty($_POST['marklane_enable_mermaid']));
-            Marklane_Extended_Markdown_Integration::update_enabled(!empty($_POST['marklane_enable_extended_markdown']));
-            Marklane_Math_Integration::update_enabled(!empty($_POST['marklane_enable_math']));
             $result = $this->process_import_request($request);
             $preferences = $this->get_form_preferences();
             $status_mode = $preferences['status_mode'];
@@ -416,9 +413,6 @@ class Marklane_Admin_Page
 
         try {
             check_ajax_referer($this->get_nonce_action(), 'marklane_nonce');
-            Marklane_Mermaid_Integration::update_enabled(!empty($_POST['marklane_enable_mermaid']));
-            Marklane_Extended_Markdown_Integration::update_enabled(!empty($_POST['marklane_enable_extended_markdown']));
-            Marklane_Math_Integration::update_enabled(!empty($_POST['marklane_enable_math']));
 
             $result = $this->process_import_request($request);
             $html = $this->result_renderer->render_results_markup($result);
