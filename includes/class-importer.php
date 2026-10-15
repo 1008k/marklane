@@ -1408,7 +1408,7 @@ final class Marklane_Importer
         foreach ($state['meta'] as $meta_key => $meta_state) {
             delete_post_meta($post_id, $meta_key);
             if ($meta_state['exists']) {
-                update_post_meta($post_id, $meta_key, wp_slash($meta_state['value']));
+                update_post_meta($post_id, $meta_key, $this->slash_meta_value($meta_state['value']));
             }
         }
 
@@ -1419,6 +1419,30 @@ final class Marklane_Importer
                 }
             }
         }
+    }
+
+    /**
+     * wp_slash() does not recurse into object properties.
+     *
+     * @param mixed $value
+     * @return mixed
+     */
+    private function slash_meta_value($value)
+    {
+        if (is_array($value)) {
+            return array_map(array($this, 'slash_meta_value'), $value);
+        }
+
+        if (is_object($value)) {
+            $copy = clone $value;
+            foreach (get_object_vars($copy) as $property => $property_value) {
+                $copy->{$property} = $this->slash_meta_value($property_value);
+            }
+
+            return $copy;
+        }
+
+        return is_string($value) ? wp_slash($value) : $value;
     }
 
     /**
