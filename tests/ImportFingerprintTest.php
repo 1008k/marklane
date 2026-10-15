@@ -144,4 +144,37 @@ final class ImportFingerprintTest extends ImporterTestCase
         }
     }
 
+    public function test_missing_custom_term_becomes_importable_without_source_change(): void
+    {
+        file_put_contents(
+            $this->markdownPath,
+            "---\ntitle: Term Recovery\nslug: fingerprint-term-recovery\ntaxonomies:\n  plugin_type: [featured]\n---\n# Heading\n"
+        );
+        $upload = array(
+            'name' => 'term-recovery.md',
+            'tmp_name' => $this->markdownPath,
+            'error' => UPLOAD_ERR_OK,
+        );
+        $options = array(
+            'allow_update' => true,
+            'recover_invalid_frontmatter' => true,
+        );
+        $whitelist = array(
+            'post_types' => array('post'),
+            'taxonomies' => array('plugin_type'),
+        );
+
+        $first = $this->createImporter(null, $whitelist)->process($upload, $options);
+        self::assertTrue($first['success']);
+        self::assertSame('create', $first['action']);
+
+        $GLOBALS['Marklane_test_terms']['plugin_type']['featured'] =
+            new WP_Term(50, 'featured', 'plugin_type', 'featured');
+
+        $second = $this->createImporter(null, $whitelist)->process($upload, $options);
+        self::assertTrue($second['success']);
+        self::assertSame('update', $second['action']);
+        self::assertSame(array(50), $GLOBALS['Marklane_test_object_terms'][$second['post_id']]['plugin_type']);
+    }
+
 }
