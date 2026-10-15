@@ -152,6 +152,10 @@ Yes. Your theme can customize callouts, Mermaid diagrams, and math blocks using 
 
 For styling examples and more information, see the [Marklane official guide](https://happas.jp/en/marklane/).
 
+= Is Marklane free? =
+
+Yes. Marklane is completely free, and all features are available without payment. If you find it useful, you can optionally [support its development on GitHub Sponsors](https://github.com/sponsors/1008k).
+
 = Does it work with Polylang? =
 
 Yes.
@@ -163,6 +167,11 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 1. Import screen with Markdown upload, related image selection, post status options, Dry Run, and import controls.
 
 == Changelog ==
+
+= 2.0.0 =
+* Import multiple Markdown files and review the results for each file.
+* Import custom fields and custom taxonomies from frontmatter.
+* Improve callout presentation with clearer visual and accessible type indicators.
 
 = 1.9.0 =
 * Add Japanese translations for the admin interface and import results.
