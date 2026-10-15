@@ -1453,4 +1453,31 @@ final class ImporterTest extends ImporterTestCase
             self::assertSame(array('subtitle' => 'Keep me'), $result['preview']['extra_data']['meta']);
         }
     }
+    public function test_invalid_taxonomy_key_recovery_retains_valid_sibling(): void
+    {
+        file_put_contents(
+            $this->markdownPath,
+            "---\ntitle: Nested Taxonomy Recovery\nslug: nested-taxonomy-recovery\ntaxonomies:\n  plugin_type:\n    - featured\n  '!!!':\n    - invalid\n---\n# Heading\n"
+        );
+
+        $importer = $this->createImporter();
+        $result = $importer->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => true,
+                'recover_invalid_frontmatter' => true,
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame(
+            array('plugin_type' => array('featured')),
+            $result['preview']['extra_data']['taxonomies']
+        );
+    }
+
 }
