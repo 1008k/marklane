@@ -500,11 +500,6 @@ final class Marklane_Admin_Upload_Helper
             return;
         }
 
-        $filesystem = $this->get_wp_filesystem();
-        if ($filesystem === null || !method_exists($filesystem, 'rmdir')) {
-            return;
-        }
-
         while ($directory !== '' && is_dir($directory)) {
             $items = scandir($directory);
             if (!is_array($items)) {
@@ -516,7 +511,7 @@ final class Marklane_Admin_Upload_Helper
                 return;
             }
 
-            if (!$filesystem->rmdir($directory, false)) {
+            if (!@rmdir($directory)) {
                 return;
             }
 
@@ -533,32 +528,4 @@ final class Marklane_Admin_Upload_Helper
         }
     }
 
-    private function get_wp_filesystem()
-    {
-        global $wp_filesystem;
-
-        if ($wp_filesystem instanceof WP_Filesystem_Base) {
-            return $wp_filesystem;
-        }
-
-        $filesystem_file = ABSPATH . 'wp-admin/includes/file.php';
-        if (!file_exists($filesystem_file)) {
-            return new class() {
-                public function rmdir(string $directory, bool $recursive = false): bool
-                {
-                    unset($recursive);
-
-                    // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Used only when WP_Filesystem is unavailable in tests.
-                    return @rmdir($directory);
-                }
-            };
-        }
-
-        require_once $filesystem_file;
-        if (!WP_Filesystem()) {
-            return null;
-        }
-
-        return $wp_filesystem instanceof WP_Filesystem_Base ? $wp_filesystem : null;
-    }
 }
