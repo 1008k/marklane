@@ -436,7 +436,7 @@ final class Marklane_Importer
                     throw $exception;
                 }
 
-                $requires_new_post = $requires_new_post || $this->removed_fields_require_new_post($removed_fields);
+                $requires_new_post = true;
                 if ($requires_new_post) {
                     $settings['allow_update'] = false;
                 }
@@ -615,7 +615,7 @@ final class Marklane_Importer
                     throw $exception;
                 }
 
-                $requires_new_post = $this->removed_fields_require_new_post($removed_fields);
+                $requires_new_post = true;
                 $settings = $context['settings'];
                 if ($requires_new_post) {
                     $settings['allow_update'] = false;
@@ -744,7 +744,7 @@ final class Marklane_Importer
                 }
 
                 $recovered_settings = $context['settings'];
-                $requires_new_post = $this->removed_fields_require_new_post($removed_fields);
+                $requires_new_post = true;
                 if ($requires_new_post) {
                     $recovered_settings['allow_update'] = false;
                 }
