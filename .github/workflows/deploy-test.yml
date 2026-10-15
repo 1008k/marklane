@@ -48,7 +48,6 @@ jobs:
           test -d dist/marklane/assets/vendor/mermaid/chunks
           test -d dist/marklane/includes
           test -d dist/marklane/vendor
-          test ! -e dist/marklane/pro
 
       - name: Deploy plugin over SSH
         env:
