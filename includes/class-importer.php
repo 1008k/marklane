@@ -1902,18 +1902,5 @@ final class Marklane_Importer
         );
     }
 
-    /**
-     * @param array<int, string> $removed_fields
-     */
-    private function removed_fields_require_new_post(array $removed_fields): bool
-    {
-        foreach ($removed_fields as $field) {
-            if (in_array($field, array('slug', 'postType', 'lang'), true)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
 }
 // phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped
