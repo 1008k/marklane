@@ -282,6 +282,12 @@ $$
 
 ---
 
+## 開発を支援
+
+Marklaneは無料で利用できます。継続的な開発を応援いただける場合は、[GitHub Sponsors](https://github.com/sponsors/1008k) から支援できます。支援は任意で、利用できる機能には影響しません。
+
+---
+
 ## ライセンス
 
 [GPL-2.0-or-later](LICENSE)。詳細は [LICENSE](LICENSE) を参照してください。

@@ -273,6 +273,12 @@ Implementation decisions live in `docs/rules-coding.md`, development commands li
 
 ---
 
+## Support development
+
+Marklane is free to use. If you'd like to support its continued development, you can [sponsor the project on GitHub](https://github.com/sponsors/1008k). Support is optional and does not affect available features.
+
+---
+
 ## License
 
 [GPL-2.0-or-later](LICENSE). See [LICENSE](LICENSE) for more details.

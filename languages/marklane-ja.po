@@ -642,3 +642,12 @@ msgstr "詳細"
 
 msgid "Markdown converter not found. Run `composer install`."
 msgstr "Markdown変換ライブラリが見つかりません。`composer install`を実行してください。"
+
+msgid "Support development"
+msgstr "開発を支援"
+
+msgid "If you find Marklane useful, you can support its ongoing development."
+msgstr "Marklaneが役に立ったら、継続的な開発を支援できます。"
+
+msgid "Sponsor on GitHub"
+msgstr "GitHubで支援"

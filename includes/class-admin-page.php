@@ -760,6 +760,12 @@ class Marklane_Admin_Page
                 'url' => 'https://wordpress.org/support/plugin/marklane/reviews/',
                 'label' => __('Open reviews', 'marklane'),
             ),
+            array(
+                'title' => __('Support development', 'marklane'),
+                'description' => __('If you find Marklane useful, you can support its ongoing development.', 'marklane'),
+                'url' => 'https://github.com/sponsors/1008k',
+                'label' => __('Sponsor on GitHub', 'marklane'),
+            ),
         );
 
         $markup = '<section class="marklane-side-card">';
