@@ -123,6 +123,7 @@ final class Marklane_Admin_Upload_Helper
         if (!wp_mkdir_p($cache_dir)) {
             return;
         }
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod -- Private PHP temp cache requires restricted filesystem permissions.
         if (!chmod($cache_dir, 0700)) {
             return;
         }
@@ -446,14 +447,17 @@ final class Marklane_Admin_Upload_Helper
         }
 
         $cache_root = $temp_dir . '/marklane-pending-' . substr(hash('sha256', __DIR__), 0, 12);
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- Private cache must be created outside public uploads.
         if (!is_dir($cache_root) && !mkdir($cache_root, 0700)) {
             return '';
         }
 
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- Check direct access to private PHP temporary directory.
         if (!is_dir($cache_root) || !is_writable($cache_root)) {
             return '';
         }
 
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod -- Require private-cache directory permissions.
         if (!chmod($cache_root, 0700)) {
             return '';
         }
@@ -484,6 +488,7 @@ final class Marklane_Admin_Upload_Helper
                 }
             }
 
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Remove only expired private cache subdirectories.
             rmdir($directory);
         }
     }
@@ -515,6 +520,7 @@ final class Marklane_Admin_Upload_Helper
                 return;
             }
 
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Remove only empty directories within the private cache root.
             if (!@rmdir($directory)) {
                 return;
             }
