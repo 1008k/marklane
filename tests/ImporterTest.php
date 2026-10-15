@@ -1460,7 +1460,10 @@ final class ImporterTest extends ImporterTestCase
             "---\ntitle: Nested Taxonomy Recovery\nslug: nested-taxonomy-recovery\ntaxonomies:\n  plugin_type:\n    - featured\n  '!!!':\n    - invalid\n---\n# Heading\n"
         );
 
-        $importer = $this->createImporter();
+        $importer = $this->createImporter(null, array(
+            'post_types' => array('post'),
+            'taxonomies' => array('category', 'post_tag', 'plugin_type'),
+        ));
         $result = $importer->process(
             array(
                 'name' => 'sample-post.md',
