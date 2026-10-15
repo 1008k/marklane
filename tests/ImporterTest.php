@@ -1334,4 +1334,31 @@ final class ImporterTest extends ImporterTestCase
         );
     }
 
+    public function test_recovery_removes_missing_term_using_raw_taxonomy_alias(): void
+    {
+        file_put_contents(
+            $this->markdownPath,
+            "---\ntitle: Taxonomy Alias Recovery\nslug: taxonomy-alias-recovery\nmeta:\n  subtitle: Keep me\ntaxonomies:\n  'plugin_type ':\n    - missing-term\n---\n# Heading\n"
+        );
+
+        $result = $this->createImporter(null, array(
+            'post_types' => array('post'),
+            'taxonomies' => array('category', 'post_tag', 'plugin_type'),
+        ))->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => true,
+                'recover_invalid_frontmatter' => true,
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame(array('subtitle' => 'Keep me'), $result['preview']['extra_data']['meta']);
+        self::assertArrayNotHasKey('taxonomies', $result['preview']['extra_data']);
+    }
+
 }
