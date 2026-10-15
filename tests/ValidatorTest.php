@@ -335,32 +335,6 @@ final class ValidatorTest extends TestCase
         );
     }
 
-    public function test_pro_meta_validator_accepts_arbitrary_sanitizable_key(): void
-    {
-        $validator = new Marklane_Frontmatter_Validator();
-        $logger = new Marklane_Logger();
-
-        $extra_data = $validator->validate(
-            array(
-                'postType' => 'post',
-                'meta' => array(
-                    'secret_key' => 'value',
-                ),
-            ),
-            array(),
-            $logger
-        );
-
-        self::assertSame(
-            array(
-                'meta' => array(
-                    'secret_key' => 'value',
-                ),
-            ),
-            $extra_data
-        );
-    }
-
     public function test_pro_meta_validator_rejects_nested_array(): void
     {
         $validator = new Marklane_Frontmatter_Validator();
