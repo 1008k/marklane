@@ -119,7 +119,8 @@ final class AdminUploadHelperTest extends TestCase
         $this->assertCount(1, $cachedUploads);
 
         $cacheDirectory = dirname((string) $cachedUploads[0]['path']);
-        $cacheRoot = $this->uploadBaseDir . '/marklane-pending';
+        $cacheRoot = dirname($cacheDirectory);
+        $this->assertStringStartsNotWith($this->uploadBaseDir, $cacheDirectory);
 
         $this->assertDirectoryExists($cacheDirectory);
         $this->assertDirectoryExists($cacheRoot);
@@ -127,7 +128,7 @@ final class AdminUploadHelperTest extends TestCase
         $this->helper->clear_cached_uploads();
 
         $this->assertDirectoryDoesNotExist($cacheDirectory);
-        $this->assertDirectoryDoesNotExist($cacheRoot);
+        $this->assertDirectoryExists($cacheRoot);
     }
 
     public function testStageSupportingAssetsSkipsExistingMediaLibraryAttachments(): void
