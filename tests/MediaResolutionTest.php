@@ -322,7 +322,7 @@ final class MediaResolutionTest extends ImporterTestCase
         remove_all_filters('marklane_fifu_meta_keys');
     }
 
-    public function test_recovery_mode_ignores_invalid_featured_image_and_still_updates_existing_post(): void
+    public function test_recovery_mode_ignores_invalid_featured_image_without_updating_existing_post(): void
     {
         file_put_contents(
             $this->existingAttachmentPath,
@@ -359,15 +359,15 @@ final class MediaResolutionTest extends ImporterTestCase
         );
 
         self::assertTrue($result['success']);
-        self::assertSame('update', $result['action']);
-        self::assertSame(21, $result['post_id']);
-        self::assertSame('Broken Featured Image', $GLOBALS['Marklane_test_posts'][21]->post_title);
-        self::assertSame('draft', $GLOBALS['Marklane_test_posts'][21]->post_status);
-        self::assertArrayNotHasKey('_thumbnail_id', $GLOBALS['Marklane_test_post_meta'][21] ?? array());
-        self::assertSame('ja', $GLOBALS['Marklane_test_post_languages'][21] ?? '');
+        self::assertSame('create', $result['action']);
+        self::assertNotSame(21, $result['post_id']);
+        self::assertSame('Broken Featured Image', $GLOBALS['Marklane_test_posts'][$result['post_id']]->post_title);
+        self::assertSame('Japanese Post', $GLOBALS['Marklane_test_posts'][21]->post_title);
+        self::assertSame('draft', $GLOBALS['Marklane_test_posts'][$result['post_id']]->post_status);
+        self::assertArrayNotHasKey('_thumbnail_id', $GLOBALS['Marklane_test_post_meta'][$result['post_id']] ?? array());
         self::assertSame('warning', $result['logs'][0]['level']);
         self::assertSame(
-            'Invalid frontmatter fields were ignored: `featuredImage`. Other valid frontmatter values will still be used.',
+            'Invalid frontmatter fields were ignored: `featuredImage`. Other valid frontmatter values will still be used. Existing post updates were disabled for this import.',
             $result['logs'][0]['message']
         );
     }
