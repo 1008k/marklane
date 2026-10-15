@@ -476,7 +476,7 @@ final class Marklane_Admin_Upload_Helper
 
             foreach ($files as $file) {
                 if (is_file($file) || is_link($file)) {
-                    unlink($file);
+                    wp_delete_file($file);
                 }
             }
 
@@ -527,5 +527,4 @@ final class Marklane_Admin_Upload_Helper
             $directory = $parent_directory;
         }
     }
-
 }
