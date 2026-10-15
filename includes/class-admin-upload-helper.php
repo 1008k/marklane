@@ -119,7 +119,7 @@ final class Marklane_Admin_Upload_Helper
         }
 
         $this->prune_expired_cache_directories($cache_root);
-        $cache_dir = $cache_root . '/' . wp_generate_password(24, false, false);
+        $cache_dir = $cache_root . '/' . bin2hex(random_bytes(12));
         if (!wp_mkdir_p($cache_dir)) {
             return;
         }
