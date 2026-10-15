@@ -19,6 +19,17 @@ final class AdminRequestTest extends TestCase
         self::assertTrue($request->is_import_submission());
     }
 
+    public function test_it_does_not_accept_unpublished_pro_action(): void
+    {
+        $request = new Marklane_Admin_Request(
+            array('action' => 'marklane_pro_import_markdown'),
+            array(),
+            array('REQUEST_METHOD' => 'POST')
+        );
+
+        self::assertFalse($request->is_import_submission());
+    }
+
     public function test_it_rejects_non_post_requests(): void
     {
         $request = new Marklane_Admin_Request(
