@@ -458,4 +458,19 @@ final class ValidatorTest extends TestCase
             $logger
         );
     }
+    public function test_taxonomy_normalization_collision_is_rejected(): void
+    {
+        $validator = new Marklane_Frontmatter_Validator();
+        $this->expectException(Marklane_Frontmatter_Exception::class);
+        $this->expectExceptionMessage('duplicate normalized keys');
+        $validator->validate(
+            array('taxonomies' => array(
+                'plugin type' => array('featured'),
+                'plugintype' => array('beta'),
+            )),
+            array('taxonomies' => array('plugintype')),
+            new Marklane_Logger()
+        );
+    }
+
 }
