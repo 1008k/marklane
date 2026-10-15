@@ -127,7 +127,11 @@ class Marklane_Admin_Page
             $math_enabled = Marklane_Math_Integration::is_enabled();
             $cached_uploads = $this->upload_helper->get_cached_uploads();
             $cached_upload = $this->upload_helper->get_cached_markdown_upload($cached_uploads);
-            $selected_attachments = $this->get_requested_attachments($request->get_attachment_ids());
+            $requested_attachment_ids = $request->get_attachment_ids();
+            $selected_attachments = $this->get_requested_attachments($requested_attachment_ids);
+            if (count($selected_attachments) !== count($requested_attachment_ids)) {
+                throw new RuntimeException(__('Some selected Media Library files are no longer available. Select them again.', 'marklane'));
+            }
         }
 
         $missing_dependencies = $this->importer->get_missing_dependencies();
