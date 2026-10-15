@@ -1338,7 +1338,7 @@ final class ImporterTest extends ImporterTestCase
     {
         file_put_contents(
             $this->markdownPath,
-            "---\ntitle: Taxonomy Alias Recovery\nslug: sample-post\nmeta:\n  subtitle: Keep me\ntaxonomies:\n  'plugin_type ':\n    - missing-term\n---\n# Heading\n"
+            "---\ntitle: Taxonomy Alias Recovery\nslug: sample-post\nlang: ja\nmeta:\n  subtitle: Keep me\ntaxonomies:\n  'plugin_type ':\n    - missing-term\n---\n# Heading\n"
         );
 
         $result = $this->createImporter(null, array(
@@ -1357,7 +1357,7 @@ final class ImporterTest extends ImporterTestCase
             )
         );
 
-        self::assertTrue($result['success'], json_encode($result['logs']));
+        self::assertTrue($result['success']);
         self::assertSame('create', $result['action']);
         self::assertNotSame(21, $result['post_id']);
         self::assertSame('Japanese Post', $GLOBALS['Marklane_test_posts'][21]->post_title);
