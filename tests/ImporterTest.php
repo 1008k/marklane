@@ -1455,6 +1455,7 @@ final class ImporterTest extends ImporterTestCase
     }
     public function test_invalid_taxonomy_key_recovery_retains_valid_sibling(): void
     {
+        $GLOBALS['Marklane_test_terms']['plugin_type']['featured'] = new WP_Term(50, 'featured', 'plugin_type', 'featured');
         file_put_contents(
             $this->markdownPath,
             "---\ntitle: Nested Taxonomy Recovery\nslug: nested-taxonomy-recovery\ntaxonomies:\n  plugin_type:\n    - featured\n  '!!!':\n    - invalid\n---\n# Heading\n"
