@@ -13,6 +13,8 @@ final class CreatedTermRollbackTest extends ImporterTestCase
             category:
               - temporary-category
             postType: post
+            meta:
+              subtitle: triggers-persistence
             ---
             # Term Rollback
 
