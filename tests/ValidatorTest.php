@@ -18,7 +18,7 @@ final class ValidatorTest extends TestCase
                         'title' => 'Sample Post',
                         'slug' => 'sample-post',
                         'postType' => 'post',
-                        'category' => $taxonomy === 'category' ? array('wordpress', 'plugin') : array(),
+                        'category' => array('wordpress', 'plugin'),
                         'taxonomies' => array($taxonomy => array('tips')),
                     ),
                     array(
