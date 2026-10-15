@@ -1901,6 +1901,5 @@ final class Marklane_Importer
             )
         );
     }
-
 }
 // phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped
