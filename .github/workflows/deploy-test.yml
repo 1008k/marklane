@@ -41,7 +41,7 @@ jobs:
           bun install --frozen-lockfile
           bun run assets:sync
           composer install --no-dev --prefer-dist --no-progress --no-interaction
-          php tools/build-dist.php --variant=free
+          php tools/build-dist.php
           test -f dist/marklane/marklane.php
           test -f dist/marklane/readme.txt
           test -f dist/marklane/assets/vendor/mermaid/mermaid.esm.min.mjs
