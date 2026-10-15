@@ -61,6 +61,31 @@ final class ProMetaSecurityTest extends TestCase
         );
     }
 
+
+    public function test_validator_rejects_sequence_form_taxonomies(): void
+    {
+        $this->expectException(Marklane_Frontmatter_Exception::class);
+        $this->expectExceptionMessage('`taxonomies` must be an associative array.');
+
+        (new Marklane_Frontmatter_Validator())->validate(
+            array('taxonomies' => array('plugin_type')),
+            array('taxonomies' => array('plugin_type')),
+            new Marklane_Logger()
+        );
+    }
+
+    public function test_validator_rejects_colliding_sanitized_meta_keys(): void
+    {
+        $this->expectException(Marklane_Frontmatter_Exception::class);
+        $this->expectExceptionMessage('duplicate normalized keys');
+
+        (new Marklane_Frontmatter_Validator())->validate(
+            array('meta' => array('foo bar' => 'first', 'foobar' => 'second')),
+            array(),
+            new Marklane_Logger()
+        );
+    }
+
     public function test_validator_rejects_protected_meta_by_default(): void
     {
         $validator = new Marklane_Frontmatter_Validator();
