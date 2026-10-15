@@ -123,7 +123,9 @@ final class Marklane_Admin_Upload_Helper
         if (!wp_mkdir_p($cache_dir)) {
             return;
         }
-        chmod($cache_dir, 0700);
+        if (!chmod($cache_dir, 0700)) {
+            return;
+        }
 
         $cached_files = array();
         foreach ($files_to_cache as $uploaded_file) {
@@ -452,7 +454,9 @@ final class Marklane_Admin_Upload_Helper
             return '';
         }
 
-        chmod($cache_root, 0700);
+        if (!chmod($cache_root, 0700)) {
+            return '';
+        }
 
         return wp_normalize_path($cache_root);
     }
