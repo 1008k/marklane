@@ -10,30 +10,22 @@ final class ProMetaSecurityTest extends TestCase
         unset($GLOBALS['Marklane_test_capabilities'], $GLOBALS['Marklane_test_post_meta']);
     }
 
-    public function test_validator_rejects_sequence_form_meta(): void
+    public function test_validator_rejects_numeric_meta_keys(): void
     {
         $validator = new Marklane_Frontmatter_Validator();
 
-        $this->expectException(Marklane_Frontmatter_Exception::class);
-        $this->expectExceptionMessage('`meta` must be an associative array.');
-
-        $validator->validate(array('meta' => array('foo')), array(), new Marklane_Logger());
+        foreach (array(
+            array('foo'),
+            array('subtitle' => 'Good', 0 => 'Unexpected'),
+        ) as $meta) {
+            try {
+                $validator->validate(array('meta' => $meta), array(), new Marklane_Logger());
+                self::fail('Numeric meta keys must be rejected.');
+            } catch (Marklane_Frontmatter_Exception $exception) {
+                self::assertSame('`meta` must be an associative array.', $exception->getMessage());
+            }
+        }
     }
-
-    public function test_validator_rejects_mixed_numeric_meta_keys(): void
-    {
-        $validator = new Marklane_Frontmatter_Validator();
-
-        $this->expectException(Marklane_Frontmatter_Exception::class);
-        $this->expectExceptionMessage('`meta` must be an associative array.');
-
-        $validator->validate(
-            array('meta' => array('subtitle' => 'Good', 0 => 'Unexpected')),
-            array(),
-            new Marklane_Logger()
-        );
-    }
-
 
     public function test_validator_rejects_sequence_form_taxonomies(): void
     {
@@ -62,39 +54,18 @@ final class ProMetaSecurityTest extends TestCase
     public function test_validator_rejects_protected_meta_by_default(): void
     {
         $validator = new Marklane_Frontmatter_Validator();
-        $logger = new Marklane_Logger();
 
-        $this->expectException(Marklane_Frontmatter_Exception::class);
-        $this->expectExceptionMessage('`meta._private_key` is protected and cannot be imported by default.');
-
-        $validator->validate(
-            array(
-                'meta' => array(
-                    '_private_key' => 'value',
-                ),
-            ),
-            array(),
-            $logger
-        );
-    }
-
-    public function test_validator_rejects_marklane_reserved_meta_by_default(): void
-    {
-        $validator = new Marklane_Frontmatter_Validator();
-        $logger = new Marklane_Logger();
-
-        $this->expectException(Marklane_Frontmatter_Exception::class);
-        $this->expectExceptionMessage('`meta._marklane_markdown_source_hash` is protected and cannot be imported by default.');
-
-        $validator->validate(
-            array(
-                'meta' => array(
-                    '_marklane_markdown_source_hash' => 'spoofed',
-                ),
-            ),
-            array(),
-            $logger
-        );
+        foreach (array('_private_key', '_marklane_markdown_source_hash') as $key) {
+            try {
+                $validator->validate(array('meta' => array($key => 'value')), array(), new Marklane_Logger());
+                self::fail('Protected meta key must be rejected: ' . $key);
+            } catch (Marklane_Frontmatter_Exception $exception) {
+                self::assertSame(
+                    '`meta.' . $key . '` is protected and cannot be imported by default.',
+                    $exception->getMessage()
+                );
+            }
+        }
     }
 
     public function test_filter_can_explicitly_allow_protected_meta(): void

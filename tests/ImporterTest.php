@@ -493,7 +493,7 @@ final class ImporterTest extends ImporterTestCase
         unlink($renamedPath);
     }
 
-    public function test_create_does_not_reuse_matching_attachment_from_media_library(): void
+    public function test_create_does_not_reuse_matching_or_renamed_media_attachment(): void
     {
         $createPath = tempnam(sys_get_temp_dir(), 'mui');
         file_put_contents(
@@ -517,6 +517,12 @@ final class ImporterTest extends ImporterTestCase
         $GLOBALS['Marklane_test_posts'][601] = new WP_Post(601, 'new-garden-log', 'attachment', 'new-garden-log', 'inherit');
         $GLOBALS['Marklane_test_attachment_paths'][601] = $existingLibraryPath;
 
+        // A renamed library attachment must not be reused either.
+        $renamedLibraryPath = sys_get_temp_dir() . '/new-garden-log-1.md';
+        file_put_contents($renamedLibraryPath, (string) file_get_contents($createPath));
+        $GLOBALS['Marklane_test_posts'][602] = new WP_Post(602, 'new-garden-log-1', 'attachment', 'new-garden-log-1', 'inherit');
+        $GLOBALS['Marklane_test_attachment_paths'][602] = $renamedLibraryPath;
+
         $result = $this->createImporter()->process(
             array(
                 'name' => 'new-garden-log.md',
@@ -536,6 +542,7 @@ final class ImporterTest extends ImporterTestCase
 
         unlink($createPath);
         unlink($existingLibraryPath);
+        unlink($renamedLibraryPath);
     }
 
     public function test_create_does_not_replace_same_named_markdown_attachment_contents(): void
@@ -579,51 +586,6 @@ final class ImporterTest extends ImporterTestCase
         self::assertSame('create', $result['action']);
         self::assertSame(0, $result['attachment_id']);
         self::assertSame('stale markdown', (string) file_get_contents($existingLibraryPath));
-
-        unlink($createPath);
-        unlink($existingLibraryPath);
-    }
-
-    public function test_create_does_not_reuse_library_attachment_when_filename_was_renamed(): void
-    {
-        $createPath = tempnam(sys_get_temp_dir(), 'mui');
-        file_put_contents(
-            $createPath,
-            <<<MD
-            ---
-            title: New Garden Log
-            slug: new-garden-log
-            category:
-              - plugin
-            excerpt: Example excerpt
-            postType: post
-            ---
-            # Fresh Entry
-            Body
-            MD
-        );
-
-        $existingLibraryPath = sys_get_temp_dir() . '/new-garden-log-1.md';
-        file_put_contents($existingLibraryPath, (string) file_get_contents($createPath));
-        $GLOBALS['Marklane_test_posts'][602] = new WP_Post(602, 'new-garden-log-1', 'attachment', 'new-garden-log-1', 'inherit');
-        $GLOBALS['Marklane_test_attachment_paths'][602] = $existingLibraryPath;
-
-        $result = $this->createImporter()->process(
-            array(
-                'name' => 'new-garden-log.md',
-                'tmp_name' => $createPath,
-                'error' => UPLOAD_ERR_OK,
-            ),
-            array(
-                'dry_run' => false,
-                'allow_update' => true,
-                'status_mode' => 'frontmatter',
-            )
-        );
-
-        self::assertTrue($result['success']);
-        self::assertSame('create', $result['action']);
-        self::assertSame(0, $result['attachment_id']);
 
         unlink($createPath);
         unlink($existingLibraryPath);

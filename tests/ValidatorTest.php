@@ -4,56 +4,34 @@ use PHPUnit\Framework\TestCase;
 
 final class ValidatorTest extends TestCase
 {
-    public function test_it_rejects_taxonomies_category(): void
+    public function test_it_rejects_reserved_taxonomy_aliases(): void
     {
         $validator = new Marklane_Validator();
-        $logger = new Marklane_Logger();
 
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Use `category` instead of `taxonomies.category`.');
-
-        $validator->validate(
-            array(
-                'title' => 'Sample Post',
-                'slug' => 'sample-post',
-                'category' => array('wordpress', 'plugin'),
-                'postType' => 'post',
-                'status' => 'draft',
-                'taxonomies' => array(
-                    'category' => array('tips'),
-                ),
-            ),
-            array(
-                'post_types' => array('post'),
-                'taxonomies' => array('category', 'post_tag'),
-            ),
-            $logger
-        );
-    }
-
-    public function test_it_rejects_taxonomies_post_tag(): void
-    {
-        $validator = new Marklane_Validator();
-        $logger = new Marklane_Logger();
-
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Use `tags` instead of `taxonomies.post_tag`.');
-
-        $validator->validate(
-            array(
-                'title' => 'Sample Post',
-                'slug' => 'sample-post',
-                'postType' => 'post',
-                'taxonomies' => array(
-                    'post_tag' => array('tips'),
-                ),
-            ),
-            array(
-                'post_types' => array('post'),
-                'taxonomies' => array('category', 'post_tag'),
-            ),
-            $logger
-        );
+        foreach (array(
+            'category' => 'Use `category` instead of `taxonomies.category`.',
+            'post_tag' => 'Use `tags` instead of `taxonomies.post_tag`.',
+        ) as $taxonomy => $message) {
+            try {
+                $validator->validate(
+                    array(
+                        'title' => 'Sample Post',
+                        'slug' => 'sample-post',
+                        'postType' => 'post',
+                        'category' => array('wordpress', 'plugin'),
+                        'taxonomies' => array($taxonomy => array('tips')),
+                    ),
+                    array(
+                        'post_types' => array('post'),
+                        'taxonomies' => array('category', 'post_tag'),
+                    ),
+                    new Marklane_Logger()
+                );
+                self::fail('Reserved taxonomy alias must be rejected: ' . $taxonomy);
+            } catch (RuntimeException $exception) {
+                self::assertSame($message, $exception->getMessage());
+            }
+        }
     }
 
     public function test_it_rejects_subcategory(): void
