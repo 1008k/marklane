@@ -1834,6 +1834,16 @@ final class Marklane_Importer
 
             if (strpos($field, 'taxonomies.') === 0) {
                 $taxonomy = substr($field, strlen('taxonomies.'));
+                if ($taxonomy !== '' && isset($frontmatter['taxonomies']) && is_array($frontmatter['taxonomies'])) {
+                    if (!array_key_exists($taxonomy, $frontmatter['taxonomies'])) {
+                        foreach (array_keys($frontmatter['taxonomies']) as $raw_taxonomy) {
+                            if (is_string($raw_taxonomy) && sanitize_key($raw_taxonomy) === $taxonomy) {
+                                $taxonomy = $raw_taxonomy;
+                                break;
+                            }
+                        }
+                    }
+                }
                 if (
                     $taxonomy !== ''
                     && isset($frontmatter['taxonomies'])
