@@ -93,6 +93,9 @@ final class Marklane_Importer
             $dry_run = $settings['dry_run'];
             $existing_post = $context['existing_post'];
             $this->capability_guard->assert_can_save_post($context['mapping']['post'], $existing_post);
+            $context = $this->prepare_taxonomy_context_with_recovery($input, $context, $logger);
+            $settings = $context['settings'];
+            $existing_post = $context['existing_post'];
             $initial_preview = $this->build_initial_preview($context);
 
             if ($existing_post instanceof WP_Post && !$settings['allow_update']) {
@@ -165,6 +168,13 @@ final class Marklane_Importer
             $settings = $context['settings'];
             $existing_post = $context['existing_post'];
             $content_context = $content_resolution['content_context'];
+            $import_fingerprint = $this->build_import_fingerprint(
+                $context['source_hash'],
+                $settings,
+                $context['polylang_available'],
+                $content_context['mapping']['extra_data'],
+                $content_context['translation_targets']
+            );
             $preview = $this->build_preview(
                 $content_context['mapping'],
                 $content_context['resolved_terms'],
@@ -563,6 +573,63 @@ final class Marklane_Importer
             $context['mapping']['extra_data'],
             $context['settings']['date_mode']
         );
+    }
+
+    /**
+     * Validate taxonomy references before checking the import fingerprint.
+     * This pass never creates terms or updates posts.
+     *
+     * @param Marklane_Markdown_Input $input
+     * @param array<string, mixed> $context
+     * @return array<string, mixed>
+     */
+    private function prepare_taxonomy_context_with_recovery(
+        Marklane_Markdown_Input $input,
+        array $context,
+        Marklane_Logger $logger
+    ): array {
+        while (true) {
+            try {
+                $this->mapper->resolve_terms(
+                    $context['mapping']['taxonomy_slugs'],
+                    (string) $context['mapping']['post']['post_type'],
+                    false,
+                    $logger
+                );
+
+                return $context;
+            } catch (Marklane_Frontmatter_Exception $exception) {
+                if (
+                    !$context['settings']['recover_invalid_frontmatter']
+                    || !empty($context['parsed']['frontmatter_recovery'])
+                ) {
+                    throw $exception;
+                }
+
+                $parsed = $context['parsed'];
+                $removed_fields = $this->remove_recoverable_frontmatter_fields(
+                    $parsed['frontmatter'],
+                    $exception->get_fields()
+                );
+                if ($removed_fields === array()) {
+                    throw $exception;
+                }
+
+                $requires_new_post = $this->removed_fields_require_new_post($removed_fields);
+                $settings = $context['settings'];
+                if ($requires_new_post) {
+                    $settings['allow_update'] = false;
+                }
+                $this->log_partial_frontmatter_recovery($logger, $removed_fields, $requires_new_post);
+                $context = $this->prepare_import_context(
+                    $input,
+                    $settings,
+                    $parsed,
+                    $logger,
+                    $requires_new_post
+                );
+            }
+        }
     }
 
     private function has_same_source_hash(WP_Post $existing_post, string $source_hash): bool
