@@ -55,6 +55,10 @@ class Marklane_Frontmatter_Validator
                 throw new Marklane_Frontmatter_Exception(__('`meta` contains an invalid key.', 'marklane'), array('meta.' . $raw_key));
             }
 
+            if (array_key_exists($meta_key, $normalized)) {
+                throw new Marklane_Frontmatter_Exception(__('`meta` contains duplicate normalized keys.', 'marklane'), array('meta.' . $raw_key));
+            }
+
             $this->assert_meta_key_allowed($meta_key, $raw_key);
             $normalized[$meta_key] = $this->normalize_meta_value($meta_key, $raw_value, $raw_key);
         }
@@ -113,7 +117,11 @@ class Marklane_Frontmatter_Validator
 
         $taxonomies = array();
         foreach ($frontmatter['taxonomies'] as $taxonomy => $terms) {
-            $taxonomy_key = sanitize_key((string) $taxonomy);
+            if (!is_string($taxonomy)) {
+                throw new Marklane_Frontmatter_Exception(__('`taxonomies` must be an associative array.', 'marklane'), array('taxonomies'));
+            }
+
+            $taxonomy_key = sanitize_key($taxonomy);
             if ($taxonomy_key === '') {
                 throw new Marklane_Frontmatter_Exception(__('`taxonomies` contains an invalid key.', 'marklane'), array('taxonomies'));
             }
