@@ -184,10 +184,4 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 * Move less frequently used options into advanced settings.
 * Load Mermaid on demand to reduce initial page loading.
 
-= 1.7.0 =
-* Strengthen file format and character encoding validation for Markdown imports.
-* Reduce lookup overhead when re-importing posts on sites with large media libraries.
-* Update imported posts when changes to import settings affect the result.
-* Improve recovery when an import fails during saving.
-
 For the complete release history, see the [Marklane changelog](https://happas.jp/en/marklane/changelog/).
