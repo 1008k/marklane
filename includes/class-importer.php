@@ -1405,10 +1405,17 @@ final class Marklane_Importer
             }
         }
 
+        $restored_meta = array();
+        foreach ($state['meta'] as $meta_key => $meta_state) {
+            if ($meta_state['exists']) {
+                $restored_meta[$meta_key] = $this->slash_meta_value($meta_state['value']);
+            }
+        }
+
         foreach ($state['meta'] as $meta_key => $meta_state) {
             delete_post_meta($post_id, $meta_key);
             if ($meta_state['exists']) {
-                update_post_meta($post_id, $meta_key, $this->slash_meta_value($meta_state['value']));
+                update_post_meta($post_id, $meta_key, $restored_meta[$meta_key]);
             }
         }
 
@@ -1434,7 +1441,13 @@ final class Marklane_Importer
         }
 
         if (is_object($value)) {
-            $copy = clone $value;
+            // Enum cases have no mutable properties and cannot be cloned.
+            if ($value instanceof UnitEnum) {
+                return $value;
+            }
+
+            // Serializable metadata objects may explicitly prohibit cloning.
+            $copy = (new ReflectionClass($value))->isCloneable() ? clone $value : unserialize(serialize($value));
             foreach (get_object_vars($copy) as $property => $property_value) {
                 $copy->{$property} = $this->slash_meta_value($property_value);
             }
