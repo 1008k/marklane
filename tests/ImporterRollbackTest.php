@@ -63,6 +63,25 @@ final class ImporterRollbackTest extends ImporterTestCase
         self::assertSame(wp_slash('"quoted"'), $result->nested['text']);
     }
 
+    public function test_deep_slashing_handles_serializable_noncloneable_objects(): void
+    {
+        $original = new class() {
+            public string $path = 'C:\\docs';
+
+            private function __clone()
+            {
+            }
+        };
+
+        $method = new ReflectionMethod(Marklane_Importer::class, 'slash_meta_value');
+        $method->setAccessible(true);
+        $result = $method->invoke($this->createImporter(), $original);
+
+        self::assertSame('C:\\docs', $original->path);
+        self::assertSame(wp_slash($original->path), $result->path);
+        self::assertNotSame($original, $result);
+    }
+
     public function test_new_post_is_removed_when_downstream_persistence_fails(): void
     {
         file_put_contents(
