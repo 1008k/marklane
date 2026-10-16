@@ -1492,10 +1492,18 @@ final class Marklane_Importer
      * @param mixed $value
      * @return mixed
      */
-    private function slash_meta_value($value)
+    private function slash_meta_value($value, int $depth = 0)
     {
+        // Cloning can introduce cycles even when the original metadata passes preflight.
+        if ($depth >= 32) {
+            throw new RuntimeException(__('Cannot safely restore deeply nested metadata.', 'marklane'));
+        }
+
         if (is_array($value)) {
-            return array_map(array($this, 'slash_meta_value'), $value);
+            return array_map(
+                fn ($item) => $this->slash_meta_value($item, $depth + 1),
+                $value
+            );
         }
 
         if (is_object($value)) {
@@ -1506,7 +1514,7 @@ final class Marklane_Importer
             $copy = clone $value;
             // WordPress unslashes only public properties, not private object state.
             foreach (get_object_vars($copy) as $property => $property_value) {
-                $copy->{$property} = $this->slash_meta_value($property_value);
+                $copy->{$property} = $this->slash_meta_value($property_value, $depth + 1);
             }
 
             return $copy;
