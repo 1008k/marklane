@@ -1401,40 +1401,20 @@ final class Marklane_Importer
     }
 
     /**
-     * Reject objects that cannot be safely copied and restored through WordPress metadata APIs.
+     * Existing object metadata is outside Marklane's supported import values.
+     * Reject it before changing the post instead of attempting to reconstruct
+     * arbitrary PHP object graphs.
      *
      * @param mixed $value
      */
     private function has_unsupported_meta_object($value, int $depth = 0): bool
     {
-        // Bound traversal of cyclic or excessively nested metadata before any post update.
-        if ($depth >= 32) {
+        if ($depth >= 32 || is_object($value)) {
             return true;
         }
 
         if (is_array($value)) {
             foreach ($value as $item) {
-                if ($this->has_unsupported_meta_object($item, $depth + 1)) {
-                    return true;
-                }
-            }
-        } elseif (is_object($value)) {
-            if ($value instanceof UnitEnum) {
-                return true;
-            }
-
-            $reflection = new ReflectionClass($value);
-            if (!$reflection->isCloneable()) {
-                return true;
-            }
-
-            foreach ($reflection->getProperties(ReflectionProperty::IS_PUBLIC) as $property) {
-                if (method_exists($property, 'isReadOnly') && $property->isReadOnly() && $property->isInitialized($value)) {
-                    return true;
-                }
-            }
-
-            foreach (get_object_vars($value) as $item) {
                 if ($this->has_unsupported_meta_object($item, $depth + 1)) {
                     return true;
                 }
@@ -1487,16 +1467,13 @@ final class Marklane_Importer
     }
 
     /**
-     * wp_slash() does not recurse into object properties.
-     *
      * @param mixed $value
      * @return mixed
      */
     private function slash_meta_value($value, int $depth = 0)
     {
-        // Cloning can introduce cycles even when the original metadata passes preflight.
-        if ($depth >= 32) {
-            throw new RuntimeException(__('Cannot safely restore deeply nested metadata.', 'marklane'));
+        if ($depth >= 32 || is_object($value)) {
+            throw new RuntimeException(__('Cannot safely restore unsupported metadata.', 'marklane'));
         }
 
         if (is_array($value)) {
@@ -1504,20 +1481,6 @@ final class Marklane_Importer
                 fn ($item) => $this->slash_meta_value($item, $depth + 1),
                 $value
             );
-        }
-
-        if (is_object($value)) {
-            if ($value instanceof UnitEnum) {
-                return $value;
-            }
-
-            $copy = clone $value;
-            // WordPress unslashes only public properties, not private object state.
-            foreach (get_object_vars($copy) as $property => $property_value) {
-                $copy->{$property} = $this->slash_meta_value($property_value, $depth + 1);
-            }
-
-            return $copy;
         }
 
         return is_string($value) ? wp_slash($value) : $value;
