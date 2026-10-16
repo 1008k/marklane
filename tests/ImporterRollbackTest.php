@@ -70,6 +70,30 @@ final class ImporterRollbackTest extends ImporterTestCase
         self::assertSame(wp_slash($original['nested']['path']), $method->invoke($this->createImporter(), $original)['nested']['path']);
     }
 
+    public function test_dry_run_rejects_unsupported_existing_metadata_without_mutation(): void
+    {
+        $original = (object) array('path' => 'C:\\\\docs');
+        $GLOBALS['Marklane_test_post_meta'][21]['_thumbnail_id'] = $original;
+        $importer = $this->createImporter();
+
+        $result = $importer->process(
+            array(
+                'name' => 'sample-post.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => true,
+                'allow_update' => true,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertFalse($result['success']);
+        self::assertSame('error', $result['action']);
+        self::assertSame($original, $GLOBALS['Marklane_test_post_meta'][21]['_thumbnail_id']);
+    }
+
     public function test_new_post_is_removed_when_downstream_persistence_fails(): void
     {
         file_put_contents(
