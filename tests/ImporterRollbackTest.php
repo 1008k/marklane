@@ -91,6 +91,18 @@ final class ImporterRollbackTest extends ImporterTestCase
         self::assertFalse($method->invoke($this->createImporter(), (object) array('path' => 'plain')));
     }
 
+    public function test_cyclic_metadata_is_rejected_before_update(): void
+    {
+        $value = new stdClass();
+        $value->self = $value;
+
+        $method = new ReflectionMethod(Marklane_Importer::class, 'has_unsupported_meta_object');
+        $method->setAccessible(true);
+
+        self::assertTrue($method->invoke($this->createImporter(), $value));
+        self::assertFalse($method->invoke($this->createImporter(), array('nested' => 'safe')));
+    }
+
     public function test_deep_slashing_does_not_change_private_object_properties(): void
     {
         $original = new class() {
