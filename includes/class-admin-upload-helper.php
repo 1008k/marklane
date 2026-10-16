@@ -451,6 +451,7 @@ final class Marklane_Admin_Upload_Helper
         if (is_link($cache_root)) {
             return '';
         }
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- Create a private, permission-restricted cache root directly in the PHP temporary directory.
         if (!is_dir($cache_root) && !@mkdir($cache_root, 0700)) {
             return '';
         }
