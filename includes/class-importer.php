@@ -1485,9 +1485,15 @@ final class Marklane_Importer
             $reflection = new ReflectionClass($value);
             // Cloning retains internal extension state (e.g. ArrayObject storage).
             // Use reflection only for objects that explicitly prohibit cloning.
-            $copy = $reflection->isCloneable() ? clone $value : $reflection->newInstanceWithoutConstructor();
+            $is_cloneable = $reflection->isCloneable();
+            $copy = $is_cloneable ? clone $value : $reflection->newInstanceWithoutConstructor();
             foreach ($reflection->getProperties() as $property) {
                 if ($property->isStatic() || !$property->isInitialized($value)) {
+                    continue;
+                }
+
+                // A cloned readonly property is already initialized and cannot be reassigned.
+                if ($is_cloneable && $property->isReadOnly()) {
                     continue;
                 }
 
