@@ -1447,6 +1447,7 @@ final class Marklane_Importer
             }
 
             // Serializable metadata objects may explicitly prohibit cloning.
+            // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize, WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- Copy trusted, already-loaded metadata objects without modifying the originals.
             $copy = (new ReflectionClass($value))->isCloneable() ? clone $value : unserialize(serialize($value));
             foreach (get_object_vars($copy) as $property => $property_value) {
                 $copy->{$property} = $this->slash_meta_value($property_value);
