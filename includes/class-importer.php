@@ -1362,7 +1362,7 @@ final class Marklane_Importer
 
             try {
                 // Ensure rollback conversion works before changing the existing post.
-                $this->slash_meta_value($value);
+                $restore_value = $this->slash_meta_value($value);
             } catch (Throwable $exception) {
                 throw new RuntimeException(__('Cannot safely restore existing post metadata.', 'marklane'), 0, $exception);
             }
@@ -1372,6 +1372,7 @@ final class Marklane_Importer
                     ? metadata_exists('post', (int) $existing_post->ID, $meta_key)
                     : $value !== '',
                 'value' => $value,
+                'restore_value' => $restore_value,
             );
         }
 
@@ -1458,7 +1459,9 @@ final class Marklane_Importer
         $restored_meta = array();
         foreach ($state['meta'] as $meta_key => $meta_state) {
             if ($meta_state['exists']) {
-                $restored_meta[$meta_key] = $this->slash_meta_value($meta_state['value']);
+                $restored_meta[$meta_key] = array_key_exists('restore_value', $meta_state)
+                    ? $meta_state['restore_value']
+                    : $this->slash_meta_value($meta_state['value']);
             }
         }
 
