@@ -114,6 +114,7 @@ final class AdminUploadCacheTtlTest extends TestCase
 
         try {
             $method = new ReflectionMethod(Marklane_Admin_Upload_Helper::class, 'get_private_cache_root');
+            $method->setAccessible(true);
             self::assertSame('', $method->invoke(new Marklane_Admin_Upload_Helper()));
             self::assertTrue(is_link($root));
         } finally {
