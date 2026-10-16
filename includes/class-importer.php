@@ -1356,8 +1356,8 @@ final class Marklane_Importer
             }
 
             $value = get_post_meta((int) $existing_post->ID, $meta_key, true);
-            if ($this->has_readonly_meta_property($value)) {
-                throw new RuntimeException(__('Cannot safely update a post with readonly object metadata.', 'marklane'));
+            if ($this->has_unsupported_meta_object($value)) {
+                throw new RuntimeException(__('Cannot safely update a post with unsupported object metadata.', 'marklane'));
             }
 
             $meta[$meta_key] = array(
@@ -1393,29 +1393,36 @@ final class Marklane_Importer
     }
 
     /**
-     * WordPress recursively unslashes public object properties when saving metadata.
-     * Readonly properties cannot be restored through that API, so refuse the update
-     * before changing the existing post.
+     * Reject objects that cannot be safely copied and restored through WordPress metadata APIs.
      *
      * @param mixed $value
      */
-    private function has_readonly_meta_property($value): bool
+    private function has_unsupported_meta_object($value): bool
     {
         if (is_array($value)) {
             foreach ($value as $item) {
-                if ($this->has_readonly_meta_property($item)) {
+                if ($this->has_unsupported_meta_object($item)) {
                     return true;
                 }
             }
         } elseif (is_object($value)) {
+            if ($value instanceof UnitEnum) {
+                return false;
+            }
+
             $reflection = new ReflectionClass($value);
+            if (!$reflection->isCloneable()) {
+                return true;
+            }
+
             foreach ($reflection->getProperties(ReflectionProperty::IS_PUBLIC) as $property) {
                 if (method_exists($property, 'isReadOnly') && $property->isReadOnly() && $property->isInitialized($value)) {
                     return true;
                 }
             }
+
             foreach (get_object_vars($value) as $item) {
-                if ($this->has_readonly_meta_property($item)) {
+                if ($this->has_unsupported_meta_object($item)) {
                     return true;
                 }
             }
@@ -1477,33 +1484,14 @@ final class Marklane_Importer
         }
 
         if (is_object($value)) {
-            // Enum cases have no mutable properties and cannot be cloned.
             if ($value instanceof UnitEnum) {
                 return $value;
             }
 
-            $reflection = new ReflectionClass($value);
-            // Cloning retains internal extension state (e.g. ArrayObject storage).
-            // Use reflection only for objects that explicitly prohibit cloning.
-            $is_cloneable = $reflection->isCloneable();
-            $copy = $is_cloneable ? clone $value : $reflection->newInstanceWithoutConstructor();
-            foreach ($reflection->getProperties() as $property) {
-                if ($property->isStatic() || !$property->isInitialized($value)) {
-                    continue;
-                }
-
-                // A cloned readonly property is already initialized and cannot be reassigned.
-                if ($is_cloneable && method_exists($property, 'isReadOnly') && $property->isReadOnly()) {
-                    continue;
-                }
-
-                $property->setValue($copy, $this->slash_meta_value($property->getValue($value)));
-            }
-
-            foreach (get_object_vars($value) as $property => $property_value) {
-                if (!$reflection->hasProperty($property)) {
-                    $copy->{$property} = $this->slash_meta_value($property_value);
-                }
+            $copy = clone $value;
+            // WordPress unslashes only public properties, not private object state.
+            foreach (get_object_vars($copy) as $property => $property_value) {
+                $copy->{$property} = $this->slash_meta_value($property_value);
             }
 
             return $copy;
