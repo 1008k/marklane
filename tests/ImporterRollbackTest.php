@@ -99,6 +99,32 @@ final class ImporterRollbackTest extends ImporterTestCase
         self::assertFalse($method->invoke($this->createImporter(), (object) array('path' => 'plain')));
     }
 
+    public function test_deep_slashing_preserves_arrayobject_storage(): void
+    {
+        $original = new ArrayObject(array('path' => 'C:\\\\docs'));
+        $method = new ReflectionMethod(Marklane_Importer::class, 'slash_meta_value');
+        $method->setAccessible(true);
+
+        $result = $method->invoke($this->createImporter(), $original);
+
+        self::assertInstanceOf(ArrayObject::class, $result);
+        self::assertSame($original->getArrayCopy(), $result->getArrayCopy());
+        self::assertNotSame($original, $result);
+    }
+
+    public function test_uninitialized_readonly_metadata_does_not_block_updates(): void
+    {
+        if (PHP_VERSION_ID < 80100) {
+            self::markTestSkipped('Readonly properties require PHP 8.1.');
+        }
+
+        $value = eval('return new class() { public readonly string $unused; };');
+        $method = new ReflectionMethod(Marklane_Importer::class, 'has_readonly_meta_property');
+        $method->setAccessible(true);
+
+        self::assertFalse($method->invoke($this->createImporter(), $value));
+    }
+
     public function test_new_post_is_removed_when_downstream_persistence_fails(): void
     {
         file_put_contents(
