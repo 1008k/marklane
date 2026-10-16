@@ -198,6 +198,15 @@ final class Marklane_Importer
             $this->append_lookup_debug_logs($logger, $preview);
 
             if ($dry_run) {
+                if ($existing_post instanceof WP_Post) {
+                    // Use the same metadata safety preflight as a real update.
+                    $this->capture_existing_post_state(
+                        $existing_post,
+                        $content_context['resolved_terms'],
+                        $content_context['mapping']
+                    );
+                }
+
                 $logger->info(__('Dry run only. No content was saved.', 'marklane'));
 
                 return $this->build_process_result(
