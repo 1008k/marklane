@@ -1360,6 +1360,13 @@ final class Marklane_Importer
                 throw new RuntimeException(__('Cannot safely update a post with unsupported object metadata.', 'marklane'));
             }
 
+            try {
+                // Ensure rollback conversion works before changing the existing post.
+                $this->slash_meta_value($value);
+            } catch (Throwable $exception) {
+                throw new RuntimeException(__('Cannot safely restore existing post metadata.', 'marklane'), 0, $exception);
+            }
+
             $meta[$meta_key] = array(
                 'exists' => function_exists('metadata_exists')
                     ? metadata_exists('post', (int) $existing_post->ID, $meta_key)
@@ -1407,7 +1414,7 @@ final class Marklane_Importer
             }
         } elseif (is_object($value)) {
             if ($value instanceof UnitEnum) {
-                return false;
+                return true;
             }
 
             $reflection = new ReflectionClass($value);
