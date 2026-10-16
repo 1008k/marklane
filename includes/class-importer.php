@@ -1410,7 +1410,7 @@ final class Marklane_Importer
         } elseif (is_object($value)) {
             $reflection = new ReflectionClass($value);
             foreach ($reflection->getProperties(ReflectionProperty::IS_PUBLIC) as $property) {
-                if (method_exists($property, 'isReadOnly') && $property->isReadOnly()) {
+                if (method_exists($property, 'isReadOnly') && $property->isReadOnly() && $property->isInitialized($value)) {
                     return true;
                 }
             }
@@ -1482,9 +1482,10 @@ final class Marklane_Importer
                 return $value;
             }
 
-            // Build a fresh instance so readonly properties can be initialized once.
             $reflection = new ReflectionClass($value);
-            $copy = $reflection->newInstanceWithoutConstructor();
+            // Cloning retains internal extension state (e.g. ArrayObject storage).
+            // Use reflection only for objects that explicitly prohibit cloning.
+            $copy = $reflection->isCloneable() ? clone $value : $reflection->newInstanceWithoutConstructor();
             foreach ($reflection->getProperties() as $property) {
                 if ($property->isStatic() || !$property->isInitialized($value)) {
                     continue;
