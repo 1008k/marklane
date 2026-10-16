@@ -36,6 +36,16 @@ final class Marklane_Failing_Clone_Meta_Test_Value
     }
 }
 
+final class Marklane_Cyclic_Clone_Meta_Test_Value
+{
+    public $self = null;
+
+    public function __clone()
+    {
+        $this->self = $this;
+    }
+}
+
 final class ImporterRollbackTest extends ImporterTestCase
 {
     public function test_restoring_existing_post_preserves_escaped_meta_values(): void
@@ -101,6 +111,20 @@ final class ImporterRollbackTest extends ImporterTestCase
 
         self::assertTrue($method->invoke($this->createImporter(), $value));
         self::assertFalse($method->invoke($this->createImporter(), array('nested' => 'safe')));
+    }
+
+    public function test_clone_created_cycle_is_rejected_during_conversion(): void
+    {
+        $value = new Marklane_Cyclic_Clone_Meta_Test_Value();
+        $importer = $this->createImporter();
+        $preflight = new ReflectionMethod(Marklane_Importer::class, 'has_unsupported_meta_object');
+        $preflight->setAccessible(true);
+        self::assertFalse($preflight->invoke($importer, $value));
+
+        $convert = new ReflectionMethod(Marklane_Importer::class, 'slash_meta_value');
+        $convert->setAccessible(true);
+        $this->expectException(RuntimeException::class);
+        $convert->invoke($importer, $value);
     }
 
     public function test_deep_slashing_does_not_change_private_object_properties(): void
