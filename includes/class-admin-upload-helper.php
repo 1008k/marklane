@@ -530,12 +530,12 @@ final class Marklane_Admin_Upload_Helper
                 return;
             }
 
-            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Remove only empty directories within the private cache root.
-            if (!@rmdir($directory)) {
+            if ($directory === $cache_root) {
                 return;
             }
 
-            if ($directory === $cache_root) {
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Remove only empty directories within the private cache root.
+            if (!@rmdir($directory)) {
                 return;
             }
 
