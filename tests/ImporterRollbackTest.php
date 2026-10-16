@@ -17,6 +17,15 @@ final class Marklane_Rollback_Test_Validator extends Marklane_Frontmatter_Valida
     }
 }
 
+final class Marklane_Noncloneable_Meta_Test_Value
+{
+    public string $path = 'C:\\docs';
+
+    private function __clone()
+    {
+    }
+}
+
 final class ImporterRollbackTest extends ImporterTestCase
 {
     public function test_restoring_existing_post_preserves_escaped_meta_values(): void
@@ -65,13 +74,7 @@ final class ImporterRollbackTest extends ImporterTestCase
 
     public function test_deep_slashing_handles_serializable_noncloneable_objects(): void
     {
-        $original = new class() {
-            public string $path = 'C:\\docs';
-
-            private function __clone()
-            {
-            }
-        };
+        $original = new Marklane_Noncloneable_Meta_Test_Value();
 
         $method = new ReflectionMethod(Marklane_Importer::class, 'slash_meta_value');
         $method->setAccessible(true);
