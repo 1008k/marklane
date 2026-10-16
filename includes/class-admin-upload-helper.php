@@ -128,6 +128,13 @@ final class Marklane_Admin_Upload_Helper
             return;
         }
 
+        // Prevent direct HTTP access to cached unpublished Markdown on Apache.
+        // On other web servers, the uploads directory must be protected separately.
+        $deny_file = trailingslashit($cache_dir) . '.htaccess';
+        if (file_put_contents($deny_file, "Require all denied\nDeny from all\n") === false) {
+            return;
+        }
+
         $cached_files = array();
         foreach ($files_to_cache as $uploaded_file) {
             $filename = isset($uploaded_file['name']) ? sanitize_file_name((string) $uploaded_file['name']) : 'upload.bin';
