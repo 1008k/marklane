@@ -85,6 +85,20 @@ final class ImporterRollbackTest extends ImporterTestCase
         self::assertNotSame($original, $result);
     }
 
+    public function test_readonly_metadata_is_detected_before_updating_a_post(): void
+    {
+        if (PHP_VERSION_ID < 80100) {
+            self::markTestSkipped('Readonly properties require PHP 8.1.');
+        }
+
+        $value = eval('return new class() { public readonly string $path; public function __construct() { $this->path = "C:\\\\docs"; } };');
+        $method = new ReflectionMethod(Marklane_Importer::class, 'has_readonly_meta_property');
+        $method->setAccessible(true);
+
+        self::assertTrue($method->invoke($this->createImporter(), array('nested' => $value)));
+        self::assertFalse($method->invoke($this->createImporter(), (object) array('path' => 'plain')));
+    }
+
     public function test_new_post_is_removed_when_downstream_persistence_fails(): void
     {
         file_put_contents(
