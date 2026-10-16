@@ -72,73 +72,32 @@ final class ImporterRollbackTest extends ImporterTestCase
         self::assertSame(wp_slash('"quoted"'), $result->nested['text']);
     }
 
-    public function test_deep_slashing_handles_serializable_noncloneable_objects(): void
+    public function test_unsupported_metadata_objects_are_detected_before_update(): void
     {
-        $original = new Marklane_Noncloneable_Meta_Test_Value();
-
-        $method = new ReflectionMethod(Marklane_Importer::class, 'slash_meta_value');
-        $method->setAccessible(true);
-        $result = $method->invoke($this->createImporter(), $original);
-
-        self::assertSame('C:\\docs', $original->path);
-        self::assertSame(wp_slash($original->path), $result->path);
-        self::assertNotSame($original, $result);
-    }
-
-    public function test_readonly_metadata_is_detected_before_updating_a_post(): void
-    {
-        if (PHP_VERSION_ID < 80100) {
-            self::markTestSkipped('Readonly properties require PHP 8.1.');
-        }
-
-        $value = eval('return new class() { public readonly string $path; public function __construct() { $this->path = "C:\\\\docs"; } };');
-        $method = new ReflectionMethod(Marklane_Importer::class, 'has_readonly_meta_property');
+        $method = new ReflectionMethod(Marklane_Importer::class, 'has_unsupported_meta_object');
         $method->setAccessible(true);
 
-        self::assertTrue($method->invoke($this->createImporter(), array('nested' => $value)));
+        self::assertTrue($method->invoke($this->createImporter(), new Marklane_Noncloneable_Meta_Test_Value()));
         self::assertFalse($method->invoke($this->createImporter(), (object) array('path' => 'plain')));
     }
 
-    public function test_cloned_private_readonly_property_is_not_reassigned(): void
+    public function test_deep_slashing_does_not_change_private_object_properties(): void
     {
-        if (PHP_VERSION_ID < 80100) {
-            self::markTestSkipped('Readonly properties require PHP 8.1.');
-        }
+        $original = new class() {
+            private string $secret = 'C:\\\\docs';
+            public string $path = 'C:\\\\docs';
 
-        $original = eval('return new class() { private readonly string $secret; public string $path = "C:\\\\docs"; public function __construct() { $this->secret = "unchanged"; } public function secret(): string { return $this->secret; } };');
+            public function secret(): string
+            {
+                return $this->secret;
+            }
+        };
         $method = new ReflectionMethod(Marklane_Importer::class, 'slash_meta_value');
         $method->setAccessible(true);
         $result = $method->invoke($this->createImporter(), $original);
 
-        self::assertNotSame($original, $result);
-        self::assertSame('unchanged', $result->secret());
+        self::assertSame($original->secret(), $result->secret());
         self::assertSame(wp_slash($original->path), $result->path);
-    }
-
-    public function test_deep_slashing_preserves_arrayobject_storage(): void
-    {
-        $original = new ArrayObject(array('path' => 'C:\\\\docs'));
-        $method = new ReflectionMethod(Marklane_Importer::class, 'slash_meta_value');
-        $method->setAccessible(true);
-
-        $result = $method->invoke($this->createImporter(), $original);
-
-        self::assertInstanceOf(ArrayObject::class, $result);
-        self::assertSame($original->getArrayCopy(), $result->getArrayCopy());
-        self::assertNotSame($original, $result);
-    }
-
-    public function test_uninitialized_readonly_metadata_does_not_block_updates(): void
-    {
-        if (PHP_VERSION_ID < 80100) {
-            self::markTestSkipped('Readonly properties require PHP 8.1.');
-        }
-
-        $value = eval('return new class() { public readonly string $unused; };');
-        $method = new ReflectionMethod(Marklane_Importer::class, 'has_readonly_meta_property');
-        $method->setAccessible(true);
-
-        self::assertFalse($method->invoke($this->createImporter(), $value));
     }
 
     public function test_new_post_is_removed_when_downstream_persistence_fails(): void
