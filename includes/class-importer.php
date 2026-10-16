@@ -1493,7 +1493,7 @@ final class Marklane_Importer
                 }
 
                 // A cloned readonly property is already initialized and cannot be reassigned.
-                if ($is_cloneable && $property->isReadOnly()) {
+                if ($is_cloneable && method_exists($property, 'isReadOnly') && $property->isReadOnly()) {
                     continue;
                 }
 
