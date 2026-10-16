@@ -1405,11 +1405,16 @@ final class Marklane_Importer
      *
      * @param mixed $value
      */
-    private function has_unsupported_meta_object($value): bool
+    private function has_unsupported_meta_object($value, int $depth = 0): bool
     {
+        // Bound traversal of cyclic or excessively nested metadata before any post update.
+        if ($depth >= 32) {
+            return true;
+        }
+
         if (is_array($value)) {
             foreach ($value as $item) {
-                if ($this->has_unsupported_meta_object($item)) {
+                if ($this->has_unsupported_meta_object($item, $depth + 1)) {
                     return true;
                 }
             }
@@ -1430,7 +1435,7 @@ final class Marklane_Importer
             }
 
             foreach (get_object_vars($value) as $item) {
-                if ($this->has_unsupported_meta_object($item)) {
+                if ($this->has_unsupported_meta_object($item, $depth + 1)) {
                     return true;
                 }
             }
