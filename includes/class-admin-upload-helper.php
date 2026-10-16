@@ -128,13 +128,6 @@ final class Marklane_Admin_Upload_Helper
             return;
         }
 
-        // Prevent direct HTTP access to cached unpublished Markdown on Apache.
-        // On other web servers, the uploads directory must be protected separately.
-        $deny_file = trailingslashit($cache_dir) . '.htaccess';
-        if (file_put_contents($deny_file, "Require all denied\nDeny from all\n") === false) {
-            return;
-        }
-
         $cached_files = array();
         foreach ($files_to_cache as $uploaded_file) {
             $filename = isset($uploaded_file['name']) ? sanitize_file_name((string) $uploaded_file['name']) : 'upload.bin';
@@ -455,7 +448,16 @@ final class Marklane_Admin_Upload_Helper
 
         $cache_root = $temp_dir . '/marklane-pending-' . substr(hash('sha256', __DIR__), 0, 12);
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- Private cache must be created outside public uploads.
-        if (!is_dir($cache_root) && !mkdir($cache_root, 0700)) {
+        if (is_link($cache_root)) {
+            return '';
+        }
+        if (!is_dir($cache_root) && !@mkdir($cache_root, 0700)) {
+            return '';
+        }
+
+        // Never follow a pre-existing link when changing permissions or pruning files.
+        $resolved_root = realpath($cache_root);
+        if (is_link($cache_root) || $resolved_root === false || wp_normalize_path($resolved_root) !== $cache_root) {
             return '';
         }
 
