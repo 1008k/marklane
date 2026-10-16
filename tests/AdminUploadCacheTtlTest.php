@@ -93,6 +93,34 @@ final class AdminUploadCacheTtlTest extends TestCase
         );
     }
 
+    public function test_private_cache_root_rejects_symlink(): void
+    {
+        if (!function_exists('symlink')) {
+            self::markTestSkipped('Symlinks are unavailable.');
+        }
+
+        $tempDir = realpath(sys_get_temp_dir());
+        self::assertIsString($tempDir);
+        $root = wp_normalize_path($tempDir) . '/marklane-pending-' . substr(hash('sha256', dirname(__DIR__) . '/includes'), 0, 12);
+
+        // Do not interfere with an existing private cache from another test.
+        if (file_exists($root) || is_link($root)) {
+            self::markTestSkipped('Private cache root already exists.');
+        }
+
+        if (!@symlink($this->uploadBaseDir, $root)) {
+            self::markTestSkipped('Cannot create a symlink in the PHP temp directory.');
+        }
+
+        try {
+            $method = new ReflectionMethod(Marklane_Admin_Upload_Helper::class, 'get_private_cache_root');
+            self::assertSame('', $method->invoke(new Marklane_Admin_Upload_Helper()));
+            self::assertTrue(is_link($root));
+        } finally {
+            unlink($root);
+        }
+    }
+
     private function removeDirectory(string $directory): void
     {
         if ($directory === '' || !is_dir($directory)) {
