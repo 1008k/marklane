@@ -17,35 +17,6 @@ final class Marklane_Rollback_Test_Validator extends Marklane_Frontmatter_Valida
     }
 }
 
-final class Marklane_Noncloneable_Meta_Test_Value
-{
-    public string $path = 'C:\\docs';
-
-    private function __clone()
-    {
-    }
-}
-
-final class Marklane_Failing_Clone_Meta_Test_Value
-{
-    public string $path = 'C:\\docs';
-
-    public function __clone()
-    {
-        throw new RuntimeException('Cloning is unavailable.');
-    }
-}
-
-final class Marklane_Cyclic_Clone_Meta_Test_Value
-{
-    public $self = null;
-
-    public function __clone()
-    {
-        $this->self = $this;
-    }
-}
-
 final class ImporterRollbackTest extends ImporterTestCase
 {
     public function test_restoring_existing_post_preserves_escaped_meta_values(): void
@@ -78,94 +49,25 @@ final class ImporterRollbackTest extends ImporterTestCase
         self::assertSame($original, $GLOBALS['Marklane_test_post_meta'][21]['custom_payload']);
     }
 
-    public function test_deep_slashing_preserves_object_property_strings(): void
-    {
-        $importer = $this->createImporter();
-        $method = new ReflectionMethod(Marklane_Importer::class, 'slash_meta_value');
-        $method->setAccessible(true);
-        $original = (object) array('path' => 'C:\\docs', 'nested' => array('text' => '"quoted"'));
-
-        $result = $method->invoke($importer, $original);
-
-        self::assertSame('C:\\docs', $original->path);
-        self::assertSame(wp_slash($original->path), $result->path);
-        self::assertSame(wp_slash('"quoted"'), $result->nested['text']);
-    }
-
-    public function test_unsupported_metadata_objects_are_detected_before_update(): void
+    public function test_object_metadata_is_rejected_before_update(): void
     {
         $method = new ReflectionMethod(Marklane_Importer::class, 'has_unsupported_meta_object');
         $method->setAccessible(true);
 
-        self::assertTrue($method->invoke($this->createImporter(), new Marklane_Noncloneable_Meta_Test_Value()));
-        self::assertFalse($method->invoke($this->createImporter(), (object) array('path' => 'plain')));
-    }
-
-    public function test_cyclic_metadata_is_rejected_before_update(): void
-    {
-        $value = new stdClass();
-        $value->self = $value;
-
-        $method = new ReflectionMethod(Marklane_Importer::class, 'has_unsupported_meta_object');
-        $method->setAccessible(true);
-
+        $shared = (object) array('path' => 'C:\\\\docs');
+        $value = (object) array('first' => $shared, 'second' => $shared);
         self::assertTrue($method->invoke($this->createImporter(), $value));
+        self::assertTrue($method->invoke($this->createImporter(), array('nested' => $shared)));
         self::assertFalse($method->invoke($this->createImporter(), array('nested' => 'safe')));
     }
 
-    public function test_clone_created_cycle_is_rejected_during_conversion(): void
-    {
-        $value = new Marklane_Cyclic_Clone_Meta_Test_Value();
-        $importer = $this->createImporter();
-        $preflight = new ReflectionMethod(Marklane_Importer::class, 'has_unsupported_meta_object');
-        $preflight->setAccessible(true);
-        self::assertFalse($preflight->invoke($importer, $value));
-
-        $convert = new ReflectionMethod(Marklane_Importer::class, 'slash_meta_value');
-        $convert->setAccessible(true);
-        $this->expectException(RuntimeException::class);
-        $convert->invoke($importer, $value);
-    }
-
-    public function test_deep_slashing_does_not_change_private_object_properties(): void
-    {
-        $original = new class() {
-            private string $secret = 'C:\\\\docs';
-            public string $path = 'C:\\\\docs';
-
-            public function secret(): string
-            {
-                return $this->secret;
-            }
-        };
-        $method = new ReflectionMethod(Marklane_Importer::class, 'slash_meta_value');
-        $method->setAccessible(true);
-        $result = $method->invoke($this->createImporter(), $original);
-
-        self::assertSame($original->secret(), $result->secret());
-        self::assertSame(wp_slash($original->path), $result->path);
-    }
-
-    public function test_metadata_clone_failure_is_detectable_before_update(): void
+    public function test_nested_array_slashing_preserves_string_values(): void
     {
         $method = new ReflectionMethod(Marklane_Importer::class, 'slash_meta_value');
         $method->setAccessible(true);
+        $original = array('nested' => array('path' => 'C:\\\\docs'));
 
-        $this->expectException(RuntimeException::class);
-        $method->invoke($this->createImporter(), new Marklane_Failing_Clone_Meta_Test_Value());
-    }
-
-    public function test_enum_metadata_is_rejected(): void
-    {
-        if (PHP_VERSION_ID < 80100) {
-            self::markTestSkipped('Enums require PHP 8.1.');
-        }
-
-        $enum = eval('enum Marklane_Rollback_Test_Enum { case SAMPLE; } return Marklane_Rollback_Test_Enum::SAMPLE;');
-        $method = new ReflectionMethod(Marklane_Importer::class, 'has_unsupported_meta_object');
-        $method->setAccessible(true);
-
-        self::assertTrue($method->invoke($this->createImporter(), $enum));
+        self::assertSame(wp_slash($original['nested']['path']), $method->invoke($this->createImporter(), $original)['nested']['path']);
     }
 
     public function test_new_post_is_removed_when_downstream_persistence_fails(): void
