@@ -1356,6 +1356,10 @@ final class Marklane_Importer
             }
 
             $value = get_post_meta((int) $existing_post->ID, $meta_key, true);
+            if ($this->has_readonly_meta_property($value)) {
+                throw new RuntimeException(__('Cannot safely update a post with readonly object metadata.', 'marklane'));
+            }
+
             $meta[$meta_key] = array(
                 'exists' => function_exists('metadata_exists')
                     ? metadata_exists('post', (int) $existing_post->ID, $meta_key)
@@ -1386,6 +1390,38 @@ final class Marklane_Importer
             'meta' => $meta,
             'translations' => $translations,
         );
+    }
+
+    /**
+     * WordPress recursively unslashes public object properties when saving metadata.
+     * Readonly properties cannot be restored through that API, so refuse the update
+     * before changing the existing post.
+     *
+     * @param mixed $value
+     */
+    private function has_readonly_meta_property($value): bool
+    {
+        if (is_array($value)) {
+            foreach ($value as $item) {
+                if ($this->has_readonly_meta_property($item)) {
+                    return true;
+                }
+            }
+        } elseif (is_object($value)) {
+            $reflection = new ReflectionClass($value);
+            foreach ($reflection->getProperties(ReflectionProperty::IS_PUBLIC) as $property) {
+                if (method_exists($property, 'isReadOnly') && $property->isReadOnly()) {
+                    return true;
+                }
+            }
+            foreach (get_object_vars($value) as $item) {
+                if ($this->has_readonly_meta_property($item)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**
