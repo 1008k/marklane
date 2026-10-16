@@ -26,6 +26,16 @@ final class Marklane_Noncloneable_Meta_Test_Value
     }
 }
 
+final class Marklane_Failing_Clone_Meta_Test_Value
+{
+    public string $path = 'C:\\docs';
+
+    public function __clone()
+    {
+        throw new RuntimeException('Cloning is unavailable.');
+    }
+}
+
 final class ImporterRollbackTest extends ImporterTestCase
 {
     public function test_restoring_existing_post_preserves_escaped_meta_values(): void
@@ -98,6 +108,28 @@ final class ImporterRollbackTest extends ImporterTestCase
 
         self::assertSame($original->secret(), $result->secret());
         self::assertSame(wp_slash($original->path), $result->path);
+    }
+
+    public function test_metadata_clone_failure_is_detectable_before_update(): void
+    {
+        $method = new ReflectionMethod(Marklane_Importer::class, 'slash_meta_value');
+        $method->setAccessible(true);
+
+        $this->expectException(RuntimeException::class);
+        $method->invoke($this->createImporter(), new Marklane_Failing_Clone_Meta_Test_Value());
+    }
+
+    public function test_enum_metadata_is_rejected(): void
+    {
+        if (PHP_VERSION_ID < 80100) {
+            self::markTestSkipped('Enums require PHP 8.1.');
+        }
+
+        $enum = eval('enum Marklane_Rollback_Test_Enum { case SAMPLE; } return Marklane_Rollback_Test_Enum::SAMPLE;');
+        $method = new ReflectionMethod(Marklane_Importer::class, 'has_unsupported_meta_object');
+        $method->setAccessible(true);
+
+        self::assertTrue($method->invoke($this->createImporter(), $enum));
     }
 
     public function test_new_post_is_removed_when_downstream_persistence_fails(): void
