@@ -181,8 +181,8 @@ msgstr "Markdownと画像"
 msgid "Markdown files and images"
 msgstr "Markdownと画像"
 
-msgid "Markdown files imported here are not added to the Media Library. Supporting images are added as flat files, so folder paths such as images/foo.jpg are not preserved."
-msgstr "ここから取り込んだMarkdownファイルはメディアライブラリに登録されません。補助画像は登録されますが、images/foo.jpgのようなフォルダ構造は保持されません。"
+msgid "Markdown files added by drag and drop or Choose files are not saved to the Media Library. Files uploaded through Select from Media Library are saved. Supporting images are saved without folder paths such as images/foo.jpg."
+msgstr "ドラッグ＆ドロップまたは「ファイルを選択」で取り込んだMarkdownは保存されません。「メディアライブラリから選択」でアップロードしたMarkdownは保存されます。補助画像は保存されますが、images/foo.jpgのようなフォルダ構造は保持されません。"
 
 msgid "Matched existing post"
 msgstr "一致した既存投稿"

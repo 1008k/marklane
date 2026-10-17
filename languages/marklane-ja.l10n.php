@@ -69,7 +69,7 @@ return array(
         'Load the bundled Mermaid.js asset only on front-end pages that contain Mermaid code blocks. Markdown stays stored as ordinary fenced code blocks, so disabling this returns the front end to plain code blocks.' => 'MermaidコードブロックがあるページだけでMermaidを読み込みます。Markdownは通常のコードブロックとして保存されるため、無効にするとコードブロック表示に戻ります。',
         'Markdown and images' => 'Markdownと画像',
         'Markdown files and images' => 'Markdownと画像',
-        'Markdown files imported here are not added to the Media Library. Supporting images are added as flat files, so folder paths such as images/foo.jpg are not preserved.' => 'ここから取り込んだMarkdownファイルはメディアライブラリに登録されません。補助画像は登録されますが、images/foo.jpgのようなフォルダ構造は保持されません。',
+        'Markdown files added by drag and drop or Choose files are not saved to the Media Library. Files uploaded through Select from Media Library are saved. Supporting images are saved without folder paths such as images/foo.jpg.' => 'ドラッグ＆ドロップまたは「ファイルを選択」で取り込んだMarkdownは保存されません。「メディアライブラリから選択」でアップロードしたMarkdownは保存されます。補助画像は保存されますが、images/foo.jpgのようなフォルダ構造は保持されません。',
         'Matched existing post' => '一致した既存投稿',
         'Math rendering' => '数式表示',
         'Mermaid diagrams' => 'Mermaid図',

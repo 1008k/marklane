@@ -103,13 +103,13 @@ A: Yes. Keep the `status` as `draft` in your YAML frontmatter, and you can re-im
 A: Yes. Enable `Ignore invalid frontmatter` and the plugin will ignore only the failing frontmatter keys when possible. If the YAML block itself is broken, it falls back to the filename and first H1 while keeping the selected post status and date options.
 
 **Q: What happens to existing images when I update a post?**  
-A: Body image paths are resolved and linked to existing Media Library attachments. New duplicates won't be created for images already in the library.
+A: Relative body image paths are resolved against existing Media Library attachments when a match is found. Some images may remain unresolved.
 
 **Q: Can `featuredImage` use an external URL?**  
 A: Yes, if [FIFU](https://wordpress.org/plugins/featured-image-from-url/) is active. Without FIFU, `featuredImage` must resolve to an existing Media Library attachment.
 
 **Q: Image path resolution (replacement) is failing.**  
-A: Marklane first checks the uploaded Markdown file's directory. If no match is found, it falls back to matching unique basenames across uploads and the Media Library. Keeping related files together is the most predictable setup, but it is not a strict requirement.
+A: For Markdown selected from the Media Library, Marklane first checks the attachment's directory. For local Markdown, it uses the expected location under WordPress uploads. If no match is found, it falls back to matching filenames across uploads and the Media Library.
 
 **Q: Can I upload `markdown.md` together with an `images/` subfolder and keep paths like `images/foo.jpg`?**  
 A: Not through the drag-and-drop uploader. Supporting images uploaded together are flattened into Media Library files, so folder structures are not preserved. For local Markdown imports, the source `.md` is not stored: image resolution uses existing files under WordPress uploads. For Media Library imports, keeping the saved Markdown attachment and images together is most predictable.
