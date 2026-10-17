@@ -1423,8 +1423,10 @@ final class Marklane_Importer
         }
 
         if (is_array($value)) {
-            foreach ($value as $item) {
-                if ($this->has_unsupported_meta_object($item, $depth + 1)) {
+            foreach ($value as $key => $item) {
+                // Conversion cannot preserve PHP references between array entries.
+                if (ReflectionReference::fromArrayElement($value, $key) !== null
+                    || $this->has_unsupported_meta_object($item, $depth + 1)) {
                     return true;
                 }
             }
