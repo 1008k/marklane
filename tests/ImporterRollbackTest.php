@@ -61,6 +61,19 @@ final class ImporterRollbackTest extends ImporterTestCase
         self::assertFalse($method->invoke($this->createImporter(), array('nested' => 'safe')));
     }
 
+    public function test_metadata_array_references_are_rejected_before_update(): void
+    {
+        $shared = 'C:\\\\docs';
+        $withAlias = array('first' => &$shared, 'second' => &$shared);
+        $nested = array('payload' => $withAlias);
+
+        $method = new ReflectionMethod(Marklane_Importer::class, 'has_unsupported_meta_object');
+        $method->setAccessible(true);
+
+        self::assertTrue($method->invoke($this->createImporter(), $nested));
+        self::assertFalse($method->invoke($this->createImporter(), array('first' => $shared, 'second' => $shared)));
+    }
+
     public function test_nested_array_slashing_preserves_string_values(): void
     {
         $method = new ReflectionMethod(Marklane_Importer::class, 'slash_meta_value');
