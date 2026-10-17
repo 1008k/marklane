@@ -112,7 +112,9 @@ final class AdminUploadCacheTtlTest extends TestCase
         }
 
         try {
-            self::assertTrue(symlink($this->uploadBaseDir, $root), 'Cannot create the test symlink.');
+            if (!@symlink($this->uploadBaseDir, $root)) {
+                self::markTestSkipped('Cannot create symlinks in this environment.');
+            }
             $method = new ReflectionMethod(Marklane_Admin_Upload_Helper::class, 'get_private_cache_root');
             $method->setAccessible(true);
             self::assertSame('', $method->invoke(new Marklane_Admin_Upload_Helper()));
