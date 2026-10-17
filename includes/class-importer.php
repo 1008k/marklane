@@ -198,6 +198,15 @@ final class Marklane_Importer
             $this->append_lookup_debug_logs($logger, $preview);
 
             if ($dry_run) {
+                if ($existing_post instanceof WP_Post) {
+                    // Use the same metadata safety preflight as a real update.
+                    $this->capture_existing_post_state(
+                        $existing_post,
+                        $content_context['resolved_terms'],
+                        $content_context['mapping']
+                    );
+                }
+
                 $logger->info(__('Dry run only. No content was saved.', 'marklane'));
 
                 return $this->build_process_result(
@@ -1356,11 +1365,23 @@ final class Marklane_Importer
             }
 
             $value = get_post_meta((int) $existing_post->ID, $meta_key, true);
+            if ($this->has_unsupported_meta_object($value)) {
+                throw new RuntimeException(__('Cannot safely update a post with unsupported object metadata.', 'marklane'));
+            }
+
+            try {
+                // Ensure rollback conversion works before changing the existing post.
+                $restore_value = $this->slash_meta_value($value);
+            } catch (Throwable $exception) {
+                throw new RuntimeException(__('Cannot safely restore existing post metadata.', 'marklane'), 0, $exception);
+            }
+
             $meta[$meta_key] = array(
                 'exists' => function_exists('metadata_exists')
                     ? metadata_exists('post', (int) $existing_post->ID, $meta_key)
                     : $value !== '',
                 'value' => $value,
+                'restore_value' => $restore_value,
             );
         }
 
@@ -1389,6 +1410,32 @@ final class Marklane_Importer
     }
 
     /**
+     * Existing object metadata is outside Marklane's supported import values.
+     * Reject it before changing the post instead of attempting to reconstruct
+     * arbitrary PHP object graphs.
+     *
+     * @param mixed $value
+     */
+    private function has_unsupported_meta_object($value, int $depth = 0): bool
+    {
+        if ($depth >= 32 || is_object($value)) {
+            return true;
+        }
+
+        if (is_array($value)) {
+            foreach ($value as $key => $item) {
+                // Conversion cannot preserve PHP references between array entries.
+                if (ReflectionReference::fromArrayElement($value, $key) !== null
+                    || $this->has_unsupported_meta_object($item, $depth + 1)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * @param array{post: array<string, mixed>, terms: array<string, array<int, int>>, meta: array<string, array{exists: bool, value: mixed}>, translations: array<int, array<string, int>>} $state
      */
     private function restore_existing_post_state(int $post_id, array $state): void
@@ -1405,10 +1452,19 @@ final class Marklane_Importer
             }
         }
 
+        $restored_meta = array();
+        foreach ($state['meta'] as $meta_key => $meta_state) {
+            if ($meta_state['exists']) {
+                $restored_meta[$meta_key] = array_key_exists('restore_value', $meta_state)
+                    ? $meta_state['restore_value']
+                    : $this->slash_meta_value($meta_state['value']);
+            }
+        }
+
         foreach ($state['meta'] as $meta_key => $meta_state) {
             delete_post_meta($post_id, $meta_key);
             if ($meta_state['exists']) {
-                update_post_meta($post_id, $meta_key, $meta_state['value']);
+                update_post_meta($post_id, $meta_key, $restored_meta[$meta_key]);
             }
         }
 
@@ -1419,6 +1475,26 @@ final class Marklane_Importer
                 }
             }
         }
+    }
+
+    /**
+     * @param mixed $value
+     * @return mixed
+     */
+    private function slash_meta_value($value, int $depth = 0)
+    {
+        if ($depth >= 32 || is_object($value)) {
+            throw new RuntimeException(__('Cannot safely restore unsupported metadata.', 'marklane'));
+        }
+
+        if (is_array($value)) {
+            return array_map(
+                fn ($item) => $this->slash_meta_value($item, $depth + 1),
+                $value
+            );
+        }
+
+        return is_string($value) ? wp_slash($value) : $value;
     }
 
     /**

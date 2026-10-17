@@ -34,7 +34,7 @@ jobs:
         with:
           bun-version: "1.4.2"
 
-      - name: Build free distributable
+      - name: Build distributable
         shell: bash
         run: |
           set -euo pipefail
@@ -48,7 +48,6 @@ jobs:
           test -d dist/marklane/assets/vendor/mermaid/chunks
           test -d dist/marklane/includes
           test -d dist/marklane/vendor
-          test ! -e dist/marklane/pro
 
       - name: Deploy plugin over SSH
         env:

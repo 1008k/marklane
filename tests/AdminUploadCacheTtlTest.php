@@ -93,6 +93,42 @@ final class AdminUploadCacheTtlTest extends TestCase
         );
     }
 
+    public function test_private_cache_root_rejects_symlink(): void
+    {
+        if (!function_exists('symlink')) {
+            self::markTestSkipped('Symlinks are unavailable.');
+        }
+
+        $tempDir = realpath(sys_get_temp_dir());
+        self::assertIsString($tempDir);
+        $root = wp_normalize_path($tempDir) . '/marklane-pending-' . substr(hash('sha256', dirname(__DIR__) . '/includes'), 0, 12);
+
+        // Preserve the existing root (possibly populated by another test) rather
+        // than deleting shared cache data just to exercise the symlink rejection.
+        $backup = $root . '-test-backup-' . uniqid('', true);
+        $had_root = file_exists($root) || is_link($root);
+        if ($had_root) {
+            self::assertTrue(rename($root, $backup), 'Cannot isolate the existing cache root.');
+        }
+
+        try {
+            if (!@symlink($this->uploadBaseDir, $root)) {
+                self::markTestSkipped('Cannot create symlinks in this environment.');
+            }
+            $method = new ReflectionMethod(Marklane_Admin_Upload_Helper::class, 'get_private_cache_root');
+            $method->setAccessible(true);
+            self::assertSame('', $method->invoke(new Marklane_Admin_Upload_Helper()));
+            self::assertTrue(is_link($root));
+        } finally {
+            if (is_link($root)) {
+                unlink($root);
+            }
+            if ($had_root) {
+                self::assertTrue(rename($backup, $root), 'Cannot restore the original cache root.');
+            }
+        }
+    }
+
     private function removeDirectory(string $directory): void
     {
         if ($directory === '' || !is_dir($directory)) {

@@ -113,13 +113,18 @@ final class Marklane_Admin_Upload_Helper
             return;
         }
 
-        $upload_dir = wp_upload_dir();
-        if (!empty($upload_dir['error'])) {
+        $cache_root = $this->get_private_cache_root();
+        if ($cache_root === '') {
             return;
         }
 
-        $cache_dir = trailingslashit($upload_dir['basedir']) . 'marklane-pending/' . wp_generate_password(12, false, false);
+        $this->prune_expired_cache_directories($cache_root);
+        $cache_dir = $cache_root . '/' . bin2hex(random_bytes(12));
         if (!wp_mkdir_p($cache_dir)) {
+            return;
+        }
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod -- Private PHP temp cache requires restricted filesystem permissions.
+        if (!chmod($cache_dir, 0700)) {
             return;
         }
 
@@ -421,6 +426,83 @@ final class Marklane_Admin_Upload_Helper
         return ($current_timestamp - $updated_timestamp) > self::CACHE_TTL_SECONDS;
     }
 
+    private function get_private_cache_root(): string
+    {
+        $temp_dir = realpath(sys_get_temp_dir());
+        if ($temp_dir === false || !is_dir($temp_dir)) {
+            return '';
+        }
+
+        $temp_dir = wp_normalize_path($temp_dir);
+        foreach (array(defined('ABSPATH') ? ABSPATH : '', (string) (wp_upload_dir()['basedir'] ?? '')) as $public_dir) {
+            $real_public_dir = realpath($public_dir);
+            if ($real_public_dir === false) {
+                continue;
+            }
+
+            $public_dir_path = rtrim(wp_normalize_path($real_public_dir), '/');
+            if ($temp_dir === $public_dir_path || str_starts_with($temp_dir . '/', $public_dir_path . '/')) {
+                return '';
+            }
+        }
+
+        $cache_root = $temp_dir . '/marklane-pending-' . substr(hash('sha256', __DIR__), 0, 12);
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- Private cache must be created outside public uploads.
+        if (is_link($cache_root)) {
+            return '';
+        }
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- Create a private, permission-restricted cache root directly in the PHP temporary directory.
+        if (!is_dir($cache_root) && !@mkdir($cache_root, 0700)) {
+            return '';
+        }
+
+        // Never follow a pre-existing link when changing permissions or pruning files.
+        $resolved_root = realpath($cache_root);
+        if (is_link($cache_root) || $resolved_root === false || wp_normalize_path($resolved_root) !== $cache_root) {
+            return '';
+        }
+
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- Check direct access to private PHP temporary directory.
+        if (!is_dir($cache_root) || !is_writable($cache_root)) {
+            return '';
+        }
+
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod -- Require private-cache directory permissions.
+        if (!chmod($cache_root, 0700)) {
+            return '';
+        }
+
+        return wp_normalize_path($cache_root);
+    }
+
+    private function prune_expired_cache_directories(string $cache_root): void
+    {
+        $directories = glob($cache_root . '/*', GLOB_ONLYDIR);
+        if (!is_array($directories)) {
+            return;
+        }
+
+        foreach ($directories as $directory) {
+            if (is_link($directory) || (int) filemtime($directory) >= time() - self::CACHE_TTL_SECONDS) {
+                continue;
+            }
+
+            $files = glob($directory . '/*');
+            if (!is_array($files)) {
+                continue;
+            }
+
+            foreach ($files as $file) {
+                if (is_file($file) || is_link($file)) {
+                    wp_delete_file($file);
+                }
+            }
+
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Remove only expired private cache subdirectories.
+            rmdir($directory);
+        }
+    }
+
     private function remove_empty_cache_directory(string $directory): void
     {
         $directory = wp_normalize_path($directory);
@@ -428,22 +510,12 @@ final class Marklane_Admin_Upload_Helper
             return;
         }
 
-        $upload_dir = wp_upload_dir();
-        if (empty($upload_dir['basedir']) || !is_string($upload_dir['basedir'])) {
-            return;
-        }
-
-        $cache_root = wp_normalize_path(trailingslashit($upload_dir['basedir']) . 'marklane-pending');
+        $cache_root = $this->get_private_cache_root();
         if ($cache_root === '' || !is_dir($cache_root)) {
             return;
         }
 
         if ($directory !== $cache_root && strpos($directory . '/', trailingslashit($cache_root)) !== 0) {
-            return;
-        }
-
-        $filesystem = $this->get_wp_filesystem();
-        if ($filesystem === null || !method_exists($filesystem, 'rmdir')) {
             return;
         }
 
@@ -458,11 +530,12 @@ final class Marklane_Admin_Upload_Helper
                 return;
             }
 
-            if (!$filesystem->rmdir($directory, false)) {
+            if ($directory === $cache_root) {
                 return;
             }
 
-            if ($directory === $cache_root) {
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Remove only empty directories within the private cache root.
+            if (!@rmdir($directory)) {
                 return;
             }
 
@@ -473,34 +546,5 @@ final class Marklane_Admin_Upload_Helper
 
             $directory = $parent_directory;
         }
-    }
-
-    private function get_wp_filesystem()
-    {
-        global $wp_filesystem;
-
-        if ($wp_filesystem instanceof WP_Filesystem_Base) {
-            return $wp_filesystem;
-        }
-
-        $filesystem_file = ABSPATH . 'wp-admin/includes/file.php';
-        if (!file_exists($filesystem_file)) {
-            return new class() {
-                public function rmdir(string $directory, bool $recursive = false): bool
-                {
-                    unset($recursive);
-
-                    // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Used only when WP_Filesystem is unavailable in tests.
-                    return @rmdir($directory);
-                }
-            };
-        }
-
-        require_once $filesystem_file;
-        if (!WP_Filesystem()) {
-            return null;
-        }
-
-        return $wp_filesystem instanceof WP_Filesystem_Base ? $wp_filesystem : null;
     }
 }
