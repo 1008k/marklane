@@ -75,6 +75,12 @@
     background: #fff;
 }
 
+/* Allow help tips inside expanded settings to extend past the accordion bounds. */
+.marklane-settings-accordion .accordion-section.open,
+.marklane-settings-accordion .accordion-section.open .accordion-section-content {
+    overflow: visible;
+}
+
 .marklane-settings-accordion h3.accordion-section-title {
     padding: 0 !important;
     background: #fff;
