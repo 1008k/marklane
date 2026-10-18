@@ -12,24 +12,23 @@
 
 </div>
 
-**Fast Publishing from Markdown.**
+**Import multiple Markdown articles into WordPress—with their post settings.**
 
-Writing articles in Markdown is a joy, but opening the WordPress post editor just to copy content, set taxonomy terms, configure images, and publish can be a chore. Marklane turns a prepared Markdown file into a structured WordPress post without that manual editing pass.
+`Marklane` imports or updates WordPress posts from Markdown, one file at a time or in batches. Preview changes with Dry Run, then check the result for each file.
 
-Write locally in Markdown, add YAML frontmatter for post settings, then import the file from `Tools > Marklane`. Marklane can create a new post or update an existing one by slug, apply categories, tags, dates, featured images, post status, and Polylang language links in one import. If frontmatter is omitted, it can still create a draft post using the filename and the first H1 heading.
+YAML frontmatter can set titles, post status, categories, images, **supported custom fields and existing custom taxonomies**. Keep writing in Markdown while reducing repetitive WordPress setup.
 
-Official site: <https://happas.jp/marklane/>
+Official site: <https://happas.jp/en/marklane/>
 
 ---
 
 ## Core Features
 
-- **Single or Batch Import**: Import one or multiple Markdown files from the WordPress admin.
-- **YAML-Controlled Post Settings**: Set title, slug, status, date, categories, tags, custom taxonomies, custom fields, featured image, and language links from frontmatter.
-- **Safe Re-Imports**: Update existing posts by slug instead of creating duplicates.
-- **Dry Run Preview**: Review the planned create/update action, taxonomy mapping, image resolution, warnings, and errors before saving.
-- **Media Library Image Resolution**: Resolve relative Markdown image paths and `featuredImage` against existing attachments.
-- **Polylang Support**: Connect translated posts from `lang` and `translations` frontmatter.
+- **Batch import**: Process several Markdown files together and review individual outcomes. Single-file imports are supported too.
+- **Frontmatter post settings**: Apply titles, slugs, post types, status, dates, categories, tags, featured images, supported custom fields, and existing custom taxonomies.
+- **Dry Run preview**: Review planned post changes, taxonomy assignment, image resolution, warnings, and errors before saving.
+- **Re-import updates**: Match existing posts by slug and relevant post context to update them.
+- **Images and translations**: Resolve Media Library images and link Polylang translations.
 
 ### Optional Enhancements
 
