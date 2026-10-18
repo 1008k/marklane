@@ -37,13 +37,17 @@ For setup, examples, and supported frontmatter values, see the [Marklane guide](
 2. Search for `Marklane`.
 3. Click `Install Now`, then activate the plugin.
 4. Open `Tools > Marklane`.
-5. Drop a local Markdown file or click the dropzone to choose it from your device. Local Markdown is imported without being saved to the Media Library. Use "Select from Media Library" to upload and retain a source file in WordPress, or to select an existing one.
+5. Drop one or more local Markdown files into the dropzone or click "Choose files". Use "Select from Media Library" to upload and retain source files in WordPress, or to select existing ones. Locally selected Markdown files are not retained in the Media Library.
 6. Run a dry run to preview the result.
-7. Run the import to create or update the post.
+7. Run the import to create or update posts, then review the result for each file.
 
 If you prefer manual installation, upload the plugin folder to `/wp-content/plugins/` and activate it from the `Plugins` screen.
 
 == Frequently Asked Questions ==
+
+= Can I import several Markdown files at once? =
+
+Yes. Select multiple `.md` files and run Dry Run or Import. Marklane reports the result for each file. The default limit is 50 Markdown files per request, and each file can be up to 5 MiB.
 
 = What can I set with frontmatter? =
 
@@ -57,12 +61,16 @@ You can set values such as:
 * `date`
 * `category`
 * `tags`
+* `meta` (supported custom fields)
+* `taxonomies` (existing custom taxonomies)
 * `featuredImage`
 * `lang`
 * `translations`
 
 `postType` defaults to `post`. Public registered post types are allowed by default, except attachments. Site-specific overrides can be applied with the `marklane_whitelist` filter.
 If `title` is omitted, Marklane uses the first H1 and then the filename. If `slug` is omitted, Marklane derives it from the filename.
+
+The `meta` field accepts permitted keys with strings, numbers, booleans, or one-dimensional string arrays. The `taxonomies` field assigns terms in existing eligible taxonomies. Marklane does not create custom field definitions or new custom taxonomies.
 
 = Can it update an existing post? =
 
