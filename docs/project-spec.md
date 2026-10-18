@@ -84,6 +84,12 @@ Marklaneは、Markdownで管理した記事原稿をWordPress管理画面から�
 
 Markdown原稿をWordPressの下書きへ取り込み、投稿設定と確認作業をまとめるプラグイン。
 
+## 判断の軸
+
+- 利用者が望むこと: Markdown原稿を転記せず、投稿設定も含めてWordPressへ取り込み、保存前に結果を確認できること。
+- 運営・開発で大事にすること: 既存投稿やメタデータを尊重し、安全な取り込みと保守しやすい適用範囲を保つこと。
+- このプロジェクトらしさ: 原稿管理はMarkdownのまま、Dry Runで確認してWordPressへ反映できること。
+
 ## 2. 成功条件
 - 単一 `.md` ファイルから投稿を作成できる
 - 通常は `slug + post_type`、Polylang 連携時は `slug + post_type + lang` が一致する既存投稿を更新できる
