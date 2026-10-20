@@ -108,7 +108,7 @@ Marklaneは、複数のMarkdown原稿を投稿設定とともにWordPressへ取�
 
 ## 4. 運用前提と既定値
 - 単一サイト運用を前提とし、WordPressマルチサイトは対象外とする
-- 対応環境は `WordPress 5.6+`, `PHP 8.0+`, `Composer`
+- 対応環境は `WordPress 6.4+`, `PHP 8.2+`, `Composer`
 - 投稿タイプは既存のもののみを対象とする
 - タクソノミーは既存のもののみを対象とするが、`category` と `post_tag` のターム追加だけはインポート時に許可する
 - Markdown 内の外部 URL は取得しない。コンテンツ中に残すだけとする
