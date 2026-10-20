@@ -4,8 +4,8 @@
  * Plugin URI: https://happas.jp/marklane/
  * Description: Import multiple Markdown files into WordPress posts with custom fields, taxonomies, and a Dry Run preview.
  * Version: 2.0.0
- * Requires at least: 5.6
- * Requires PHP: 8.0
+ * Requires at least: 6.4
+ * Requires PHP: 8.2
  * Author: Kodo
  * Author URI: https://happas.jp/en/
  * License: GPL-2.0-or-later
