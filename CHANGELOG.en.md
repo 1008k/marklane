@@ -1,6 +1,7 @@
 # Changelog
 
 ## [2.0.0]
+- Raise minimum requirements to WordPress 6.4 and PHP 8.2.
 - Import multiple Markdown files and review results for each file.
 - Import custom fields and custom taxonomies from frontmatter.
 - Distinguish callout types visually and for assistive technology without adding default headings.
