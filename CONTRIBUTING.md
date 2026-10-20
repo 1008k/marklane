@@ -42,8 +42,8 @@ studio wp plugin activate marklane
 
 ### Quality Checks
 - フロントエンドruntime同期: `bun run assets:sync`
-- メタデータ同期: `composer sync-meta`
-- メタデータ検証: `composer check-meta`
+- メタデータ同期: `composer sync-meta`（`plugin-meta.json` を正本に、プラグインヘッダー、WordPress.org readme、ComposerのPHP要件を同期）
+- メタデータ検証: `composer check-meta`（Composer lockのPHP要件も確認。要件変更後は `composer update --lock` でlockfileを更新）
 - 配布物ビルド: `composer build-dist`
 - テスト: `composer test`
 - 静的解析: `composer phpstan`
