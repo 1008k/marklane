@@ -788,6 +788,20 @@ if (!function_exists('get_attached_file')) {
 }
 
 
+if (!function_exists('wp_check_filetype_and_ext')) {
+    function wp_check_filetype_and_ext(string $file, string $filename, ?array $mimes = null): array
+    {
+        $extension = strtolower((string) pathinfo($filename, PATHINFO_EXTENSION));
+        foreach ($mimes ?? array() as $extensions => $mime) {
+            if (in_array($extension, explode('|', (string) $extensions), true)) {
+                return array('ext' => $extension, 'type' => $mime);
+            }
+        }
+
+        return array('ext' => false, 'type' => false);
+    }
+}
+
 if (!function_exists('attachment_url_to_postid')) {
     function attachment_url_to_postid(string $url): int
     {
