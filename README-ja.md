@@ -6,8 +6,8 @@
 
 [English](README.md) | [日本語](README-ja.md)
 
-[![WordPress 5.6+](https://img.shields.io/badge/WordPress-5.6%2B-blue.svg)](https://wordpress.org/)
-[![PHP 8.0+](https://img.shields.io/badge/PHP-8.0%2B-purple.svg)](https://www.php.net/)
+[![WordPress 6.4+](https://img.shields.io/badge/WordPress-6.4%2B-blue.svg)](https://wordpress.org/)
+[![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-purple.svg)](https://www.php.net/)
 [![License: GPL-2.0-or-later](https://img.shields.io/badge/License-GPL--2.0--or--later-green.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 
 </div>
@@ -277,8 +277,8 @@ $$
 
 ## 動作環境
 
-*   **WordPress**: 5.6以上
-*   **PHP**: 8.0以上
+*   **WordPress**: 6.4以上
+*   **PHP**: 8.2以上
 
 ---
 
