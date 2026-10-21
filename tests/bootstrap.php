@@ -787,6 +787,49 @@ if (!function_exists('get_attached_file')) {
     }
 }
 
+
+if (!function_exists('wp_check_filetype_and_ext')) {
+    function wp_check_filetype_and_ext(string $file, string $filename, ?array $mimes = null): array
+    {
+        $extension = strtolower((string) pathinfo($filename, PATHINFO_EXTENSION));
+        foreach ($mimes ?? array() as $extensions => $mime) {
+            if (in_array($extension, explode('|', (string) $extensions), true)) {
+                return array('ext' => $extension, 'type' => $mime);
+            }
+        }
+
+        return array('ext' => false, 'type' => false);
+    }
+}
+
+if (!function_exists('attachment_url_to_postid')) {
+    function attachment_url_to_postid(string $url): int
+    {
+        $GLOBALS['Marklane_test_attachment_url_to_postid_calls'][] = $url;
+        $upload_dir = wp_upload_dir();
+        $base_dir = rtrim(str_replace('\\\\', '/', (string) ($upload_dir['basedir'] ?? '')), '/');
+        $base_url = rtrim((string) ($upload_dir['baseurl'] ?? ''), '/');
+
+        foreach ($GLOBALS['Marklane_test_attachment_paths'] ?? array() as $attachment_id => $path) {
+            $normalized_path = str_replace('\\\\', '/', (string) $path);
+            if ($base_dir === '' || $base_url === '' || !str_starts_with($normalized_path, $base_dir . '/')) {
+                continue;
+            }
+
+            $relative_path = ltrim(substr($normalized_path, strlen($base_dir)), '/');
+            $canonical_url = $base_url . '/' . implode(
+                '/',
+                array_map('rawurlencode', explode('/', $relative_path))
+            );
+            if ($canonical_url === $url) {
+                return (int) $attachment_id;
+            }
+        }
+
+        return 0;
+    }
+}
+
 if (!function_exists('wp_attachment_is_image')) {
     function wp_attachment_is_image(int $attachment_id): bool
     {

@@ -329,16 +329,12 @@ final class Marklane_Admin_Upload_Helper
             return 0;
         }
 
-        if (function_exists('update_attached_file')) {
-            update_attached_file((int) $attachment_id, (string) $upload['file']);
-        }
+        update_attached_file((int) $attachment_id, (string) $upload['file']);
 
-        if (function_exists('wp_generate_attachment_metadata') && function_exists('wp_update_attachment_metadata')) {
-            require_once ABSPATH . 'wp-admin/includes/image.php';
-            $metadata = wp_generate_attachment_metadata((int) $attachment_id, (string) $upload['file']);
-            if (!is_wp_error($metadata) && is_array($metadata)) {
-                wp_update_attachment_metadata((int) $attachment_id, $metadata);
-            }
+        require_once ABSPATH . 'wp-admin/includes/image.php';
+        $metadata = wp_generate_attachment_metadata((int) $attachment_id, (string) $upload['file']);
+        if (!is_wp_error($metadata) && is_array($metadata)) {
+            wp_update_attachment_metadata((int) $attachment_id, $metadata);
         }
 
         return (int) $attachment_id;
@@ -366,10 +362,6 @@ final class Marklane_Admin_Upload_Helper
 
         if (!$this->is_markdown_filename($name) && !$this->is_supporting_asset_filename($name)) {
             return false;
-        }
-
-        if (!function_exists('wp_check_filetype_and_ext')) {
-            return true;
         }
 
         $filetype = wp_check_filetype_and_ext($tmp_name, $name, $this->get_allowed_upload_mimes());

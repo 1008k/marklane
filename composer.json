@@ -4,7 +4,7 @@
     "type": "project",
     "license": "GPL-2.0-or-later",
     "require": {
-        "php": "^8.0",
+        "php": "^8.2",
         "league/commonmark": "^2.9",
         "symfony/yaml": "^5.4"
     },
@@ -23,7 +23,7 @@
     },
     "config": {
         "platform": {
-            "php": "8.0.0"
+            "php": "8.2.0"
         },
         "allow-plugins": {
             "dealerdirect/phpcodesniffer-composer-installer": true

@@ -1377,9 +1377,7 @@ final class Marklane_Importer
             }
 
             $meta[$meta_key] = array(
-                'exists' => function_exists('metadata_exists')
-                    ? metadata_exists('post', (int) $existing_post->ID, $meta_key)
-                    : $value !== '',
+                'exists' => metadata_exists('post', (int) $existing_post->ID, $meta_key),
                 'value' => $value,
                 'restore_value' => $restore_value,
             );
@@ -1588,19 +1586,13 @@ final class Marklane_Importer
             throw new RuntimeException(__('Failed to set the external featured image via FIFU.', 'marklane'));
         }
 
-        if (function_exists('delete_post_meta')) {
-            delete_post_meta($post_id, '_thumbnail_id');
-        }
+        delete_post_meta($post_id, '_thumbnail_id');
 
         fifu_dev_set_image($post_id, $image_url);
     }
 
     private function clear_external_featured_image_meta(int $post_id): void
     {
-        if (!function_exists('delete_post_meta')) {
-            return;
-        }
-
         $meta_keys = apply_filters('marklane_fifu_meta_keys', array('fifu_image_url'), $post_id);
         if (!is_array($meta_keys)) {
             return;

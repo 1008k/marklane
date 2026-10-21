@@ -636,7 +636,7 @@ final class MediaResolutionTest extends ImporterTestCase
         rmdir($imagesDirectory);
     }
 
-    public function test_multiple_images_build_attachment_index_once(): void
+    public function test_multiple_images_resolve_without_full_attachment_index(): void
     {
         $secondImagePath = $this->uploadBaseDir . '/second.jpg';
         file_put_contents($secondImagePath, 'second image');
@@ -652,7 +652,8 @@ final class MediaResolutionTest extends ImporterTestCase
         );
 
         self::assertCount(2, $resolution['resolved_images']);
-        self::assertSame(1, $GLOBALS['Marklane_test_get_posts_call_count']);
+        self::assertSame(array(701, 702), array_column($resolution['resolved_images'], 'attachment_id'));
+        self::assertSame(0, $GLOBALS['Marklane_test_get_posts_call_count']);
 
         unlink($secondImagePath);
     }

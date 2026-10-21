@@ -455,8 +455,7 @@ final class Marklane_Media_Resolver
 
     private function is_image_attachment(int $attachment_id): bool
     {
-        return function_exists('wp_attachment_is_image')
-            && wp_attachment_is_image($attachment_id);
+        return wp_attachment_is_image($attachment_id);
     }
 
     private function is_supported_remote_media_url(string $reference): bool
@@ -471,7 +470,7 @@ final class Marklane_Media_Resolver
     private function find_attachment_by_path(string $path): int
     {
         $upload_url = $this->build_upload_url_for_path($path);
-        if ($upload_url !== '' && function_exists('attachment_url_to_postid')) {
+        if ($upload_url !== '') {
             $attachment_id = (int) attachment_url_to_postid($upload_url);
             if ($attachment_id > 0 && $this->can_read_attachment($attachment_id)) {
                 $attachment_path = get_attached_file($attachment_id);
@@ -493,11 +492,9 @@ final class Marklane_Media_Resolver
 
     private function find_attachment_by_url(string $url): int
     {
-        if (function_exists('attachment_url_to_postid')) {
-            $attachment_id = (int) attachment_url_to_postid($url);
-            if ($attachment_id > 0 && $this->can_read_attachment($attachment_id)) {
-                return $attachment_id;
-            }
+        $attachment_id = (int) attachment_url_to_postid($url);
+        if ($attachment_id > 0 && $this->can_read_attachment($attachment_id)) {
+            return $attachment_id;
         }
 
         $attachment_index = $this->get_attachment_index();

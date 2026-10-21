@@ -35,6 +35,34 @@ function run_sync_plugin_meta(array $argv): int
         ),
     );
 
+    $php = $plugin_meta['requiresPhp'];
+    if (preg_match('/^[0-9]+\\.[0-9]+$/', $php) !== 1) {
+        throw new RuntimeException('Invalid requiresPhp in plugin-meta.json.');
+    }
+
+    $composer_path = $root . DIRECTORY_SEPARATOR . 'composer.json';
+    $composer_contents = read_file($composer_path);
+    $composer = json_decode($composer_contents, true);
+    if (!is_array($composer)) {
+        throw new RuntimeException('Invalid composer.json.');
+    }
+
+    $composer['require']['php'] = '^' . $php;
+    $composer['config']['platform']['php'] = $php . '.0';
+    $expected_composer = json_encode($composer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    if (!is_string($expected_composer)) {
+        throw new RuntimeException('Failed to encode composer.json.');
+    }
+    $updates[] = update_file($composer_path, $expected_composer . "\n", $check_only);
+
+    $lock = json_decode(read_file($root . DIRECTORY_SEPARATOR . 'composer.lock'), true);
+    if (!is_array($lock)
+        || ($lock['platform']['php'] ?? null) !== '^' . $php
+        || ($lock['platform-overrides']['php'] ?? null) !== $php . '.0'
+    ) {
+        throw new RuntimeException('Composer lock PHP requirements are out of sync. Run composer update --lock.');
+    }
+
     $changed_files = array_values(array_filter($updates));
 
     if ($check_only && $changed_files !== array()) {
