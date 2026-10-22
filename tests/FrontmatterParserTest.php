@@ -57,7 +57,7 @@ final class FrontmatterParserTest extends TestCase
         $parser = new Marklane_Frontmatter_Parser();
         $nested = str_repeat('[', 150) . 'value' . str_repeat(']', 150);
         $this->expectException(RuntimeException::class);
-        $parser->parse_string("---\\nitems: " . $nested . "\\n---\\nBody");
+        $parser->parse_string("---\nitems: " . $nested . "\n---\nBody");
     }
 
     public function test_it_can_ignore_invalid_frontmatter_when_recovery_is_enabled(): void
