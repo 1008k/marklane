@@ -2,6 +2,7 @@
 
 ## [2.0.0]
 - Raise minimum requirements to WordPress 6.4 and PHP 8.2.
+- Update the YAML parser to the Symfony 7.4 LTS series.
 - Import multiple Markdown files and review results for each file.
 - Import custom fields and custom taxonomies from frontmatter.
 - Distinguish callout types visually and for assistive technology without adding default headings.
