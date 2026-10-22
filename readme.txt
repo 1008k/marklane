@@ -145,6 +145,7 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 
 = 2.0.0 =
 * Require WordPress 6.4+ and PHP 8.2+.
+* Update the YAML parser to the Symfony 7.4 LTS series.
 * Import multiple Markdown files and review the results for each file.
 * Import custom fields and custom taxonomies from frontmatter.
 * Improve callout presentation with clearer visual and accessible type indicators.
