@@ -158,6 +158,22 @@ function should_skip_distribution_path(string $relative_path, array $skip_prefix
         return true;
     }
 
+    if (str_starts_with($relative_path, 'vendor/')) {
+        $segments = explode('/', $relative_path);
+        foreach ($segments as $segment) {
+            if (in_array($segment, array('test', 'tests', 'doc', 'docs', 'example', 'examples', 'benchmark', 'benchmarks', '.github'), true)) {
+                return true;
+            }
+        }
+
+        $basename = strtolower(basename($relative_path));
+        if (in_array($basename, array('composer.json', '.editorconfig', '.gitattributes', '.gitignore', 'makefile'), true)
+            || str_starts_with($basename, 'phpunit.xml')
+            || pathinfo($basename, PATHINFO_EXTENSION) === 'md') {
+            return true;
+        }
+    }
+
     foreach ($skip_prefixes as $prefix) {
         if (str_starts_with($relative_path, $prefix)) {
             return true;
