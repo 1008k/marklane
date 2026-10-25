@@ -1,0 +1,87 @@
+name: Preview Distribution
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Read PHP requirement
+        id: php
+        run: echo "version=$(jq -r .requiresPhp plugin-meta.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: ${{ steps.php.outputs.version }}
+          extensions: mbstring, dom, json, libxml, tokenizer, xml, xmlwriter, zip
+          tools: composer:v2
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.2"
+
+      - name: Validate source metadata and dependencies
+        run: |
+          composer validate --strict
+          composer check-meta
+          composer audit:security
+
+      - name: Install frontend dependencies and sync runtime
+        run: |
+          bun install --frozen-lockfile
+          bun run assets:sync
+
+      - name: Install production PHP dependencies
+        run: composer install --no-dev --prefer-dist --no-progress --no-interaction
+
+      - name: Build and verify distribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          php tools/build-dist.php
+          test -s dist/marklane.zip
+          test -f dist/marklane/marklane.php
+          test -f dist/marklane/readme.txt
+          test -f dist/marklane/assets/vendor/mermaid/mermaid.esm.min.mjs
+          test -d dist/marklane/assets/vendor/mermaid/chunks
+          test -f dist/marklane/assets/vendor/temml.min.js
+          test -d dist/marklane/includes
+          test -f dist/marklane/vendor/autoload.php
+          test ! -e dist/marklane/composer.json
+          test ! -d dist/marklane/vendor/phpunit
+          php -r '
+            require "dist/marklane/vendor/autoload.php";
+            if (!class_exists("Symfony\\Component\\Yaml\\Yaml") ||
+                !class_exists("League\\CommonMark\\CommonMarkConverter")) {
+                fwrite(STDERR, "Missing runtime dependencies.\n");
+                exit(1);
+            }
+          '
+          unzip -t dist/marklane.zip > /dev/null
+          unzip -Z1 dist/marklane.zip | grep -Fxq 'marklane/vendor/autoload.php'
+          echo "Distribution sizes:"
+          du -sh dist/marklane dist/marklane/vendor dist/marklane/assets/vendor
+          du -h dist/marklane.zip
+
+      - name: Run Plugin Check
+        uses: wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1
+        with:
+          build-dir: dist/marklane
+          ignore-codes: mismatched_plugin_name
+
+      - name: Upload preview ZIP
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: marklane-distribution-preview
+          path: dist/marklane.zip
+          if-no-files-found: error
+          retention-days: 7
