@@ -98,6 +98,21 @@ jobs:
           test -f .wordpress-org/screenshot-1.png
           cp dist/marklane.zip "dist/marklane-${RELEASE_VERSION}.zip"
 
+      - name: Verify packaged Composer autoload and report size
+        shell: bash
+        run: |
+          set -euo pipefail
+          php -r '
+            require "dist/marklane/vendor/autoload.php";
+            if (!class_exists("Symfony\\Component\\Yaml\\Yaml") ||
+                !class_exists("League\\CommonMark\\CommonMarkConverter")) {
+                fwrite(STDERR, "Missing required runtime dependency in distribution.\\n");
+                exit(1);
+            }
+          '
+          du -sh dist/marklane dist/marklane/vendor dist/marklane/assets/vendor
+          du -h dist/marklane.zip
+
       - name: Run Plugin Check
         uses: wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1
         with:
