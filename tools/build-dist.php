@@ -301,7 +301,7 @@ function build_distribution_variant(string $root, array $variant): void
             $variant['source_dir'] . DIRECTORY_SEPARATOR . $relative_path,
             $variant['dist_dir'] . DIRECTORY_SEPARATOR . $relative_path,
             $relative_path,
-            $distribution_skip_prefixes
+            $variant['skip_prefixes']
         );
     }
 
