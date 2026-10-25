@@ -58,6 +58,14 @@ jobs:
           test -f dist/marklane/vendor/autoload.php
           test ! -e dist/marklane/composer.json
           test ! -d dist/marklane/vendor/phpunit
+          if find dist/marklane/vendor -type f \( -name '*.md' -o -name 'composer.json' -o -name 'phpunit.xml*' \) | grep -q .; then
+            echo 'Unexpected vendor documentation or development files in distribution.' >&2
+            exit 1
+          fi
+          if find dist/marklane/vendor -type d \( -name tests -o -name docs -o -name examples -o -name benchmarks \) | grep -q .; then
+            echo 'Unexpected vendor test, documentation, or example directories.' >&2
+            exit 1
+          fi
           php -r '
             require "dist/marklane/vendor/autoload.php";
             if (!class_exists("Symfony\\Component\\Yaml\\Yaml") ||
