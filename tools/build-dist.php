@@ -316,4 +316,3 @@ function build_distribution_variant(string $root, array $variant): void
     fwrite(STDOUT, sprintf("Built %s dist directory.\n", strtoupper($variant['name'])));
     fwrite(STDOUT, ' - Directory: ' . $variant['dist_dir'] . "\n");
 }
-
