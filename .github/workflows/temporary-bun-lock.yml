@@ -1,0 +1,37 @@
+name: Refresh Bun lockfile (temporary)
+
+on:
+  push:
+    branches:
+      - deps/mermaid-12-2
+    paths:
+      - .github/workflows/temporary-bun-lock.yml
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout update branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: true
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.2"
+
+      - name: Regenerate Bun lockfile
+        run: bun install --lockfile-only
+
+      - name: Commit lockfile
+        run: |
+          git add bun.lock
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'build: regenerate Bun lockfile for Mermaid 12'
+          git push origin HEAD:deps/mermaid-12-2
