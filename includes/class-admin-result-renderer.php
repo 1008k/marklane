@@ -231,7 +231,18 @@ final class Marklane_Admin_Result_Renderer
                             $row_type = !empty($entry['success']) ? 'success' : 'error';
                             ?>
                             <tr>
-                                <td><?php echo esc_html((string) ($entry['source_name'] ?? '')); ?></td>
+                                <td>
+                                    <?php echo esc_html((string) ($entry['source_name'] ?? '')); ?>
+                                    <?php
+                                    $post_id = isset($entry['post_id']) ? (int) $entry['post_id'] : 0;
+                                    $edit_link = !empty($entry['success']) && empty($entry['dry_run']) && $post_id > 0
+                                        ? get_edit_post_link($post_id)
+                                        : '';
+                                    ?>
+                                    <?php if ($edit_link) : ?>
+                                        <a href="<?php echo esc_url($edit_link); ?>"><?php echo esc_html__('Open post', 'marklane'); ?></a>
+                                    <?php endif; ?>
+                                </td>
                                 <td><?php echo esc_html($row_type === 'success' ? __('Success', 'marklane') : __('Error', 'marklane')); ?></td>
                                 <td><?php echo esc_html($this->format_action_label((string) ($entry['action'] ?? ''))); ?></td>
                                 <td><?php echo esc_html((string) ($entry['slug'] ?? '')); ?></td>
@@ -280,8 +291,15 @@ final class Marklane_Admin_Result_Renderer
             return;
         }
         ?>
+        <?php
+        $post_id = isset($result['post_id']) ? (int) $result['post_id'] : 0;
+        $edit_link = $post_id > 0 ? get_edit_post_link($post_id) : '';
+        ?>
         <div class="marklane-result-next-action">
             <p class="description"><?php echo esc_html__('Finished with this Markdown?', 'marklane'); ?></p>
+            <?php if ($edit_link) : ?>
+                <a class="button button-primary" href="<?php echo esc_url($edit_link); ?>"><?php echo esc_html__('Open post', 'marklane'); ?></a>
+            <?php endif; ?>
             <button type="button" class="button" data-marklane-new-import>
                 <?php echo esc_html__('Import another Markdown', 'marklane'); ?>
             </button>
