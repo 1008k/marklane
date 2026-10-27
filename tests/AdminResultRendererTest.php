@@ -260,6 +260,41 @@ final class AdminResultRendererTest extends TestCase
         self::assertStringNotContainsString('Import this Markdown', $html);
     }
 
+    public function testSuccessfulImportLinksToCreatedPostEditor(): void
+    {
+        $html = $this->renderer->render_results_markup(array(
+            'success' => true,
+            'dry_run' => false,
+            'action' => 'create',
+            'post_id' => 123,
+            'preview' => array(),
+        ));
+
+        self::assertStringContainsString('post.php?post=123', $html);
+        self::assertStringContainsString('Open post', $html);
+        self::assertStringContainsString('Import another Markdown', $html);
+    }
+
+    public function testBatchShowsLinksOnlyForSuccessfullyImportedPosts(): void
+    {
+        $html = $this->renderer->render_results_markup(array(
+            'success' => false,
+            'dry_run' => false,
+            'processed_count' => 3,
+            'success_count' => 1,
+            'error_count' => 1,
+            'results' => array(
+                array('success' => true, 'dry_run' => false, 'source_name' => 'ok.md', 'action' => 'create', 'post_id' => 123),
+                array('success' => true, 'dry_run' => true, 'source_name' => 'preview.md', 'action' => 'update', 'post_id' => 124),
+                array('success' => false, 'dry_run' => false, 'source_name' => 'failed.md', 'action' => 'error', 'post_id' => 125),
+            ),
+        ));
+
+        self::assertStringContainsString('post.php?post=123', $html);
+        self::assertStringNotContainsString('post.php?post=124', $html);
+        self::assertStringNotContainsString('post.php?post=125', $html);
+    }
+
     public function testBuildUnexpectedOutputMessageSanitizesMarkup(): void
     {
         $message = $this->renderer->build_unexpected_output_message("<b>Warning</b>\n\nextra");
