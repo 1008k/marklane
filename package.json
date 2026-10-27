@@ -6,7 +6,7 @@
         "assets:sync": "bun tools/sync-frontend-assets.mjs"
     },
     "devDependencies": {
-        "mermaid": "11.17.2",
+        "mermaid": "12.2.0",
         "temml": "0.13.5"
     }
 }

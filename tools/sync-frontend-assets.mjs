@@ -14,7 +14,7 @@ const sourceRoot = join(root, 'node_modules', 'mermaid', 'dist');
 const targetRoot = join(root, 'assets', 'vendor', 'mermaid');
 const entryName = 'mermaid.esm.min.mjs';
 const sourceEntry = join(sourceRoot, entryName);
-const sourceChunks = join(sourceRoot, 'chunks');
+const sourceChunks = join(sourceRoot, 'chunks', 'mermaid.esm.min');
 
 if (!existsSync(sourceEntry) || !existsSync(sourceChunks)) {
   throw new Error(
@@ -47,7 +47,7 @@ function copyRuntimeModules(sourceDir, targetDir) {
   }
 }
 
-copyRuntimeModules(sourceChunks, join(targetRoot, 'chunks'));
+copyRuntimeModules(sourceChunks, join(targetRoot, 'chunks', 'mermaid.esm.min'));
 
 const copiedFiles = [];
 function collectFiles(directory) {
