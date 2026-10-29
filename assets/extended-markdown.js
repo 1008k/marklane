@@ -104,9 +104,9 @@
     }
 
     function addCalloutLabel(blockquote) {
-        if (Array.from(blockquote.children).some(function (child) { return child.classList.contains('marklane-callout__title'); })) {
-            return;
-        }
+        var existingTitle = Array.from(blockquote.children).find(function (child) {
+            return child.classList.contains('marklane-callout__title');
+        });
 
         var labels = {
             note: 'Note',
@@ -120,6 +120,16 @@
         var types = Object.keys(labels);
         for (var index = 0; index < types.length; index += 1) {
             if (blockquote.classList.contains('marklane-callout-' + types[index])) {
+                if (existingTitle) {
+                    if (!existingTitle.querySelector('.marklane-callout__accessible-type') &&
+                        existingTitle.textContent.trim().toLowerCase() !== labels[types[index]].toLowerCase()) {
+                        var accessibleType = document.createElement('span');
+                        accessibleType.className = 'marklane-callout__accessible-type';
+                        accessibleType.textContent = labels[types[index]] + ': ';
+                        existingTitle.insertBefore(accessibleType, existingTitle.firstChild);
+                    }
+                    return;
+                }
                 var title = document.createElement('div');
                 title.className = 'marklane-callout__title';
                 title.textContent = labels[types[index]];
