@@ -103,10 +103,39 @@
         }
     }
 
+    function addCalloutLabel(blockquote) {
+        if (blockquote.querySelector('.marklane-callout__title')) {
+            return;
+        }
+
+        var labels = {
+            note: 'Note',
+            tip: 'Tip',
+            info: 'Info',
+            important: 'Important',
+            warning: 'Warning',
+            caution: 'Caution',
+            danger: 'Danger'
+        };
+        var types = Object.keys(labels);
+        for (var index = 0; index < types.length; index += 1) {
+            if (blockquote.classList.contains('marklane-callout-' + types[index])) {
+                var title = document.createElement('div');
+                title.className = 'marklane-callout__title';
+                title.textContent = labels[types[index]];
+                blockquote.insertBefore(title, blockquote.firstChild);
+                return;
+            }
+        }
+    }
+
     function enhanceAll() {
         var blockquotes = document.querySelectorAll('blockquote');
         for (var index = 0; index < blockquotes.length; index += 1) {
             enhanceBlockquote(blockquotes[index]);
+            if (blockquotes[index].classList.contains('marklane-callout')) {
+                addCalloutLabel(blockquotes[index]);
+            }
         }
     }
 
