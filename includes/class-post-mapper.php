@@ -207,11 +207,14 @@ final class Marklane_Post_Mapper
 
             if ($pending_terms !== array()) {
                 /* translators: 1: comma-separated term references, 2: taxonomy slug. */
-                $logger->warning(sprintf(
+                $message = sprintf(
                     __('Term `%1$s` will be created in taxonomy `%2$s`.', 'marklane'),
                     implode('`, `', $pending_terms),
                     $taxonomy
-                ));
+                );
+                if (!in_array(array('level' => 'warning', 'message' => $message), $logger->all(), true)) {
+                    $logger->warning($message);
+                }
             }
             if ($created_terms !== array()) {
                 /* translators: 1: comma-separated term names, 2: taxonomy slug. */
