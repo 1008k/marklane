@@ -164,21 +164,20 @@ final class Marklane_Post_Mapper
 
             $this->capability_guard->assert_can_assign_terms($taxonomy);
             $term_ids = array();
+            $pending_terms = array();
+            $created_terms = array();
             foreach ($slugs as $reference) {
                 $term = $this->find_term($reference, $taxonomy);
                 if (!$term || is_wp_error($term)) {
                     if ($this->can_create_terms($taxonomy)) {
                         $this->capability_guard->assert_can_manage_terms($taxonomy);
                         if (!$allow_create) {
-                            /* translators: 1: term reference, 2: taxonomy slug. */
-                            $logger->warning(
-                                /* translators: 1: term reference, 2: taxonomy slug. */
-                                sprintf(__('Term `%1$s` will be created in taxonomy `%2$s`.', 'marklane'), $reference, $taxonomy)
-                            );
+                            $pending_terms[] = $reference;
                             continue;
                         }
 
                         $term = $this->create_term($reference, $taxonomy, $logger);
+                        $created_terms[] = (string) $term->name;
                         if ($on_term_created !== null) {
                             $on_term_created((int) $term->term_id, $taxonomy);
                         }
@@ -204,6 +203,28 @@ final class Marklane_Post_Mapper
                 }
 
                 $term_ids[] = (int) $term->term_id;
+            }
+
+            if ($pending_terms !== array()) {
+                /* translators: 1: comma-separated term references, 2: taxonomy slug. */
+                $message = sprintf(
+                    /* translators: 1: comma-separated term references, 2: taxonomy slug. */
+                    __('Term `%1$s` will be created in taxonomy `%2$s`.', 'marklane'),
+                    implode('`, `', $pending_terms),
+                    $taxonomy
+                );
+                if (!in_array(array('level' => 'warning', 'message' => $message), $logger->all(), true)) {
+                    $logger->warning($message);
+                }
+            }
+            if ($created_terms !== array()) {
+                /* translators: 1: comma-separated term names, 2: taxonomy slug. */
+                $logger->warning(sprintf(
+                    /* translators: 1: comma-separated term names, 2: taxonomy slug. */
+                    __('Created term `%1$s` in taxonomy `%2$s`.', 'marklane'),
+                    implode('`, `', $created_terms),
+                    $taxonomy
+                ));
             }
 
             $resolved[$taxonomy] = array_values(array_unique($term_ids));
@@ -294,12 +315,6 @@ final class Marklane_Post_Mapper
                 sprintf(__('Could not load the created term `%s`.', 'marklane'), $safe_reference)
             );
         }
-
-        /* translators: 1: term name, 2: taxonomy slug. */
-        $logger->warning(
-            /* translators: 1: term name, 2: taxonomy slug. */
-            sprintf(__('Created term `%1$s` in taxonomy `%2$s`.', 'marklane'), $name, $taxonomy)
-        );
 
         return $term;
     }
