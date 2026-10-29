@@ -104,7 +104,7 @@
     }
 
     function addCalloutLabel(blockquote) {
-        if (blockquote.querySelector('.marklane-callout__title')) {
+        if (Array.from(blockquote.children).some(function (child) { return child.classList.contains('marklane-callout__title'); })) {
             return;
         }
 
