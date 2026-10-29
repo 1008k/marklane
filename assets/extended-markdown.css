@@ -1,102 +1,77 @@
 .marklane-callout {
-    --marklane-callout-color: var(--marklane-callout-color-note, #3858e9);
-    --marklane-callout-background: #eef2ff;
-    --marklane-callout-border-color: #b8c7ff;
-
+    --marklane-callout-color: var(--marklane-callout-color-note, #1f6feb);
     margin: 1.25em 0;
-    padding: 0.85em 1em;
-    border: 1px solid var(--marklane-callout-border-color);
-    border-left: 5px solid var(--marklane-callout-color);
-    border-radius: 4px;
-    background: var(--marklane-callout-background);
-    position: relative;
-    padding-left: 2.8em;
-}
-
-.marklane-callout::before {
-    content: "ⓘ" / "Note";
-    position: absolute;
-    left: 1em;
-    top: 0.85em;
-    color: var(--marklane-callout-color);
-    font-weight: 700;
-    line-height: inherit;
+    padding: 0 1em;
+    border: 0;
+    border-left: 0.25em solid var(--marklane-callout-color);
+    border-radius: 0;
+    background: transparent;
 }
 
 .marklane-callout__title {
-    margin: 0 0 0.45em;
-    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    margin: 0 0 0.75em;
     color: var(--marklane-callout-color);
+    font-weight: 600;
 }
 
-.marklane-callout > .marklane-callout {
-    margin-top: 0.85em;
-    border-left-width: 0;
-    padding-left: 2.8em;
+.marklane-callout__accessible-type {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+.marklane-callout__title::before {
+    content: "ⓘ";
+    flex: none;
+    font-size: 1em;
+    line-height: 1;
 }
 
 .marklane-callout > :last-child {
     margin-bottom: 0;
 }
 
-.marklane-callout-note {
-    --marklane-callout-color: var(--marklane-callout-color-note, #3858e9);
+.marklane-callout > .marklane-callout {
+    margin-top: 0.85em;
 }
-
-.marklane-callout-tip::before { content: "✓" / "Tip"; }
 
 .marklane-callout-tip {
-    --marklane-callout-color: var(--marklane-callout-color-tip, #007a1c);
-    --marklane-callout-background: #edf8f0;
-    --marklane-callout-border-color: #abd9b5;
+    --marklane-callout-color: var(--marklane-callout-color-tip, #238636);
 }
-
-.marklane-callout-info::before { content: "ⓘ" / "Info"; }
+.marklane-callout-tip > .marklane-callout__title::before { content: "✓"; }
 
 .marklane-callout-info {
-    --marklane-callout-color: var(--marklane-callout-color-info, #006ba1);
-    --marklane-callout-background: #edf8ff;
-    --marklane-callout-border-color: #add9ed;
+    --marklane-callout-color: var(--marklane-callout-color-info, #1f6feb);
 }
-
-.marklane-callout-important::before { content: "★" / "Important"; }
 
 .marklane-callout-important {
-    --marklane-callout-color: var(--marklane-callout-color-important, #8250df);
-    --marklane-callout-background: #f6f2ff;
-    --marklane-callout-border-color: #d7c4f5;
+    --marklane-callout-color: var(--marklane-callout-color-important, #a371f7);
 }
-
-.marklane-callout-warning::before { content: "⚠" / "Warning"; }
+.marklane-callout-important > .marklane-callout__title::before { content: "❕"; }
 
 .marklane-callout-warning {
-    --marklane-callout-color: var(--marklane-callout-color-warning, #996800);
-    --marklane-callout-background: #fff8e5;
-    --marklane-callout-border-color: #efd287;
+    --marklane-callout-color: var(--marklane-callout-color-warning, #9a6700);
 }
-
-.marklane-callout-caution::before { content: "⚠" / "Caution"; }
+.marklane-callout-warning > .marklane-callout__title::before { content: "⚠"; }
 
 .marklane-callout-caution {
-    --marklane-callout-color: var(--marklane-callout-color-caution, #b32d2e);
-    --marklane-callout-background: #fcf0f1;
-    --marklane-callout-border-color: #efb5b6;
+    --marklane-callout-color: var(--marklane-callout-color-caution, #da3633);
 }
-
-.marklane-callout-danger::before { content: "✕" / "Danger"; }
+.marklane-callout-caution > .marklane-callout__title::before { content: "⚠"; }
 
 .marklane-callout-danger {
-    --marklane-callout-color: var(--marklane-callout-color-danger, #b32d2e);
-    --marklane-callout-background: #fbeaea;
-    --marklane-callout-border-color: #e5a6a7;
+    --marklane-callout-color: var(--marklane-callout-color-danger, #da3633);
 }
-
-@supports (color: color-mix(in srgb, red, transparent)) {
-    .marklane-callout {
-        --marklane-callout-background: color-mix(in srgb, var(--marklane-callout-color) 9%, transparent);
-        --marklane-callout-border-color: color-mix(in srgb, var(--marklane-callout-color) 32%, transparent);
-    }
-}
+.marklane-callout-danger > .marklane-callout__title::before { content: "✕"; }
 
 .marklane-details {
     margin: 1.25em 0;

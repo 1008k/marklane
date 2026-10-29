@@ -103,10 +103,49 @@
         }
     }
 
+    function addCalloutLabel(blockquote) {
+        var existingTitle = Array.from(blockquote.children).find(function (child) {
+            return child.classList.contains('marklane-callout__title');
+        });
+
+        var labels = {
+            note: 'Note',
+            tip: 'Tip',
+            info: 'Info',
+            important: 'Important',
+            warning: 'Warning',
+            caution: 'Caution',
+            danger: 'Danger'
+        };
+        var types = Object.keys(labels);
+        for (var index = 0; index < types.length; index += 1) {
+            if (blockquote.classList.contains('marklane-callout-' + types[index])) {
+                if (existingTitle) {
+                    if (!existingTitle.querySelector('.marklane-callout__accessible-type') &&
+                        existingTitle.textContent.trim().toLowerCase() !== labels[types[index]].toLowerCase()) {
+                        var accessibleType = document.createElement('span');
+                        accessibleType.className = 'marklane-callout__accessible-type';
+                        accessibleType.textContent = labels[types[index]] + ': ';
+                        existingTitle.insertBefore(accessibleType, existingTitle.firstChild);
+                    }
+                    return;
+                }
+                var title = document.createElement('div');
+                title.className = 'marklane-callout__title';
+                title.textContent = labels[types[index]];
+                blockquote.insertBefore(title, blockquote.firstChild);
+                return;
+            }
+        }
+    }
+
     function enhanceAll() {
         var blockquotes = document.querySelectorAll('blockquote');
         for (var index = 0; index < blockquotes.length; index += 1) {
             enhanceBlockquote(blockquotes[index]);
+            if (blockquotes[index].classList.contains('marklane-callout')) {
+                addCalloutLabel(blockquotes[index]);
+            }
         }
     }
 
