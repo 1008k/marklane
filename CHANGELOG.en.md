@@ -6,7 +6,7 @@
 - Update Mermaid to version 12 with its refreshed diagram rendering.
 - Import multiple Markdown files and review results for each file.
 - Import custom fields and custom taxonomies from frontmatter.
-- Distinguish callout types visually and for assistive technology without adding default headings.
+- Restyle callouts to resemble GitHub Alerts with fixed English type labels.
 
 ## [1.9.0]
 - Add Japanese translations for the admin interface and import results.
