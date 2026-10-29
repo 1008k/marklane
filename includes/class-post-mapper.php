@@ -208,6 +208,7 @@ final class Marklane_Post_Mapper
             if ($pending_terms !== array()) {
                 /* translators: 1: comma-separated term references, 2: taxonomy slug. */
                 $message = sprintf(
+                    /* translators: 1: comma-separated term references, 2: taxonomy slug. */
                     __('Term `%1$s` will be created in taxonomy `%2$s`.', 'marklane'),
                     implode('`, `', $pending_terms),
                     $taxonomy
@@ -219,6 +220,7 @@ final class Marklane_Post_Mapper
             if ($created_terms !== array()) {
                 /* translators: 1: comma-separated term names, 2: taxonomy slug. */
                 $logger->warning(sprintf(
+                    /* translators: 1: comma-separated term names, 2: taxonomy slug. */
                     __('Created term `%1$s` in taxonomy `%2$s`.', 'marklane'),
                     implode('`, `', $created_terms),
                     $taxonomy
