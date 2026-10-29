@@ -2,6 +2,57 @@
 
 final class ImporterTest extends ImporterTestCase
 {
+    public function test_term_creation_warnings_are_grouped_by_taxonomy(): void
+    {
+        file_put_contents(
+            $this->markdownPath,
+            <<<'MD'
+            ---
+            title: Grouped Terms
+            slug: grouped-terms
+            postType: post
+            category:
+              - plugin
+              - technology
+              - column
+            ---
+            Content
+            MD
+        );
+
+        $file = array(
+            'name' => 'grouped-terms.md',
+            'tmp_name' => $this->markdownPath,
+            'error' => UPLOAD_ERR_OK,
+        );
+        $settings = array(
+            'dry_run' => true,
+            'allow_update' => false,
+            'status_mode' => 'frontmatter',
+        );
+
+        $preview = $this->createImporter()->process($file, $settings);
+        self::assertTrue($preview['success']);
+        $preview_messages = array_column($preview['logs'], 'message');
+        self::assertSame(
+            1,
+            count(array_filter($preview_messages, static fn (string $message): bool => str_contains($message, 'will be created in taxonomy')))
+        );
+        self::assertContains(
+            'Term `technology`, `column` will be created in taxonomy `category`.',
+            $preview_messages
+        );
+
+        $settings['dry_run'] = false;
+        $import = $this->createImporter()->process($file, $settings);
+        self::assertTrue($import['success']);
+        $import_messages = array_column($import['logs'], 'message');
+        self::assertContains(
+            'Created term `technology`, `column` in taxonomy `category`.',
+            $import_messages
+        );
+    }
+
     public function test_core_import_previews_and_persists_meta(): void
     {
         file_put_contents(
