@@ -1,5 +1,7 @@
 <?php
 
+use PHPUnit\Framework\Attributes\DataProvider;
+
 final class MediaResolutionTest extends ImporterTestCase
 {
     public function test_dry_run_resolves_relative_markdown_images_and_featured_image_from_attachment_directory(): void
@@ -658,9 +660,7 @@ final class MediaResolutionTest extends ImporterTestCase
         unlink($secondImagePath);
     }
 
-    /**
-     * @dataProvider invalidRelativeMediaPathProvider
-     */
+    #[DataProvider('invalidRelativeMediaPathProvider')]
     public function test_invalid_relative_media_path_is_rejected(string $reference): void
     {
         $resolution = (new Marklane_Media_Resolver())->resolve_markdown_image_references(

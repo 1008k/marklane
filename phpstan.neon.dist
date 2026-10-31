@@ -14,5 +14,3 @@ parameters:
         - vendor
     parallel:
         maximumNumberOfProcesses: 1
-    ignoreErrors:
-        - '#is_wp_error\(.*\) will always evaluate to false\.#'
