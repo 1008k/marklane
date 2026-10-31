@@ -25,31 +25,13 @@ define('MARKLANE_VERSION', '2.0.0');
 define('MARKLANE_EXTENSION_API_VERSION', 2);
 
 $marklane_autoload = MARKLANE_PLUGIN_PATH . 'vendor/autoload.php';
-if (file_exists($marklane_autoload)) {
+$marklane_dependencies_ready = file_exists($marklane_autoload);
+if ($marklane_dependencies_ready) {
     require_once $marklane_autoload;
+    // Function-only files are not covered by the classmap autoloader.
+    require_once MARKLANE_PLUGIN_PATH . 'includes/functions-whitelist.php';
+    require_once MARKLANE_PLUGIN_PATH . 'includes/functions-upload.php';
 }
-
-require_once MARKLANE_PLUGIN_PATH . 'includes/class-logger.php';
-require_once MARKLANE_PLUGIN_PATH . 'includes/class-frontmatter-exception.php';
-require_once MARKLANE_PLUGIN_PATH . 'includes/class-frontmatter-parser.php';
-require_once MARKLANE_PLUGIN_PATH . 'includes/class-extended-markdown-integration.php';
-require_once MARKLANE_PLUGIN_PATH . 'includes/class-math-integration.php';
-require_once MARKLANE_PLUGIN_PATH . 'includes/class-markdown-converter.php';
-require_once MARKLANE_PLUGIN_PATH . 'includes/class-mermaid-integration.php';
-require_once MARKLANE_PLUGIN_PATH . 'includes/class-frontmatter-validator.php';
-require_once MARKLANE_PLUGIN_PATH . 'includes/class-meta-persister.php';
-require_once MARKLANE_PLUGIN_PATH . 'includes/class-validator.php';
-require_once MARKLANE_PLUGIN_PATH . 'includes/class-capability-guard.php';
-require_once MARKLANE_PLUGIN_PATH . 'includes/class-post-mapper.php';
-require_once MARKLANE_PLUGIN_PATH . 'includes/class-media-resolver.php';
-require_once MARKLANE_PLUGIN_PATH . 'includes/class-importer.php';
-require_once MARKLANE_PLUGIN_PATH . 'includes/class-batch-importer.php';
-require_once MARKLANE_PLUGIN_PATH . 'includes/class-admin-request.php';
-require_once MARKLANE_PLUGIN_PATH . 'includes/class-admin-upload-helper.php';
-require_once MARKLANE_PLUGIN_PATH . 'includes/class-admin-result-renderer.php';
-require_once MARKLANE_PLUGIN_PATH . 'includes/class-admin-page.php';
-require_once MARKLANE_PLUGIN_PATH . 'includes/functions-whitelist.php';
-require_once MARKLANE_PLUGIN_PATH . 'includes/functions-upload.php';
 
 function marklane_register_upload_hooks(): void
 {
@@ -96,4 +78,13 @@ add_action('init', static function (): void {
     load_plugin_textdomain('marklane', false, dirname(plugin_basename(__FILE__)) . '/languages');
 });
 
-add_action('init', 'marklane_bootstrap', 20);
+if ($marklane_dependencies_ready) {
+    add_action('init', 'marklane_bootstrap', 20);
+} else {
+    add_action('admin_notices', static function (): void {
+        if (!current_user_can('activate_plugins')) {
+            return;
+        }
+        echo '<div class="notice notice-error"><p>' . esc_html__('Marklane could not find its bundled dependencies. Please use the official release package or install the dependencies with Composer.', 'marklane') . '</p></div>';
+    });
+}
