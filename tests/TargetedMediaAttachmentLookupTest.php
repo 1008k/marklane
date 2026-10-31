@@ -1,11 +1,12 @@
 <?php
 
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+
 final class TargetedMediaAttachmentLookupTest extends ImporterTestCase
 {
-    /**
-     * @runInSeparateProcess
-     * @preserveGlobalState disabled
-     */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
     public function test_existing_attachment_path_uses_targeted_url_lookup_without_full_attachment_index(): void
     {
         if (!function_exists('attachment_url_to_postid')) {
