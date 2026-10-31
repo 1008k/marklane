@@ -28,6 +28,9 @@ $marklane_autoload = MARKLANE_PLUGIN_PATH . 'vendor/autoload.php';
 $marklane_dependencies_ready = file_exists($marklane_autoload);
 if ($marklane_dependencies_ready) {
     require_once $marklane_autoload;
+    // Function-only files are not covered by the classmap autoloader.
+    require_once MARKLANE_PLUGIN_PATH . 'includes/functions-whitelist.php';
+    require_once MARKLANE_PLUGIN_PATH . 'includes/functions-upload.php';
 }
 
 function marklane_register_upload_hooks(): void

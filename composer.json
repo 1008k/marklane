@@ -19,10 +19,6 @@
     "autoload": {
         "classmap": [
             "includes/"
-        ],
-        "files": [
-            "includes/functions-whitelist.php",
-            "includes/functions-upload.php"
         ]
     },
     "config": {
