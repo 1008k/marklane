@@ -9,6 +9,7 @@ Issue、Pull Request、review、mergeの共通運用は、`AGENTS.md` の解決�
 ### Development Setup
 - PHP依存は `composer install` でインストールする。
 - ローカルの手動QAは WordPress Studio を使う。
+- v2.0.0の動作確認環境: WordPress 7.1.4（2026-11-03）。WordPress.orgの `Tested up to` はパッチ番号を省いた `7.1` を使用する。
 - WordPress 6.4+ / PHP 8.2+ の対応は、実装で利用するWordPress APIとPHP APIの互換性を維持することで担保する。ローカルQAで特定の旧バージョンを固定する必要はない。
 - JavaScriptパッケージ管理は `Bun` を既定とするが、必要なら `npm` / `npx` に切り替えてよい。
 - Mermaidのローカルruntimeは `bun install --frozen-lockfile` 後に `bun run assets:sync` で `node_modules/mermaid/dist` から同期する。生成先の `assets/vendor/mermaid/` はGit管理しない。
