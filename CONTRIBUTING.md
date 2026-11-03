@@ -74,8 +74,10 @@ studio wp plugin activate marklane
 - `marklane.php` の `MARKLANE_VERSION` も同じバージョンに揃える。
 - `readme.txt` の変更履歴は直近3バージョンまでに保ち、完全な履歴へのリンクを残す。
 - `composer check-meta`、`composer check`、`composer build-dist`、`git diff --check` を実行する。
-- 変更をコミットして `main` をpushした後、同じセマンティックバージョンのタグを作成してpushする。
-- セマンティックバージョンタグのpushで `.github/workflows/release.yml` が起動し、メタデータ検証、本番依存監査、配布物ビルド、Plugin Check、GitHub Release作成、WordPress.orgデプロイを1回のフローで行う。
+- 変更をコミットして `main` にマージした後、**Actions → Release → Run workflow** でブランチ `main` とバージョン（例: `2.0.0`）を指定して実行する。
+- Release workflowはメタデータ検証、本番依存監査、配布物ビルド、Plugin Checkの成功後に同名タグを作成し、GitHub Release作成とWordPress.orgデプロイを続けて実行する。途中の検証が失敗した場合はタグを作成しない。
+- タグが既にある場合は、最新 `main` と同一コミットを指している場合のみ手動再実行を許可する。タグの付け替えはしない。実行開始後に `main` が更新された場合は中止する。
+- 従来のセマンティックバージョンタグの手動pushでも同じRelease workflowが起動する。手動実行時のタグpushには `GITHUB_TOKEN` を使用するため、2回目のworkflowは起動しない。
 - 同じ配布物をGitHub ReleaseとWordPress.orgの両方で使用し、重複ビルドを避ける。
 
 ### テストサイトへの手動デプロイ
@@ -99,7 +101,7 @@ XServer側でSSHを有効化し、公開鍵を登録する。`TEST_SSH_KNOWN_HOS
 ### WordPress.org Release
 - GitHubリポジトリのシークレットに `SVN_USERNAME` と `SVN_PASSWORD` を登録する。
 - `plugin-meta.json` の `version`、`marklane.php` の `Version:` と `MARKLANE_VERSION`、`readme.txt` の `Stable tag:` を同じ値にする。
-- `1.4.5` のようなセマンティックバージョンタグをpushすると、`.github/workflows/release.yml` が`dist/marklane` をWordPress.org SVNへデプロイする。
+- `Actions → Release → Run workflow` から `main` とバージョン（例: `2.0.0`）を指定して実行する。検証・タグ作成・GitHub Release・WordPress.org SVNデプロイまで一括で行う。従来のタグpushによる起動も利用可能。
 - WordPress.org用のアイコンとスクリーンショットは `.wordpress-org/` で管理し、release workflowがSVNの `assets/` へ同期する。
 - `.wordpress-org/` のみを更新する場合は `update-wordpress-org-assets.yml` でassetsだけを同期する。
 

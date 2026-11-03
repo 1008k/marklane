@@ -12,7 +12,7 @@ on:
         type: string
 
 concurrency:
-  group: release-${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref }}
+  group: release-${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
   cancel-in-progress: false
 
 permissions:
@@ -25,10 +25,19 @@ jobs:
       RELEASE_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
 
     steps:
-      - name: Checkout release tag
+      - name: Require main for manual releases
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" != 'refs/heads/main' ]]; then
+            echo 'Run manual releases from main only.' >&2
+            exit 1
+          fi
+
+      - name: Checkout release source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.sha || github.ref }}
           fetch-depth: 0
 
       - name: Read PHP requirement
@@ -129,6 +138,34 @@ jobs:
             active { print }
           ' CHANGELOG.en.md > release-notes.md
           test -s release-notes.md
+
+      - name: Create or verify release tag
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          HEAD_SHA="$(git rev-parse HEAD)"
+          MAIN_SHA="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [[ "$HEAD_SHA" != "$MAIN_SHA" ]]; then
+            echo 'main changed after this run started. Re-run the release from the latest main.' >&2
+            exit 1
+          fi
+
+          TAG_REF="refs/tags/${RELEASE_VERSION}"
+          if git ls-remote --exit-code --tags origin "$TAG_REF" > /dev/null; then
+            git fetch origin "$TAG_REF"
+            TAG_SHA="$(git rev-parse 'FETCH_HEAD^{commit}')"
+            if [[ "$TAG_SHA" != "$HEAD_SHA" ]]; then
+              echo "Tag ${RELEASE_VERSION} already points to a different commit." >&2
+              exit 1
+            fi
+            echo "Reusing existing tag ${RELEASE_VERSION} at ${HEAD_SHA}."
+          else
+            git tag "$RELEASE_VERSION"
+            git push origin "$TAG_REF"
+            echo "Created tag ${RELEASE_VERSION} at ${HEAD_SHA}."
+          fi
 
       - name: Create or update GitHub release
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
