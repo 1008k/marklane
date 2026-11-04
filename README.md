@@ -14,9 +14,9 @@
 
 **Import multiple Markdown articles into WordPress—with their post settings.**
 
-`Marklane` imports or updates WordPress posts from Markdown, one file at a time or in batches. Preview changes with Dry Run, then check the result for each file.
+`Marklane` turns Markdown files into WordPress posts, complete with publishing settings. Import one file or several at once, and preview changes with Dry Run before creating or updating posts.
 
-YAML frontmatter can set titles, post status, categories, images, **supported custom fields and existing custom taxonomies**. Keep writing in Markdown while reducing repetitive WordPress setup.
+YAML frontmatter can set titles, post status, categories, images, **supported custom fields and existing custom taxonomies**. Use Markdown from your preferred editor or workflow without re-entering the same settings in WordPress.
 
 Official site: <https://happas.jp/en/marklane/>
 
