@@ -104,6 +104,7 @@ XServer側でSSHを有効化し、公開鍵を登録する。`TEST_SSH_KNOWN_HOS
 - `Actions → Release → Run workflow` から `main` とバージョン（例: `2.0.0`）を指定して実行する。検証・タグ作成・GitHub Release・WordPress.org SVNデプロイまで一括で行う。従来のタグpushによる起動も利用可能。
 - WordPress.org用のアイコンとスクリーンショットは `.wordpress-org/` で管理し、release workflowがSVNの `assets/` へ同期する。
 - `.wordpress-org/` のみを更新する場合は `update-wordpress-org-assets.yml` でassetsだけを同期する。
+- Live PreviewのBlueprintは `.wordpress-org/blueprints/blueprint.json` で管理する。アセット反映後にWordPress.orgのAdvanced ViewでTest Previewを確認し、問題がなければ公開設定を `public` に変更する。
 
 ## Related Files
 - 参照順と優先順位: `docs/policy-index.yaml`
