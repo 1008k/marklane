@@ -1,6 +1,6 @@
 {
   "$schema": "https://playground.wordpress.net/blueprint-schema.json",
-  "landingPage": "/wp-admin/",
+  "landingPage": "/wp-admin/tools.php?page=marklane",
   "preferredVersions": {
     "php": "8.3",
     "wp": "latest"
