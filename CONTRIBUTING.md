@@ -59,7 +59,7 @@ studio wp plugin activate marklane
 - `plugin-meta.json` を更新した場合は `composer sync-meta` を実行して配布メタデータを同期する。
 - 配布確認が必要な変更では `composer build-dist` で成果物を作り直す。
 - WordPress.org の `readme.txt` 先頭タイトルは検索・訴求用の公開名として扱い、プラグインヘッダーの `Plugin Name: Marklane` と意図的に異なる。`mismatched_plugin_name` は release workflow で個別に許容し、警告解消だけを目的に両者を揃えない。
-- `CHANGELOG.md` と `CHANGELOG.en.md` は共有ライティングルールに従い、利用者向け変更を簡潔に記録する。主要機能には短い見出しと説明を付けてもよい。理由や実装詳細はcommitやPRに寄せる。
+- `CHANGELOG.md` と `CHANGELOG.en.md` は、変更によって利用者に何ができるようになるか、何が変わるかを簡潔に記録する。主要機能には短い見出しと効果を添えてよい。実装方法や内部事情は利用者への影響がある場合だけ記載し、詳細はcommitやPRに残す。
 
 ### CI policy
 - 本番依存のセキュリティ監査はPRごとには実行せず、リリース時の `composer audit:security` または必要な手動確認で実行する。
