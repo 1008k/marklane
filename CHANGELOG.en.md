@@ -20,10 +20,10 @@
 - Load Mermaid on demand to reduce initial page loading.
 
 ## [1.7.0]
-- Strengthen file format and character encoding validation for Markdown imports.
-- Reduce lookup overhead when re-importing posts on sites with large media libraries.
 - Update imported posts when changes to import settings affect the result.
 - Improve recovery of posts and taxonomy terms when an import fails during saving.
+- Strengthen file format and character encoding validation for Markdown imports.
+- Reduce lookup overhead when re-importing posts on sites with large media libraries.
 
 ## [1.6.4]
 - Improve existing-post matching and restoration during re-imports.
@@ -44,20 +44,19 @@
 - Add type-specific callout colors and CSS variables that can be overridden by themes.
 
 ## [1.6.0]
-- Add optional support for GitHub Alerts and Zenn-style message blocks.
-- Improve the display of blockquote callouts.
+- **Extended Markdown:** Add optional support for GitHub Alerts and Zenn-style message blocks, and improve blockquote callouts.
 - Add optional rendering of `$$...$$` math blocks.
-- Fix an issue where backslashes disappeared when saving posts, including Windows paths in code blocks.
+- Fix backslashes disappearing when saving posts, including Windows paths in code blocks.
 
 ## [1.5.1]
 - Improve the Mermaid-related settings UI and distribution packaging.
 
 ## [1.5.0]
-- Add an optional Mermaid rendering setting that displays `language-mermaid` code blocks as diagrams on the front end.
+- **Mermaid diagrams:** Add an optional setting to display `language-mermaid` code blocks as diagrams on the front end.
 
 ## [1.4.9]
-- Add compatibility testing with WordPress 7.0.
 - Fix featured image reassignment when switching from external FIFU images to local images.
+- Test with WordPress 7.0.
 
 ## [1.4.8]
 - Lower the minimum PHP requirement to `8.0+`.
@@ -79,22 +78,22 @@
 - Add a filter hook to enable Markdown compatibility preprocessing.
 
 ## [1.4.3]
-- Add MIME type detection for `text/markdown` variants when uploading Markdown files.
-- Change the minimum PHP requirement to `8.1+`.
+- **Minimum requirement changed:** PHP 8.1+ is required.
+- Support `text/markdown` MIME type variants when uploading Markdown files.
 
 ## [1.4.2]
 - Reduce admin page loading overhead.
 
 ## [1.4.1]
+- Allow selecting Markdown files and supplementary images together from the Media Library.
 - Improve existing-post matching when Polylang is in use.
-- Display debug information about existing-post discovery in import results.
-- Allow Markdown files and supplementary images to be selected together from the Media Library.
+- Add debug information about existing-post matching to import results.
 
 ## [1.4.0]
-- Allow featured images to be specified with the `featuredImage` frontmatter field; external URLs are also supported when FIFU is enabled.
-- Allow importing the body while ignoring invalid frontmatter.
-- Allow Markdown files and supplementary images to be uploaded together from the admin screen.
-- Improve admin result display and import stability.
+- **Featured images:** Set a featured image with the `featuredImage` frontmatter field, including external URLs when FIFU is enabled.
+- Upload Markdown and supplementary images together from the admin screen.
+- Import Markdown content while ignoring invalid frontmatter.
+- Improve import result display and stability.
 
 ## [1.3.1]
 - Fix upload errors when loading Markdown from the Media Library on WordPress 5.6.
@@ -104,8 +103,8 @@
 - Improve distribution packaging.
 
 ## [1.2.0]
-- Allow creating draft posts from Markdown without frontmatter by using the filename and first H1.
-- Improve reuse of existing attachments when a Markdown file with the same name is uploaded again.
+- **Import without frontmatter:** Create draft posts using the Markdown filename and first H1.
+- Improve reuse of existing attachments when uploading Markdown with the same name again.
 
 ## [1.1.0]
 - Change Dry Run from a checkbox to a dedicated execution button.
@@ -117,7 +116,7 @@
 - Improve packaging for WordPress.org distribution.
 
 ## [1.0.0]
-- Allow Markdown files to be uploaded from the WordPress admin and imported as posts.
+- **Markdown importing:** Upload Markdown files from WordPress admin and import them as posts.
 - Support Dry Run, existing-post updates, Polylang integration, and relative image resolution.
 
 ## [0.1.6]
