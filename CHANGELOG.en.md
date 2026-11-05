@@ -30,14 +30,13 @@
 - Strengthen validation when resolving supplementary images and media.
 
 ## [1.6.3]
-- Improve script loading reliability.
 - Improve Mermaid and math rendering reliability.
-- Strengthen permission checks during imports.
-- Strengthen relative image path validation.
+- Improve script loading reliability.
+- Strengthen import permission checks and relative image path validation.
 
 ## [1.6.2]
-- Load Extended Markdown assets only on pages that contain callouts.
-- Fix an issue where callout detection could pick up markers outside blockquotes and load unnecessary assets.
+- Load Extended Markdown assets only on pages containing callouts.
+- Fix callout detection treating markers outside blockquotes as callouts and loading unnecessary assets.
 
 ## [1.6.1]
 - Support collapsible sections using `:::details`.
@@ -62,8 +61,8 @@
 - Lower the minimum PHP requirement to `8.0+`.
 
 ## [1.4.7]
-- Adjust admin translations and review links based on Plugin Check feedback.
 - Improve cleanup of temporary files after imports.
+- Adjust admin translations and review links based on Plugin Check feedback.
 
 ## [1.4.6]
 - Add a short description for WordPress.org.
@@ -73,9 +72,9 @@
 - Improve temporary upload cache cleanup after imports.
 
 ## [1.4.4]
-- Strengthen validation for supplementary image uploads.
-- Allow imports to public post types by default.
-- Add a filter hook to enable Markdown compatibility preprocessing.
+- Allow importing to public post types by default.
+- Add a filter hook for enabling Markdown compatibility preprocessing.
+- Strengthen supplementary image upload validation.
 
 ## [1.4.3]
 - **Minimum requirement changed:** PHP 8.1+ is required.
