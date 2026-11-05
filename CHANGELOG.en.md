@@ -5,12 +5,13 @@
 - **Custom fields and taxonomies:** Import supported custom fields and assign terms in existing custom taxonomies from frontmatter.
 - Restyle callouts to resemble GitHub Alerts with English type labels.
 - Update Mermaid to version 12 with a revised rendering approach.
+- Reduce distribution size by including only the necessary Mermaid files.
 - Update the YAML parser to the Symfony 7.4 LTS series.
 - **Minimum requirements changed:** WordPress 6.4+ and PHP 8.2+ are now required.
 
 ## [1.9.0]
 - Add Japanese translations for the admin interface and import results.
-- Stop saving Markdown files selected through the dropzone to the Media Library. Use the dedicated Media Library button to retain source files.
+- Stop saving Markdown files selected through the dropzone to the Media Library. To retain the original file, open the Media Library with the dedicated button and upload it.
 - Simplify admin settings and import result controls.
 - Warn about unsupported `meta` fields while importing other content.
 
@@ -62,7 +63,7 @@
 
 ## [1.4.7]
 - Improve cleanup of temporary files after imports.
-- Adjust admin translations and review links based on Plugin Check feedback.
+- Adjust admin translations and review links.
 
 ## [1.4.6]
 - Add a short description for WordPress.org.
