@@ -12,24 +12,19 @@ Import Markdown into WordPress with post settings, custom fields, batch importin
 
 == Description ==
 
-Turn Markdown files into WordPress posts with their publishing settings. Import one file or several at once, apply supported custom fields and existing custom taxonomies with YAML frontmatter, and preview changes with Dry Run before creating or updating posts.
+Import one or more Markdown files as WordPress posts, including publishing settings from YAML frontmatter. Use Dry Run to inspect the planned changes before creating or updating posts.
 
-**Batch importing:** Select several Markdown files, run a Dry Run or import, and check the result for each file. Each file is processed individually, so one failed import normally does not stop the others.
+**Batch imports:** Import several Markdown files in one operation and review each file's result. A failed import normally does not stop the remaining files.
 
-**Frontmatter controls:** Set titles, slugs, post types, status, dates, categories, tags, featured images, supported custom fields (`meta`), and existing custom taxonomies (`taxonomies`). Marklane does not create new custom field definitions or taxonomy structures.
+**Frontmatter:** Set titles, slugs, post types, status, dates, categories, tags, featured images, supported custom fields (`meta`), and terms in existing custom taxonomies (`taxonomies`). Marklane does not create custom field definitions or taxonomies.
 
-**Update existing posts:** Re-import a Markdown file to update its matching WordPress post. Dry Run shows the planned action, taxonomy and image resolution, warnings, and errors before saving.
+**Update posts:** Re-import revised Markdown to update matching posts. Dry Run shows planned actions, taxonomy and image resolution, warnings, and errors without saving.
 
-Keep Markdown as your source: local files chosen or dropped into Marklane are not stored in the Media Library. Use **Select from Media Library** to upload and retain the original file in WordPress. Supporting images uploaded with Markdown are saved without their folder structure.
+**Choose how to handle source files:** Markdown selected or dropped locally is not saved in the Media Library. Use **Select from Media Library** to upload and retain a source file. Related images uploaded with Markdown are saved without their original folder structure.
 
-Marklane also supports relative images, Polylang language links, and optional Mermaid, callout, and display-math rendering. Plain Markdown without frontmatter can create a draft post.
+Marklane also supports relative images, Polylang translation links, and optional Mermaid diagrams, callouts, and display math. Markdown without frontmatter can create a draft post.
 
-For setup, examples, and supported frontmatter values, see the [Marklane guide](https://happas.jp/en/marklane/).
-
-**Best suited for:**
-* Importing several prepared Markdown articles with a result for each file.
-* Keeping WordPress post metadata and taxonomy assignments in frontmatter.
-* Updating existing WordPress posts by re-importing revised Markdown files.
+For setup details and frontmatter examples, see the [Marklane guide](https://happas.jp/en/marklane/).
 
 == Installation ==
 
@@ -144,16 +139,17 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 == Changelog ==
 
 = 2.0.0 =
-* Require WordPress 6.4+ and PHP 8.2+.
-* Update the YAML parser to the Symfony 7.4 LTS series.
-* Update Mermaid to version 12 with refreshed diagram rendering.
-* Import multiple Markdown files and review the results for each file.
-* Import custom fields and custom taxonomies from frontmatter.
-* Improve callout presentation with clearer visual and accessible type indicators.
+* Import multiple Markdown files at once and review results for each file.
+* Import supported custom fields and existing custom taxonomies from frontmatter.
+* Improve callout presentation with GitHub Alerts-style callouts and English type labels.
+* Update Mermaid to version 12 with revised rendering.
+* Reduce distribution size by including only the necessary Mermaid files.
+* Update the YAML parser to Symfony 7.4 LTS.
+* Minimum requirements changed to WordPress 6.4+ and PHP 8.2+.
 
 = 1.9.0 =
 * Add Japanese translations for the admin interface and import results.
-* Add a dedicated Media Library button; Markdown imported through the dropzone is no longer added to the Media Library.
+* Stop storing Markdown files selected through the dropzone in the Media Library. To retain the original file, open the Media Library with the dedicated button and upload it.
 * Simplify admin settings and import result controls.
 * Warn about unsupported `meta` fields while importing other content.
 
