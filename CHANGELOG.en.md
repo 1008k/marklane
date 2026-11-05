@@ -1,22 +1,22 @@
 # Changelog
 
 ## [2.0.0]
-- Raise minimum requirements to WordPress 6.4 and PHP 8.2.
+- **Batch Markdown imports:** Import multiple Markdown files at once and review the result for each file.
+- **Custom fields and taxonomies:** Import supported custom fields and assign terms in existing custom taxonomies from frontmatter.
+- Restyle callouts to resemble GitHub Alerts with English type labels.
+- Update Mermaid to version 12 with a revised rendering approach.
 - Update the YAML parser to the Symfony 7.4 LTS series.
-- Update Mermaid to version 12 with its refreshed diagram rendering.
-- Import multiple Markdown files and review results for each file.
-- Import custom fields and custom taxonomies from frontmatter.
-- Restyle callouts to resemble GitHub Alerts with fixed English type labels.
+- **Minimum requirements changed:** WordPress 6.4+ and PHP 8.2+ are now required.
 
 ## [1.9.0]
 - Add Japanese translations for the admin interface and import results.
-- Add a dedicated button to open the Media Library and stop registering Markdown dropped into the dropzone as Media Library items.
+- Stop saving Markdown files selected through the dropzone to the Media Library. Use the dedicated Media Library button to retain source files.
 - Simplify admin settings and import result controls.
 - Warn about unsupported `meta` fields while importing other content.
 
 ## [1.8.0]
 - Add an action to select another Markdown file after an import.
-- Move less frequently used options into advanced settings to simplify the import screen.
+- Move less frequently used options into advanced settings.
 - Load Mermaid on demand to reduce initial page loading.
 
 ## [1.7.0]
