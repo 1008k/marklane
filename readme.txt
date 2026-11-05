@@ -143,12 +143,13 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 * Import supported custom fields and existing custom taxonomies from frontmatter.
 * Improve callout presentation with GitHub Alerts-style callouts and English type labels.
 * Update Mermaid to version 12 with revised rendering.
+* Reduce distribution size by including only the necessary Mermaid files.
 * Update the YAML parser to Symfony 7.4 LTS.
 * Minimum requirements changed to WordPress 6.4+ and PHP 8.2+.
 
 = 1.9.0 =
 * Add Japanese translations for the admin interface and import results.
-* Stop storing Markdown files selected through the dropzone in the Media Library; use the dedicated Media Library button to retain source files.
+* Stop storing Markdown files selected through the dropzone in the Media Library. To retain the original file, open the Media Library with the dedicated button and upload it.
 * Simplify admin settings and import result controls.
 * Warn about unsupported `meta` fields while importing other content.
 
