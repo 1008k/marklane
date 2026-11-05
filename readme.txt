@@ -8,11 +8,11 @@ Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Import multiple Markdown files into WordPress posts with custom fields, taxonomies, and a Dry Run preview.
+Import Markdown into WordPress with post settings, custom fields, batch importing, and Dry Run previews.
 
 == Description ==
 
-Marklane imports Markdown files into WordPress posts, one at a time or in batches. Set post details, supported custom fields, and existing custom taxonomies with YAML frontmatter, then preview the result with Dry Run before importing.
+Turn Markdown files into WordPress posts with their publishing settings. Import one file or several at once, apply supported custom fields and existing custom taxonomies with YAML frontmatter, and preview changes with Dry Run before creating or updating posts.
 
 **Batch importing:** Select several Markdown files, run a Dry Run or import, and check the result for each file. Each file is processed individually, so one failed import normally does not stop the others.
 
@@ -29,7 +29,7 @@ For setup, examples, and supported frontmatter values, see the [Marklane guide](
 **Best suited for:**
 * Importing several prepared Markdown articles with a result for each file.
 * Keeping WordPress post metadata and taxonomy assignments in frontmatter.
-* Updating WordPress posts from locally managed Markdown sources.
+* Updating existing WordPress posts by re-importing revised Markdown files.
 
 == Installation ==
 

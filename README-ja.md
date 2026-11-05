@@ -14,9 +14,9 @@
 
 **複数のMarkdownを、投稿設定ごとWordPressへ。**
 
-`Marklane`は、Markdown原稿をWordPressの投稿として一括取り込み・更新できるプラグインです。複数ファイルを選択し、Dry Runで確認してから実行。結果は原稿ごとに確認できます。
+`Marklane`は、Markdownの記事を投稿設定ごとWordPressへ取り込めるプラグインです。1件ずつでも複数まとめてでも、Dry Runで確認してから記事を作成・更新できます。
 
-YAML frontmatterから、タイトル・公開状態・カテゴリ・画像に加え、**カスタムフィールドや既存のカスタムタクソノミー**も指定できます。原稿の管理はMarkdownのまま、WordPress側への転記や設定作業を減らせます。
+YAML frontmatterで、タイトル・公開状態・カテゴリ・画像に加え、**カスタムフィールドや既存のカスタムタクソノミー**も指定できます。Markdownの作成方法や保管場所を問わず、WordPressへの転記や設定作業を減らせます。
 
 公式サイト: <https://happas.jp/marklane/>
 
