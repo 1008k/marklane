@@ -69,7 +69,7 @@ studio wp plugin activate marklane
 
 ### Versioning and release workflow
 - パッチ、マイナー、メジャーの変更範囲に合わせてセマンティックバージョンを決める。
-- `CHANGELOG.md` と `CHANGELOG.en.md` に、利用者向けの変更と記載に値する保守改善を共有ライティングルールに沿って追加する。
+- `CHANGELOG.md` と `CHANGELOG.en.md` を共有ライティングルールに従って更新する。
 - `plugin-meta.json` の `version` を更新し、`composer sync-meta` でプラグインヘッダーと `readme.txt` の `Stable tag` を同期する。
 - `marklane.php` の `MARKLANE_VERSION` も同じバージョンに揃える。
 - `readme.txt` の変更履歴は直近3バージョンまでに保ち、完全な履歴へのリンクを残す。
