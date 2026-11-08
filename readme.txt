@@ -1,6 +1,6 @@
 === Marklane - Batch Markdown Import for WordPress ===
 Contributors: cck23
-Tags: markdown, import, importer, frontmatter, mermaid
+Tags: markdown, import, importer, frontmatter, posts
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.2
