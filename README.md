@@ -45,24 +45,6 @@ Official site: <https://happas.jp/en/marklane/>
 
 ---
 
-## Debugging
-
-To send post lookup diagnostics to the PHP error log without showing them in import results, enable WordPress debugging and opt in to Marklane diagnostics:
-
-```php
-// wp-config.php (before WordPress loads).
-define('WP_DEBUG', true);
-define('WP_DEBUG_LOG', true);
-define('WP_DEBUG_DISPLAY', false);
-```
-
-```php
-// In a site-specific plugin or mu-plugin.
-add_filter('marklane_debug_logging', '__return_true');
-```
-
-When configured with the default WordPress debug log path, check `wp-content/debug.log`. Diagnostics are emitted once per import attempt and include slug, post type, language, matched ID, and candidate IDs (not article bodies or titles). Keep debug logs inaccessible from the public web, and disable debugging when finished.
-
 ## Getting Started
 
 1.  **Draft Your Content**: Create a Markdown file with YAML frontmatter, or write plain Markdown and let the plugin derive defaults from the filename and first H1.
@@ -277,6 +259,25 @@ Under the hood, Marklane uses a bundled local renderer to convert formulas to br
 ---
 
 ## For Developers
+
+### Post lookup diagnostics
+
+To send post lookup diagnostics to the PHP error log without showing them in import results, enable WordPress debugging and opt in to Marklane diagnostics:
+
+```php
+// wp-config.php (before WordPress loads).
+define('WP_DEBUG', true);
+define('WP_DEBUG_LOG', true);
+define('WP_DEBUG_DISPLAY', false);
+```
+
+```php
+// In a site-specific plugin or mu-plugin.
+add_filter('marklane_debug_logging', '__return_true');
+```
+
+When configured with the default WordPress debug log path, check `wp-content/debug.log`. Diagnostics are emitted once per import attempt and include slug, post type, language, matched ID, and candidate IDs (not article bodies or titles). Keep debug logs inaccessible from the public web, and disable debugging when finished.
+
 
 For repository rules and implementation guidance, start with `docs/policy-index.yaml`.
 Implementation decisions live in `docs/rules-coding.md`, development commands live in `CONTRIBUTING.md`, and shared writing conventions are resolved through `AGENTS.md`.
