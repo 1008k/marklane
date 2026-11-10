@@ -1,7 +1,7 @@
 # Changelog
 
 ## [Unreleased]
-- Remove repetitive post-lookup diagnostics from import results. Diagnostics remain available through opt-in debug logging.
+- Remove duplicate post-lookup diagnostics from import results.
 
 ## [2.0.0]
 - **Batch Markdown imports:** Import multiple Markdown files at once and review the result for each file.
