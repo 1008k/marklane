@@ -278,7 +278,6 @@ add_filter('marklane_debug_logging', '__return_true');
 
 When configured with the default WordPress debug log path, check `wp-content/debug.log`. Diagnostics are emitted once per import attempt and include slug, post type, language, matched ID, and candidate IDs (not article bodies or titles). Keep debug logs inaccessible from the public web, and disable debugging when finished.
 
-
 For repository rules and implementation guidance, start with `docs/policy-index.yaml`.
 Implementation decisions live in `docs/rules-coding.md`, development commands live in `CONTRIBUTING.md`, and shared writing conventions are resolved through `AGENTS.md`.
 
