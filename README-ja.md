@@ -288,8 +288,6 @@ add_filter('marklane_debug_logging', '__return_true');
 
 標準設定では`wp-content/debug.log`で確認できます。取り込み1回につき診断ログを1回だけ出力し、スラッグ、投稿タイプ、言語、照合した投稿ID、候補IDを記録します。記事本文やタイトルは記録しません。ログをWebから直接閲覧できないように保護し、調査後はデバッグ設定を元に戻してください。
 
-
-
 リポジトリ運用ルールと参照順は `docs/policy-index.yaml` を起点に確認してください。
 実装判断は `docs/rules-coding.md`、開発コマンドは `CONTRIBUTING.md` を参照し、共有の文書表記基準は `AGENTS.md` の解決順で参照します。
 
