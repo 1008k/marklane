@@ -1,5 +1,8 @@
 # Changelog
 
+## [Unreleased]
+- Remove duplicate post-lookup diagnostics from import results.
+
 ## [2.0.0]
 - **Batch Markdown imports:** Import multiple Markdown files at once and review the result for each file.
 - **Custom fields and taxonomies:** Import supported custom fields and assign terms in existing custom taxonomies from frontmatter.

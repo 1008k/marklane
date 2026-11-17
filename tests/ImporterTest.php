@@ -172,16 +172,12 @@ final class ImporterTest extends ImporterTestCase
         self::assertSame(31, $result['preview']['translation_targets']['en']['post_id']);
         self::assertSame('matched', $result['preview']['translation_targets']['en']['status']);
         $messages = array_column($result['logs'], 'message');
-        self::assertContains(
-            'Update lookup debug: slug=sample-post, post_type=post, lang=ja, language_filter=enabled, matched_post_id=21',
-            $messages
-        );
-        self::assertTrue(
-            array_reduce(
+        self::assertSame(
+            array(),
+            array_values(array_filter(
                 $messages,
-                static fn (bool $found, string $message): bool => $found || str_contains($message, '#22 slug=sample-post English Post [publish] lang=en name_query=yes match=no'),
-                false
-            )
+                static fn (string $message): bool => str_contains($message, 'Update lookup')
+            ))
         );
     }
 
@@ -252,13 +248,19 @@ final class ImporterTest extends ImporterTestCase
         self::assertSame('ahrefs-web-analytics-en', $result['preview']['lookup_debug']['candidates'][0]['slug']);
         self::assertFalse($result['preview']['lookup_debug']['candidates'][0]['returned_by_name_query']);
 
+        self::assertSame(372, $result['preview']['lookup_debug']['candidates'][0]['post_id']);
+        self::assertSame('English Article', $result['preview']['lookup_debug']['candidates'][0]['title']);
+        self::assertSame('publish', $result['preview']['lookup_debug']['candidates'][0]['status']);
+        self::assertSame('en', $result['preview']['lookup_debug']['candidates'][0]['lang']);
+        self::assertTrue($result['preview']['lookup_debug']['candidates'][0]['matches_lookup']);
+
         $messages = array_column($result['logs'], 'message');
-        self::assertTrue(
-            array_reduce(
+        self::assertSame(
+            array(),
+            array_values(array_filter(
                 $messages,
-                static fn (bool $found, string $message): bool => $found || str_contains($message, '#372 slug=ahrefs-web-analytics-en English Article [publish] lang=en name_query=no match=yes'),
-                false
-            )
+                static fn (string $message): bool => str_contains($message, 'Update lookup')
+            ))
         );
     }
 

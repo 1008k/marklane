@@ -99,7 +99,7 @@ final class Marklane_Importer
             $initial_preview = $this->build_initial_preview($context);
 
             if ($existing_post instanceof WP_Post && !$settings['allow_update']) {
-                $this->append_lookup_debug_logs($logger, $initial_preview);
+                $this->write_lookup_debug_log($initial_preview);
                 if ($dry_run) {
                     $logger->warning(__('An existing post with the same slug was found. Enable overwrite to update it.', 'marklane'));
 
@@ -139,7 +139,7 @@ final class Marklane_Importer
                 && $this->has_same_source_hash($existing_post, $context['source_hash'])
                 && $this->has_same_import_fingerprint($existing_post, $import_fingerprint)
             ) {
-                $this->append_lookup_debug_logs($logger, $initial_preview);
+                $this->write_lookup_debug_log($initial_preview);
                 $logger->warning(__('`source_hash` and import fingerprint match the previous import. Saving was skipped.', 'marklane'));
 
                 return $this->build_process_result(
@@ -195,7 +195,9 @@ final class Marklane_Importer
                 $content_context['mapping']['extra_data'],
                 $settings['date_mode']
             );
-            $this->append_lookup_debug_logs($logger, $preview);
+            if ($dry_run) {
+                $this->write_lookup_debug_log($preview);
+            }
 
             if ($dry_run) {
                 if ($existing_post instanceof WP_Post) {
@@ -252,7 +254,7 @@ final class Marklane_Importer
                 $content_context['mapping']['extra_data'],
                 $settings['date_mode']
             );
-            $this->append_lookup_debug_logs($logger, $preview);
+            $this->write_lookup_debug_log($preview);
 
             if ($existing_post instanceof WP_Post) {
                 $existing_post_state = $this->capture_existing_post_state(
@@ -1219,8 +1221,16 @@ final class Marklane_Importer
     /**
      * @param array<string, mixed> $preview
      */
-    private function append_lookup_debug_logs(Marklane_Logger $logger, array $preview): void
+    private function write_lookup_debug_log(array $preview): void
     {
+        if (
+            !defined('WP_DEBUG')
+            || !WP_DEBUG
+            || !apply_filters('marklane_debug_logging', false)
+        ) {
+            return;
+        }
+
         $lookup_debug = isset($preview['lookup_debug']) && is_array($preview['lookup_debug'])
             ? $preview['lookup_debug']
             : array();
@@ -1229,37 +1239,20 @@ final class Marklane_Importer
             return;
         }
 
-        $logger->info(
-            sprintf(
-                'Update lookup debug: slug=%1$s, post_type=%2$s, lang=%3$s, language_filter=%4$s, matched_post_id=%5$d',
-                sanitize_title((string) ($lookup_debug['slug'] ?? '')),
-                sanitize_key((string) ($lookup_debug['post_type'] ?? '')),
-                sanitize_key((string) ($lookup_debug['lang'] ?? '')),
-                !empty($lookup_debug['uses_language_filter']) ? 'enabled' : 'disabled',
-                isset($lookup_debug['matched_post_id']) ? (int) $lookup_debug['matched_post_id'] : 0
-            )
-        );
-
         $candidates = isset($lookup_debug['candidates']) && is_array($lookup_debug['candidates'])
             ? $lookup_debug['candidates']
             : array();
-
-        if (empty($candidates)) {
-            $logger->info('Update lookup candidates: none');
-            return;
-        }
-
         $candidate_summaries = array();
+
         foreach ($candidates as $candidate) {
             if (!is_array($candidate)) {
                 continue;
             }
 
             $candidate_summaries[] = sprintf(
-                '#%1$d slug=%2$s %3$s [%4$s] lang=%5$s name_query=%6$s match=%7$s',
+                '#%1$d slug=%2$s [%3$s] lang=%4$s name_query=%5$s match=%6$s',
                 isset($candidate['post_id']) ? (int) $candidate['post_id'] : 0,
                 sanitize_title((string) ($candidate['slug'] ?? '')),
-                sanitize_text_field((string) ($candidate['title'] ?? '')),
                 sanitize_key((string) ($candidate['status'] ?? '')),
                 sanitize_key((string) ($candidate['lang'] ?? '')),
                 !empty($candidate['returned_by_name_query']) ? 'yes' : 'no',
@@ -1267,12 +1260,18 @@ final class Marklane_Importer
             );
         }
 
-        if (empty($candidate_summaries)) {
-            $logger->info('Update lookup candidates: none');
-            return;
-        }
+        $message = sprintf(
+            '[Marklane] Update lookup: slug=%1$s, post_type=%2$s, lang=%3$s, language_filter=%4$s, matched_post_id=%5$d, candidates=%6$s',
+            sanitize_title((string) ($lookup_debug['slug'] ?? '')),
+            sanitize_key((string) ($lookup_debug['post_type'] ?? '')),
+            sanitize_key((string) ($lookup_debug['lang'] ?? '')),
+            !empty($lookup_debug['uses_language_filter']) ? 'enabled' : 'disabled',
+            isset($lookup_debug['matched_post_id']) ? (int) $lookup_debug['matched_post_id'] : 0,
+            empty($candidate_summaries) ? 'none' : implode('; ', $candidate_summaries)
+        );
 
-        $logger->info('Update lookup candidates: ' . implode('; ', $candidate_summaries));
+        // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Explicit developer opt-in under WP_DEBUG.
+        error_log($message);
     }
 
     /**
