@@ -1,7 +1,7 @@
 {
     "name": "marklane",
     "private": true,
-    "packageManager": "bun@1.4.2",
+    "packageManager": "bun@1.4.5",
     "scripts": {
         "assets:sync": "bun tools/sync-frontend-assets.mjs"
     },
