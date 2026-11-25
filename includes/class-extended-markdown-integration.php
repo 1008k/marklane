@@ -61,7 +61,7 @@ final class Marklane_Extended_Markdown_Integration
             MARKLANE_PLUGIN_URL . 'assets/extended-markdown.js',
             array(),
             file_exists($script_path) ? (string) filemtime($script_path) : false,
-            array('strategy' => 'defer', 'in_footer' => true)
+            array('strategy' => 'defer')
         );
     }
 
