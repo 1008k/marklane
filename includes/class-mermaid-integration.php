@@ -52,7 +52,7 @@ final class Marklane_Mermaid_Integration
             MARKLANE_PLUGIN_URL . 'assets/mermaid-render.js',
             array(),
             file_exists($bridge_path) ? (string) filemtime($bridge_path) : false,
-            true
+            array('strategy' => 'defer')
         );
     }
 

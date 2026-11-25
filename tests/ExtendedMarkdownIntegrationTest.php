@@ -66,6 +66,8 @@ final class ExtendedMarkdownIntegrationTest extends TestCase
         );
         self::assertSame(array(), $GLOBALS['Marklane_test_enqueued_styles']['marklane-extended-markdown']['deps']);
         self::assertArrayHasKey('marklane-extended-markdown', $GLOBALS['Marklane_test_enqueued_scripts']);
+        self::assertSame('defer', $GLOBALS['Marklane_test_enqueued_scripts']['marklane-extended-markdown']['strategy']);
+        self::assertFalse($GLOBALS['Marklane_test_enqueued_scripts']['marklane-extended-markdown']['in_footer']);
         self::assertSame(
             'https://example.com/plugins/marklane/assets/extended-markdown.js',
             $GLOBALS['Marklane_test_enqueued_scripts']['marklane-extended-markdown']['src']

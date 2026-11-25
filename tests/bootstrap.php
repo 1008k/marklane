@@ -1036,13 +1036,14 @@ if (!function_exists('plugin_dir_url')) {
 }
 
 if (!function_exists('wp_enqueue_script')) {
-    function wp_enqueue_script(string $handle, string $src = '', array $deps = array(), $ver = false, bool $in_footer = false): void
+    function wp_enqueue_script(string $handle, string $src = '', array $deps = array(), $ver = false, bool|array $args = false): void
     {
         $GLOBALS['Marklane_test_enqueued_scripts'][$handle] = array(
             'src' => $src,
             'deps' => $deps,
             'ver' => $ver,
-            'in_footer' => $in_footer,
+            'in_footer' => is_array($args) ? (bool) ($args['in_footer'] ?? false) : $args,
+            'strategy' => is_array($args) ? ($args['strategy'] ?? null) : null,
         );
     }
 }

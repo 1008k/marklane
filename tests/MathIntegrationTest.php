@@ -42,11 +42,15 @@ final class MathIntegrationTest extends TestCase
         self::assertSame(array(), $GLOBALS['Marklane_test_enqueued_styles']['marklane-math-renderer']['deps']);
 
         self::assertArrayHasKey('marklane-temml', $GLOBALS['Marklane_test_enqueued_scripts']);
+        self::assertSame('defer', $GLOBALS['Marklane_test_enqueued_scripts']['marklane-temml']['strategy']);
+        self::assertFalse($GLOBALS['Marklane_test_enqueued_scripts']['marklane-temml']['in_footer']);
         self::assertSame(
             'https://example.com/plugins/marklane/assets/vendor/temml.min.js',
             $GLOBALS['Marklane_test_enqueued_scripts']['marklane-temml']['src']
         );
         self::assertArrayHasKey('marklane-math-renderer', $GLOBALS['Marklane_test_enqueued_scripts']);
+        self::assertSame('defer', $GLOBALS['Marklane_test_enqueued_scripts']['marklane-math-renderer']['strategy']);
+        self::assertFalse($GLOBALS['Marklane_test_enqueued_scripts']['marklane-math-renderer']['in_footer']);
         self::assertSame(
             'https://example.com/plugins/marklane/assets/math-render.js',
             $GLOBALS['Marklane_test_enqueued_scripts']['marklane-math-renderer']['src']
