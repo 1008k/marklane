@@ -53,6 +53,8 @@ final class MermaidIntegrationTest extends TestCase
             $integration->enqueue_assets();
 
             self::assertArrayHasKey('marklane-mermaid-renderer', $GLOBALS['Marklane_test_enqueued_scripts']);
+            self::assertSame('defer', $GLOBALS['Marklane_test_enqueued_scripts']['marklane-mermaid-renderer']['strategy']);
+            self::assertFalse($GLOBALS['Marklane_test_enqueued_scripts']['marklane-mermaid-renderer']['in_footer']);
             self::assertSame(array(), $GLOBALS['Marklane_test_enqueued_scripts']['marklane-mermaid-renderer']['deps']);
             self::assertArrayNotHasKey(
                 'marklane-mermaid-renderer',
