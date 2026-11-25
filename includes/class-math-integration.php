@@ -59,7 +59,7 @@ final class Marklane_Math_Integration
             MARKLANE_PLUGIN_URL . 'assets/vendor/temml.min.js',
             array(),
             file_exists($temml_script_path) ? (string) filemtime($temml_script_path) : false,
-            true
+            array('strategy' => 'defer', 'in_footer' => true)
         );
 
         wp_enqueue_style(
@@ -74,7 +74,7 @@ final class Marklane_Math_Integration
             MARKLANE_PLUGIN_URL . 'assets/math-render.js',
             array(self::TEMML_SCRIPT_HANDLE),
             file_exists($renderer_path) ? (string) filemtime($renderer_path) : false,
-            true
+            array('strategy' => 'defer', 'in_footer' => true)
         );
     }
 
