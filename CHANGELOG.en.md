@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Load frontend rendering scripts without blocking HTML parsing.
 - Remove duplicate post-lookup diagnostics from import results.
 
 ## [2.0.0]
