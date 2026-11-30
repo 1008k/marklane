@@ -89,7 +89,7 @@ msgid "Error"
 msgstr "エラー"
 
 msgid "Execution log"
-msgstr "実行ログ"
+msgstr "処理ログ"
 
 msgid "Existing post updated."
 msgstr "既存の投稿を更新しました。"
@@ -124,23 +124,20 @@ msgstr "アイキャッチ画像"
 msgid "File upload failed. Error code: %d"
 msgstr "ファイルのアップロードに失敗しました。エラーコード: %d"
 
-msgid "Finished with this Markdown?"
-msgstr "このMarkdownの処理を終了しますか？"
-
 msgid "Helpful links"
 msgstr "関連リンク"
 
 msgid "If a post with the same slug is found, update that post instead of stopping with an error."
-msgstr "同じスラッグの投稿が見つかった場合、エラーで中断せず投稿を更新します。"
+msgstr "同じスラッグの投稿がある場合、その投稿を上書きします。"
 
 msgid "If some frontmatter values are invalid, ignore only those keys and keep the valid ones. If the YAML block itself is invalid, import the Markdown body using the filename and first H1. Post status and date follow the selected import options."
-msgstr "frontmatterに無効な値がある場合、その項目だけを無視します。YAML自体が無効な場合はファイル名と最初のH1を使って本文を取り込みます。投稿ステータスと日付には選択した設定を使用します。"
+msgstr "frontmatterにエラーがある項目だけを無視し、正常な項目は使用します。YAML全体を読み取れない場合は、ファイル名と最初のH1を使って本文を取り込みます。投稿ステータスと日付には選択した設定を使用します。"
 
 msgid "If the plugin helps your workflow, feedback on WordPress.org is appreciated."
 msgstr "プラグインがお役に立てたら、WordPress.orgでのレビューをお寄せください。"
 
 msgid "Ignore invalid frontmatter"
-msgstr "無効なfrontmatterを無視"
+msgstr "frontmatterのエラーを無視"
 
 msgid "Import"
 msgstr "取り込む"
@@ -182,10 +179,10 @@ msgid "Markdown files and images"
 msgstr "Markdownと画像"
 
 msgid "Markdown files added by drag and drop or Choose files are not saved to the Media Library. Files uploaded through Select from Media Library are saved. Supporting images are saved without folder paths such as images/foo.jpg."
-msgstr "ドラッグ＆ドロップまたは「ファイルを選択」で取り込んだMarkdownは保存されません。「メディアライブラリから選択」でアップロードしたMarkdownは保存されます。補助画像は保存されますが、images/foo.jpgのようなフォルダ構造は保持されません。"
+msgstr "ローカルから選択したMarkdownファイルは、メディアライブラリに保存されません。「メディアライブラリから選択」でアップロードしたMarkdownは保存されます。関連画像は保存されますが、images/foo.jpgのようなフォルダ構造は保持されません。"
 
 msgid "Matched existing post"
-msgstr "一致した既存投稿"
+msgstr "更新対象の投稿"
 
 msgid "Math rendering"
 msgstr "数式表示"
@@ -233,7 +230,7 @@ msgid "Overwrite existing posts"
 msgstr "既存の投稿を上書き"
 
 msgid "Planned action"
-msgstr "予定される操作"
+msgstr "処理内容"
 
 msgid "Please include at least one `.md` file."
 msgstr "`.md`ファイルを1件以上含めてください。"
@@ -263,7 +260,7 @@ msgid "Post updated."
 msgstr "投稿を更新しました。"
 
 msgid "Preview"
-msgstr "プレビュー"
+msgstr "取り込み内容"
 
 msgid "Previously loaded: %1$s (+%2$d images)"
 msgstr "読み込み済み: %1$s（画像%2$d件）"
@@ -287,10 +284,10 @@ msgid "Required frontmatter field `%s` is missing."
 msgstr "必須のfrontmatter項目`%s`がありません。"
 
 msgid "Resolved images"
-msgstr "解決された画像"
+msgstr "使用する画像"
 
 msgid "Resolved term IDs"
-msgstr "解決されたタームID"
+msgstr "割り当て先のID"
 
 msgid "Result"
 msgstr "結果"
@@ -368,10 +365,10 @@ msgid "The import failed and the previous post state could not be fully restored
 msgstr "取り込みに失敗し、以前の投稿状態を完全には復元できませんでした。"
 
 msgid "The import request failed. Please try again."
-msgstr "取り込みリクエストに失敗しました。もう一度お試しください。"
+msgstr "取り込みに失敗しました。もう一度お試しください。"
 
 msgid "The preview and execution log will appear below when the import finishes."
-msgstr "取り込み完了後、プレビューと実行ログが下に表示されます。"
+msgstr "処理が完了すると、取り込み内容と処理ログが下に表示されます。"
 
 msgid "The server returned unexpected output during import."
 msgstr "取り込み中にサーバーから予期しない応答が返されました。"
@@ -386,22 +383,22 @@ msgid "Translation target for language `%1$s` with slug `%2$s` was not found."
 msgstr "言語`%1$s`、スラッグ`%2$s`に一致する翻訳先が見つかりません。"
 
 msgid "Translation targets"
-msgstr "翻訳先"
+msgstr "関連する翻訳投稿"
 
 msgid "Update"
 msgstr "更新"
 
 msgid "Update blocked"
-msgstr "更新できません"
+msgstr "上書き更新が無効"
 
 msgid "Update lookup"
-msgstr "更新先の検索"
+msgstr "更新対象の検索結果"
 
 msgid "Update option"
 msgstr "更新設定"
 
 msgid "Use current time"
-msgstr "現在時刻を使用"
+msgstr "現在の日時を使用"
 
 msgid "Use selected file"
 msgstr "選択したファイルを使用"
