@@ -4,7 +4,7 @@ Tags: markdown, import, importer, frontmatter, posts
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -138,6 +138,14 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 
 == Changelog ==
 
+= 2.0.1 =
+* Show the Import button after a batch dry run with both unchanged and new or updated posts.
+* Clarify Japanese import labels and messages, including renaming Dry Run to 事前確認.
+* Remove redundant text from the import completion actions.
+* Load frontend rendering scripts without blocking HTML parsing.
+* Remove duplicate post-lookup diagnostics from import results.
+* Update the WordPress.org plugin icons.
+
 = 2.0.0 =
 * Import multiple Markdown files at once and review results for each file.
 * Import supported custom fields and existing custom taxonomies from frontmatter.
@@ -153,9 +161,5 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 * Simplify admin settings and import result controls.
 * Warn about unsupported `meta` fields while importing other content.
 
-= 1.8.0 =
-* Add an action to select another Markdown file after an import.
-* Move less frequently used options into advanced settings.
-* Load Mermaid on demand to reduce initial page loading.
 
 For the complete release history, see the [Marklane changelog](https://happas.jp/en/marklane/changelog/).
