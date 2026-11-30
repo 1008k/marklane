@@ -68,13 +68,13 @@ msgid "Drag and drop one Markdown file and any related images here"
 msgstr "Markdownファイル1件と関連画像をここにドラッグ＆ドロップ"
 
 msgid "Dry Run"
-msgstr "Dry Run"
+msgstr "事前確認"
 
 msgid "Dry run found an existing post with the same slug. Enable overwrite to apply changes."
 msgstr "同じスラッグの投稿が見つかりました。変更を適用するには上書きを有効にしてください。"
 
 msgid "Dry run only. No content was saved."
-msgstr "Dry Runのため、内容は保存されていません。"
+msgstr "事前確認のため、内容は保存されていません。"
 
 msgid "Each item in `category` must be a string."
 msgstr "`category`の各項目は文字列で指定してください。"
@@ -341,7 +341,7 @@ msgid "Share feedback"
 msgstr "フィードバック"
 
 msgid "Showing dry run results."
-msgstr "Dry Runの結果を表示しています。"
+msgstr "事前確認の結果を表示しています。"
 
 msgid "Skipped saving because there were no changes."
 msgstr "変更がないため保存をスキップしました。"

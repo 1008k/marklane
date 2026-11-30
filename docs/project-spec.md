@@ -12,7 +12,7 @@
 
 ### バッチ取り込み
 - 複数のMarkdownファイルを選択した場合、各ファイルを単体と同じインポート処理で順番に実行する。
-- Dry Runと本実行の両方に対応し、結果はファイルごとに表示する。原則として一部の失敗で残りを停止しない。
+- 事前確認と本実行の両方に対応し、結果はファイルごとに表示する。原則として一部の失敗で残りを停止しない。
 - 1回のリクエスト上限は既定50件とし、`marklane_batch_max_files`フィルターで変更できる。超過時は処理前にエラーとする。
 - 単一ファイルを選んだ場合は従来と同じ処理・結果を使う。
 
@@ -27,7 +27,7 @@
 
 - 利用者が望むこと: Markdown原稿を転記せず、投稿設定も含めてWordPressへ取り込み、保存前に結果を確認できること。
 - 運営・開発で大事にすること: 既存投稿やメタデータを尊重し、安全な取り込みと保守しやすい適用範囲を保つこと。
-- このプロジェクトらしさ: 原稿管理はMarkdownのまま、Dry Runで確認してWordPressへ反映できること。
+- このプロジェクトらしさ: 原稿管理はMarkdownのまま、事前確認してWordPressへ反映できること。
 
 ## 公開向けプロダクト情報
 
@@ -38,7 +38,7 @@
 ### キャッチコピー
 
 - 主軸: 複数のMarkdownを、投稿設定ごとWordPressへ。
-- 補足: frontmatterでカスタムフィールドや既存のタクソノミーも指定し、Dry Runで確認してから取り込める。
+- 補足: frontmatterでカスタムフィールドや既存のタクソノミーも指定し、事前確認してから取り込める。
 
 ### 誰のどんな困りごとを解決するか
 
@@ -48,13 +48,13 @@ Markdownで複数の記事を管理するWordPressサイト運用者・編集担
 
 - 複数のMarkdownをまとめて取り込み、結果をファイルごとに確認できる。
 - YAML frontmatterで基本的な投稿情報に加え、対応するカスタムフィールドや既存のカスタムタクソノミーを指定できる。
-- Dry Runで取り込み予定と警告・エラーを確認してから投稿を作成・更新できる。
+- 事前確認で取り込み予定と警告・エラーを確認してから投稿を作成・更新できる。
 
 ### 代表機能
 
 - 単体・一括インポート → 複数のMarkdownを順番に処理し、ファイルごとの結果を表示する。
 - YAML frontmatterの反映 → 投稿設定、許可されたカスタムフィールド、既存のカスタムタクソノミーを反映する。
-- Dry Run → 保存前に作成・更新予定、分類、画像解決、警告、エラーを確認する。
+- 事前確認 → 保存前に作成・更新予定、分類、画像解決、警告、エラーを確認する。
 - 既存投稿の再取り込み → slugなどの照合条件で既存投稿を更新する。
 - 画像・表示拡張 → メディアライブラリの画像解決と任意のMermaid、コールアウト、数式表示に対応する。
 
@@ -62,7 +62,7 @@ Markdownで複数の記事を管理するWordPressサイト運用者・編集担
 
 - 原稿が複数あっても、一括で取り込んでファイルごとに結果を確認できる。
 - 投稿設定と対応する追加データをfrontmatterへまとめ、WordPress管理画面での設定作業を減らせる。
-- 保存前にDry Runで確認でき、Markdownを原稿の正本として管理し続けられる。
+- 保存前に事前確認でき、Markdownを原稿の正本として管理し続けられる。
 
 ### 利用シーン
 
@@ -83,7 +83,7 @@ Markdownで複数の記事を管理するWordPressサイト運用者・編集担
 
 ### 紹介ページ用の短文
 
-Marklaneは、複数のMarkdown原稿を投稿設定とともにWordPressへ取り込めるプラグインです。frontmatterでカスタムフィールドや既存のタクソノミーも指定でき、Dry Runで確認してから一括実行できます。
+Marklaneは、複数のMarkdown原稿を投稿設定とともにWordPressへ取り込めるプラグインです。frontmatterでカスタムフィールドや既存のタクソノミーも指定でき、事前確認してから一括実行できます。
 
 ### 製品一覧カード用の短文
 
@@ -93,7 +93,7 @@ Marklaneは、複数のMarkdown原稿を投稿設定とともにWordPressへ取�
 - 単一 `.md` ファイルから投稿を作成できる
 - 通常は `slug + post_type`、Polylang 連携時は `slug + post_type + lang` が一致する既存投稿を更新できる
 - frontmatter の主要項目が既存の投稿タイプとタクソノミーへ反映される
-- Dry Run で保存予定内容とエラー内容を確認できる
+- 事前確認 で保存予定内容とエラー内容を確認できる
 - 失敗時に何が原因だったかを管理画面で判別できる
 - Polylang が有効な場合に、frontmatter の言語情報から翻訳投稿を自動で紐づけできる
 
@@ -156,7 +156,7 @@ Marklaneは、複数のMarkdown原稿を投稿設定とともにWordPressへ取�
 - `_marklane_markdown_imported_at`
 - `source_hash` は、UTF-8 として読めたファイル全文を `LF` に正規化したうえで計算した `SHA-256` とする
 - import fingerprint は `source_hash` と、保存結果へ影響する投稿状態・日付モード・frontmatter救済・Markdown表示拡張・Polylang利用可否・明示した翻訳先の解決状態・fingerprint schema version から計算する
-- 同一投稿で `source_hash` と import fingerprint が一致し、かつ選択したMarkdown attachment ID（ローカル入力の場合は0）も前回と同じ場合のみ本文等の保存をスキップして「変更なし」としてログを出す。入力経路・attachmentが変わったときは相対画像を含め再解決して保存する。Dry Runは保存しない
+- 同一投稿で `source_hash` と import fingerprint が一致し、かつ選択したMarkdown attachment ID（ローカル入力の場合は0）も前回と同じ場合のみ本文等の保存をスキップして「変更なし」としてログを出す。入力経路・attachmentが変わったときは相対画像を含め再解決して保存する。事前確認は保存しない
 - `date_mode = current` は実行時刻自体が保存結果へ影響するため、fingerprint が一致しても保存をスキップしない
 
 ## 8. Frontmatter 仕様
@@ -225,7 +225,7 @@ Marklaneは、複数のMarkdown原稿を投稿設定とともにWordPressへ取�
 - `featuredImage` も同じ解決ルールを使う。ただし絶対 URL は、Media Library の既存 attachment URL と一致する場合に通常解決し、FIFU が有効な場合は外部 URL のまま設定できる
 - `featuredImage` が解決できない場合はエラーとする
 - 本文画像が解決できない場合は警告とし、元の Markdown 記法を残す
-- Dry Run では相対パス画像と `featuredImage` の解決結果を表示する
+- 事前確認 では相対パス画像と `featuredImage` の解決結果を表示する
 - 救済オプション有効時は、frontmatter 起因のエラーが出ても壊れたキーだけを無視し、正常な frontmatter の値は維持する
 - YAML frontmatter の構文自体が壊れている場合は frontmatter 全体を無視し、`title` は最初の H1、`slug` はファイル名から補完する
 - 救済オプションで部分救済または全体救済が発動した場合でも、投稿ステータスと日付は管理画面で選択されたオプションに従う
@@ -258,7 +258,7 @@ featuredImage: "./hero.jpg"
 
 - frontmatter の `meta` は `meta_key => value` の連想配列として受け付ける。値は文字列、整数、浮動小数点、真偽値、一次元の文字列配列に限る。文字列配列は単一meta値として保存する。
 - meta key は `sanitize_key()` で正規化する。WordPressのprotected metaと `_marklane_*`、`_thumbnail_id` は既定で拒否し、特殊な環境では `marklane_allow_protected_meta_key` filter によるキー単位の明示許可を維持する。
-- 保存時は `edit_post_meta` capability を投稿ID・キーごとに確認する。Dry Runと本実行は同じキー・値の検証を通るが、投稿IDを要する権限は実保存時に確認する。
+- 保存時は `edit_post_meta` capability を投稿ID・キーごとに確認する。事前確認と本実行は同じキー・値の検証を通るが、投稿IDを要する権限は実保存時に確認する。
 - `taxonomies` は `taxonomy => string[]`。publicかつ `show_ui` が有効な既存タクソノミーのみ対象とし、タームの新規作成は `category` と `post_tag` のみ許可する。
 - 一部のバッチ項目が失敗しても後続を続け、ファイル単位で成功・警告・失敗・変更なしを報告する。受信数が選択数に満たない場合は一部だけ保存しない。
 - バッチ取り込み、カスタムフィールド、カスタムタクソノミーを提供する。
@@ -286,7 +286,7 @@ featuredImage: "./hero.jpg"
 ### 10.3 保存ルール
 - `postType` がホワイトリスト外、または WordPress 上に存在しない場合はエラー
 - `meta` は許可されたキーと値型を検証して投稿メタに保存し、`taxonomies` は許可された既存タクソノミーへタームを割り当てる
-- `category` または `post_tag` のタームが存在しない場合は、Dry Run では作成予定として表示し、本実行では新規作成してから割り当てる
+- `category` または `post_tag` のタームが存在しない場合は、事前確認 では作成予定として表示し、本実行では新規作成してから割り当てる
 
 ## 11. Markdown パーサー仕様
 - Markdown パーサーは `league/commonmark` を使用する
@@ -324,7 +324,7 @@ featuredImage: "./hero.jpg"
 10. `category` と `post_tag` の不足タームがあれば、本実行時のみ新規作成する
 11. 通常は `slug + post_type`、Polylang 連携時は `slug + post_type + lang` による既存投稿判定を行う
 12. `source_hash` と import fingerprint を比較し、両方が前回値と一致する場合は保存をスキップする
-13. Dry Run の場合はここで終了し、保存予定内容とログだけを返す
+13. 事前確認 の場合はここで終了し、保存予定内容とログだけを返す
 14. 本実行ではメディアライブラリから選択したMarkdownのみ既存attachmentを参照する。ローカル入力のMarkdownはattachmentを作成しない
 15. 新規作成または更新を実行する
 16. カテゴリ、タグ、タクソノミー、アイキャッチを保存する
@@ -362,13 +362,13 @@ featuredImage: "./hero.jpg"
 
 ## 13. 管理画面仕様
 - メニューは `ツール > Marklane` とする
-- 画面項目は、ドラッグドロップ兼OSファイル選択領域、独立したメディアライブラリ選択ボタン、投稿ステータス選択、既存 slug 更新の有無、`Dry Run` ボタン、`Import` ボタン、実行結果表示領域とする
+- 画面項目は、ドラッグドロップ兼OSファイル選択領域、独立したメディアライブラリ選択ボタン、投稿ステータス選択、既存 slug 更新の有無、`事前確認` ボタン、`Import` ボタン、実行結果表示領域とする
 - 投稿ステータス選択には `frontmatter の値を使う`, `draft`, `publish` を用意する
 - `Ignore invalid frontmatter` オプションを用意し、有効時は frontmatter 起因のエラーで壊れたキーだけを warning として無視する。YAML 構文自体が壊れている場合は frontmatter 全体を無視して本文救済を行う
-- Dry Run は実保存を行わず、作成予定または更新予定、タイトル、slug、投稿タイプ、カテゴリ、タクソノミー、タグ、エラー、警告を表示する
-- 相対パス画像や `featuredImage` を解決した場合は、Dry Run で解決結果も表示する
-- `lang` がある場合は、Dry Run で対象言語と翻訳候補ごとの既存投稿有無を表示する
-- Dry Run の直後は、直前に読み込んだ Markdown を同じ画面内で再利用できるようにする
+- 事前確認 は実保存を行わず、作成予定または更新予定、タイトル、slug、投稿タイプ、カテゴリ、タクソノミー、タグ、エラー、警告を表示する
+- 相対パス画像や `featuredImage` を解決した場合は、事前確認 で解決結果も表示する
+- `lang` がある場合は、事前確認 で対象言語と翻訳候補ごとの既存投稿有無を表示する
+- 事前確認 の直後は、直前に読み込んだ Markdown を同じ画面内で再利用できるようにする
 - 実行結果は WordPress 標準 notice スタイルを使いつつ、プラグイン画面内の結果領域に表示する
 - 既存 slug 更新を無効にした状態で既存投稿が見つかった場合は、上書きせずエラーを返す
 
@@ -426,7 +426,7 @@ featuredImage: "./hero.jpg"
 - `Marklane_Validator` では補完後の必須値、ホワイトリスト、taxonomy 競合ルール、status 制約、`meta` の警告付き無視を単体テストする
 - `Marklane_Post_Mapper` では frontmatter から WordPress 保存データへの変換を単体テストする
 - `Marklane_Media_Resolver` では相対画像、`featuredImage`、canonical URL、basename フォールバック、代替拡張子フォールバックを単体寄りの統合テストで検証する
-- `Marklane_Importer` では `slug + post_type` および `slug + post_type + lang` による新規作成、更新、重複検出、Dry Run、Polylang 連携を統合テストする
+- `Marklane_Importer` では `slug + post_type` および `slug + post_type + lang` による新規作成、更新、重複検出、事前確認、Polylang 連携を統合テストする
 - 管理画面は nonce、権限チェック、保存結果表示を手動確認または WordPress 統合テストで検証する
 
 ## 18. 受け入れ条件
@@ -438,6 +438,6 @@ featuredImage: "./hero.jpg"
 - `category` に指定した値が WordPress の `category` taxonomy へ反映される
 - 既存 `postType` に値を保存できる
 - source hash、import fingerprintが投稿に紐付く。元 `.md` のattachment IDはメディアライブラリから選択した場合だけ保持する
-- Dry Run で内容確認できる
+- 事前確認で保存予定内容を確認できる
 - エラー時に原因が分かる
 - テスト方針と対象外の範囲が文書化されている

@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Rename the Japanese Dry Run label to 事前確認.
 - Load frontend rendering scripts without blocking HTML parsing.
 - Remove duplicate post-lookup diagnostics from import results.
 
