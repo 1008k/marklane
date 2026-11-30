@@ -1,12 +1,15 @@
 # Changelog
 
 ## [Unreleased]
+
+## [2.0.1]
 - Compare the planned import with the current post so re-importing restores changes made in WordPress.
 - Show the Import button after a batch dry run with both unchanged and new or updated posts.
 - Clarify Japanese import labels and messages, including renaming Dry Run to 事前確認.
 - Remove redundant text from the import completion actions.
 - Load frontend rendering scripts without blocking HTML parsing.
 - Remove duplicate post-lookup diagnostics from import results.
+- Update the WordPress.org plugin icons.
 
 ## [2.0.0]
 - **Batch Markdown imports:** Import multiple Markdown files at once and review the result for each file.
