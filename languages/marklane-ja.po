@@ -457,9 +457,6 @@ msgstr "`lang`が無効です。"
 msgid "`lang` must be a string."
 msgstr "`lang`には文字列を指定してください。"
 
-msgid "`meta` was ignored. Custom fields are available in Marklane Pro."
-msgstr "`meta`を無視しました。カスタムフィールドはMarklane Proで利用できます。"
-
 msgid "`postType` `%s` is not allowed."
 msgstr "投稿タイプ`%s`は許可されていません。"
 
@@ -477,9 +474,6 @@ msgstr "`tags`に空の値があります。"
 
 msgid "`tags` must be an array."
 msgstr "`tags`には配列を指定してください。"
-
-msgid "`taxonomies` is available in Marklane Pro."
-msgstr "`taxonomies`はMarklane Proで利用できます。"
 
 msgid "`translations.%s` has an invalid slug."
 msgstr "`translations.%s`のスラッグが無効です。"
