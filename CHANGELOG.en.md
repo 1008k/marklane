@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Show the Import button after a batch dry run with both unchanged and new or updated posts.
 - Load frontend rendering scripts without blocking HTML parsing.
 - Remove duplicate post-lookup diagnostics from import results.
 
