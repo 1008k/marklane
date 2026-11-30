@@ -139,6 +139,7 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 == Changelog ==
 
 = 2.0.1 =
+* Compare the planned import with the current post so re-importing restores changes made in WordPress.
 * Show the Import button after a batch dry run with both unchanged and new or updated posts.
 * Clarify Japanese import labels and messages, including renaming Dry Run to 事前確認.
 * Remove redundant text from the import completion actions.
@@ -160,6 +161,5 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 * Stop storing Markdown files selected through the dropzone in the Media Library. To retain the original file, open the Media Library with the dedicated button and upload it.
 * Simplify admin settings and import result controls.
 * Warn about unsupported `meta` fields while importing other content.
-
 
 For the complete release history, see the [Marklane changelog](https://happas.jp/en/marklane/changelog/).
