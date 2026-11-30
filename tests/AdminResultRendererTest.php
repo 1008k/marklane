@@ -286,7 +286,7 @@ final class AdminResultRendererTest extends TestCase
         self::assertStringContainsString('You selected 30 files, but the server received only 20.', $html);
         self::assertStringContainsString('max_file_uploads', $html);
         self::assertStringContainsString('Import another Markdown', $html);
-        self::assertStringContainsString('Finished with this Markdown?', $html);
+        self::assertStringNotContainsString('Finished with this Markdown?', $html);
         self::assertStringNotContainsString('Import this Markdown', $html);
     }
 

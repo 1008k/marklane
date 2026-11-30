@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 - Show the Import button after a batch dry run with both unchanged and new or updated posts.
+- Clarify Japanese import labels and messages, including renaming Dry Run to 事前確認.
+- Remove redundant text from the import completion actions.
 - Load frontend rendering scripts without blocking HTML parsing.
 - Remove duplicate post-lookup diagnostics from import results.
 

@@ -296,7 +296,6 @@ final class Marklane_Admin_Result_Renderer
         $edit_link = $post_id > 0 ? get_edit_post_link($post_id) : '';
         ?>
         <div class="marklane-result-next-action">
-            <p class="description"><?php echo esc_html__('Finished with this Markdown?', 'marklane'); ?></p>
             <?php if ($edit_link) : ?>
                 <a class="button button-primary" href="<?php echo esc_url($edit_link); ?>"><?php echo esc_html__('Open post', 'marklane'); ?></a>
             <?php endif; ?>
