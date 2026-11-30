@@ -205,6 +205,36 @@ final class AdminResultRendererTest extends TestCase
         self::assertStringContainsString('Import another Markdown', $html);
     }
 
+    public function testBatchDryRunImportActionWithUnchangedEntries(): void
+    {
+        $cases = array(
+            array(array('update', 'no_change'), true),
+            array(array('no_change', 'create'), true),
+            array(array('no_change', 'no_change'), false),
+            array(array('update', 'no_change', 'update_blocked'), false),
+            array(array('update', 'no_change', 'error'), false),
+            array(array(), false),
+        );
+
+        foreach ($cases as [$actions, $expected]) {
+            $entries = array_map(
+                static fn (string $action): array => array(
+                    'success' => $action !== 'error',
+                    'action' => $action,
+                    'dry_run' => true,
+                ),
+                $actions
+            );
+            $html = $this->renderer->render_results_markup(array(
+                'success' => !in_array('error', $actions, true),
+                'dry_run' => true,
+                'results' => $entries,
+            ));
+
+            self::assertSame($expected, str_contains($html, 'data-marklane-confirm-import'), implode(', ', $actions));
+        }
+    }
+
     public function testRenderResultsMarkupForBatchIncludesUploadLimitWarning(): void
     {
         $html = $this->renderer->render_results_markup(

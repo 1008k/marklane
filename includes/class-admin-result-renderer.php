@@ -312,21 +312,24 @@ final class Marklane_Admin_Result_Renderer
     private function can_import_dry_run(array $result): bool
     {
         if (isset($result['results']) && is_array($result['results'])) {
-            if ($result['results'] === array()) {
-                return false;
-            }
-
+            $has_changes = false;
             foreach ($result['results'] as $entry) {
-                if (
-                    !is_array($entry)
-                    || empty($entry['success'])
-                    || !in_array((string) ($entry['action'] ?? ''), array('create', 'update'), true)
-                ) {
+                if (!is_array($entry) || empty($entry['success'])) {
                     return false;
                 }
+
+                $action = (string) ($entry['action'] ?? '');
+                if ($action === 'no_change') {
+                    continue;
+                }
+                if (!in_array($action, array('create', 'update'), true)) {
+                    return false;
+                }
+
+                $has_changes = true;
             }
 
-            return true;
+            return $has_changes;
         }
 
         return in_array((string) ($result['action'] ?? ''), array('create', 'update'), true);
