@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Compare the planned import with the current post so re-importing restores changes made in WordPress.
 - Show the Import button after a batch dry run with both unchanged and new or updated posts.
 - Clarify Japanese import labels and messages, including renaming Dry Run to 事前確認.
 - Remove redundant text from the import completion actions.

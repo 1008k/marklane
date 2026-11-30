@@ -156,8 +156,8 @@ Marklaneは、複数のMarkdown原稿を投稿設定とともにWordPressへ取�
 - `_marklane_markdown_imported_at`
 - `source_hash` は、UTF-8 として読めたファイル全文を `LF` に正規化したうえで計算した `SHA-256` とする
 - import fingerprint は `source_hash` と、保存結果へ影響する投稿状態・日付モード・frontmatter救済・Markdown表示拡張・Polylang利用可否・明示した翻訳先の解決状態・fingerprint schema version から計算する
-- 同一投稿で `source_hash` と import fingerprint が一致し、かつ選択したMarkdown attachment ID（ローカル入力の場合は0）も前回と同じ場合のみ本文等の保存をスキップして「変更なし」としてログを出す。入力経路・attachmentが変わったときは相対画像を含め再解決して保存する。事前確認は保存しない
-- `date_mode = current` は実行時刻自体が保存結果へ影響するため、fingerprint が一致しても保存をスキップしない
+- 本文変換・画像・分類の解決後、今回保存する投稿データ、分類、アイキャッチ、カスタムフィールド、翻訳関係、元Markdown attachment IDを現在の投稿と比較する。管理対象外の項目と取り込み履歴のハッシュは比較しない。全対象が一致する場合は保存をスキップし「変更なし」を情報ログとして表示する。比較不能な場合は通常の更新を行う。事前確認は保存しない
+- `date_mode = current` は実行時刻自体が保存結果へ影響するため、保存をスキップしない
 
 ## 8. Frontmatter 仕様
 
@@ -323,7 +323,7 @@ featuredImage: "./hero.jpg"
 9. 保存対象の投稿タイプ、タクソノミー、タームを事前検証する
 10. `category` と `post_tag` の不足タームがあれば、本実行時のみ新規作成する
 11. 通常は `slug + post_type`、Polylang 連携時は `slug + post_type + lang` による既存投稿判定を行う
-12. `source_hash` と import fingerprint を比較し、両方が前回値と一致する場合は保存をスキップする
+12. 本文変換・画像・分類の解決後に現在の投稿と保存予定データを比較し、一致する場合は保存をスキップする
 13. 事前確認の場合はここで終了し、保存予定内容とログだけを返す
 14. 本実行ではメディアライブラリから選択したMarkdownのみ既存attachmentを参照する。ローカル入力のMarkdownはattachmentを作成しない
 15. 新規作成または更新を実行する
@@ -399,7 +399,7 @@ featuredImage: "./hero.jpg"
 - 許可されていないタクソノミー
 - 相対パス画像を解決できなかった
 - 救済オプション有効時に、壊れた frontmatter キーを無視して継続した
-- `source_hash` と import fingerprint が前回と同一で、保存をスキップした
+
 - `category` または `post_tag` のタームを新規作成した
 - `translations` に指定された他言語投稿がまだ存在しない
 

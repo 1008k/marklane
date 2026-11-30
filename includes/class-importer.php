@@ -117,42 +117,6 @@ final class Marklane_Importer
                 throw new RuntimeException(__('An existing post with the same slug was found. Enable overwrite to replace it.', 'marklane'));
             }
 
-            $import_fingerprint = $this->build_import_fingerprint(
-                $context['source_hash'],
-                $settings,
-                $context['polylang_available'],
-                $context['mapping']['extra_data'],
-                isset($initial_preview['translation_targets']) && is_array($initial_preview['translation_targets'])
-                    ? $initial_preview['translation_targets']
-                    : array()
-            );
-            $source_attachment_id = !empty($input->to_uploaded_file()['is_existing_attachment'])
-                ? (int) ($input->to_uploaded_file()['attachment_id'] ?? 0)
-                : 0;
-            $previous_attachment_id = $existing_post instanceof WP_Post
-                ? (int) get_post_meta($existing_post->ID, '_marklane_markdown_attachment_id', true)
-                : 0;
-            if (
-                $existing_post instanceof WP_Post
-                && $previous_attachment_id === $source_attachment_id
-                && $settings['date_mode'] !== 'current'
-                && $this->has_same_source_hash($existing_post, $context['source_hash'])
-                && $this->has_same_import_fingerprint($existing_post, $import_fingerprint)
-            ) {
-                $this->write_lookup_debug_log($initial_preview);
-                $logger->warning(__('`source_hash` and import fingerprint match the previous import. Saving was skipped.', 'marklane'));
-
-                return $this->build_process_result(
-                    true,
-                    'no_change',
-                    $dry_run,
-                    (int) $existing_post->ID,
-                    $source_attachment_id,
-                    $initial_preview,
-                    $logger
-                );
-            }
-
             $content_resolution = $this->prepare_content_context_with_recovery(
                 $input,
                 $context,
@@ -175,53 +139,6 @@ final class Marklane_Importer
                 $content_context['mapping']['extra_data'],
                 $content_context['translation_targets']
             );
-            $preview = $this->build_preview(
-                $content_context['mapping'],
-                $content_context['resolved_terms'],
-                $existing_post,
-                $settings['allow_update'],
-                (string) $context['frontmatter']['lang'],
-                $context['frontmatter']['translations'],
-                $content_context['translation_targets'],
-                $this->build_lookup_debug(
-                    (string) $content_context['mapping']['post']['post_name'],
-                    (string) $content_context['mapping']['post']['post_type'],
-                    (string) $context['frontmatter']['lang'],
-                    $existing_post
-                ),
-                $content_context['converted_markdown']['resolved_images'],
-                $content_context['mapping']['featured_image'],
-                array(),
-                $content_context['mapping']['extra_data'],
-                $settings['date_mode']
-            );
-            if ($dry_run) {
-                $this->write_lookup_debug_log($preview);
-            }
-
-            if ($dry_run) {
-                if ($existing_post instanceof WP_Post) {
-                    // Use the same metadata safety preflight as a real update.
-                    $this->capture_existing_post_state(
-                        $existing_post,
-                        $content_context['resolved_terms'],
-                        $content_context['mapping']
-                    );
-                }
-
-                $logger->info(__('Dry run only. No content was saved.', 'marklane'));
-
-                return $this->build_process_result(
-                    true,
-                    $existing_post instanceof WP_Post ? 'update' : 'create',
-                    true,
-                    $existing_post instanceof WP_Post ? (int) $existing_post->ID : 0,
-                    0,
-                    $preview,
-                    $logger
-                );
-            }
-
             $attachment_id = !empty($input->to_uploaded_file()['is_existing_attachment'])
                 ? (int) ($input->to_uploaded_file()['attachment_id'] ?? 0)
                 : 0;
@@ -255,6 +172,50 @@ final class Marklane_Importer
                 $settings['date_mode']
             );
             $this->write_lookup_debug_log($preview);
+
+            if (
+                $existing_post instanceof WP_Post
+                && $settings['date_mode'] !== 'current'
+                && $created_terms === array()
+                && !$content_context['should_refresh_from_attachment']
+                && $this->matches_saved_post($existing_post, $content_context, $attachment_id, $context['polylang_available'])
+            ) {
+                $logger->info(__('Skipped saving because there were no changes.', 'marklane'));
+
+                return $this->build_process_result(
+                    true,
+                    'no_change',
+                    $dry_run,
+                    (int) $existing_post->ID,
+                    $attachment_id,
+                    $preview,
+                    $logger
+                );
+            }
+
+            if ($dry_run) {
+                if ($existing_post instanceof WP_Post) {
+                    // Use the same metadata safety preflight as a real update.
+                    $this->capture_existing_post_state(
+                        $existing_post,
+                        $content_context['resolved_terms'],
+                        $content_context['mapping']
+                    );
+                }
+
+                $logger->info(__('Dry run only. No content was saved.', 'marklane'));
+
+                return $this->build_process_result(
+                    true,
+                    $existing_post instanceof WP_Post ? 'update' : 'create',
+                    true,
+                    $existing_post instanceof WP_Post ? (int) $existing_post->ID : 0,
+                    0,
+                    $preview,
+                    $logger
+                );
+            }
+
 
             if ($existing_post instanceof WP_Post) {
                 $existing_post_state = $this->capture_existing_post_state(
@@ -643,18 +604,121 @@ final class Marklane_Importer
         }
     }
 
-    private function has_same_source_hash(WP_Post $existing_post, string $source_hash): bool
+    /**
+     * Compare only fields written by this import. Unknown or externally managed
+     * save behavior must not cause an update to be skipped.
+     *
+     * @param array<string, mixed> $content_context
+     */
+    private function matches_saved_post(WP_Post $post, array $content_context, int $attachment_id, bool $polylang_available): bool
     {
-        $previous_hash = (string) get_post_meta($existing_post->ID, '_marklane_markdown_source_hash', true);
+        $mapping = $content_context['mapping'];
+        $post_id = (int) $post->ID;
 
-        return $previous_hash !== '' && hash_equals($previous_hash, $source_hash);
-    }
+        foreach ($mapping['post'] as $field => $value) {
+            if (!property_exists($post, $field) || (string) $post->{$field} !== (string) $value) {
+                return false;
+            }
+        }
 
-    private function has_same_import_fingerprint(WP_Post $existing_post, string $import_fingerprint): bool
-    {
-        $previous_fingerprint = (string) get_post_meta($existing_post->ID, '_marklane_markdown_import_fingerprint', true);
+        if ((int) get_post_meta($post_id, '_marklane_markdown_attachment_id', true) !== $attachment_id) {
+            return false;
+        }
 
-        return $previous_fingerprint !== '' && hash_equals($previous_fingerprint, $import_fingerprint);
+        foreach ($mapping['taxonomy_slugs'] as $taxonomy => $references) {
+            $expected = $content_context['resolved_terms'][$taxonomy] ?? array();
+            // A dry run omits IDs for terms that have yet to be created.
+            if (count($expected) !== count($references)) {
+                return false;
+            }
+            $actual = wp_get_object_terms($post_id, $taxonomy, array('fields' => 'ids'));
+            if (is_wp_error($actual) || !is_array($actual)) {
+                return false;
+            }
+            $actual = array_map('intval', $actual);
+            sort($actual);
+            sort($expected);
+            if ($actual !== $expected) {
+                return false;
+            }
+        }
+
+        $image = $mapping['featured_image'];
+        if (!empty($image['attachment_id'])) {
+            if ((int) get_post_meta($post_id, '_thumbnail_id', true) !== (int) $image['attachment_id']) {
+                return false;
+            }
+            $keys = apply_filters('marklane_fifu_meta_keys', array('fifu_image_url'), $post_id);
+            if (!is_array($keys)) {
+                return false;
+            }
+            foreach ($keys as $key) {
+                if (is_string($key) && $key !== '' && metadata_exists('post', $post_id, $key)) {
+                    return false;
+                }
+            }
+        } elseif (!empty($image)) {
+            // FIFU may write additional metadata outside Marklane's control.
+            return false;
+        }
+
+        $extra = $mapping['extra_data'];
+        if ($extra !== array() && $this->extra_data_persister !== null) {
+            if (!is_array($this->extra_data_persister)
+                || (!is_object($this->extra_data_persister[0]) ? '' : get_class($this->extra_data_persister[0])) !== Marklane_Meta_Persister::class
+                || $this->extra_data_persister[1] !== 'persist'
+            ) {
+                return false;
+            }
+            foreach ($extra['meta'] ?? array() as $key => $value) {
+                $key = sanitize_key((string) $key);
+                if (!current_user_can('edit_post_meta', $post_id, $key)
+                    || !metadata_exists('post', $post_id, $key)
+                ) {
+                    return false;
+                }
+                $actual = get_post_meta($post_id, $key, true);
+                if (is_array($value)) {
+                    if ($actual !== $value) {
+                        return false;
+                    }
+                } elseif (!is_scalar($actual) || (string) $actual !== (string) $value) {
+                    return false;
+                }
+            }
+        }
+
+        if ($polylang_available && $this->should_use_polylang_for_post_type($post->post_type)) {
+            $targets = $content_context['translation_targets'];
+            if ($targets !== array()) {
+                if (!function_exists('pll_get_post_translations')) {
+                    return false;
+                }
+                $actual = pll_get_post_translations($post_id);
+                foreach ($targets as $language => $target) {
+                    if ($target['status'] === 'matched_current') {
+                        if (pll_get_post_language($post_id) !== $language) {
+                            return false;
+                        }
+                        continue;
+                    }
+                    if ($target['post_id'] <= 0 || (int) ($actual[$language] ?? 0) !== $target['post_id']) {
+                        return false;
+                    }
+                }
+                foreach ($actual as $linked_id) {
+                    $linked = pll_get_post_translations((int) $linked_id);
+                    ksort($linked);
+                    $expected = $actual;
+                    ksort($expected);
+                    if ($linked !== $expected) {
+                        return false;
+                    }
+                }
+            }
+        }
+
+        return true;
     }
 
     /**
