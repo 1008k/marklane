@@ -21,6 +21,7 @@ if (!class_exists('WP_Post')) {
         public string $post_title;
         public string $post_status;
         public string $post_content;
+        public string $post_excerpt = '';
         public string $post_date;
         public string $post_date_gmt;
 
@@ -611,6 +612,7 @@ if (!function_exists('wp_insert_post')) {
                 (string) ($postarr['post_status'] ?? 'draft'),
                 (string) ($postarr['post_content'] ?? '')
             );
+            $GLOBALS['Marklane_test_posts'][$post_id]->post_excerpt = (string) ($postarr['post_excerpt'] ?? '');
 
             return $post_id;
         }
@@ -625,6 +627,7 @@ if (!function_exists('wp_insert_post')) {
             (string) ($postarr['post_status'] ?? 'draft'),
             (string) ($postarr['post_content'] ?? '')
         );
+        $GLOBALS['Marklane_test_posts'][$post_id]->post_excerpt = (string) ($postarr['post_excerpt'] ?? '');
 
         return $post_id;
     }

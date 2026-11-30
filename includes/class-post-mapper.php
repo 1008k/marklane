@@ -135,7 +135,8 @@ final class Marklane_Post_Mapper
         string $post_type,
         bool $allow_create,
         Marklane_Logger $logger,
-        ?callable $on_term_created = null
+        ?callable $on_term_created = null,
+        ?callable $on_term_pending = null
     ): array {
         $resolved = array();
 
@@ -173,6 +174,9 @@ final class Marklane_Post_Mapper
                         $this->capability_guard->assert_can_manage_terms($taxonomy);
                         if (!$allow_create) {
                             $pending_terms[] = $reference;
+                            if ($on_term_pending !== null) {
+                                $on_term_pending();
+                            }
                             continue;
                         }
 
