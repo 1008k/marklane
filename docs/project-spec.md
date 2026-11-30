@@ -399,7 +399,6 @@ featuredImage: "./hero.jpg"
 - 許可されていないタクソノミー
 - 相対パス画像を解決できなかった
 - 救済オプション有効時に、壊れた frontmatter キーを無視して継続した
-
 - `category` または `post_tag` のタームを新規作成した
 - `translations` に指定された他言語投稿がまだ存在しない
 

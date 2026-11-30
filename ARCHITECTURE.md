@@ -23,7 +23,7 @@
 5. `Marklane_Markdown_Converter` が Markdown を HTML へ変換する
 6. `Marklane_Media_Resolver` が本文画像と `featuredImage` を同じ規則で解決する
 7. `Marklane_Post_Mapper` が WordPress 投稿データと taxonomy 反映内容へ写像する
-8. `Marklane_Importer` が Dry Run / 本実行、新規作成 / 更新、source hash 判定を制御する
+8. `Marklane_Importer` が Dry Run / 本実行、新規作成 / 更新、保存要否の判定を制御する
 9. 保存予定データと現在の投稿を比較し、一致時は保存を省略する。本実行では必要な投稿・taxonomy・画像を保存し、必要に応じて importer へ注入された extra data persister を呼び出す
 10. source hash、import fingerprint、imported at を投稿メタへ保存する。メディアライブラリの既存Markdown選択時のみattachment IDも保存する
 11. `Marklane_Logger` が結果、警告、失敗理由を管理画面表示向けに蓄積する

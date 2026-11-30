@@ -80,6 +80,24 @@ final class ImportFingerprintTest extends ImporterTestCase
         self::assertSame(array(10), $GLOBALS['Marklane_test_object_terms'][$first['post_id']]['category']);
     }
 
+    public function test_current_meta_and_featured_image_are_compared(): void
+    {
+        file_put_contents($this->markdownPath, "---\ntitle: Compare fields\nslug: compare-fields\nfeaturedImage: hero.jpg\nmeta:\n  subtitle: original\n---\n# Heading\n");
+        $upload = array('name' => 'compare-fields.md', 'tmp_name' => $this->markdownPath, 'error' => UPLOAD_ERR_OK);
+        $options = array('allow_update' => true);
+        $first = $this->createImporter()->process($upload, $options);
+        self::assertTrue($first['success']);
+        $post_id = $first['post_id'];
+        self::assertSame('no_change', $this->createImporter()->process($upload, $options)['action']);
+        update_post_meta($post_id, 'subtitle', 'edited');
+        update_post_meta($post_id, '_thumbnail_id', 999);
+        self::assertSame('update', $this->createImporter()->process($upload, array_merge($options, array('dry_run' => true)))['action']);
+        self::assertSame('edited', get_post_meta($post_id, 'subtitle', true));
+        self::assertSame('update', $this->createImporter()->process($upload, $options)['action']);
+        self::assertSame('original', get_post_meta($post_id, 'subtitle', true));
+        self::assertSame(701, (int) get_post_meta($post_id, '_thumbnail_id', true));
+    }
+
     public function test_same_source_is_reimported_when_status_mode_changes(): void
     {
         file_put_contents(

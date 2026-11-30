@@ -177,6 +177,7 @@ final class Marklane_Importer
                 $existing_post instanceof WP_Post
                 && $settings['date_mode'] !== 'current'
                 && $created_terms === array()
+                && !$content_context['has_pending_terms']
                 && !$content_context['should_refresh_from_attachment']
                 && $this->matches_saved_post($existing_post, $content_context, $attachment_id, $context['polylang_available'])
             ) {
@@ -216,7 +217,6 @@ final class Marklane_Importer
                 );
             }
 
-
             if ($existing_post instanceof WP_Post) {
                 $existing_post_state = $this->capture_existing_post_state(
                     $existing_post,
@@ -235,7 +235,7 @@ final class Marklane_Importer
                 $new_post_id
             );
             if ($context['polylang_available']) {
-                $this->sync_polylang_translations($new_post_id, $content_context['mapping']['post']['post_type'], $context['frontmatter'], $logger);
+                $this->sync_polylang_translations($new_post_id, $content_context['mapping']['post']['post_type'], (string) $context['frontmatter']['lang'], $content_context['translation_targets'], $logger);
             }
 
             $logger->success($existing_post instanceof WP_Post
@@ -625,12 +625,7 @@ final class Marklane_Importer
             return false;
         }
 
-        foreach ($mapping['taxonomy_slugs'] as $taxonomy => $references) {
-            $expected = $content_context['resolved_terms'][$taxonomy] ?? array();
-            // A dry run omits IDs for terms that have yet to be created.
-            if (count($expected) !== count($references)) {
-                return false;
-            }
+        foreach ($content_context['resolved_terms'] as $taxonomy => $expected) {
             $actual = wp_get_object_terms($post_id, $taxonomy, array('fields' => 'ids'));
             if (is_wp_error($actual) || !is_array($actual)) {
                 return false;
@@ -663,29 +658,10 @@ final class Marklane_Importer
         }
 
         $extra = $mapping['extra_data'];
-        if ($extra !== array() && $this->extra_data_persister !== null) {
-            if (!is_array($this->extra_data_persister)
-                || (!is_object($this->extra_data_persister[0]) ? '' : get_class($this->extra_data_persister[0])) !== Marklane_Meta_Persister::class
-                || $this->extra_data_persister[1] !== 'persist'
-            ) {
-                return false;
-            }
-            foreach ($extra['meta'] ?? array() as $key => $value) {
-                $key = sanitize_key((string) $key);
-                if (!current_user_can('edit_post_meta', $post_id, $key)
-                    || !metadata_exists('post', $post_id, $key)
-                ) {
-                    return false;
-                }
-                $actual = get_post_meta($post_id, $key, true);
-                if (is_array($value)) {
-                    if ($actual !== $value) {
-                        return false;
-                    }
-                } elseif (!is_scalar($actual) || (string) $actual !== (string) $value) {
-                    return false;
-                }
-            }
+        if ($extra !== array() && $this->extra_data_persister !== null
+            && !Marklane_Meta_Persister::matches_callback($this->extra_data_persister, $post_id, $extra)
+        ) {
+            return false;
         }
 
         if ($polylang_available && $this->should_use_polylang_for_post_type($post->post_type)) {
@@ -694,25 +670,23 @@ final class Marklane_Importer
                 if (!function_exists('pll_get_post_translations')) {
                     return false;
                 }
-                $actual = pll_get_post_translations($post_id);
                 foreach ($targets as $language => $target) {
-                    if ($target['status'] === 'matched_current') {
-                        if (pll_get_post_language($post_id) !== $language) {
-                            return false;
-                        }
-                        continue;
+                    if ($target['status'] === 'matched_current' && pll_get_post_language($post_id) !== $language) {
+                        return false;
                     }
-                    if ($target['post_id'] <= 0 || (int) ($actual[$language] ?? 0) !== $target['post_id']) {
+                    if ($target['post_id'] <= 0) {
                         return false;
                     }
                 }
-                foreach ($actual as $linked_id) {
-                    $linked = pll_get_post_translations((int) $linked_id);
-                    ksort($linked);
-                    $expected = $actual;
+                $expected = $this->build_translation_map($post_id, $targets);
+                if (count($expected) > 1) {
                     ksort($expected);
-                    if ($linked !== $expected) {
-                        return false;
+                    foreach ($expected as $linked_id) {
+                        $actual = array_map('intval', pll_get_post_translations($linked_id));
+                        ksort($actual);
+                        if ($actual !== $expected) {
+                            return false;
+                        }
                     }
                 }
             }
@@ -780,7 +754,7 @@ final class Marklane_Importer
     /**
      * @param Marklane_Markdown_Input $input
      * @param array{parsed: array<string, mixed>, frontmatter: array<string, mixed>, mapping: array<string, mixed>, existing_post: ?WP_Post, settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, source_hash: string, polylang_available: bool, frontmatter_recovery: bool} $context
-     * @return array{context: array{settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, parsed: array<string, mixed>, frontmatter: array<string, mixed>, source_hash: string, mapping: array<string, mixed>, polylang_available: bool, existing_post: ?WP_Post, frontmatter_recovery: bool}, content_context: array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool}}
+     * @return array{context: array{settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, parsed: array<string, mixed>, frontmatter: array<string, mixed>, source_hash: string, mapping: array<string, mixed>, polylang_available: bool, existing_post: ?WP_Post, frontmatter_recovery: bool}, content_context: array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, has_pending_terms: bool, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool}}
      */
     private function prepare_content_context_with_recovery(
         Marklane_Markdown_Input $input,
@@ -839,7 +813,7 @@ final class Marklane_Importer
     /**
      * @param Marklane_Markdown_Input $input
      * @param array{parsed: array<string, mixed>, frontmatter: array<string, mixed>, mapping: array<string, mixed>, existing_post: ?WP_Post, settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, source_hash: string, polylang_available: bool, frontmatter_recovery: bool} $context
-     * @return array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool}
+     * @return array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, has_pending_terms: bool, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool}
      */
     private function prepare_content_context(
         Marklane_Markdown_Input $input,
@@ -877,15 +851,22 @@ final class Marklane_Importer
             );
         }
 
-        return array(
-            'mapping' => $mapping,
-            'resolved_terms' => $this->mapper->resolve_terms(
+        $has_pending_terms = false;
+        $resolved_terms = $this->mapper->resolve_terms(
                 $mapping['taxonomy_slugs'],
                 $mapping['post']['post_type'],
                 !$context['settings']['dry_run'],
                 $logger,
-                $on_term_created
-            ),
+                $on_term_created,
+                static function () use (&$has_pending_terms): void {
+                    $has_pending_terms = true;
+                }
+            );
+
+        return array(
+            'mapping' => $mapping,
+            'resolved_terms' => $resolved_terms,
+            'has_pending_terms' => $has_pending_terms,
             'translation_targets' => $this->resolve_translation_targets(
                 $mapping['post']['post_name'],
                 $mapping['post']['post_type'],
@@ -903,8 +884,8 @@ final class Marklane_Importer
 
 
     /**
-     * @param array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool} $content_context
-     * @return array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool}
+     * @param array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, has_pending_terms: bool, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool} $content_context
+     * @return array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, has_pending_terms: bool, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool}
      */
     private function refresh_content_context_from_attachment(array $content_context, int $attachment_id, string $markdown, Marklane_Logger $logger): array
     {
@@ -1838,43 +1819,52 @@ final class Marklane_Importer
     }
 
     /**
-     * @param array<string, mixed> $frontmatter
+     * @param array<string, array{slug: string, post_id: int, status: string}> $targets
      */
-    private function sync_polylang_translations(int $post_id, string $post_type, array $frontmatter, Marklane_Logger $logger): void
+    private function sync_polylang_translations(int $post_id, string $post_type, string $language, array $targets, Marklane_Logger $logger): void
     {
-        $language = isset($frontmatter['lang']) ? (string) $frontmatter['lang'] : '';
         if ($language === '' || !$this->should_use_polylang_for_post_type($post_type)) {
             return;
         }
 
         pll_set_post_language($post_id, $language);
-
-        $translation_map = array($language => $post_id);
-        $translations = isset($frontmatter['translations']) && is_array($frontmatter['translations'])
-            ? $frontmatter['translations']
-            : array();
-
-        foreach ($translations as $translation_language => $translation_slug) {
-            if ($translation_language === $language) {
-                continue;
-            }
-
-            $translation_post = $this->find_existing_post((string) $translation_slug, $post_type, (string) $translation_language);
-            if (!$translation_post instanceof WP_Post) {
-                /* translators: 1: Polylang language slug, 2: post slug. */
-                $logger->warning(
+        foreach ($targets as $translation_language => $target) {
+            if ($translation_language !== $language && $target['post_id'] <= 0) {
+                $logger->warning(sprintf(
                     /* translators: 1: Polylang language slug, 2: post slug. */
-                    sprintf(
-                        /* translators: 1: Polylang language slug, 2: post slug. */
-                        __('Translation target for language `%1$s` with slug `%2$s` was not found.', 'marklane'),
-                        sanitize_key((string) $translation_language),
-                        sanitize_title((string) $translation_slug)
-                    )
-                );
-                continue;
+                    __('Translation target for language `%1$s` with slug `%2$s` was not found.', 'marklane'),
+                    sanitize_key($translation_language),
+                    sanitize_title($target['slug'])
+                ));
             }
+        }
+        $translation_map = $this->build_translation_map($post_id, $targets);
 
-            $translation_map[(string) $translation_language] = (int) $translation_post->ID;
+        if (count($translation_map) <= 1) {
+            return;
+        }
+
+        pll_save_post_translations($translation_map);
+        /* translators: %s: comma-separated Polylang language slugs. */
+        $logger->info(
+            /* translators: %s: comma-separated Polylang language slugs. */
+            sprintf(__('Linked translations for languages: %s', 'marklane'), implode(', ', array_keys($translation_map)))
+        );
+    }
+
+    /**
+     * @param array<string, array{slug: string, post_id: int, status: string}> $targets
+     * @return array<string, int>
+     */
+    private function build_translation_map(int $post_id, array $targets): array
+    {
+        $translation_map = array();
+        foreach ($targets as $language => $target) {
+            if (in_array($target['status'], array('matched_current', 'current_pending'), true)) {
+                $translation_map[$language] = $post_id;
+            } elseif ($target['post_id'] > 0) {
+                $translation_map[$language] = (int) $target['post_id'];
+            }
         }
 
         if (function_exists('pll_get_post_translations')) {
@@ -1896,16 +1886,7 @@ final class Marklane_Importer
             }
         }
 
-        if (count($translation_map) <= 1) {
-            return;
-        }
-
-        pll_save_post_translations($translation_map);
-        /* translators: %s: comma-separated Polylang language slugs. */
-        $logger->info(
-            /* translators: %s: comma-separated Polylang language slugs. */
-            sprintf(__('Linked translations for languages: %s', 'marklane'), implode(', ', array_keys($translation_map)))
-        );
+        return $translation_map;
     }
 
     /**
