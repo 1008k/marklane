@@ -139,6 +139,7 @@ When Polylang is active, you can use `lang` and `translations` in frontmatter to
 == Changelog ==
 
 = 2.0.1 =
+* Update the YAML parser to address a security vulnerability.
 * Compare the planned import with the current post so re-importing restores changes made in WordPress.
 * Show the Import button after a batch dry run with both unchanged and new or updated posts.
 * Clarify Japanese import labels and messages, including renaming Dry Run to 事前確認.
