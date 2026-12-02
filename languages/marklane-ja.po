@@ -172,8 +172,8 @@ msgstr "一時Markdownファイルに書き込めませんでした。"
 msgid "Featured image"
 msgstr "アイキャッチ画像"
 
-msgid "Features, documentation, and release notes."
-msgstr "機能紹介、ドキュメント、変更履歴。"
+msgid "Features, guides, and updates."
+msgstr "機能紹介や使い方、更新情報など。"
 
 msgid "File upload failed. Error code: %d"
 msgstr "ファイルのアップロードに失敗しました。エラーコード: %d"
@@ -182,7 +182,7 @@ msgid "Follow frontmatter"
 msgstr "frontmatterに従う"
 
 msgid "Frontmatter examples and field reference."
-msgstr "frontmatterの記述例と項目の説明。"
+msgstr "frontmatterの記述例と各項目の解説。"
 
 msgid "Frontmatter must parse to an associative array."
 msgstr "frontmatterは連想配列形式で指定してください。"
@@ -291,9 +291,6 @@ msgstr "取り込めるのは`.md`ファイルだけです。"
 
 msgid "Only `.md` files can be uploaded."
 msgstr "アップロードできるのは`.md`ファイルだけです。"
-
-msgid "Open reviews"
-msgstr "レビューを見る"
 
 msgid "Open sample"
 msgstr "サンプルを見る"
@@ -410,7 +407,7 @@ msgid "Share feedback"
 msgstr "フィードバック"
 
 msgid "Share your feedback on WordPress.org."
-msgstr "WordPress.orgでレビューをお寄せください。"
+msgstr "ご感想やご要望をお聞かせください。"
 
 msgid "Showing dry run results."
 msgstr "事前確認の結果を表示しています。"
@@ -435,9 +432,6 @@ msgstr "GitHub AlertsやZennのメッセージなどの囲み表示と、折り�
 
 msgid "Support development"
 msgstr "開発を支援"
-
-msgid "Support the ongoing development of Marklane."
-msgstr "Marklaneの継続的な開発を支援できます。"
 
 msgid "Taxonomy `%s` does not exist."
 msgstr "タクソノミー`%s`は存在しません。"
@@ -514,6 +508,9 @@ msgstr "公式サイトを見る"
 msgid "Warning"
 msgstr "警告"
 
+msgid "Write a review"
+msgstr "レビューを投稿"
+
 msgid "YAML frontmatter example"
 msgstr "YAML frontmatterの例"
 
@@ -555,6 +552,9 @@ msgstr "%1$d件のファイルを選択しましたが、サーバーが受信�
 
 msgid "You selected %1$d files, but the server received only %2$d. The PHP `max_file_uploads` limit is currently %3$d, so files beyond that limit may not be uploaded."
 msgstr "%1$d件のファイルを選択しましたが、サーバーが受信したのは%2$d件です。PHPの`max_file_uploads`上限は%3$d件のため、一部がアップロードされなかった可能性があります。"
+
+msgid "Your support helps keep Marklane development going."
+msgstr "Marklaneの開発を応援していただけると嬉しいです。"
 
 msgid "`category` contains an empty value."
 msgstr "`category`に空の値があります。"

@@ -730,7 +730,7 @@ class Marklane_Admin_Page
         $sections = array(
             array(
                 'title' => __('Official site', 'marklane'),
-                'description' => __('Features, documentation, and release notes.', 'marklane'),
+                'description' => __('Features, guides, and updates.', 'marklane'),
                 'url' => 'https://happas.jp/marklane/',
                 'label' => __('Visit official site', 'marklane'),
             ),
@@ -744,11 +744,11 @@ class Marklane_Admin_Page
                 'title' => __('Share feedback', 'marklane'),
                 'description' => __('Share your feedback on WordPress.org.', 'marklane'),
                 'url' => 'https://wordpress.org/support/plugin/marklane/reviews/',
-                'label' => __('Open reviews', 'marklane'),
+                'label' => __('Write a review', 'marklane'),
             ),
             array(
                 'title' => __('Support development', 'marklane'),
-                'description' => __('Support the ongoing development of Marklane.', 'marklane'),
+                'description' => __('Your support helps keep Marklane development going.', 'marklane'),
                 'url' => 'https://github.com/sponsors/1008k',
                 'label' => __('Sponsor on GitHub', 'marklane'),
             ),
