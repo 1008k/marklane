@@ -164,14 +164,14 @@ class Marklane_Admin_Page
                         data-ajax-action="<?php echo esc_attr($this->get_ajax_action()); ?>"
                         data-clear-cache-action="<?php echo esc_attr($this->get_clear_cache_action()); ?>"
                         data-custom-processor-active="<?php echo $is_custom_processor_active ? '1' : '0'; ?>"
-                        data-select-prompt="<?php echo esc_attr($is_custom_processor_active ? __('Select or drag and drop Markdown files with related images here', 'marklane') : __('Select or drag and drop one Markdown file with related images here', 'marklane')); ?>"
+                        data-select-prompt="<?php echo esc_attr(__('No files selected', 'marklane')); ?>"
                         data-selected-label="<?php echo esc_attr__('Selected:', 'marklane'); ?>"
                         data-selected-media-label="<?php echo esc_attr__('Selected from Media Library:', 'marklane'); ?>"
                         data-media-title="<?php echo esc_attr($is_custom_processor_active ? __('Select Markdown files and images', 'marklane') : __('Select Markdown and images', 'marklane')); ?>"
                         data-media-button="<?php echo esc_attr__('Confirm selection', 'marklane'); ?>"
                         data-invalid-file-alert="<?php echo esc_attr__('Please include at least one `.md` file.', 'marklane'); ?>"
                         data-processing="<?php echo esc_attr__('Importing…', 'marklane'); ?>"
-                        data-processing-hint="<?php echo esc_attr__('The preview and execution log will appear below when the import finishes.', 'marklane'); ?>"
+                        data-processing-hint="<?php echo esc_attr__('Results will appear below when processing is complete.', 'marklane'); ?>"
                         data-request-failed="<?php echo esc_attr__('The import request failed. Please try again.', 'marklane'); ?>"
                         data-results-heading="<?php echo esc_attr__('Results', 'marklane'); ?>"
                     >
@@ -184,9 +184,7 @@ class Marklane_Admin_Page
                                             <label for="marklane_markdown_file"><?php echo esc_html($is_custom_processor_active ? __('Markdown files and images', 'marklane') : __('Markdown and images', 'marklane')); ?></label>
                                             <?php
                                             $markdown_images_help_tip = $this->render_help_tip(
-                                                $is_custom_processor_active
-                                                    ? __('Markdown files added by drag and drop or Choose files are not saved to the Media Library. Files uploaded through Select from Media Library are saved. Supporting images are saved without folder paths such as images/foo.jpg.', 'marklane')
-                                                    : __('Markdown files added by drag and drop or Choose files are not saved to the Media Library. Files uploaded through Select from Media Library are saved. Supporting images are saved without folder paths such as images/foo.jpg.', 'marklane')
+                                                __('Local Markdown files are not saved to the Media Library. Markdown uploaded through the Media Library and related images are saved. Image folder paths are not preserved.', 'marklane')
                                             );
                                             echo $markdown_images_help_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
                                             ?>
@@ -260,7 +258,7 @@ class Marklane_Admin_Page
                                             <span><?php echo esc_html($is_custom_processor_active ? __('Allow updating existing posts', 'marklane') : __('Allow updating existing post', 'marklane')); ?></span>
                                             <?php
                                             $allow_update_help_tip = $this->render_help_tip(
-                                                __('If a matching post is found, update it instead of stopping with an error.', 'marklane')
+                                                __('Update a matching post. If disabled, importing a matching post results in an error.', 'marklane')
                                             );
                                             echo $allow_update_help_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
                                             ?>
@@ -276,7 +274,7 @@ class Marklane_Admin_Page
                                             <span><?php echo esc_html__('Ignore invalid frontmatter', 'marklane'); ?></span>
                                             <?php
                                             $recover_frontmatter_help_tip = $this->render_help_tip(
-                                                __('If some frontmatter values are invalid, ignore only those keys and keep the valid ones. If the YAML block itself is invalid, import the Markdown body using the filename and first H1. Post status and date follow the selected import options.', 'marklane')
+                                                __('Ignore invalid frontmatter fields and keep valid ones. If the YAML cannot be parsed, import the body using the first H1 or filename for the title and the filename for the slug. The selected post status and date options still apply.', 'marklane')
                                             );
                                             echo $recover_frontmatter_help_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
                                             ?>
@@ -292,7 +290,7 @@ class Marklane_Admin_Page
                                             <span><?php echo esc_html__('Mermaid diagrams', 'marklane'); ?></span>
                                             <?php
                                             $mermaid_help_tip = $this->render_help_tip(
-                                                __('Load the bundled Mermaid.js asset only on front-end pages that contain Mermaid code blocks. Markdown stays stored as ordinary fenced code blocks, so disabling this returns the front end to plain code blocks.', 'marklane')
+                                                __('Display Mermaid code blocks as diagrams. Disabling this option restores the code block display without changing saved posts.', 'marklane')
                                             );
                                             echo $mermaid_help_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
                                             ?>
@@ -308,7 +306,7 @@ class Marklane_Admin_Page
                                             <span><?php echo esc_html__('Extended Markdown', 'marklane'); ?></span>
                                             <?php
                                             $extended_markdown_help_tip = $this->render_help_tip(
-                                                __('Render common callout syntax such as GitHub alerts and Zenn messages only on front-end pages that contain callouts. Colon-style callouts are normalized to blockquotes during import. External embeds are not expanded.', 'marklane')
+                                                __('Support callouts such as GitHub alerts and Zenn messages, and collapsible details. Colon-style callouts are converted to blockquotes on import. External embeds are not expanded.', 'marklane')
                                             );
                                             echo $extended_markdown_help_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
                                             ?>
@@ -324,7 +322,7 @@ class Marklane_Admin_Page
                                             <span><?php echo esc_html__('Math rendering', 'marklane'); ?></span>
                                             <?php
                                             $math_help_tip = $this->render_help_tip(
-                                                __('Render display math blocks written as `$$...$$` with bundled local Temml and browser-native MathML only on front-end pages that contain math blocks. Inline math is not expanded.', 'marklane')
+                                                __('Render math blocks written as $$...$$. Inline math is not supported.', 'marklane')
                                             );
                                             echo $math_help_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
                                             ?>
@@ -573,7 +571,7 @@ class Marklane_Admin_Page
 
     protected function get_page_intro_text(): string
     {
-        return __('Import Markdown and YAML frontmatter into existing WordPress posts.', 'marklane');
+        return __('Create or update WordPress posts from Markdown and YAML frontmatter.', 'marklane');
     }
 
     protected function get_text_domain(): string
@@ -738,25 +736,25 @@ class Marklane_Admin_Page
         $sections = array(
             array(
                 'title' => __('Official site', 'marklane'),
-                'description' => __('Open the product page for release notes, documentation, and feature overview.', 'marklane'),
+                'description' => __('Features, documentation, and release notes.', 'marklane'),
                 'url' => 'https://happas.jp/marklane/',
                 'label' => __('Visit official site', 'marklane'),
             ),
             array(
                 'title' => __('YAML frontmatter example', 'marklane'),
-                'description' => __('See the frontmatter sample and field notes before importing Markdown files.', 'marklane'),
+                'description' => __('Frontmatter examples and field reference.', 'marklane'),
                 'url' => 'https://happas.jp/en/marklane/#yaml-frontmatter-example',
                 'label' => __('Open sample', 'marklane'),
             ),
             array(
                 'title' => __('Share feedback', 'marklane'),
-                'description' => __('If the plugin helps your workflow, feedback on WordPress.org is appreciated.', 'marklane'),
+                'description' => __('Share your feedback on WordPress.org.', 'marklane'),
                 'url' => 'https://wordpress.org/support/plugin/marklane/reviews/',
                 'label' => __('Open reviews', 'marklane'),
             ),
             array(
                 'title' => __('Support development', 'marklane'),
-                'description' => __('If you find Marklane useful, you can support its ongoing development.', 'marklane'),
+                'description' => __('Support the ongoing development of Marklane.', 'marklane'),
                 'url' => 'https://github.com/sponsors/1008k',
                 'label' => __('Sponsor on GitHub', 'marklane'),
             ),
@@ -937,7 +935,7 @@ class Marklane_Admin_Page
             return sprintf(__('Previously loaded: %s', 'marklane'), $cached_filename);
         }
 
-        return __('Choose Markdown and image files or drag and drop them here', 'marklane');
+        return __('No files selected', 'marklane');
     }
 
     /**

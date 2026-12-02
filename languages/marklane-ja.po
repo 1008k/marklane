@@ -40,9 +40,6 @@ msgstr "カテゴリー / タクソノミー"
 msgid "Caution"
 msgstr "注意"
 
-msgid "Choose Markdown and image files or drag and drop them here"
-msgstr "Markdownと画像を選択するか、ここにドラッグ＆ドロップしてください"
-
 msgid "Choose files"
 msgstr "ファイルを選択"
 
@@ -60,6 +57,9 @@ msgstr "新規作成"
 
 msgid "Create new post"
 msgstr "新しい投稿を作成"
+
+msgid "Create or update WordPress posts from Markdown and YAML frontmatter."
+msgstr "MarkdownとYAML frontmatterからWordPressの投稿を作成・更新します。"
 
 msgid "Created term `%1$s` in taxonomy `%2$s` was kept because it is now in use."
 msgstr "タクソノミー`%2$s`に作成したターム`%1$s`は使用中のため保持しました。"
@@ -90,6 +90,9 @@ msgstr "詳細"
 
 msgid "Disabled"
 msgstr "無効"
+
+msgid "Display Mermaid code blocks as diagrams. Disabling this option restores the code block display without changing saved posts."
+msgstr "Mermaidのコードブロックを図表として表示します。無効にすると、保存済みの投稿を変更せずにコード表示に戻ります。"
 
 msgid "Draft"
 msgstr "下書き"
@@ -172,11 +175,17 @@ msgstr "一時Markdownファイルに書き込めませんでした。"
 msgid "Featured image"
 msgstr "アイキャッチ画像"
 
+msgid "Features, documentation, and release notes."
+msgstr "機能紹介、ドキュメント、変更履歴。"
+
 msgid "File upload failed. Error code: %d"
 msgstr "ファイルのアップロードに失敗しました。エラーコード: %d"
 
 msgid "Follow frontmatter"
 msgstr "frontmatterに従う"
+
+msgid "Frontmatter examples and field reference."
+msgstr "frontmatterの記述例と項目の説明。"
 
 msgid "Frontmatter must parse to an associative array."
 msgstr "frontmatterは連想配列形式で指定してください。"
@@ -184,26 +193,14 @@ msgstr "frontmatterは連想配列形式で指定してください。"
 msgid "Helpful links"
 msgstr "関連リンク"
 
-msgid "If a matching post is found, update it instead of stopping with an error."
-msgstr "一致する投稿がある場合、その投稿を更新します。"
-
-msgid "If some frontmatter values are invalid, ignore only those keys and keep the valid ones. If the YAML block itself is invalid, import the Markdown body using the filename and first H1. Post status and date follow the selected import options."
-msgstr "frontmatterにエラーがある項目だけを無視し、正常な項目は使用します。YAML全体を読み取れない場合は、ファイル名と最初のH1を使って本文を取り込みます。投稿ステータスと日付には選択した設定を使用します。"
-
-msgid "If the plugin helps your workflow, feedback on WordPress.org is appreciated."
-msgstr "プラグインがお役に立てたら、WordPress.orgでのレビューをお寄せください。"
-
-msgid "If you find Marklane useful, you can support its ongoing development."
-msgstr "Marklaneが役に立ったら、継続的な開発を支援できます。"
-
 msgid "Ignore invalid frontmatter"
 msgstr "frontmatterのエラーを無視"
 
+msgid "Ignore invalid frontmatter fields and keep valid ones. If the YAML cannot be parsed, import the body using the first H1 or filename for the title and the filename for the slug. The selected post status and date options still apply."
+msgstr "frontmatterの不正な項目だけを無視します。YAML全体を読み取れない場合は、最初のH1またはファイル名をタイトル、ファイル名をスラッグとして本文を取り込みます。投稿ステータスと投稿日は選択した設定に従います。"
+
 msgid "Import"
 msgstr "取り込む"
-
-msgid "Import Markdown and YAML frontmatter into existing WordPress posts."
-msgstr "MarkdownとYAML frontmatterをWordPressの投稿に取り込みます。"
 
 msgid "Import another Markdown"
 msgstr "別のMarkdownを取り込む"
@@ -241,8 +238,8 @@ msgstr "言語"
 msgid "Linked translations for languages: %s"
 msgstr "次の言語の翻訳を関連付けました: %s"
 
-msgid "Load the bundled Mermaid.js asset only on front-end pages that contain Mermaid code blocks. Markdown stays stored as ordinary fenced code blocks, so disabling this returns the front end to plain code blocks."
-msgstr "MermaidコードブロックがあるページだけでMermaidを読み込みます。Markdownは通常のコードブロックとして保存されるため、無効にするとコードブロック表示に戻ります。"
+msgid "Local Markdown files are not saved to the Media Library. Markdown uploaded through the Media Library and related images are saved. Image folder paths are not preserved."
+msgstr "ローカルから取り込むMarkdownはメディアライブラリに保存されません。メディアライブラリ経由でアップロードしたMarkdownと関連画像は保存されます。画像のフォルダ構造は保持されません。"
 
 msgid "Markdown and images"
 msgstr "Markdownと画像"
@@ -252,9 +249,6 @@ msgstr "Markdownの本文が空です。"
 
 msgid "Markdown converter not found. Run `composer install`."
 msgstr "Markdown変換ライブラリが見つかりません。`composer install`を実行してください。"
-
-msgid "Markdown files added by drag and drop or Choose files are not saved to the Media Library. Files uploaded through Select from Media Library are saved. Supporting images are saved without folder paths such as images/foo.jpg."
-msgstr "ローカルから選択したMarkdownファイルは、メディアライブラリに保存されません。「メディアライブラリから選択」でアップロードしたMarkdownは保存されます。関連画像は保存されますが、images/foo.jpgのようなフォルダ構造は保持されません。"
 
 msgid "Markdown files and images"
 msgstr "Markdownと画像"
@@ -283,6 +277,9 @@ msgstr "投稿を作成しました。"
 msgid "No changes"
 msgstr "変更なし"
 
+msgid "No files selected"
+msgstr "ファイルが選択されていません"
+
 msgid "No matching translation was found yet"
 msgstr "一致する翻訳はまだ見つかりません"
 
@@ -303,9 +300,6 @@ msgstr "レビューを見る"
 
 msgid "Open sample"
 msgstr "サンプルを見る"
-
-msgid "Open the product page for release notes, documentation, and feature overview."
-msgstr "リリース情報、ドキュメント、機能紹介を掲載した製品ページを開きます。"
 
 msgid "Planned action"
 msgstr "処理内容"
@@ -364,11 +358,8 @@ msgstr "相対画像`%s`に対応するファイルはuploadsにありますが�
 msgid "Relative image `%s` was not found in the Markdown directory, optimized variant candidates, or matching Media Library entries."
 msgstr "相対画像`%s`がMarkdownのディレクトリ、最適化画像の候補、メディアライブラリのいずれにも見つかりません。"
 
-msgid "Render common callout syntax such as GitHub alerts and Zenn messages only on front-end pages that contain callouts. Colon-style callouts are normalized to blockquotes during import. External embeds are not expanded."
-msgstr "GitHub AlertsやZennのメッセージなどの囲み表示に対応します。コロン形式の囲みは取り込み時に引用形式へ変換します。外部埋め込みは展開しません。"
-
-msgid "Render display math blocks written as `$$...$$` with bundled local Temml and browser-native MathML only on front-end pages that contain math blocks. Inline math is not expanded."
-msgstr "`$$...$$`形式の数式があるページだけで、同梱のTemmlとブラウザ標準のMathMLを使って表示します。インライン数式は対象外です。"
+msgid "Render math blocks written as $$...$$. Inline math is not supported."
+msgstr "$$...$$形式の数式ブロックを表示します。インライン数式は対象外です。"
 
 msgid "Required frontmatter field `%s` is missing."
 msgstr "必須のfrontmatter項目`%s`がありません。"
@@ -385,14 +376,14 @@ msgstr "結果"
 msgid "Results"
 msgstr "結果"
 
+msgid "Results will appear below when processing is complete."
+msgstr "処理が完了すると、下に結果が表示されます。"
+
 msgid "Rolled back term `%1$s` in taxonomy `%2$s`."
 msgstr "タクソノミー`%2$s`のターム`%1$s`を元に戻しました。"
 
 msgid "Save settings"
 msgstr "設定を保存"
-
-msgid "See the frontmatter sample and field notes before importing Markdown files."
-msgstr "Markdownを取り込む前にfrontmatterの記述例と項目の説明を確認できます。"
 
 msgid "Select Markdown and images"
 msgstr "Markdownと画像を選択"
@@ -405,12 +396,6 @@ msgstr "Markdownファイルを選択してください。"
 
 msgid "Select from Media Library"
 msgstr "メディアライブラリから選択"
-
-msgid "Select or drag and drop Markdown files with related images here"
-msgstr "Markdownと関連画像を選択するか、ここにドラッグ＆ドロップしてください"
-
-msgid "Select or drag and drop one Markdown file with related images here"
-msgstr "Markdownファイル1件と関連画像を選択するか、ここにドラッグ＆ドロップしてください"
 
 msgid "Selected from Media Library:"
 msgstr "メディアライブラリから選択:"
@@ -426,6 +411,9 @@ msgstr "設定を保存しました。"
 
 msgid "Share feedback"
 msgstr "フィードバック"
+
+msgid "Share your feedback on WordPress.org."
+msgstr "WordPress.orgでレビューをお寄せください。"
 
 msgid "Showing dry run results."
 msgstr "事前確認の結果を表示しています。"
@@ -445,8 +433,14 @@ msgstr "GitHubで支援"
 msgid "Success"
 msgstr "成功"
 
+msgid "Support callouts such as GitHub alerts and Zenn messages, and collapsible details. Colon-style callouts are converted to blockquotes on import. External embeds are not expanded."
+msgstr "GitHub AlertsやZennのメッセージなどの囲み表示と、折りたたみ表示に対応します。コロン形式の囲みは取り込み時に引用形式へ変換します。外部埋め込みは展開しません。"
+
 msgid "Support development"
 msgstr "開発を支援"
+
+msgid "Support the ongoing development of Marklane."
+msgstr "Marklaneの継続的な開発を支援できます。"
 
 msgid "Taxonomy `%s` does not exist."
 msgstr "タクソノミー`%s`は存在しません。"
@@ -481,9 +475,6 @@ msgstr "取り込みに失敗し、以前の投稿状態を完全には復元で
 msgid "The import request failed. Please try again."
 msgstr "取り込みに失敗しました。もう一度お試しください。"
 
-msgid "The preview and execution log will appear below when the import finishes."
-msgstr "処理が完了すると、取り込み内容と処理ログが下に表示されます。"
-
 msgid "The server returned unexpected output during import."
 msgstr "取り込み中にサーバーから予期しない応答が返されました。"
 
@@ -507,6 +498,9 @@ msgstr "不明なエラー"
 
 msgid "Update"
 msgstr "更新"
+
+msgid "Update a matching post. If disabled, importing a matching post results in an error."
+msgstr "一致する投稿を更新します。無効にすると、一致する投稿がある場合はエラーになります。"
 
 msgid "Update lookup"
 msgstr "更新対象の検索結果"
