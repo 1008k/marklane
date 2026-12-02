@@ -21,7 +21,7 @@ final class AdminResultRendererTest extends TestCase
                 'post_id' => 21,
                 'preview' => array(
                     'mode' => 'update',
-                    'mode_label' => 'Overwrite existing post',
+                    'mode_label' => 'Allow updating existing post',
                     'title' => 'Sample Post',
                     'slug' => 'sample-post',
                     'post_type' => 'post',
@@ -105,7 +105,7 @@ final class AdminResultRendererTest extends TestCase
                 'dry_run' => true,
                 'preview' => array(
                     'mode' => 'update',
-                    'mode_label' => 'Overwrite existing post',
+                    'mode_label' => 'Allow updating existing post',
                     'title' => 'Sample Post',
                     'slug' => 'sample-post',
                     'post_type' => 'post',
@@ -159,7 +159,7 @@ final class AdminResultRendererTest extends TestCase
             )
         );
 
-        self::assertStringContainsString('Batch results', $html);
+        self::assertStringContainsString('Batch import results', $html);
         self::assertStringContainsString('Batch processed 3 items. Success: 2, Errors: 1, Warnings: 0.', $html);
         self::assertStringContainsString('first.md', $html);
         self::assertStringContainsString('Create', $html);
@@ -301,7 +301,7 @@ final class AdminResultRendererTest extends TestCase
         ));
 
         self::assertStringContainsString('post.php?post=123', $html);
-        self::assertStringContainsString('Open post', $html);
+        self::assertStringContainsString('Edit post', $html);
         self::assertStringContainsString('Import another Markdown', $html);
     }
 

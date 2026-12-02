@@ -340,7 +340,7 @@ featuredImage: "./hero.jpg"
 - `translations` に含まれる他言語投稿が未作成でもエラーにはせず、警告ログのみ残す
 
 ### 12.3 ステータスの優先順位
-- 管理画面で「frontmatter の値を使う」を選んだ場合は frontmatter の `status` を使う
+- 管理画面で「frontmatterに従う」を選んだ場合は frontmatter の `status` を使う
 - 管理画面で `draft` または `publish` を明示選択した場合は、その値を優先する
 - frontmatter に `status` がなく、画面指定もない場合は `draft` とする
 
@@ -363,7 +363,7 @@ featuredImage: "./hero.jpg"
 ## 13. 管理画面仕様
 - メニューは `ツール > Marklane` とする
 - 画面項目は、ドラッグドロップ兼OSファイル選択領域、独立したメディアライブラリ選択ボタン、投稿ステータス選択、既存 slug 更新の有無、`事前確認` ボタン、「取り込む」ボタン、実行結果表示領域とする
-- 投稿ステータス選択には `frontmatter の値を使う`, `draft`, `publish` を用意する
+- 投稿ステータス選択には `frontmatterに従う`, `下書き` (`draft`), `公開` (`publish`) を用意する
 - 「frontmatterのエラーを無視」 オプションを用意し、有効時は frontmatter 起因のエラーで壊れたキーだけを warning として無視する。YAML 構文自体が壊れている場合は frontmatter 全体を無視して本文救済を行う
 - 事前確認は実保存を行わず、作成予定または更新予定、タイトル、slug、投稿タイプ、カテゴリ、タクソノミー、タグ、エラー、警告を表示する
 - 相対パス画像や `featuredImage` を解決した場合は、事前確認で解決結果も表示する

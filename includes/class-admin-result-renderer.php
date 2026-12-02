@@ -124,7 +124,7 @@ final class Marklane_Admin_Result_Renderer
                                             <span>(<?php echo esc_html((string) $preview['existing_post_status']); ?>)</span>
                                         <?php endif; ?>
                                         <?php if ($existing_post_edit_link !== '') : ?>
-                                            <a href="<?php echo esc_url($existing_post_edit_link); ?>"><?php echo esc_html__('Open post', 'marklane'); ?></a>
+                                            <a href="<?php echo esc_url($existing_post_edit_link); ?>"><?php echo esc_html__('Edit post', 'marklane'); ?></a>
                                         <?php endif; ?>
                                     </td>
                                 </tr>
@@ -209,7 +209,7 @@ final class Marklane_Admin_Result_Renderer
         $this->render_upload_limit_warning($result);
         ?>
         <details class="marklane-accordion" open>
-            <summary><?php echo esc_html__('Batch results', 'marklane'); ?></summary>
+            <summary><?php echo esc_html__('Batch import results', 'marklane'); ?></summary>
             <div class="marklane-accordion__body">
                 <table class="widefat striped">
                     <thead>
@@ -240,7 +240,7 @@ final class Marklane_Admin_Result_Renderer
                                         : '';
                                     ?>
                                     <?php if ($edit_link) : ?>
-                                        <a href="<?php echo esc_url($edit_link); ?>"><?php echo esc_html__('Open post', 'marklane'); ?></a>
+                                        <a href="<?php echo esc_url($edit_link); ?>"><?php echo esc_html__('Edit post', 'marklane'); ?></a>
                                     <?php endif; ?>
                                 </td>
                                 <td><?php echo esc_html($row_type === 'success' ? __('Success', 'marklane') : __('Error', 'marklane')); ?></td>
@@ -297,7 +297,7 @@ final class Marklane_Admin_Result_Renderer
         ?>
         <div class="marklane-result-next-action">
             <?php if ($edit_link) : ?>
-                <a class="button button-primary" href="<?php echo esc_url($edit_link); ?>"><?php echo esc_html__('Open post', 'marklane'); ?></a>
+                <a class="button button-primary" href="<?php echo esc_url($edit_link); ?>"><?php echo esc_html__('Edit post', 'marklane'); ?></a>
             <?php endif; ?>
             <button type="button" class="button" data-marklane-new-import>
                 <?php echo esc_html__('Import another Markdown', 'marklane'); ?>
@@ -350,7 +350,7 @@ final class Marklane_Admin_Result_Renderer
         }
 
         if ($action === 'update_blocked') {
-            return __('Update blocked', 'marklane');
+            return __('Update not allowed', 'marklane');
         }
 
         if ($action === 'error') {
@@ -436,7 +436,7 @@ final class Marklane_Admin_Result_Renderer
     {
         if (!empty($result['dry_run'])) {
             if (($result['action'] ?? '') === 'update_blocked') {
-                return esc_html__('Dry run found an existing post with the same slug. Enable overwrite to apply changes.', 'marklane');
+                return esc_html__('Dry run found an existing post with the same slug. Allow updates to apply changes.', 'marklane');
             }
 
             return esc_html__('Showing dry run results.', 'marklane');
@@ -465,7 +465,7 @@ final class Marklane_Admin_Result_Renderer
             '%s <a href="%s">%s</a>',
             $message,
             esc_url($edit_link),
-            esc_html__('Open post', 'marklane')
+            esc_html__('Edit post', 'marklane')
         );
     }
 

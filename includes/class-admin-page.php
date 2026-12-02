@@ -168,9 +168,9 @@ class Marklane_Admin_Page
                         data-selected-label="<?php echo esc_attr__('Selected:', 'marklane'); ?>"
                         data-selected-media-label="<?php echo esc_attr__('Selected from Media Library:', 'marklane'); ?>"
                         data-media-title="<?php echo esc_attr($is_custom_processor_active ? __('Select Markdown files and images', 'marklane') : __('Select Markdown and images', 'marklane')); ?>"
-                        data-media-button="<?php echo esc_attr($is_custom_processor_active ? __('Use selected files', 'marklane') : __('Use selected file', 'marklane')); ?>"
+                        data-media-button="<?php echo esc_attr__('Confirm selection', 'marklane'); ?>"
                         data-invalid-file-alert="<?php echo esc_attr__('Please include at least one `.md` file.', 'marklane'); ?>"
-                        data-processing="<?php echo esc_attr__('Processing import...', 'marklane'); ?>"
+                        data-processing="<?php echo esc_attr__('Importing…', 'marklane'); ?>"
                         data-processing-hint="<?php echo esc_attr__('The preview and execution log will appear below when the import finishes.', 'marklane'); ?>"
                         data-request-failed="<?php echo esc_attr__('The import request failed. Please try again.', 'marklane'); ?>"
                         data-results-heading="<?php echo esc_attr__('Results', 'marklane'); ?>"
@@ -216,7 +216,7 @@ class Marklane_Admin_Page
                                     <th scope="row"><label for="marklane_status_mode"><?php echo esc_html__('Post status', 'marklane'); ?></label></th>
                                     <td>
                                         <select id="marklane_status_mode" name="marklane_status_mode">
-                                            <option value="frontmatter" <?php selected($status_mode, 'frontmatter'); ?>><?php echo esc_html__('Use value from frontmatter', 'marklane'); ?></option>
+                                            <option value="frontmatter" <?php selected($status_mode, 'frontmatter'); ?>><?php echo esc_html__('Follow frontmatter', 'marklane'); ?></option>
                                             <option value="draft" <?php selected($status_mode, 'draft'); ?>>draft</option>
                                             <option value="publish" <?php selected($status_mode, 'publish'); ?>>publish</option>
                                         </select>
@@ -226,9 +226,9 @@ class Marklane_Admin_Page
                                     <th scope="row"><label for="marklane_date_mode"><?php echo esc_html__('Post date', 'marklane'); ?></label></th>
                                     <td>
                                         <select id="marklane_date_mode" name="marklane_date_mode">
-                                            <option value="frontmatter" <?php selected($date_mode, 'frontmatter'); ?>><?php echo esc_html__('Use value from frontmatter', 'marklane'); ?></option>
-                                            <option value="current" <?php selected($date_mode, 'current'); ?>><?php echo esc_html__('Use current time', 'marklane'); ?></option>
-                                            <option value="keep_existing" <?php selected($date_mode, 'keep_existing'); ?>><?php echo esc_html__('Keep existing date on update', 'marklane'); ?></option>
+                                            <option value="frontmatter" <?php selected($date_mode, 'frontmatter'); ?>><?php echo esc_html__('Follow frontmatter', 'marklane'); ?></option>
+                                            <option value="current" <?php selected($date_mode, 'current'); ?>><?php echo esc_html__('Current time', 'marklane'); ?></option>
+                                            <option value="keep_existing" <?php selected($date_mode, 'keep_existing'); ?>><?php echo esc_html__('Current time (keep on update)', 'marklane'); ?></option>
                                         </select>
                                     </td>
                                 </tr>
@@ -257,10 +257,10 @@ class Marklane_Admin_Page
                                 <tr>
                                     <th scope="row">
                                         <span class="marklane-label-with-help">
-                                            <span><?php echo esc_html($is_custom_processor_active ? __('Overwrite existing posts', 'marklane') : __('Overwrite existing post', 'marklane')); ?></span>
+                                            <span><?php echo esc_html($is_custom_processor_active ? __('Allow updating existing posts', 'marklane') : __('Allow updating existing post', 'marklane')); ?></span>
                                             <?php
                                             $allow_update_help_tip = $this->render_help_tip(
-                                                __('If a post with the same slug is found, update that post instead of stopping with an error.', 'marklane')
+                                                __('If a matching post is found, update it instead of stopping with an error.', 'marklane')
                                             );
                                             echo $allow_update_help_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
                                             ?>
