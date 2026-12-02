@@ -101,7 +101,7 @@ final class Marklane_Importer
             if ($existing_post instanceof WP_Post && !$settings['allow_update']) {
                 $this->write_lookup_debug_log($initial_preview);
                 if ($dry_run) {
-                    $logger->warning(__('An existing post with the same slug was found. Enable overwrite to update it.', 'marklane'));
+                    $logger->warning(__('An existing post with the same slug was found. Allow updates to update it.', 'marklane'));
 
                     return $this->build_process_result(
                         true,
@@ -114,7 +114,7 @@ final class Marklane_Importer
                     );
                 }
 
-                throw new RuntimeException(__('An existing post with the same slug was found. Enable overwrite to replace it.', 'marklane'));
+                throw new RuntimeException(__('An existing post with the same slug was found. Allow updates to update it.', 'marklane'));
             }
 
             $content_resolution = $this->prepare_content_context_with_recovery(
@@ -1680,7 +1680,7 @@ final class Marklane_Importer
         return array(
             'mode' => $existing_post instanceof WP_Post ? 'update' : 'create',
             'mode_label' => $existing_post instanceof WP_Post
-                ? __('Overwrite existing post', 'marklane')
+                ? __('Allow updating existing post', 'marklane')
                 : __('Create new post', 'marklane'),
             'date_mode' => $date_mode,
             'post_date' => isset($mapping['post']['post_date']) ? (string) $mapping['post']['post_date'] : '',

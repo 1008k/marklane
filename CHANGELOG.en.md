@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+- Clarify post date options, import settings, results, and help text.
+- Remove redundant admin descriptions and update the usage documentation.
 
 ## [2.0.1]
 - Update the YAML parser to address a security vulnerability.

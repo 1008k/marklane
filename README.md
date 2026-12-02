@@ -48,9 +48,20 @@ Official site: <https://happas.jp/en/marklane/>
 ## Getting Started
 
 1.  **Draft Your Content**: Create a Markdown file with YAML frontmatter, or write plain Markdown and let the plugin derive defaults from the filename and first H1.
-2.  **Choose files**: Navigate to `Tools > Marklane`, drop local Markdown files or click the dropzone to open the file picker. Use **Select from Media Library** to retain or reuse source Markdown in WordPress.
-3.  **Dry Run**: Run `Dry Run` to review the transformation results, warnings, and image resolution status.
-4.  **Publish or Update**: If everything looks correct, run `Import` to create or update the post with those settings applied.
+2.  **Choose files**: Open `Tools > Marklane` and drop Markdown files and related images into the dropzone, or click **Choose files**. Use **Select from Media Library** to retain or reuse source Markdown in WordPress.
+3.  **Choose post settings**: Select the post status and post date. To update an existing post, enable **Allow updating existing posts** in **Advanced settings**.
+4.  **Dry Run**: Check the planned changes, image resolution, warnings, and errors before saving.
+5.  **Import**: Create or update the posts with the selected settings.
+
+Post date options:
+
+| Option | New post | Existing post |
+| --- | --- | --- |
+| Follow frontmatter | `date` from frontmatter, if specified | `date` from frontmatter, if specified |
+| Current time | Import time | Import time |
+| Current time (keep on update) | Import time | Existing post date |
+
+If **Follow frontmatter** is selected and `date` is omitted, Marklane leaves the date to WordPress. Post modification time is managed separately by WordPress.
 
 If you enable `Ignore invalid frontmatter`, the plugin ignores only the invalid frontmatter keys and keeps the valid ones. If the YAML block itself is broken, it falls back to the filename and first H1 while keeping the selected post status and date options.
 
@@ -96,7 +107,7 @@ translations:
 ## Frequently Asked Questions
 
 **Q: Can I repeatedly update a post while keeping it as a draft?**  
-A: Yes. Keep the `status` as `draft` in your YAML frontmatter, and you can re-import and update the content as many times as you like before publishing.
+A: Yes. Enable **Allow updating existing posts** and select **Draft**, or set `status: draft` in frontmatter and select **Follow frontmatter**. You can re-import the same post before publishing.
 
 **Q: Can I still import a file when the YAML frontmatter is broken?**  
 A: Yes. Enable `Ignore invalid frontmatter` and the plugin will ignore only the failing frontmatter keys when possible. If the YAML block itself is broken, it falls back to the filename and first H1 while keeping the selected post status and date options.
