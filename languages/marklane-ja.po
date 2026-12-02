@@ -58,9 +58,6 @@ msgstr "新規作成"
 msgid "Create new post"
 msgstr "新しい投稿を作成"
 
-msgid "Create or update WordPress posts from Markdown and YAML frontmatter."
-msgstr "MarkdownとYAML frontmatterからWordPressの投稿を作成・更新します。"
-
 msgid "Created term `%1$s` in taxonomy `%2$s` was kept because it is now in use."
 msgstr "タクソノミー`%2$s`に作成したターム`%1$s`は使用中のため保持しました。"
 

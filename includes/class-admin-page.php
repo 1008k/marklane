@@ -135,7 +135,6 @@ class Marklane_Admin_Page
         ?>
         <div class="wrap">
             <h1><?php echo esc_html($this->get_page_title()); ?></h1>
-            <p><?php echo esc_html($this->get_page_intro_text()); ?></p>
 
             <?php if ($settings_saved) : ?>
                 <div class="notice notice-success is-dismissible">
@@ -567,11 +566,6 @@ class Marklane_Admin_Page
     protected function get_page_title(): string
     {
         return 'Marklane';
-    }
-
-    protected function get_page_intro_text(): string
-    {
-        return __('Create or update WordPress posts from Markdown and YAML frontmatter.', 'marklane');
     }
 
     protected function get_text_domain(): string

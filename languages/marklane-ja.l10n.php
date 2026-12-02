@@ -28,7 +28,6 @@ return array(
         'Could not read the uploaded file.' => 'アップロードされたファイルを読み込めませんでした。',
         'Create' => '新規作成',
         'Create new post' => '新しい投稿を作成',
-        'Create or update WordPress posts from Markdown and YAML frontmatter.' => 'MarkdownとYAML frontmatterからWordPressの投稿を作成・更新します。',
         'Created term `%1$s` in taxonomy `%2$s` was kept because it is now in use.' => 'タクソノミー`%2$s`に作成したターム`%1$s`は使用中のため保持しました。',
         'Created term `%1$s` in taxonomy `%2$s`.' => 'タクソノミー`%2$s`にターム`%1$s`を作成しました。',
         'Current language matches existing post #%d' => '現在の言語に一致する既存投稿: #%d',
