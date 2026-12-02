@@ -33,8 +33,9 @@ For setup details and frontmatter examples, see the [Marklane guide](https://hap
 3. Click `Install Now`, then activate the plugin.
 4. Open `Tools > Marklane`.
 5. Drop one or more local Markdown files into the dropzone or click "Choose files". Use "Select from Media Library" to upload and retain source files in WordPress, or to select existing ones. Locally selected Markdown files are not retained in the Media Library.
-6. Run a dry run to preview the result.
-7. Run the import to create or update posts, then review the result for each file.
+6. Select the post status and post date. To update existing posts, enable "Allow updating existing posts" in Advanced settings.
+7. Run "Dry Run" to preview the result.
+8. Click "Import" to create or update posts, then review the result for each file.
 
 If you prefer manual installation, upload the plugin folder to `/wp-content/plugins/` and activate it from the `Plugins` screen.
 
@@ -71,7 +72,11 @@ The `meta` field accepts permitted keys with strings, numbers, booleans, or one-
 
 Yes.
 
-The plugin matches an existing post by `slug + post_type`, or by `slug + post_type + lang` when Polylang is in use.
+Enable "Allow updating existing posts" in Advanced settings. The plugin matches an existing post by `slug + post_type`, or by `slug + post_type + lang` when Polylang is in use.
+
+= Can I keep the original post date when re-importing? =
+
+Yes. Select "Current time (keep on update)" to use the import time for new posts and preserve existing post dates on updates. "Current time" replaces the date on both new posts and updates. "Follow frontmatter" uses the frontmatter `date` when specified; otherwise, WordPress handles the date.
 
 = What does Dry Run show? =
 
