@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Refine the design of callouts and collapsible blocks.
 - Clarify post date options, import settings, results, and help text.
 - Remove redundant admin descriptions and update the usage documentation.
 
@@ -130,23 +131,4 @@
 - Improve packaging for WordPress.org distribution.
 
 ## [1.0.0]
-- **Markdown importing:** Upload Markdown files from WordPress admin and import them as posts.
-- Support Dry Run, existing-post updates, Polylang integration, and relative image resolution.
-
-## [0.1.6]
-- Improve resolution of relative-path images and `featuredImage` values.
-
-## [0.1.5]
-- Improve reuse of Markdown attachments when updating existing posts.
-
-## [0.1.4]
-- Improve importing unquoted ISO 8601 `date` values.
-
-## [0.1.2]
-- Organize frontmatter fields and improve importing categories, tags, and dates.
-
-## [0.1.1]
-- Improve the import preview display.
-
-## [0.1.0]
 - Initial release.
