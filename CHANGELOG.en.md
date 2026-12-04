@@ -1,7 +1,7 @@
 # Changelog
 
 ## [Unreleased]
-- Give callouts subtle type-specific backgrounds, rounded corners, smaller text, and compact spacing.
+- Refine the callout design.
 - Clarify post date options, import settings, results, and help text.
 - Remove redundant admin descriptions and update the usage documentation.
 
