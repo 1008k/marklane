@@ -1,22 +1,28 @@
 .marklane-callout {
     --marklane-callout-color: var(--marklane-callout-color-note, #1f6feb);
-    margin: 1.25em 0;
-    padding: 0.75em 1em;
+    margin-bottom: 1em;
+    padding: 0.5em;
     border: 0;
     border-inline-start: 0.25em solid var(--marklane-callout-color);
     border-radius: 4px;
     background: color-mix(in srgb, var(--marklane-callout-color) 8%, transparent);
     font-size: smaller;
-    line-height: 1.5;
-}
 
-.marklane-callout__title {
-    display: flex;
-    align-items: center;
-    gap: 0.5em;
-    margin: 0 0 0.25em;
-    color: var(--marklane-callout-color);
-    font-weight: 600;
+    & > :last-child {
+        margin-bottom: 0;
+    }
+
+    & > .marklane-callout__title {
+        display: flex;
+        align-items: center;
+        gap: 0.5em;
+        color: var(--marklane-callout-color);
+        font-weight: 600;
+
+        &::before {
+            content: "ⓘ";
+        }
+    }
 }
 
 .marklane-callout__accessible-type {
@@ -31,38 +37,13 @@
     border: 0;
 }
 
-.marklane-callout__title::before {
-    content: "ⓘ";
-    flex: none;
-    font-size: 1em;
-    line-height: 1;
-}
-
-.marklane-callout > p,
-.marklane-callout > ul,
-.marklane-callout > ol {
-    font-size: inherit;
-    line-height: inherit;
-    margin-block: 0 0.5em;
-}
-
-.marklane-callout > .marklane-callout__title {
-    margin-block-end: 0.25em;
-}
-
-.marklane-callout > :last-child {
-    margin-bottom: 0;
-}
-
-.marklane-callout > .marklane-callout {
-    font-size: inherit;
-    margin-top: 0.85em;
-}
-
 .marklane-callout-tip {
     --marklane-callout-color: var(--marklane-callout-color-tip, #238636);
+
+    & > .marklane-callout__title::before {
+        content: "✓";
+    }
 }
-.marklane-callout-tip > .marklane-callout__title::before { content: "✓"; }
 
 .marklane-callout-info {
     --marklane-callout-color: var(--marklane-callout-color-info, #1f6feb);
@@ -70,23 +51,35 @@
 
 .marklane-callout-important {
     --marklane-callout-color: var(--marklane-callout-color-important, #a371f7);
+
+    & > .marklane-callout__title::before {
+        content: "❕";
+    }
 }
-.marklane-callout-important > .marklane-callout__title::before { content: "❕"; }
 
 .marklane-callout-warning {
     --marklane-callout-color: var(--marklane-callout-color-warning, #9a6700);
+
+    & > .marklane-callout__title::before {
+        content: "⚠";
+    }
 }
-.marklane-callout-warning > .marklane-callout__title::before { content: "⚠"; }
 
 .marklane-callout-caution {
     --marklane-callout-color: var(--marklane-callout-color-caution, #da3633);
+
+    & > .marklane-callout__title::before {
+        content: "⚠";
+    }
 }
-.marklane-callout-caution > .marklane-callout__title::before { content: "⚠"; }
 
 .marklane-callout-danger {
     --marklane-callout-color: var(--marklane-callout-color-danger, #da3633);
+
+    & > .marklane-callout__title::before {
+        content: "✕";
+    }
 }
-.marklane-callout-danger > .marklane-callout__title::before { content: "✕"; }
 
 .marklane-details {
     margin: 1.25em 0;
