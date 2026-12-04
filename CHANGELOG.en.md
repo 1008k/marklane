@@ -1,7 +1,7 @@
 # Changelog
 
 ## [Unreleased]
-- Refine the callout design.
+- Refine the design of callouts and collapsible blocks.
 - Clarify post date options, import settings, results, and help text.
 - Remove redundant admin descriptions and update the usage documentation.
 
