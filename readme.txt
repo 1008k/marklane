@@ -8,23 +8,55 @@ Stable tag: 2.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Import Markdown into WordPress with post settings, custom fields, batch importing, and Dry Run previews.
+Import and update Markdown posts in batches with frontmatter, custom fields, Dry Run previews, and Media Library uploads.
 
 == Description ==
 
-Import one or more Markdown files as WordPress posts, including publishing settings from YAML frontmatter. Use Dry Run to inspect the planned changes before creating or updating posts.
+Write in Markdown. Publish in WordPress.
 
-**Batch imports:** Import several Markdown files in one operation and review each file's result. A failed import normally does not stop the remaining files.
+Marklane imports Markdown files into WordPress, complete with post settings and supported custom fields. Import individual articles or entire batches, preview changes before saving, and update existing posts from your Markdown sources.
 
-**Frontmatter:** Set titles, slugs, post types, status, dates, categories, tags, featured images, supported custom fields (`meta`), and terms in existing custom taxonomies (`taxonomies`). Marklane does not create custom field definitions or taxonomies.
+= Import and manage your content =
 
-**Update posts:** Re-import revised Markdown to update matching posts. Dry Run shows planned actions, taxonomy and image resolution, warnings, and errors without saving.
+* **Batch imports:** Import multiple Markdown files at once and review the result for each file.
+* **Frontmatter:** Set titles, slugs, post types, post status, publishing dates, categories, tags, featured images, supported custom fields, and existing custom taxonomies directly in your Markdown files.
+* **Dry Run:** Review planned changes, image matches, and warnings before importing.
+* **Update existing posts:** Re-import revised Markdown to keep your WordPress content in sync with your source files.
+* **Markdown uploads:** Upload `.md` files directly to the WordPress Media Library and reuse them for future imports.
+* **Image support:** Import related images and resolve relative image paths and featured images using the Media Library.
+* **Multilingual publishing:** Connect translated posts with Polylang.
 
-**Choose how to handle source files:** Markdown selected or dropped locally is not saved in the Media Library. Use **Select from Media Library** to upload and retain a source file. Related images uploaded with Markdown are saved without their original folder structure.
+= Frontmatter example =
 
-Marklane also supports relative images, Polylang translation links, and optional Mermaid diagrams, callouts, and display math. Markdown without frontmatter can create a draft post.
+Keep your article and its WordPress post settings together in a single Markdown file:
 
-For setup details and frontmatter examples, see the [Marklane guide](https://happas.jp/en/marklane/).
+    ---
+    title: My first article
+    slug: my-first-article
+    status: draft
+    category: [Technology]
+    tags: [Markdown, WordPress]
+    featuredImage: ./cover.jpg
+    ---
+
+    # My first article
+
+    Write your article in Markdown.
+
+Select "Follow frontmatter" for the post status to use the status in the file. You can also import plain Markdown without frontmatter.
+
+= Bring your Markdown to life =
+
+Enable optional features to enrich your published articles:
+
+* **Mermaid diagrams:** Display flowcharts, sequence diagrams, and other Mermaid diagrams.
+* **Callouts:** Highlight notes, tips, and warnings using familiar Markdown extensions, including GitHub alerts and Zenn-style callouts.
+* **Collapsible sections:** Organize additional details into expandable blocks.
+* **Math formulas:** Render display math written with `$$...$$`.
+
+Additional rendering assets are loaded only on pages that need them.
+
+Marklane is free, with all features available. See the [official guide](https://happas.jp/en/marklane/) for more examples and advanced configuration.
 
 == Installation ==
 
@@ -32,7 +64,7 @@ For setup details and frontmatter examples, see the [Marklane guide](https://hap
 2. Search for `Marklane`.
 3. Click `Install Now`, then activate the plugin.
 4. Open `Tools > Marklane`.
-5. Drop one or more local Markdown files into the dropzone or click "Choose files". Use "Select from Media Library" to upload and retain source files in WordPress, or to select existing ones. Locally selected Markdown files are not retained in the Media Library.
+5. Drop one or more local Markdown files into the dropzone or click "Choose files". To store source files in WordPress, open "Select from Media Library" and drag Markdown files into the Media Library to upload them, or select existing files. Locally selected Markdown files are not retained in the Media Library.
 6. Select the post status and post date. To update existing posts, enable "Allow updating existing posts" in Advanced settings.
 7. Run "Dry Run" to preview the result.
 8. Click "Import" to create or update posts, then review the result for each file.
@@ -43,36 +75,47 @@ If you prefer manual installation, upload the plugin folder to `/wp-content/plug
 
 = Can I import several Markdown files at once? =
 
-Yes. Select multiple `.md` files and run Dry Run or Import. Marklane reports the result for each file. The default limit is 50 Markdown files per request, and each file can be up to 5 MiB.
+Yes. Select multiple `.md` files and run Dry Run or Import. Marklane reports the result for each file. By default, each request can contain up to 50 Markdown files, each up to 5 MiB. A failed import normally does not stop the remaining files.
+
+= Do I need frontmatter? =
+
+No. Plain Markdown can be imported as a draft by default. Marklane uses the first H1 or filename as the title and derives the slug from the filename.
 
 = What can I set with frontmatter? =
 
 You can set values such as:
 
-* `title`
-* `slug`
-* `postType`
-* `excerpt`
-* `status`
-* `date`
-* `category`
-* `tags`
-* `meta` (supported custom fields)
-* `taxonomies` (existing custom taxonomies)
-* `featuredImage`
-* `lang`
-* `translations`
+* `title` — Post title
+* `slug` — Post slug
+* `postType` — Post type
+* `excerpt` — Post excerpt
+* `status` — Draft or published status
+* `date` — Publication date
+* `category` — Categories
+* `tags` — Tags
+* `meta` — Supported custom fields
+* `taxonomies` — Terms in existing custom taxonomies
+* `featuredImage` — Featured image
+* `lang` — Polylang language code
+* `translations` — Polylang translation links
 
 `postType` defaults to `post`. Public registered post types are allowed by default, except attachments. Site-specific overrides can be applied with the `marklane_whitelist` filter.
 If `title` is omitted, Marklane uses the first H1 and then the filename. If `slug` is omitted, Marklane derives it from the filename.
 
 The `meta` field accepts permitted keys with strings, numbers, booleans, or one-dimensional string arrays. The `taxonomies` field assigns terms in existing eligible taxonomies. Marklane does not create custom field definitions or new custom taxonomies.
 
+For example, add the following entries inside your YAML frontmatter to set a custom field and assign custom taxonomy terms:
+
+    meta:
+      subtitle: "An introduction to Markdown"
+    taxonomies:
+      topic: [Writing, Publishing]
+
+Use a permitted meta key and an existing custom taxonomy and terms registered on your site.
+
 = Can it update an existing post? =
 
-Yes.
-
-Enable "Allow updating existing posts" in Advanced settings. The plugin matches an existing post by `slug + post_type`, or by `slug + post_type + lang` when Polylang is in use.
+Yes. Enable "Allow updating existing posts" in Advanced settings. The plugin matches an existing post by `slug + post_type`, or by `slug + post_type + lang` when Polylang is in use.
 
 = Can I keep the original post date when re-importing? =
 
@@ -87,6 +130,10 @@ Dry Run shows the planned action before saving anything, including:
 * taxonomy assignment results
 * relative image and `featuredImage` resolution
 * warnings and errors raised during the import
+
+= Can I upload Markdown files to the WordPress Media Library? =
+
+Yes. Marklane adds support for `.md` uploads to the standard WordPress Media Library. You can upload Markdown from the Media Library itself or open it using "Select from Media Library" in Marklane and drag files into it. Saved Markdown files can be selected again for future imports. Selecting or dropping Markdown files directly into Marklane's import screen imports them without storing the source files in the Media Library. Uploaded source files may be publicly accessible depending on your site's media access settings, independently of the post's publication status.
 
 = How are images resolved? =
 
@@ -107,15 +154,11 @@ Advanced sites can replace the matching pattern with the `marklane_markdown_comp
 
 = Can it render Mermaid diagrams? =
 
-Yes, optionally.
-
-Enable Mermaid rendering from `Tools > Marklane`, and Marklane will load the bundled Mermaid renderer only on front-end pages that contain `language-mermaid` code blocks. The renderer uses the locally bundled official Mermaid ESM runtime and loads diagram chunks on demand. The post content is still stored as a normal fenced code block, so disabling the option simply returns the front end to plain code blocks.
+Yes, optionally. Enable Mermaid rendering from `Tools > Marklane`, and Marklane will load the bundled Mermaid renderer only on front-end pages that contain `language-mermaid` code blocks. The renderer uses the locally bundled official Mermaid ESM runtime and loads diagram chunks on demand. The post content is still stored as a normal fenced code block, so disabling the option simply returns the front end to plain code blocks.
 
 = Can it render GitHub alerts or Zenn-style callouts? =
 
-Yes, optionally.
-
-Enable Extended Markdown from `Tools > Marklane`, and Marklane will render common callout syntax such as GitHub / Obsidian / GitLab blockquote alerts. Zenn / Docusaurus / Quarto `:::` callouts are normalized during import, then enhanced on the front end. `:::details` is rendered as a native collapsible details element without JavaScript. External embed syntax such as tweets, cards, or videos is not expanded. Advanced sites can limit enabled normalization profiles with the `marklane_extended_markdown_profiles` filter.
+Yes, optionally. Enable Extended Markdown from `Tools > Marklane`, and Marklane will render common callout syntax such as GitHub / Obsidian / GitLab blockquote alerts. Zenn / Docusaurus / Quarto `:::` callouts are normalized during import, then enhanced on the front end. `:::details` is rendered as a native collapsible details element without JavaScript. External embed syntax such as tweets, cards, or videos is not expanded. Advanced sites can limit enabled normalization profiles with the `marklane_extended_markdown_profiles` filter.
 
 = Can it render math formulas? =
 
@@ -133,13 +176,11 @@ Yes. Marklane is completely free, and all features are available without payment
 
 = Does it work with Polylang? =
 
-Yes.
-
-When Polylang is active, you can use `lang` and `translations` in frontmatter to connect translated posts.
+Yes. When Polylang is active, you can use `lang` and `translations` in frontmatter to connect translated posts.
 
 == Screenshots ==
 
-1. Import screen with Markdown upload, related image selection, post status options, Dry Run, and import controls.
+1. Import screen with Markdown file selection, related image selection, post status options, Dry Run, and import controls.
 
 == Changelog ==
 
