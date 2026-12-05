@@ -992,6 +992,9 @@ final class Marklane_Importer
         $filename_base = pathinfo($uploaded_name, PATHINFO_FILENAME);
         $fallback_slug = sanitize_title((string) $filename_base);
         $fallback_title = $this->extract_title_from_markdown($markdown);
+        if ($fallback_title === '') {
+            $fallback_title = trim(wp_strip_all_tags((string) $filename_base));
+        }
 
         if (
             (!isset($frontmatter['title']) || !is_string($frontmatter['title']) || trim($frontmatter['title']) === '')

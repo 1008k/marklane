@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Import Markdown without a title or H1 heading by using the filename without its extension as the post title.
 - Refine the design of callouts and collapsible blocks.
 - Clarify post date options, import settings, results, and help text.
 - Remove redundant admin descriptions and update the usage documentation.

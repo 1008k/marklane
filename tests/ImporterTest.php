@@ -679,6 +679,58 @@ final class ImporterTest extends ImporterTestCase
         unlink($createPath);
     }
 
+    public function test_it_uses_filename_as_title_when_frontmatter_title_and_h1_are_missing(): void
+    {
+        file_put_contents($this->markdownPath, "Body without a heading.\n");
+
+        $file = array(
+            'name' => 'filename-fallback.md',
+            'tmp_name' => $this->markdownPath,
+            'error' => UPLOAD_ERR_OK,
+        );
+        $settings = array(
+            'dry_run' => true,
+            'allow_update' => false,
+            'status_mode' => 'frontmatter',
+        );
+
+        $importer = $this->createImporter();
+        $preview = $importer->process($file, $settings);
+        self::assertTrue($preview['success']);
+        self::assertSame('create', $preview['action']);
+        self::assertSame('filename-fallback', $preview['preview']['title']);
+        self::assertSame('filename-fallback', $preview['preview']['slug']);
+        self::assertSame('draft', $preview['preview']['post_status']);
+
+        $settings['dry_run'] = false;
+        $result = $importer->process($file, $settings);
+        self::assertTrue($result['success']);
+        self::assertSame('create', $result['action']);
+        self::assertSame('filename-fallback', $GLOBALS['Marklane_test_posts'][$result['post_id']]->post_title);
+    }
+
+    public function test_it_preserves_explicit_title_without_h1(): void
+    {
+        file_put_contents($this->markdownPath, "---\ntitle: Explicit Title\n---\nBody without a heading.\n");
+
+        $result = $this->createImporter()->process(
+            array(
+                'name' => 'explicit-title.md',
+                'tmp_name' => $this->markdownPath,
+                'error' => UPLOAD_ERR_OK,
+            ),
+            array(
+                'dry_run' => true,
+                'allow_update' => false,
+                'status_mode' => 'frontmatter',
+            )
+        );
+
+        self::assertTrue($result['success']);
+        self::assertSame('Explicit Title', $result['preview']['title']);
+        self::assertSame('explicit-title', $result['preview']['slug']);
+    }
+
     public function test_invalid_yaml_still_errors_when_recovery_is_disabled(): void
     {
         $createPath = tempnam(sys_get_temp_dir(), 'mui');
