@@ -8,7 +8,7 @@ Stable tag: 2.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Import and update Markdown posts in batches with frontmatter, custom fields, and Dry Run previews.
+Import and update Markdown posts in batches with frontmatter, custom fields, Dry Run previews, and Media Library uploads.
 
 == Description ==
 
@@ -22,6 +22,7 @@ Marklane lets you import and update Markdown articles along with their post sett
 * **Frontmatter:** Set titles, slugs, post types, post status, publishing dates, categories, tags, featured images, supported custom fields, and existing custom taxonomies directly in your Markdown files.
 * **Dry Run:** Preview planned changes before creating or updating posts.
 * **Update existing posts:** Re-import revised Markdown to keep your WordPress content in sync with your source files.
+* **Markdown uploads:** Upload `.md` files directly to the WordPress Media Library and reuse them for future imports.
 * **Image support:** Import related images and resolve relative image paths and featured images using the Media Library.
 * **Multilingual publishing:** Connect translated posts with Polylang.
 
@@ -63,7 +64,7 @@ Marklane is free, with all features available. See the [official guide](https://
 2. Search for `Marklane`.
 3. Click `Install Now`, then activate the plugin.
 4. Open `Tools > Marklane`.
-5. Drop one or more local Markdown files into the dropzone or click "Choose files". Use "Select from Media Library" to upload and retain source files in WordPress, or to select existing ones. Locally selected Markdown files are not retained in the Media Library.
+5. Drop one or more local Markdown files into the dropzone or click "Choose files". To store source files in WordPress, open "Select from Media Library" and drag Markdown files into the Media Library to upload them, or select existing files. Locally selected Markdown files are not retained in the Media Library.
 6. Select the post status and post date. To update existing posts, enable "Allow updating existing posts" in Advanced settings.
 7. Run "Dry Run" to preview the result.
 8. Click "Import" to create or update posts, then review the result for each file.
@@ -121,9 +122,9 @@ Dry Run shows the planned action before saving anything, including:
 * relative image and `featuredImage` resolution
 * warnings and errors raised during the import
 
-= Can I keep my original Markdown files in WordPress? =
+= Can I upload Markdown files to the WordPress Media Library? =
 
-Yes. Use "Select from Media Library" to upload or reuse source files. Local file selection and drag-and-drop import Markdown without storing the source file in the Media Library. Uploaded source files may be publicly accessible depending on your site's media access settings, independently of the post's publication status.
+Yes. Marklane adds support for `.md` uploads to the standard WordPress Media Library. You can upload Markdown from the Media Library itself or open it using "Select from Media Library" in Marklane and drag files into it. Saved Markdown files can be selected again for future imports. Local file selection and drag-and-drop import Markdown without storing the source file in the Media Library. Uploaded source files may be publicly accessible depending on your site's media access settings, independently of the post's publication status.
 
 = How are images resolved? =
 
