@@ -14,13 +14,13 @@ Import and update Markdown posts in batches with frontmatter, custom fields, Dry
 
 Write in Markdown. Publish in WordPress.
 
-Marklane lets you import and update Markdown articles along with their post settings. Spend less time copying content and configuring posts, and more time writing.
+Marklane imports Markdown files into WordPress, complete with post settings and supported custom fields. Import individual articles or entire batches, preview changes before saving, and update existing posts from your Markdown sources.
 
 = Import and manage your content =
 
 * **Batch imports:** Import multiple Markdown files at once and review the result for each file.
 * **Frontmatter:** Set titles, slugs, post types, post status, publishing dates, categories, tags, featured images, supported custom fields, and existing custom taxonomies directly in your Markdown files.
-* **Dry Run:** Preview planned changes before creating or updating posts.
+* **Dry Run:** Review planned changes, image matches, and warnings before importing.
 * **Update existing posts:** Re-import revised Markdown to keep your WordPress content in sync with your source files.
 * **Markdown uploads:** Upload `.md` files directly to the WordPress Media Library and reuse them for future imports.
 * **Image support:** Import related images and resolve relative image paths and featured images using the Media Library.
@@ -85,24 +85,33 @@ No. Plain Markdown can be imported as a draft by default. Marklane uses the firs
 
 You can set values such as:
 
-* `title`
-* `slug`
-* `postType`
-* `excerpt`
-* `status`
-* `date`
-* `category`
-* `tags`
-* `meta` (supported custom fields)
-* `taxonomies` (existing custom taxonomies)
-* `featuredImage`
-* `lang`
-* `translations`
+* `title` — Post title
+* `slug` — Post slug
+* `postType` — Post type
+* `excerpt` — Post excerpt
+* `status` — Draft or published status
+* `date` — Publication date
+* `category` — Categories
+* `tags` — Tags
+* `meta` — Supported custom fields
+* `taxonomies` — Terms in existing custom taxonomies
+* `featuredImage` — Featured image
+* `lang` — Polylang language code
+* `translations` — Polylang translation links
 
 `postType` defaults to `post`. Public registered post types are allowed by default, except attachments. Site-specific overrides can be applied with the `marklane_whitelist` filter.
 If `title` is omitted, Marklane uses the first H1 and then the filename. If `slug` is omitted, Marklane derives it from the filename.
 
 The `meta` field accepts permitted keys with strings, numbers, booleans, or one-dimensional string arrays. The `taxonomies` field assigns terms in existing eligible taxonomies. Marklane does not create custom field definitions or new custom taxonomies.
+
+For example, add the following entries inside your YAML frontmatter to set a custom field and assign custom taxonomy terms:
+
+    meta:
+      subtitle: "An introduction to Markdown"
+    taxonomies:
+      topic: [Writing, Publishing]
+
+Use a permitted meta key and an existing custom taxonomy and terms registered on your site.
 
 = Can it update an existing post? =
 
@@ -124,7 +133,7 @@ Dry Run shows the planned action before saving anything, including:
 
 = Can I upload Markdown files to the WordPress Media Library? =
 
-Yes. Marklane adds support for `.md` uploads to the standard WordPress Media Library. You can upload Markdown from the Media Library itself or open it using "Select from Media Library" in Marklane and drag files into it. Saved Markdown files can be selected again for future imports. Local file selection and drag-and-drop import Markdown without storing the source file in the Media Library. Uploaded source files may be publicly accessible depending on your site's media access settings, independently of the post's publication status.
+Yes. Marklane adds support for `.md` uploads to the standard WordPress Media Library. You can upload Markdown from the Media Library itself or open it using "Select from Media Library" in Marklane and drag files into it. Saved Markdown files can be selected again for future imports. Selecting or dropping Markdown files directly into Marklane's import screen imports them without storing the source files in the Media Library. Uploaded source files may be publicly accessible depending on your site's media access settings, independently of the post's publication status.
 
 = How are images resolved? =
 
@@ -171,7 +180,7 @@ Yes. When Polylang is active, you can use `lang` and `translations` in frontmatt
 
 == Screenshots ==
 
-1. Import screen with Markdown upload, related image selection, post status options, Dry Run, and import controls.
+1. Import screen with Markdown file selection, related image selection, post status options, Dry Run, and import controls.
 
 == Changelog ==
 
