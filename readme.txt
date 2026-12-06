@@ -4,7 +4,7 @@ Tags: markdown, import, importer, frontmatter, posts
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 2.0.1
+Stable tag: 2.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -184,6 +184,13 @@ Yes. When Polylang is active, you can use `lang` and `translations` in frontmatt
 
 == Changelog ==
 
+= 2.0.2 =
+* Align Dry Run logs with imports, including planned post actions and missing translation target warnings.
+* Import Markdown without a title or H1 heading by using the filename without its extension as the post title.
+* Refine the design of callouts and collapsible blocks.
+* Clarify post date options, import settings, results, and help text.
+* Remove redundant admin descriptions and improve the usage documentation and WordPress.org plugin description.
+
 = 2.0.1 =
 * Update the YAML parser to address a security vulnerability.
 * Compare the planned import with the current post so re-importing restores changes made in WordPress.
@@ -202,11 +209,5 @@ Yes. When Polylang is active, you can use `lang` and `translations` in frontmatt
 * Reduce distribution size by including only the necessary Mermaid files.
 * Update the YAML parser to Symfony 7.4 LTS.
 * Minimum requirements changed to WordPress 6.4+ and PHP 8.2+.
-
-= 1.9.0 =
-* Add Japanese translations for the admin interface and import results.
-* Stop storing Markdown files selected through the dropzone in the Media Library. To retain the original file, open the Media Library with the dedicated button and upload it.
-* Simplify admin settings and import result controls.
-* Warn about unsupported `meta` fields while importing other content.
 
 For the complete release history, see the [Marklane changelog](https://happas.jp/en/marklane/changelog/).

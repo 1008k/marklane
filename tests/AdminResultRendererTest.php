@@ -21,7 +21,7 @@ final class AdminResultRendererTest extends TestCase
                 'post_id' => 21,
                 'preview' => array(
                     'mode' => 'update',
-                    'mode_label' => 'Allow updating existing post',
+                    'mode_label' => 'Update',
                     'title' => 'Sample Post',
                     'slug' => 'sample-post',
                     'post_type' => 'post',
@@ -105,7 +105,7 @@ final class AdminResultRendererTest extends TestCase
                 'dry_run' => true,
                 'preview' => array(
                     'mode' => 'update',
-                    'mode_label' => 'Allow updating existing post',
+                    'mode_label' => 'Update',
                     'title' => 'Sample Post',
                     'slug' => 'sample-post',
                     'post_type' => 'post',
@@ -271,7 +271,7 @@ final class AdminResultRendererTest extends TestCase
                 ),
                 'preview' => array(
                     'mode' => 'create',
-                    'mode_label' => 'Create new post',
+                    'mode_label' => 'Create',
                     'title' => 'Sample Post',
                     'slug' => 'sample-post',
                     'post_type' => 'post',

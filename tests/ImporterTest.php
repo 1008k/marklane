@@ -193,6 +193,7 @@ final class ImporterTest extends ImporterTestCase
 
         self::assertTrue($result['success']);
         self::assertSame('update', $result['action']);
+        self::assertSame('Update', $result['preview']['mode_label']);
         self::assertSame(21, $result['post_id']);
         self::assertSame('ja', $result['preview']['lang']);
         self::assertSame('sample-post', $result['preview']['lookup_debug']['slug']);
@@ -740,6 +741,7 @@ final class ImporterTest extends ImporterTestCase
         $preview = $importer->process($file, $settings);
         self::assertTrue($preview['success']);
         self::assertSame('create', $preview['action']);
+        self::assertSame('Create', $preview['preview']['mode_label']);
         self::assertSame('filename-fallback', $preview['preview']['title']);
         self::assertSame('filename-fallback', $preview['preview']['slug']);
         self::assertSame('draft', $preview['preview']['post_status']);

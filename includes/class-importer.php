@@ -1686,8 +1686,8 @@ final class Marklane_Importer
         return array(
             'mode' => $existing_post instanceof WP_Post ? 'update' : 'create',
             'mode_label' => $existing_post instanceof WP_Post
-                ? __('Allow updating existing post', 'marklane')
-                : __('Create new post', 'marklane'),
+                ? __('Update', 'marklane')
+                : __('Create', 'marklane'),
             'date_mode' => $date_mode,
             'post_date' => isset($mapping['post']['post_date']) ? (string) $mapping['post']['post_date'] : '',
             'lang' => $language,
