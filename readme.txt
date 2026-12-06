@@ -185,11 +185,10 @@ Yes. When Polylang is active, you can use `lang` and `translations` in frontmatt
 == Changelog ==
 
 = 2.0.2 =
-* Align Dry Run logs with imports, including planned post actions and missing translation target warnings.
-* Import Markdown without a title or H1 heading by using the filename without its extension as the post title.
-* Refine the design of callouts and collapsible blocks.
-* Clarify post date options, import settings, results, and help text.
-* Remove redundant admin descriptions and improve the usage documentation and WordPress.org plugin description.
+* Preview import results in greater detail with Dry Run.
+* Import Markdown files without a title or H1 heading.
+* Improve the design of callouts and collapsible blocks.
+* Clarify admin labels and usage guidance.
 
 = 2.0.1 =
 * Update the YAML parser to address a security vulnerability.
