@@ -173,6 +173,19 @@ final class Marklane_Importer
             );
             $this->write_lookup_debug_log($preview);
 
+            if ($context['polylang_available']) {
+                foreach ($content_context['translation_targets'] as $language => $target) {
+                    if ($target['status'] === 'missing') {
+                        $logger->warning(sprintf(
+                            /* translators: 1: Polylang language slug, 2: post slug. */
+                            __('Translation target for language `%1$s` with slug `%2$s` was not found.', 'marklane'),
+                            sanitize_key($language),
+                            sanitize_title($target['slug'])
+                        ));
+                    }
+                }
+            }
+
             if (
                 $existing_post instanceof WP_Post
                 && $settings['date_mode'] !== 'current'
@@ -194,29 +207,6 @@ final class Marklane_Importer
                 );
             }
 
-            if ($dry_run) {
-                if ($existing_post instanceof WP_Post) {
-                    // Use the same metadata safety preflight as a real update.
-                    $this->capture_existing_post_state(
-                        $existing_post,
-                        $content_context['resolved_terms'],
-                        $content_context['mapping']
-                    );
-                }
-
-                $logger->info(__('Dry run only. No content was saved.', 'marklane'));
-
-                return $this->build_process_result(
-                    true,
-                    $existing_post instanceof WP_Post ? 'update' : 'create',
-                    true,
-                    $existing_post instanceof WP_Post ? (int) $existing_post->ID : 0,
-                    0,
-                    $preview,
-                    $logger
-                );
-            }
-
             if ($existing_post instanceof WP_Post) {
                 $existing_post_state = $this->capture_existing_post_state(
                     $existing_post,
@@ -225,34 +215,47 @@ final class Marklane_Importer
                 );
             }
 
-            $this->save_post(
-                $content_context['mapping'],
-                $content_context['resolved_terms'],
-                $attachment_id,
-                $context['source_hash'],
-                $import_fingerprint,
-                $existing_post,
-                $new_post_id
-            );
-            if ($context['polylang_available']) {
-                $this->sync_polylang_translations($new_post_id, $content_context['mapping']['post']['post_type'], (string) $context['frontmatter']['lang'], $content_context['translation_targets'], $logger);
-            }
+            $is_update = $existing_post instanceof WP_Post;
+            if ($dry_run) {
+                $translation_map = $context['polylang_available']
+                    ? $this->build_translation_map($existing_post instanceof WP_Post ? (int) $existing_post->ID : 0, $content_context['translation_targets'])
+                    : array();
+                if (count($translation_map) > 1) {
+                    $logger->info(__('Translation targets', 'marklane') . ': ' . implode(', ', array_keys($translation_map)));
+                }
+                $logger->info(__('Planned action', 'marklane') . ': ' . ($is_update ? __('Update', 'marklane') : __('Create', 'marklane')));
+                $new_post_id = $existing_post instanceof WP_Post ? (int) $existing_post->ID : 0;
+                $attachment_id = 0;
+            } else {
+                $this->save_post(
+                    $content_context['mapping'],
+                    $content_context['resolved_terms'],
+                    $attachment_id,
+                    $context['source_hash'],
+                    $import_fingerprint,
+                    $existing_post,
+                    $new_post_id
+                );
+                if ($context['polylang_available']) {
+                    $this->sync_polylang_translations($new_post_id, $content_context['mapping']['post']['post_type'], (string) $context['frontmatter']['lang'], $content_context['translation_targets'], $logger);
+                }
 
-            $logger->success($existing_post instanceof WP_Post
-                ? __('Existing post updated.', 'marklane')
-                : __('New post created.', 'marklane'));
+                $logger->success($is_update
+                    ? __('Existing post updated.', 'marklane')
+                    : __('New post created.', 'marklane'));
+            }
 
             return $this->build_process_result(
                 true,
-                $existing_post instanceof WP_Post ? 'update' : 'create',
-                false,
+                $is_update ? 'update' : 'create',
+                $dry_run,
                 $new_post_id,
                 $attachment_id,
                 $preview,
                 $logger
             );
         } catch (Throwable $throwable) {
-            if ($existing_post instanceof WP_Post && is_array($existing_post_state)) {
+            if (!$dry_run && $existing_post instanceof WP_Post && is_array($existing_post_state)) {
                 try {
                     $this->restore_existing_post_state((int) $existing_post->ID, $existing_post_state);
                 } catch (Throwable $restore_exception) {
@@ -1831,16 +1834,6 @@ final class Marklane_Importer
         }
 
         pll_set_post_language($post_id, $language);
-        foreach ($targets as $translation_language => $target) {
-            if ($translation_language !== $language && $target['post_id'] <= 0) {
-                $logger->warning(sprintf(
-                    /* translators: 1: Polylang language slug, 2: post slug. */
-                    __('Translation target for language `%1$s` with slug `%2$s` was not found.', 'marklane'),
-                    sanitize_key($translation_language),
-                    sanitize_title($target['slug'])
-                ));
-            }
-        }
         $translation_map = $this->build_translation_map($post_id, $targets);
 
         if (count($translation_map) <= 1) {
@@ -1871,7 +1864,7 @@ final class Marklane_Importer
         }
 
         if (function_exists('pll_get_post_translations')) {
-            foreach (array_values($translation_map) as $translation_post_id) {
+            foreach (array_filter(array_values($translation_map)) as $translation_post_id) {
                 $existing_translations = pll_get_post_translations($translation_post_id);
                 if (!is_array($existing_translations)) {
                     continue;
