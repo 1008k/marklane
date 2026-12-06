@@ -1,11 +1,10 @@
 # Changelog
 
-## [Unreleased]
-- Align Dry Run logs with imports, including planned post actions and missing translation target warnings.
-- Import Markdown without a title or H1 heading by using the filename without its extension as the post title.
-- Refine the design of callouts and collapsible blocks.
-- Clarify post date options, import settings, results, and help text.
-- Remove redundant admin descriptions and update the usage documentation.
+## [2.0.2]
+- Preview import results in greater detail with Dry Run.
+- Import Markdown files without a title or H1 heading.
+- Improve the design of callouts and collapsible blocks.
+- Clarify admin labels and usage guidance.
 
 ## [2.0.1]
 - Update the YAML parser to address a security vulnerability.

@@ -169,7 +169,7 @@ class Marklane_Admin_Page
                         data-media-title="<?php echo esc_attr($is_custom_processor_active ? __('Select Markdown files and images', 'marklane') : __('Select Markdown and images', 'marklane')); ?>"
                         data-media-button="<?php echo esc_attr__('Confirm selection', 'marklane'); ?>"
                         data-invalid-file-alert="<?php echo esc_attr__('Please include at least one `.md` file.', 'marklane'); ?>"
-                        data-processing="<?php echo esc_attr__('Importing…', 'marklane'); ?>"
+                        data-processing="<?php echo esc_attr__('Processing…', 'marklane'); ?>"
                         data-processing-hint="<?php echo esc_attr__('Results will appear below when processing is complete.', 'marklane'); ?>"
                         data-request-failed="<?php echo esc_attr__('The import request failed. Please try again.', 'marklane'); ?>"
                         data-results-heading="<?php echo esc_attr__('Results', 'marklane'); ?>"

@@ -106,9 +106,6 @@ msgstr "事前確認"
 msgid "Dry run found an existing post with the same slug. Allow updates to apply changes."
 msgstr "同じスラッグの投稿が見つかりました。変更を適用するには既存投稿の更新を許可してください。"
 
-msgid "Dry run only. No content was saved."
-msgstr "事前確認のため、内容は保存されていません。"
-
 msgid "Each item in `category` must be a string."
 msgstr "`category`の各項目は文字列で指定してください。"
 
@@ -204,9 +201,6 @@ msgstr "別のMarkdownを取り込む"
 
 msgid "Important"
 msgstr "重要"
-
-msgid "Importing…"
-msgstr "取り込み中…"
 
 msgid "Info"
 msgstr "情報"
@@ -336,6 +330,9 @@ msgstr "読み込み済み: %1$s（画像%2$d件）"
 
 msgid "Previously loaded: %s"
 msgstr "読み込み済み: %s"
+
+msgid "Processing…"
+msgstr "処理中…"
 
 msgid "Processing stopped after the first error."
 msgstr "最初のエラーで処理を中断しました。"

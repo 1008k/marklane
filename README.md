@@ -47,7 +47,7 @@ Official site: <https://happas.jp/en/marklane/>
 
 ## Getting Started
 
-1.  **Draft Your Content**: Create a Markdown file with YAML frontmatter, or write plain Markdown and let the plugin derive defaults from the filename and first H1.
+1.  **Draft Your Content**: Create a Markdown file with YAML frontmatter, or write plain Markdown and let the plugin use the first H1 or, if absent, the filename without its extension as the title, and derive the slug from the filename.
 2.  **Choose files**: Open `Tools > Marklane` and drop Markdown files and related images into the dropzone, or click **Choose files**. Use **Select from Media Library** to retain or reuse source Markdown in WordPress.
 3.  **Choose post settings**: Select the post status and post date. To update an existing post, enable **Allow updating existing posts** in **Advanced settings**.
 4.  **Dry Run**: Check the planned changes, image resolution, warnings, and errors before saving.
@@ -63,7 +63,7 @@ Post date options:
 
 If **Follow frontmatter** is selected and `date` is omitted, Marklane leaves the date to WordPress. Post modification time is managed separately by WordPress.
 
-If you enable `Ignore invalid frontmatter`, the plugin ignores only the invalid frontmatter keys and keeps the valid ones. If the YAML block itself is broken, it falls back to the filename and first H1 while keeping the selected post status and date options.
+If you enable `Ignore invalid frontmatter`, the plugin ignores only the invalid frontmatter keys and keeps the valid ones. If the YAML block itself is broken, it uses the first H1 or, if absent, the filename without its extension as the title, and derives the slug from the filename while keeping the selected post status and date options.
 
 > **Source Markdown storage:** Markdown selected through the local file picker or dropped into Marklane is imported without creating a Media Library attachment. Keep your original `.md` file if you need to re-import it. To retain source Markdown in WordPress, explicitly upload or select it through **Select from Media Library**. Media Library files are subject to your site's uploads/CDN access controls; a draft post does not automatically restrict access to the `.md` URL.
 
@@ -110,7 +110,7 @@ translations:
 A: Yes. Enable **Allow updating existing posts** and select **Draft**, or set `status: draft` in frontmatter and select **Follow frontmatter**. You can re-import the same post before publishing.
 
 **Q: Can I still import a file when the YAML frontmatter is broken?**  
-A: Yes. Enable `Ignore invalid frontmatter` and the plugin will ignore only the failing frontmatter keys when possible. If the YAML block itself is broken, it falls back to the filename and first H1 while keeping the selected post status and date options.
+A: Yes. Enable `Ignore invalid frontmatter` and the plugin will ignore only the failing frontmatter keys when possible. If the YAML block itself is broken, it uses the first H1 or, if absent, the filename without its extension as the title, and derives the slug from the filename while keeping the selected post status and date options.
 
 **Q: What happens to existing images when I update a post?**  
 A: Relative body image paths are resolved against existing Media Library attachments when a match is found. Some images may remain unresolved.
