@@ -204,7 +204,20 @@ final class Marklane_Importer
                     );
                 }
 
-                $logger->info(__('Dry run only. No content was saved.', 'marklane'));
+                if ($context['polylang_available']) {
+                    $this->sync_polylang_translations(
+                        $existing_post instanceof WP_Post ? (int) $existing_post->ID : 0,
+                        $content_context['mapping']['post']['post_type'],
+                        (string) $context['frontmatter']['lang'],
+                        $content_context['translation_targets'],
+                        $logger,
+                        true
+                    );
+                }
+
+                $logger->info(__('Planned action', 'marklane') . ': ' . ($existing_post instanceof WP_Post
+                    ? __('Update', 'marklane')
+                    : __('Create', 'marklane')));
 
                 return $this->build_process_result(
                     true,
@@ -1824,13 +1837,15 @@ final class Marklane_Importer
     /**
      * @param array<string, array{slug: string, post_id: int, status: string}> $targets
      */
-    private function sync_polylang_translations(int $post_id, string $post_type, string $language, array $targets, Marklane_Logger $logger): void
+    private function sync_polylang_translations(int $post_id, string $post_type, string $language, array $targets, Marklane_Logger $logger, bool $dry_run = false): void
     {
         if ($language === '' || !$this->should_use_polylang_for_post_type($post_type)) {
             return;
         }
 
-        pll_set_post_language($post_id, $language);
+        if (!$dry_run) {
+            pll_set_post_language($post_id, $language);
+        }
         foreach ($targets as $translation_language => $target) {
             if ($translation_language !== $language && $target['post_id'] <= 0) {
                 $logger->warning(sprintf(
@@ -1844,6 +1859,12 @@ final class Marklane_Importer
         $translation_map = $this->build_translation_map($post_id, $targets);
 
         if (count($translation_map) <= 1) {
+            return;
+        }
+
+        if ($dry_run) {
+            $logger->info(__('Translation targets', 'marklane') . ': ' . implode(', ', array_keys($translation_map)));
+
             return;
         }
 
@@ -1872,6 +1893,10 @@ final class Marklane_Importer
 
         if (function_exists('pll_get_post_translations')) {
             foreach (array_values($translation_map) as $translation_post_id) {
+                if ($translation_post_id <= 0) {
+                    continue;
+                }
+
                 $existing_translations = pll_get_post_translations($translation_post_id);
                 if (!is_array($existing_translations)) {
                     continue;

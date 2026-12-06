@@ -96,6 +96,44 @@ final class ImporterTest extends ImporterTestCase
         self::assertSame('value', $GLOBALS['Marklane_test_post_meta'][$result['post_id']]['custom_key']);
     }
 
+    public function test_dry_run_and_import_report_the_same_missing_translation_warning(): void
+    {
+        file_put_contents(
+            $this->markdownPath,
+            "---\ntitle: New Translation\nslug: new-translation\nlang: ja\ntranslations:\n  en: sample-post-en\n  fr: missing-fr\n---\nBody\n"
+        );
+
+        $file = array(
+            'name' => 'new-translation.md',
+            'tmp_name' => $this->markdownPath,
+            'error' => UPLOAD_ERR_OK,
+        );
+        $settings = array(
+            'dry_run' => true,
+            'allow_update' => false,
+            'status_mode' => 'frontmatter',
+        );
+        $importer = $this->createImporter();
+        $preview = $importer->process($file, $settings);
+        self::assertTrue($preview['success']);
+        $messages = array_column($preview['logs'], 'message');
+        $warning = 'Translation target for language `fr` with slug `missing-fr` was not found.';
+        self::assertContains(array('level' => 'warning', 'message' => $warning), $preview['logs']);
+        self::assertContains('Planned action: Create', $messages);
+        self::assertContains('Translation targets: ja, en', $messages);
+        self::assertNotContains('Dry run only. No content was saved.', $messages);
+        self::assertNotContains('New post created.', $messages);
+        self::assertSame(array(), $GLOBALS['Marklane_test_polylang_translations']);
+        self::assertArrayNotHasKey(200, $GLOBALS['Marklane_test_posts']);
+
+        $settings['dry_run'] = false;
+        $result = $importer->process($file, $settings);
+        self::assertTrue($result['success']);
+        self::assertContains(array('level' => 'warning', 'message' => $warning), $result['logs']);
+        self::assertContains('Linked translations for languages: ja, en', array_column($result['logs'], 'message'));
+        self::assertContains('New post created.', array_column($result['logs'], 'message'));
+    }
+
     public function test_import_preserves_backslashes_in_fenced_code_blocks(): void
     {
         file_put_contents(
@@ -172,6 +210,10 @@ final class ImporterTest extends ImporterTestCase
         self::assertSame(31, $result['preview']['translation_targets']['en']['post_id']);
         self::assertSame('matched', $result['preview']['translation_targets']['en']['status']);
         $messages = array_column($result['logs'], 'message');
+        self::assertContains('Planned action: Update', $messages);
+        self::assertContains('Translation targets: ja, en', $messages);
+        self::assertNotContains('Dry run only. No content was saved.', $messages);
+        self::assertSame(array(), $GLOBALS['Marklane_test_polylang_translations']);
         self::assertSame(
             array(),
             array_values(array_filter(

@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- Align Dry Run logs with imports, including planned post actions and missing translation target warnings.
 - Import Markdown without a title or H1 heading by using the filename without its extension as the post title.
 - Refine the design of callouts and collapsible blocks.
 - Clarify post date options, import settings, results, and help text.
