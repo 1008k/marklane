@@ -1,6 +1,6 @@
 # コーディングルール
 
-この文書には中央 `shared-reference` のコーディング基準に対するMarklane固有の上書きだけを置きます。仕様判断は `docs/project-spec.md` が正本です。
+この文書にはMarklane固有の実装判断を記載します。仕様判断は `docs/project-spec.md` が正本です。
 
 ## Marklane固有の実装判断
 - WordPress管理画面内のインポーターとして実装し、既存の管理画面UI、権限、保存APIから外れない。
