@@ -29,6 +29,7 @@ Official site: <https://happas.jp/en/marklane/>
 - **Dry Run preview**: Review planned post changes, taxonomy assignment, image resolution, warnings, and errors before saving.
 - **Re-import updates**: Match existing posts by slug and relevant post context to update them.
 - **Image matching**: Resolve relative image paths and featured images against the Media Library.
+- **Multilingual publishing**: Set post languages and link translations with Polylang.
 
 ### Optional Enhancements
 

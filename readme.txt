@@ -24,6 +24,7 @@ Marklane imports Markdown files into WordPress, complete with post settings and 
 * **Update existing posts:** Re-import revised Markdown to keep your WordPress content in sync with your source files.
 * **Markdown uploads:** Upload `.md` files directly to the WordPress Media Library and reuse them for future imports.
 * **Image support:** Import related images and resolve relative image paths and featured images using the Media Library.
+* **Multilingual publishing:** Set post languages and link translations with Polylang.
 
 = Frontmatter example =
 
@@ -123,7 +124,7 @@ Use a permitted meta key and an existing custom taxonomy and terms registered on
 
 = Can it update an existing post? =
 
-Yes. Enable "Allow updating existing posts" in Advanced settings. The plugin matches an existing post by `slug + post_type`, or by `slug + post_type + lang` when Polylang is in use.
+Yes. Enable "Allow updating existing posts" in Advanced settings. The plugin matches an existing post by `slug + post_type`, or by `slug + post_type + lang` for post types managed by Polylang.
 
 = Can I keep the original post date when re-importing? =
 
