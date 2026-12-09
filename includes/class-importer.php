@@ -215,6 +215,7 @@ final class Marklane_Importer
                 $translation_map = $context['polylang_available']
                     ? $this->build_translation_map($existing_post instanceof WP_Post ? (int) $existing_post->ID : 0, $content_context['translation_targets'])
                     : array();
+                $preview['translation_map'] = $translation_map;
                 if (count($translation_map) > 1) {
                     $logger->translation_targets(array_keys($translation_map));
                 }

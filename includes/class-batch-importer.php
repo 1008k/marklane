@@ -313,31 +313,39 @@ class Marklane_Batch_Importer
 
             $type = $result['post_type'];
             $language = $preview['lang'];
-            $source = $type . '|' . $language . '|' . $result['slug'];
+            $source = $this->translation_node($result);
             $languages[$source] = $language;
             $items[$source][] = $index;
+
+            // Reuse the importer's resolved map, including existing Polylang
+            // memberships. Saved IDs identify the same post even across slug aliases.
+            foreach ($preview['translation_map'] ?? array() as $target_language => $post_id) {
+                if ($post_id <= 0) {
+                    continue;
+                }
+
+                $destination = 'post:' . $post_id;
+                $languages[$destination] = $target_language;
+                $links[$source][] = $destination;
+                $links[$destination][] = $source;
+            }
+
             foreach ($preview['translation_targets'] as $target_language => $target) {
-                if ($target_language === $language) {
+                if ($target['status'] !== 'missing') {
                     continue;
                 }
 
                 $candidates = $planned[$type][$target_language][$target['slug']] ?? array();
-                if ($target['status'] !== 'matched' && $candidates === array()) {
-                    continue;
-                }
+                foreach ($candidates as $candidate_index) {
+                    if (count($candidates) === 1 && !$this->can_link_in_batch($results, $index, $candidate_index)) {
+                        continue;
+                    }
 
-                if (
-                    $target['status'] !== 'matched'
-                    && count($candidates) === 1
-                    && !$this->can_link_in_batch($results, $index, $candidates[0])
-                ) {
-                    continue;
+                    $destination = $this->translation_node($results[$candidate_index]);
+                    $languages[$destination] = $target_language;
+                    $links[$source][] = $destination;
+                    $links[$destination][] = $source;
                 }
-
-                $destination = $type . '|' . $target_language . '|' . $target['slug'];
-                $languages[$destination] = $target_language;
-                $links[$source][] = $destination;
-                $links[$destination][] = $source;
             }
         }
 
@@ -380,6 +388,16 @@ class Marklane_Batch_Importer
         }
 
         return $conflicts;
+    }
+
+    /**
+     * @param array<string, mixed> $result
+     */
+    private function translation_node(array $result): string
+    {
+        return $result['post_id'] > 0
+            ? 'post:' . $result['post_id']
+            : $result['post_type'] . '|' . $result['preview']['lang'] . '|' . $result['slug'];
     }
 
     /**
