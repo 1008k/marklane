@@ -1,7 +1,7 @@
 # Changelog
 
 ## [Unreleased]
-- Recognize planned translation posts in batch Dry Run results.
+- Avoid unnecessary translation warnings in batch Dry Run and import results.
 
 ## [2.0.2]
 - Preview import results in greater detail with Dry Run.

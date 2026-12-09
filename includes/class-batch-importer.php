@@ -49,9 +49,7 @@ class Marklane_Batch_Importer
             }
         }
 
-        if (!empty($options['dry_run'])) {
-            $results = $this->resolve_batch_translation_warnings($results);
-        }
+        $results = $this->resolve_batch_translation_warnings($results, !empty($options['dry_run']));
 
         return array(
             'success' => $error_count === 0,
@@ -168,12 +166,12 @@ class Marklane_Batch_Importer
     }
 
     /**
-     * Reconcile missing translations using validated previews, without saving or reprocessing files.
+     * Reconcile missing translations using validated previews or final saved translation relationships.
      *
      * @param array<int, array<string, mixed>> $results
      * @return array<int, array<string, mixed>>
      */
-    private function resolve_batch_translation_warnings(array $results): array
+    private function resolve_batch_translation_warnings(array $results, bool $dry_run): array
     {
         $planned = array();
         foreach ($results as $index => $result) {
@@ -208,6 +206,31 @@ class Marklane_Batch_Importer
                 }
 
                 $candidate_index = $candidates[0];
+                if (!$dry_run) {
+                    $candidate_id = $results[$candidate_index]['post_id'];
+                    if (
+                        $candidate_id > 0
+                        && $result['post_id'] > 0
+                        && function_exists('pll_get_post_translations')
+                    ) {
+                        $linked = pll_get_post_translations($result['post_id']);
+                        $candidate = get_post($candidate_id);
+                        if (
+                            $candidate instanceof WP_Post
+                            && $candidate->post_name === $target['slug']
+                            && $candidate->post_type === $result['post_type']
+                            && (int) ($linked[$preview['lang']] ?? 0) === $result['post_id']
+                            && (int) ($linked[$language] ?? 0) === $candidate_id
+                        ) {
+                            $results[$index]['preview']['translation_targets'][$language]['status'] = 'matched';
+                            $results[$index]['preview']['translation_targets'][$language]['post_id'] = $candidate_id;
+                            unset($results[$index]['logs'][$log_index]);
+                        }
+                    }
+
+                    continue;
+                }
+
                 // A later file must reference this post to link it after the first save.
                 if (
                     $candidate_index > $index
@@ -227,6 +250,8 @@ class Marklane_Batch_Importer
                     ),
                 );
             }
+
+            $results[$index]['logs'] = array_values($results[$index]['logs']);
         }
 
         return $results;

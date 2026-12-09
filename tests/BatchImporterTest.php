@@ -96,8 +96,21 @@ final class BatchImporterTest extends ImporterTestCase
 
             $result = $batch->process($files, array('dry_run' => false));
             self::assertTrue($result['success']);
-            self::assertSame('missing', $result['results'][0]['preview']['translation_targets']['en']['status']);
-            self::assertContains(array('en' => 201, 'ja' => 200), $GLOBALS['Marklane_test_polylang_translations']);
+            $jaId = $result['results'][0]['post_id'];
+            $enId = $result['results'][1]['post_id'];
+            self::assertSame('matched', $result['results'][0]['preview']['translation_targets']['en']['status']);
+            self::assertSame($enId, $result['results'][0]['preview']['translation_targets']['en']['post_id']);
+            self::assertSame('missing', $result['results'][0]['preview']['translation_targets']['fr']['status']);
+            self::assertSame(1, $result['warning_count']);
+            self::assertNotContains(
+                'Translation target for language `en` with slug `batch-en` was not found.',
+                array_column($result['results'][0]['logs'], 'message')
+            );
+            self::assertContains(
+                'Translation target for language `fr` with slug `missing-fr` was not found.',
+                array_column($result['results'][0]['logs'], 'message')
+            );
+            self::assertContains(array('en' => $enId, 'ja' => $jaId), $GLOBALS['Marklane_test_polylang_translations']);
         } finally {
             foreach ($files as $file) {
                 unlink($file['tmp_name']);
@@ -105,7 +118,7 @@ final class BatchImporterTest extends ImporterTestCase
         }
     }
 
-    public function test_dry_run_keeps_warning_when_later_translation_cannot_link(): void
+    public function test_batch_keeps_warning_when_later_translation_cannot_link(): void
     {
         foreach (array(
             "---\ntitle: English\nslug: batch-en\nlang: en\n---\nBody",
@@ -121,10 +134,18 @@ final class BatchImporterTest extends ImporterTestCase
                 $batch = new Marklane_Batch_Importer($this->createImporter());
                 $result = $batch->process($files, array('dry_run' => true));
                 self::assertSame('missing', $result['results'][0]['preview']['translation_targets']['en']['status']);
-                self::assertContains(
-                    array('level' => 'warning', 'message' => 'Translation target for language `en` with slug `batch-en` was not found.', 'translation_language' => 'en'),
-                    $result['results'][0]['logs']
-                );
+                $warning = array('level' => 'warning', 'message' => 'Translation target for language `en` with slug `batch-en` was not found.', 'translation_language' => 'en');
+                self::assertContains($warning, $result['results'][0]['logs']);
+
+                $posts = $GLOBALS['Marklane_test_posts'];
+                $languages = $GLOBALS['Marklane_test_post_languages'];
+                $translations = $GLOBALS['Marklane_test_polylang_translations'];
+                $result = $batch->process($files, array('dry_run' => false));
+                self::assertSame('missing', $result['results'][0]['preview']['translation_targets']['en']['status']);
+                self::assertContains($warning, $result['results'][0]['logs']);
+                $GLOBALS['Marklane_test_posts'] = $posts;
+                $GLOBALS['Marklane_test_post_languages'] = $languages;
+                $GLOBALS['Marklane_test_polylang_translations'] = $translations;
             } finally {
                 foreach ($files as $file) {
                     unlink($file['tmp_name']);
