@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 final class Marklane_Logger
 {
     /**
-     * @var array<int, array{level: string, message: string, translation_language?: string}>
+     * @var array<int, array{level: string, message: string, translation_language?: string, translation_languages?: array<int, string>}>
      */
     private array $entries = array();
 
@@ -40,6 +40,27 @@ final class Marklane_Logger
         );
     }
 
+    /**
+     * @param array<int, string> $languages
+     * @return array{level: string, message: string, translation_languages: array<int, string>}
+     */
+    public static function translation_targets_entry(array $languages): array
+    {
+        return array(
+            'level' => 'info',
+            'message' => __('Translation targets', 'marklane') . ': ' . implode(', ', $languages),
+            'translation_languages' => $languages,
+        );
+    }
+
+    /**
+     * @param array<int, string> $languages
+     */
+    public function translation_targets(array $languages): void
+    {
+        $this->entries[] = self::translation_targets_entry($languages);
+    }
+
     public function info(string $message): void
     {
         $this->add('info', $message);
@@ -51,7 +72,7 @@ final class Marklane_Logger
     }
 
     /**
-     * @return array<int, array{level: string, message: string, translation_language?: string}>
+     * @return array<int, array{level: string, message: string, translation_language?: string, translation_languages?: array<int, string>}>
      */
     public function all(): array
     {

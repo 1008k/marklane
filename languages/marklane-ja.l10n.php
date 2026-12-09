@@ -168,7 +168,6 @@ return array(
         'The server returned unexpected output during import: %s' => '取り込み中にサーバーから予期しない応答が返されました: %s',
         'Tip' => 'ヒント',
         'Title' => 'タイトル',
-        'Translation target for language `%1$s` with slug `%2$s` is planned in this batch.' => '言語`%1$s`、スラッグ`%2$s`の翻訳先は今回の一括取り込みで作成・更新予定です。',
         'Translation target for language `%1$s` with slug `%2$s` was not found.' => '言語`%1$s`、スラッグ`%2$s`に一致する翻訳先が見つかりません。',
         'Translation targets' => '関連する翻訳投稿',
         'Unknown error' => '不明なエラー',

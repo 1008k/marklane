@@ -216,7 +216,7 @@ final class Marklane_Importer
                     ? $this->build_translation_map($existing_post instanceof WP_Post ? (int) $existing_post->ID : 0, $content_context['translation_targets'])
                     : array();
                 if (count($translation_map) > 1) {
-                    $logger->info(__('Translation targets', 'marklane') . ': ' . implode(', ', array_keys($translation_map)));
+                    $logger->translation_targets(array_keys($translation_map));
                 }
                 $logger->info(__('Planned action', 'marklane') . ': ' . ($is_update ? __('Update', 'marklane') : __('Create', 'marklane')));
                 $new_post_id = $existing_post instanceof WP_Post ? (int) $existing_post->ID : 0;

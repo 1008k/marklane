@@ -193,6 +193,7 @@ class Marklane_Batch_Importer
             }
 
             $preview = $result['preview'];
+            $resolved_languages = array();
             foreach ($result['logs'] as $log_index => $log) {
                 if ($log['level'] !== 'warning' || !isset($log['translation_language'])) {
                     continue;
@@ -240,18 +241,33 @@ class Marklane_Batch_Importer
                 }
 
                 $results[$index]['preview']['translation_targets'][$language]['status'] = 'batch_pending';
-                $results[$index]['logs'][$log_index] = array(
-                    'level' => 'info',
-                    'message' => sprintf(
-                        /* translators: 1: Polylang language slug, 2: post slug. */
-                        __('Translation target for language `%1$s` with slug `%2$s` is planned in this batch.', 'marklane'),
-                        sanitize_key($language),
-                        sanitize_title($target['slug'])
-                    ),
-                );
+                $resolved_languages[] = $language;
+                unset($results[$index]['logs'][$log_index]);
             }
 
-            $results[$index]['logs'] = array_values($results[$index]['logs']);
+            $logs = array_values($results[$index]['logs']);
+            if ($resolved_languages !== array()) {
+                $languages = array_merge(array($preview['lang']), $resolved_languages);
+                // Preserve existing and implicitly linked translations in the original summary.
+                $summary_index = null;
+                foreach ($logs as $log_index => $log) {
+                    if (isset($log['translation_languages'])) {
+                        $languages = array_merge($log['translation_languages'], $languages);
+                        $summary_index = $log_index;
+                        break;
+                    }
+                }
+
+                $languages = array_values(array_unique($languages));
+                $entry = Marklane_Logger::translation_targets_entry($languages);
+                if ($summary_index !== null) {
+                    $logs[$summary_index] = $entry;
+                } else {
+                    // The original Dry Run summary ends with the planned action.
+                    array_splice($logs, max(0, count($logs) - 1), 0, array($entry));
+                }
+            }
+            $results[$index]['logs'] = $logs;
         }
 
         return $results;
