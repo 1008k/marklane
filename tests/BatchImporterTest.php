@@ -177,6 +177,30 @@ final class BatchImporterTest extends ImporterTestCase
         }
     }
 
+    public function test_dry_run_excludes_unlinkable_reference_from_conflict_detection(): void
+    {
+        $files = $this->translationFiles(
+            "---\ntitle: Japanese A\nslug: batch-ja\nlang: ja\ntranslations:\n  en: batch-en\n---\nBody",
+            "---\ntitle: English\nslug: batch-en\nlang: en\ntranslations:\n  ja: batch-ja-c\n---\nBody"
+        );
+        $path = tempnam(sys_get_temp_dir(), 'mui');
+        file_put_contents($path, "---\ntitle: Japanese C\nslug: batch-ja-c\nlang: ja\ntranslations:\n  en: batch-en\n---\nBody");
+        $files[] = array('name' => 'batch-ja-c.md', 'tmp_name' => $path, 'error' => UPLOAD_ERR_OK);
+
+        try {
+            $result = (new Marklane_Batch_Importer($this->createImporter()))->process($files, array('dry_run' => true));
+            self::assertTrue($result['success']);
+            self::assertSame(1, $result['warning_count']);
+            self::assertSame('missing', $result['results'][0]['preview']['translation_targets']['en']['status']);
+            self::assertSame('batch_pending', $result['results'][1]['preview']['translation_targets']['ja']['status']);
+            self::assertSame('batch_pending', $result['results'][2]['preview']['translation_targets']['en']['status']);
+        } finally {
+            foreach ($files as $file) {
+                unlink($file['tmp_name']);
+            }
+        }
+    }
+
     public function test_batch_keeps_warning_when_later_translation_cannot_link(): void
     {
         foreach (array(

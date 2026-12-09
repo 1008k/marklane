@@ -240,8 +240,7 @@ class Marklane_Batch_Importer
 
                 // A later file must reference this post to link it after the first save.
                 if (
-                    $candidate_index > $index
-                    && ($results[$candidate_index]['preview']['translations'][$preview['lang']] ?? '') !== $result['slug']
+                    !$this->can_link_in_batch($results, $index, $candidate_index)
                 ) {
                     continue;
                 }
@@ -280,6 +279,15 @@ class Marklane_Batch_Importer
     }
 
     /**
+     * @param array<int, array<string, mixed>> $results
+     */
+    private function can_link_in_batch(array $results, int $source, int $target): bool
+    {
+        return $target < $source
+            || ($results[$target]['preview']['translations'][$results[$source]['preview']['lang']] ?? '') === $results[$source]['slug'];
+    }
+
+    /**
      * Conservatively identify connected translation groups with more than one
      * distinct post in a language. Only consider existing or validated batch targets.
      *
@@ -315,6 +323,14 @@ class Marklane_Batch_Importer
 
                 $candidates = $planned[$type][$target_language][$target['slug']] ?? array();
                 if ($target['status'] !== 'matched' && $candidates === array()) {
+                    continue;
+                }
+
+                if (
+                    $target['status'] !== 'matched'
+                    && count($candidates) === 1
+                    && !$this->can_link_in_batch($results, $index, $candidates[0])
+                ) {
                     continue;
                 }
 
