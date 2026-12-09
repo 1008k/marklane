@@ -187,6 +187,8 @@ class Marklane_Batch_Importer
             $planned[$result['post_type']][$preview['lang']][$result['slug']][] = $index;
         }
 
+        $conflicts = $dry_run ? $this->find_translation_conflicts($results, $planned) : array();
+
         foreach ($results as $index => $result) {
             if (!$result['success'] || !in_array($result['action'], array('create', 'update'), true)) {
                 continue;
@@ -218,7 +220,6 @@ class Marklane_Batch_Importer
                         $candidate = get_post($candidate_id);
                         if (
                             $candidate instanceof WP_Post
-                            && $candidate->post_name === $target['slug']
                             && $candidate->post_type === $result['post_type']
                             && (int) ($linked[$preview['lang']] ?? 0) === $result['post_id']
                             && (int) ($linked[$language] ?? 0) === $candidate_id
@@ -229,6 +230,11 @@ class Marklane_Batch_Importer
                         }
                     }
 
+                    continue;
+                }
+
+                // Do not predict a link in a conflicting translation group.
+                if (isset($conflicts[$index]) || isset($conflicts[$candidate_index])) {
                     continue;
                 }
 
@@ -271,6 +277,93 @@ class Marklane_Batch_Importer
         }
 
         return $results;
+    }
+
+    /**
+     * Conservatively identify connected translation groups with more than one
+     * distinct post in a language. Only consider existing or validated batch targets.
+     *
+     * @param array<int, array<string, mixed>> $results
+     * @param array<string, mixed> $planned
+     * @return array<int, bool>
+     */
+    private function find_translation_conflicts(array $results, array $planned): array
+    {
+        $links = array();
+        $languages = array();
+        $items = array();
+
+        foreach ($results as $index => $result) {
+            $preview = $result['preview'];
+            if (
+                !$result['success']
+                || !in_array($result['action'], array('create', 'update'), true)
+                || empty($preview['lookup_debug']['uses_language_filter'])
+            ) {
+                continue;
+            }
+
+            $type = $result['post_type'];
+            $language = $preview['lang'];
+            $source = $type . '|' . $language . '|' . $result['slug'];
+            $languages[$source] = $language;
+            $items[$source][] = $index;
+            foreach ($preview['translation_targets'] as $target_language => $target) {
+                if ($target_language === $language) {
+                    continue;
+                }
+
+                $candidates = $planned[$type][$target_language][$target['slug']] ?? array();
+                if ($target['status'] !== 'matched' && $candidates === array()) {
+                    continue;
+                }
+
+                $destination = $type . '|' . $target_language . '|' . $target['slug'];
+                $languages[$destination] = $target_language;
+                $links[$source][] = $destination;
+                $links[$destination][] = $source;
+            }
+        }
+
+        $visited = array();
+        $conflicts = array();
+        foreach (array_keys($languages) as $source) {
+            if (isset($visited[$source])) {
+                continue;
+            }
+
+            $stack = array($source);
+            $group = array();
+            $seen_languages = array();
+            $conflicting = false;
+            while ($stack !== array()) {
+                $node = array_pop($stack);
+                if (isset($visited[$node])) {
+                    continue;
+                }
+
+                $visited[$node] = true;
+                $group[] = $node;
+                $language = $languages[$node];
+                if (isset($seen_languages[$language]) || count($items[$node] ?? array()) > 1) {
+                    $conflicting = true;
+                }
+                $seen_languages[$language] = true;
+                foreach ($links[$node] ?? array() as $neighbor) {
+                    $stack[] = $neighbor;
+                }
+            }
+
+            if ($conflicting) {
+                foreach ($group as $node) {
+                    foreach ($items[$node] ?? array() as $index) {
+                        $conflicts[$index] = true;
+                    }
+                }
+            }
+        }
+
+        return $conflicts;
     }
 
     /**

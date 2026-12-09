@@ -146,6 +146,37 @@ final class BatchImporterTest extends ImporterTestCase
         }
     }
 
+    public function test_dry_run_keeps_conflicting_translation_warnings_without_affecting_other_pairs(): void
+    {
+        $files = $this->translationFiles(
+            "---\ntitle: Japanese A\nslug: batch-ja\nlang: ja\ntranslations:\n  en: batch-en\n---\nBody",
+            "---\ntitle: English\nslug: batch-en\nlang: en\ntranslations:\n  ja: batch-ja\n---\nBody"
+        );
+        $other = $this->translationFiles(
+            "---\ntitle: Other Japanese\nslug: other-ja\nlang: ja\ntranslations:\n  en: other-en\n---\nBody",
+            "---\ntitle: Other English\nslug: other-en\nlang: en\ntranslations:\n  ja: other-ja\n---\nBody"
+        );
+        $path = tempnam(sys_get_temp_dir(), 'mui');
+        file_put_contents($path, "---\ntitle: Japanese C\nslug: batch-ja-c\nlang: ja\ntranslations:\n  en: batch-en\n---\nBody");
+        $files[] = array('name' => 'batch-ja-c.md', 'tmp_name' => $path, 'error' => UPLOAD_ERR_OK);
+        $files = array_merge($files, $other);
+
+        try {
+            $result = (new Marklane_Batch_Importer($this->createImporter()))->process($files, array('dry_run' => true));
+            self::assertTrue($result['success']);
+            self::assertSame(3, $result['warning_count']);
+            self::assertSame('missing', $result['results'][0]['preview']['translation_targets']['en']['status']);
+            self::assertSame('missing', $result['results'][1]['preview']['translation_targets']['ja']['status']);
+            self::assertSame('missing', $result['results'][2]['preview']['translation_targets']['en']['status']);
+            self::assertSame('batch_pending', $result['results'][3]['preview']['translation_targets']['en']['status']);
+            self::assertSame('batch_pending', $result['results'][4]['preview']['translation_targets']['ja']['status']);
+        } finally {
+            foreach ($files as $file) {
+                unlink($file['tmp_name']);
+            }
+        }
+    }
+
     public function test_batch_keeps_warning_when_later_translation_cannot_link(): void
     {
         foreach (array(
