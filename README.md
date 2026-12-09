@@ -28,7 +28,7 @@ Official site: <https://happas.jp/en/marklane/>
 - **Frontmatter post settings**: Apply titles, slugs, post types, status, dates, categories, tags, featured images, supported custom fields, and existing custom taxonomies.
 - **Dry Run preview**: Review planned post changes, taxonomy assignment, image resolution, warnings, and errors before saving.
 - **Re-import updates**: Match existing posts by slug and relevant post context to update them.
-- **Images and translations**: Resolve Media Library images and link Polylang translations.
+- **Image matching**: Resolve relative image paths and featured images against the Media Library.
 
 ### Optional Enhancements
 
@@ -36,6 +36,15 @@ Official site: <https://happas.jp/en/marklane/>
 - **Extended Markdown**: Render common callout syntax such as GitHub alerts and Zenn messages when enabled.
 - **Math Rendering**: Render `$$...$$` display formulas on pages that contain them when enabled.
 - **Light Front-End Loading**: Extended Markdown, Mermaid, and math assets are loaded only on pages that contain matching content.
+
+## Plugin Integrations
+
+These integrations are optional. Marklane works without either plugin.
+
+- **[Polylang](https://wordpress.org/plugins/polylang/)**: Set the post language with `lang`, link translated posts with `translations`, and include the language in existing-post matching for post types managed by Polylang.
+- **[Featured Image from URL (FIFU)](https://wordpress.org/plugins/featured-image-from-url/)**: Set an external featured image URL using `featuredImage` when FIFU is active.
+
+Custom fields (`meta`) and existing custom taxonomies (`taxonomies`) use WordPress's standard APIs. This is not dedicated integration with ACF or Pods; support depends on the stored field format and permissions.
 
 ---
 

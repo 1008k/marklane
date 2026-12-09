@@ -24,7 +24,6 @@ Marklane imports Markdown files into WordPress, complete with post settings and 
 * **Update existing posts:** Re-import revised Markdown to keep your WordPress content in sync with your source files.
 * **Markdown uploads:** Upload `.md` files directly to the WordPress Media Library and reuse them for future imports.
 * **Image support:** Import related images and resolve relative image paths and featured images using the Media Library.
-* **Multilingual publishing:** Connect translated posts with Polylang.
 
 = Frontmatter example =
 
@@ -55,6 +54,15 @@ Enable optional features to enrich your published articles:
 * **Math formulas:** Render display math written with `$$...$$`.
 
 Additional rendering assets are loaded only on pages that need them.
+
+= Plugin integrations =
+
+Marklane works without these optional plugins:
+
+* **[Polylang](https://wordpress.org/plugins/polylang/):** Set post languages with `lang` and link translated posts with `translations`. Existing-post matching includes the language for post types managed by Polylang.
+* **[Featured Image from URL (FIFU)](https://wordpress.org/plugins/featured-image-from-url/):** Set external featured images using `featuredImage` when FIFU is active.
+
+Custom fields and existing custom taxonomies use standard WordPress APIs. They are not dedicated ACF or Pods integrations; supported values depend on field storage formats and permissions.
 
 Marklane is free, with all features available. See the [official guide](https://happas.jp/en/marklane/) for more examples and advanced configuration.
 
@@ -173,10 +181,6 @@ For styling examples and more information, see the [Marklane official guide](htt
 = Is Marklane free? =
 
 Yes. Marklane is completely free, and all features are available without payment. If you find it useful, you can optionally [support its development on GitHub Sponsors](https://github.com/sponsors/1008k).
-
-= Does it work with Polylang? =
-
-Yes. When Polylang is active, you can use `lang` and `translations` in frontmatter to connect translated posts.
 
 == Screenshots ==
 
