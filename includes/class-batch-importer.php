@@ -30,7 +30,6 @@ class Marklane_Batch_Importer
         $results = array();
         $success_count = 0;
         $error_count = 0;
-        $warning_count = 0;
         $stopped_on_error = false;
         $stop_on_error = !empty($options['stop_on_error']);
 
@@ -44,14 +43,14 @@ class Marklane_Batch_Importer
                 ++$error_count;
             }
 
-            if ($this->result_has_warning($result)) {
-                ++$warning_count;
-            }
-
             if (!$result['success'] && $stop_on_error) {
                 $stopped_on_error = true;
                 break;
             }
+        }
+
+        if (!empty($options['dry_run'])) {
+            $results = $this->resolve_batch_translation_warnings($results);
         }
 
         return array(
@@ -60,7 +59,7 @@ class Marklane_Batch_Importer
             'processed_count' => count($results),
             'success_count' => $success_count,
             'error_count' => $error_count,
-            'warning_count' => $warning_count,
+            'warning_count' => count(array_filter($results, array($this, 'result_has_warning'))),
             'stopped_on_error' => $stopped_on_error,
             'results' => $results,
         );
@@ -166,6 +165,71 @@ class Marklane_Batch_Importer
             'preview' => $preview,
             'logs' => isset($result['logs']) && is_array($result['logs']) ? $result['logs'] : array(),
         );
+    }
+
+    /**
+     * Reconcile missing translations using validated previews, without saving or reprocessing files.
+     *
+     * @param array<int, array<string, mixed>> $results
+     * @return array<int, array<string, mixed>>
+     */
+    private function resolve_batch_translation_warnings(array $results): array
+    {
+        $planned = array();
+        foreach ($results as $index => $result) {
+            $preview = $result['preview'];
+            if (
+                !$result['success']
+                || !in_array($result['action'], array('create', 'update'), true)
+                || empty($preview['lookup_debug']['uses_language_filter'])
+            ) {
+                continue;
+            }
+
+            $planned[$result['post_type']][$preview['lang']][$result['slug']][] = $index;
+        }
+
+        foreach ($results as $index => $result) {
+            if (!$result['success'] || !in_array($result['action'], array('create', 'update'), true)) {
+                continue;
+            }
+
+            $preview = $result['preview'];
+            foreach ($result['logs'] as $log_index => $log) {
+                if ($log['level'] !== 'warning' || !isset($log['translation_language'])) {
+                    continue;
+                }
+
+                $language = $log['translation_language'];
+                $target = $preview['translation_targets'][$language];
+                $candidates = $planned[$result['post_type']][$language][$target['slug']] ?? array();
+                if (count($candidates) !== 1) {
+                    continue;
+                }
+
+                $candidate_index = $candidates[0];
+                // A later file must reference this post to link it after the first save.
+                if (
+                    $candidate_index > $index
+                    && ($results[$candidate_index]['preview']['translations'][$preview['lang']] ?? '') !== $result['slug']
+                ) {
+                    continue;
+                }
+
+                $results[$index]['preview']['translation_targets'][$language]['status'] = 'batch_pending';
+                $results[$index]['logs'][$log_index] = array(
+                    'level' => 'info',
+                    'message' => sprintf(
+                        /* translators: 1: Polylang language slug, 2: post slug. */
+                        __('Translation target for language `%1$s` with slug `%2$s` is planned in this batch.', 'marklane'),
+                        sanitize_key($language),
+                        sanitize_title($target['slug'])
+                    ),
+                );
+            }
+        }
+
+        return $results;
     }
 
     /**

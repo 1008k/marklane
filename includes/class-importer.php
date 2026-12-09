@@ -176,12 +176,7 @@ final class Marklane_Importer
             if ($context['polylang_available']) {
                 foreach ($content_context['translation_targets'] as $language => $target) {
                     if ($target['status'] === 'missing') {
-                        $logger->warning(sprintf(
-                            /* translators: 1: Polylang language slug, 2: post slug. */
-                            __('Translation target for language `%1$s` with slug `%2$s` was not found.', 'marklane'),
-                            sanitize_key($language),
-                            sanitize_title($target['slug'])
-                        ));
+                        $logger->missing_translation($language, $target['slug']);
                     }
                 }
             }

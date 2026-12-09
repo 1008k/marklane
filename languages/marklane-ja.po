@@ -289,6 +289,9 @@ msgstr "アップロードできるのは`.md`ファイルだけです。"
 msgid "Open sample"
 msgstr "サンプルを見る"
 
+msgid "Planned in this batch"
+msgstr "今回の一括取り込みで作成・更新予定"
+
 msgid "Planned action"
 msgstr "処理内容"
 
@@ -474,6 +477,9 @@ msgstr "ヒント"
 
 msgid "Title"
 msgstr "タイトル"
+
+msgid "Translation target for language `%1$s` with slug `%2$s` is planned in this batch."
+msgstr "言語`%1$s`、スラッグ`%2$s`の翻訳先は今回の一括取り込みで作成・更新予定です。"
 
 msgid "Translation target for language `%1$s` with slug `%2$s` was not found."
 msgstr "言語`%1$s`、スラッグ`%2$s`に一致する翻訳先が見つかりません。"

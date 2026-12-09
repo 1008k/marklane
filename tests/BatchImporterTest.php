@@ -71,6 +71,84 @@ final class BatchImporterTest extends ImporterTestCase
         unlink($invalidPath);
     }
 
+    public function test_dry_run_reconciles_reciprocal_batch_translations_without_saving(): void
+    {
+        $files = $this->translationFiles(
+            "---\ntitle: Japanese\nslug: batch-ja\nlang: ja\ntranslations:\n  en: batch-en\n  fr: missing-fr\n---\nBody",
+            "---\ntitle: English\nslug: batch-en\nlang: en\ntranslations:\n  ja: batch-ja\n---\nBody"
+        );
+
+        try {
+            $batch = new Marklane_Batch_Importer($this->createImporter());
+            $result = $batch->process($files, array('dry_run' => true));
+            self::assertTrue($result['success']);
+            self::assertSame(1, $result['warning_count']);
+            self::assertSame('batch_pending', $result['results'][0]['preview']['translation_targets']['en']['status']);
+            self::assertSame('batch_pending', $result['results'][1]['preview']['translation_targets']['ja']['status']);
+            self::assertSame(0, $result['results'][0]['preview']['translation_targets']['en']['post_id']);
+            self::assertContains(
+                array('level' => 'info', 'message' => 'Translation target for language `en` with slug `batch-en` is planned in this batch.'),
+                $result['results'][0]['logs']
+            );
+            self::assertSame('missing', $result['results'][0]['preview']['translation_targets']['fr']['status']);
+            self::assertSame(array(), $GLOBALS['Marklane_test_polylang_translations']);
+            self::assertArrayNotHasKey(200, $GLOBALS['Marklane_test_posts']);
+
+            $result = $batch->process($files, array('dry_run' => false));
+            self::assertTrue($result['success']);
+            self::assertSame('missing', $result['results'][0]['preview']['translation_targets']['en']['status']);
+            self::assertContains(array('en' => 201, 'ja' => 200), $GLOBALS['Marklane_test_polylang_translations']);
+        } finally {
+            foreach ($files as $file) {
+                unlink($file['tmp_name']);
+            }
+        }
+    }
+
+    public function test_dry_run_keeps_warning_when_later_translation_cannot_link(): void
+    {
+        foreach (array(
+            "---\ntitle: English\nslug: batch-en\nlang: en\n---\nBody",
+            "---\ntitle: Wrong language\nslug: batch-en\nlang: fr\ntranslations:\n  ja: batch-ja\n---\nBody",
+            "---\ntitle: Invalid\nslug: batch-en\nlang: en\npostType: invalid\ntranslations:\n  ja: batch-ja\n---\nBody",
+        ) as $english) {
+            $files = $this->translationFiles(
+                "---\ntitle: Japanese\nslug: batch-ja\nlang: ja\ntranslations:\n  en: batch-en\n---\nBody",
+                $english
+            );
+
+            try {
+                $batch = new Marklane_Batch_Importer($this->createImporter());
+                $result = $batch->process($files, array('dry_run' => true));
+                self::assertSame('missing', $result['results'][0]['preview']['translation_targets']['en']['status']);
+                self::assertContains(
+                    array('level' => 'warning', 'message' => 'Translation target for language `en` with slug `batch-en` was not found.', 'translation_language' => 'en'),
+                    $result['results'][0]['logs']
+                );
+            } finally {
+                foreach ($files as $file) {
+                    unlink($file['tmp_name']);
+                }
+            }
+        }
+    }
+
+    private function translationFiles(string $japanese, string $english): array
+    {
+        $files = array();
+        foreach (array('ja' => $japanese, 'en' => $english) as $language => $markdown) {
+            $path = tempnam(sys_get_temp_dir(), 'mui');
+            file_put_contents($path, $markdown);
+            $files[] = array(
+                'name' => 'batch-' . $language . '.md',
+                'tmp_name' => $path,
+                'error' => UPLOAD_ERR_OK,
+            );
+        }
+
+        return $files;
+    }
+
     public function test_it_stops_on_error_when_requested(): void
     {
         $invalidPath = tempnam(sys_get_temp_dir(), 'mui');

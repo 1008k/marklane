@@ -118,7 +118,7 @@ final class ImporterTest extends ImporterTestCase
         self::assertTrue($preview['success']);
         $messages = array_column($preview['logs'], 'message');
         $warning = 'Translation target for language `fr` with slug `missing-fr` was not found.';
-        self::assertContains(array('level' => 'warning', 'message' => $warning), $preview['logs']);
+        self::assertContains(array('level' => 'warning', 'message' => $warning, 'translation_language' => 'fr'), $preview['logs']);
         self::assertContains('Planned action: Create', $messages);
         self::assertContains('Translation targets: ja, en', $messages);
         self::assertNotContains('Dry run only. No content was saved.', $messages);
@@ -129,7 +129,7 @@ final class ImporterTest extends ImporterTestCase
         $settings['dry_run'] = false;
         $result = $importer->process($file, $settings);
         self::assertTrue($result['success']);
-        self::assertContains(array('level' => 'warning', 'message' => $warning), $result['logs']);
+        self::assertContains(array('level' => 'warning', 'message' => $warning, 'translation_language' => 'fr'), $result['logs']);
         self::assertContains('Linked translations for languages: ja, en', array_column($result['logs'], 'message'));
         self::assertContains('New post created.', array_column($result['logs'], 'message'));
     }

@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 final class Marklane_Logger
 {
     /**
-     * @var array<int, array{level: string, message: string}>
+     * @var array<int, array{level: string, message: string, translation_language?: string}>
      */
     private array $entries = array();
 
@@ -26,6 +26,20 @@ final class Marklane_Logger
         $this->add('warning', $message);
     }
 
+    public function missing_translation(string $language, string $slug): void
+    {
+        $this->entries[] = array(
+            'level' => 'warning',
+            'message' => sprintf(
+                /* translators: 1: Polylang language slug, 2: post slug. */
+                __('Translation target for language `%1$s` with slug `%2$s` was not found.', 'marklane'),
+                sanitize_key($language),
+                sanitize_title($slug)
+            ),
+            'translation_language' => $language,
+        );
+    }
+
     public function info(string $message): void
     {
         $this->add('info', $message);
@@ -37,7 +51,7 @@ final class Marklane_Logger
     }
 
     /**
-     * @return array<int, array{level: string, message: string}>
+     * @return array<int, array{level: string, message: string, translation_language?: string}>
      */
     public function all(): array
     {

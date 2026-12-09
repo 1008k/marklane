@@ -1,5 +1,8 @@
 # Changelog
 
+## [Unreleased]
+- Recognize planned translation posts in batch Dry Run results.
+
 ## [2.0.2]
 - Preview import results in greater detail with Dry Run.
 - Import Markdown files without a title or H1 heading.

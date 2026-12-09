@@ -601,6 +601,8 @@ final class Marklane_Admin_Result_Renderer
                 $status_label = sprintf(__('Current language matches existing post #%d', 'marklane'), $post_id);
             } elseif ($status === 'current_pending') {
                 $status_label = esc_html__('Current language will be linked after save', 'marklane');
+            } elseif ($status === 'batch_pending') {
+                $status_label = esc_html__('Planned in this batch', 'marklane');
             } elseif ($status === 'matched' && $post_id > 0) {
                 /* translators: %d: existing WordPress post ID for a translation target. */
                 $status_label = sprintf(__('Existing translation found: post #%d', 'marklane'), $post_id);
