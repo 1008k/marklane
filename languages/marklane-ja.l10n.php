@@ -105,6 +105,7 @@ return array(
         'Only `.md` files can be imported.' => '取り込めるのは`.md`ファイルだけです。',
         'Only `.md` files can be uploaded.' => 'アップロードできるのは`.md`ファイルだけです。',
         'Open sample' => 'サンプルを見る',
+        'Planned in this batch' => '今回の一括取り込みで作成・更新予定',
         'Planned action' => '処理内容',
         'Please include at least one `.md` file.' => '`.md`ファイルを1件以上含めてください。',
         'Polylang does not manage post type `%s`.' => 'Polylangは投稿タイプ`%s`を管理していません。',

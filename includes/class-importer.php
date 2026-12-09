@@ -176,12 +176,7 @@ final class Marklane_Importer
             if ($context['polylang_available']) {
                 foreach ($content_context['translation_targets'] as $language => $target) {
                     if ($target['status'] === 'missing') {
-                        $logger->warning(sprintf(
-                            /* translators: 1: Polylang language slug, 2: post slug. */
-                            __('Translation target for language `%1$s` with slug `%2$s` was not found.', 'marklane'),
-                            sanitize_key($language),
-                            sanitize_title($target['slug'])
-                        ));
+                        $logger->missing_translation($language, $target['slug']);
                     }
                 }
             }
@@ -220,8 +215,9 @@ final class Marklane_Importer
                 $translation_map = $context['polylang_available']
                     ? $this->build_translation_map($existing_post instanceof WP_Post ? (int) $existing_post->ID : 0, $content_context['translation_targets'])
                     : array();
+                $preview['translation_map'] = $translation_map;
                 if (count($translation_map) > 1) {
-                    $logger->info(__('Translation targets', 'marklane') . ': ' . implode(', ', array_keys($translation_map)));
+                    $logger->translation_targets(array_keys($translation_map));
                 }
                 $logger->info(__('Planned action', 'marklane') . ': ' . ($is_update ? __('Update', 'marklane') : __('Create', 'marklane')));
                 $new_post_id = $existing_post instanceof WP_Post ? (int) $existing_post->ID : 0;
