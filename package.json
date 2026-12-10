@@ -5,6 +5,9 @@
     "scripts": {
         "assets:sync": "bun tools/sync-frontend-assets.mjs"
     },
+    "overrides": {
+        "marked": "17.0.5"
+    },
     "devDependencies": {
         "mermaid": "12.2.0",
         "temml": "0.13.5"
