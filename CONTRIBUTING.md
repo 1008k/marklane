@@ -1,8 +1,6 @@
 # Contributing
 
-Issue、Pull Request、review、mergeの共通運用は、`AGENTS.md` の解決順で参照する中央 `1008k/shared-reference` のルート `CONTRIBUTING.md` を基準にします。このファイルにはMarklane固有の差分だけを記載します。
-
-ユーザーの明示指示とMarklane固有のより厳密な条件は、中央基準より優先します。
+Issue・Pull Request・レビュー・マージの共通基準は [共通 CONTRIBUTING.md](https://github.com/1008k/.github/blob/main/CONTRIBUTING.md) を参照する。プロジェクト固有のルールを優先する。 ユーザーの明示指示も優先する。
 
 ## Project-specific overrides
 
