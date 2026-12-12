@@ -88,7 +88,9 @@ jobs:
       - name: Synchronize Bun lockfile
         if: steps.select.outputs.bun == 'true'
         run: |
-          bun install --ignore-scripts
+          # Explicitly allow lockfile persistence even if the runner disables it.
+          unset BUN_CONFIG_SKIP_SAVE_LOCKFILE
+          bun install --save --ignore-scripts
           bun install --frozen-lockfile --ignore-scripts
 
       - name: Read minimum PHP version
