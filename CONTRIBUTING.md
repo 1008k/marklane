@@ -64,6 +64,11 @@ studio wp plugin activate marklane
 - 必要な場合は `CI` workflowを手動実行できる。
 - 配布物のPlugin Checkは通常CIではなく、リリース時に最終成果物へ対して実行する。
 
+### Lockfile maintenance
+- 同一リポジトリ内のPRに `update-lockfile` ラベルを付けると、変更された `package.json` / `composer.json` に対応するlockfileを同期し、PRブランチへコミットする。Composerのラベル更新では依存全体を再解決するため差分を確認する。
+- Composerの特定パッケージだけを更新する場合は **Actions → Update Lockfiles → Run workflow** をmainから実行し、対象ブランチとパッケージ名を指定する。
+- 再実行はラベルを外して付け直す。botのpushでは通常のPR CIが起動しないため、最新コミットの確認後にReadyへ変更するか、必要なCIを手動実行する。mainへの直接更新とfork由来のPRは対象外とする。
+
 ### Versioning and release workflow
 - パッチ、マイナー、メジャーの変更範囲に合わせてセマンティックバージョンを決める。
 - `CHANGELOG.md` と `CHANGELOG.en.md` を共有ライティングルールに従って更新する。

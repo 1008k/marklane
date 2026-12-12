@@ -1,0 +1,147 @@
+name: Update Lockfiles
+
+on:
+  pull_request_target:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Existing branch to update (not the default branch)
+        required: true
+        type: string
+      package:
+        description: Composer package name (e.g. symfony/yaml)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lockfile-${{ github.event.pull_request.head.ref || inputs.branch }}
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref_name == github.event.repository.default_branch) ||
+      (github.event_name == 'pull_request_target' &&
+       github.event.label.name == 'update-lockfile' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.base.ref == github.event.repository.default_branch &&
+       github.event.pull_request.head.ref != github.event.repository.default_branch)
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    env:
+      TARGET_BRANCH: ${{ github.event.pull_request.head.ref || inputs.branch }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      PACKAGE: ${{ inputs.package }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+    steps:
+      - name: Validate inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          git check-ref-format --branch "$TARGET_BRANCH"
+          if [[ "$TARGET_BRANCH" == "$DEFAULT_BRANCH" || "$TARGET_BRANCH" == "main" ]]; then
+            echo "Updating the default branch directly is not allowed." >&2
+            exit 1
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && ! "$PACKAGE" =~ ^[a-z0-9_.-]+/[a-z0-9_.-]+$ ]]; then
+            echo "Expected a Composer package name such as symfony/yaml." >&2
+            exit 1
+          fi
+
+      - name: Checkout target branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || format('refs/heads/{0}', inputs.branch) }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Select lockfiles
+        id: select
+        shell: bash
+        run: |
+          set -euo pipefail
+          bun=false
+          composer=false
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            composer=true
+          else
+            if ! git diff --quiet "$BASE_SHA...HEAD" -- package.json; then
+              bun=true
+            fi
+            if ! git diff --quiet "$BASE_SHA...HEAD" -- composer.json; then
+              composer=true
+            fi
+          fi
+          echo "bun=$bun" >> "$GITHUB_OUTPUT"
+          echo "composer=$composer" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Bun
+        if: steps.select.outputs.bun == 'true'
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      - name: Synchronize Bun lockfile
+        if: steps.select.outputs.bun == 'true'
+        run: |
+          bun install --lockfile-only --ignore-scripts
+          bun install --frozen-lockfile --ignore-scripts
+
+      - name: Read minimum PHP version
+        if: steps.select.outputs.composer == 'true'
+        id: php
+        run: echo "version=$(jq -r .requiresPhp plugin-meta.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Setup PHP
+        if: steps.select.outputs.composer == 'true'
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: ${{ steps.php.outputs.version }}
+          extensions: mbstring, dom, json, libxml, tokenizer, xml, xmlwriter
+          tools: composer:v2
+
+      - name: Update Composer lockfile
+        if: steps.select.outputs.composer == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -n "$PACKAGE" ]]; then
+            composer update "$PACKAGE" --with-all-dependencies --no-install --no-plugins --no-scripts --no-interaction --no-progress
+          else
+            composer update --no-install --no-plugins --no-scripts --no-interaction --no-progress
+          fi
+          composer validate --strict --no-plugins --no-scripts
+          jq -e --slurpfile meta plugin-meta.json '
+            .platform.php == ("^" + $meta[0].requiresPhp) and
+            ."platform-overrides".php == ($meta[0].requiresPhp + ".0")
+          ' composer.lock > /dev/null
+
+      - name: Commit updated lockfiles
+        if: steps.select.outputs.bun == 'true' || steps.select.outputs.composer == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPDATE_BUN: ${{ steps.select.outputs.bun }}
+          UPDATE_COMPOSER: ${{ steps.select.outputs.composer }}
+        run: |
+          set -euo pipefail
+          if [[ "$UPDATE_BUN" == "true" ]]; then
+            git add -- bun.lock
+          fi
+          if [[ "$UPDATE_COMPOSER" == "true" ]]; then
+            git add -- composer.lock
+          fi
+          if git diff --cached --quiet; then
+            echo "No lockfile changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -c core.hooksPath=/dev/null commit -m "chore: synchronize lockfiles"
+          # A normal push rejects a concurrent branch update instead of overwriting it.
+          gh auth setup-git
+          git -c core.hooksPath=/dev/null push origin "HEAD:refs/heads/$TARGET_BRANCH"
