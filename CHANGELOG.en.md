@@ -1,7 +1,9 @@
 # Changelog
 
-## [Unreleased]
+## [2.0.3]
 - Avoid unnecessary translation warnings in batch Dry Run and import results.
+- Clarify documentation for optional plugin integrations.
+- Test with WordPress 7.2.
 
 ## [2.0.2]
 - Preview import results in greater detail with Dry Run.

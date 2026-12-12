@@ -4,7 +4,7 @@ Tags: markdown, import, importer, frontmatter, posts
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 2.0.2
+Stable tag: 2.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -189,6 +189,11 @@ Yes. Marklane is completely free, and all features are available without payment
 
 == Changelog ==
 
+= 2.0.3 =
+* Avoid unnecessary translation warnings in batch Dry Run and import results.
+* Clarify documentation for optional plugin integrations.
+* Test with WordPress 7.2.
+
 = 2.0.2 =
 * Preview import results in greater detail with Dry Run.
 * Import Markdown files without a title or H1 heading.
@@ -204,14 +209,5 @@ Yes. Marklane is completely free, and all features are available without payment
 * Load frontend rendering scripts without blocking HTML parsing.
 * Remove duplicate post-lookup diagnostics from import results.
 * Update the WordPress.org plugin icons.
-
-= 2.0.0 =
-* Import multiple Markdown files at once and review results for each file.
-* Import supported custom fields and existing custom taxonomies from frontmatter.
-* Improve callout presentation with GitHub Alerts-style callouts and English type labels.
-* Update Mermaid to version 12 with revised rendering.
-* Reduce distribution size by including only the necessary Mermaid files.
-* Update the YAML parser to Symfony 7.4 LTS.
-* Minimum requirements changed to WordPress 6.4+ and PHP 8.2+.
 
 For the complete release history, see the [Marklane changelog](https://happas.jp/en/marklane/changelog/).
