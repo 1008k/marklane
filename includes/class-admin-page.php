@@ -27,9 +27,20 @@ class Marklane_Admin_Page
     public function register(): void
     {
         add_action('admin_menu', array($this, 'register_page'));
+        add_filter('plugin_action_links_' . plugin_basename(MARKLANE_PLUGIN_PATH . 'marklane.php'), array($this, 'add_open_link'));
         add_action('admin_enqueue_scripts', array($this, 'enqueue_assets'));
         add_action('wp_ajax_' . $this->get_ajax_action(), array($this, 'handle_ajax_import'));
         add_action('wp_ajax_' . $this->get_clear_cache_action(), array($this, 'handle_ajax_clear_cache'));
+    }
+
+    public function add_open_link(array $links): array
+    {
+        if ($this->current_user_can_import()) {
+            $url = admin_url('tools.php?page=' . self::PAGE_SLUG);
+            array_unshift($links, '<a href="' . esc_url($url) . '">' . esc_html__('Open', 'marklane') . '</a>');
+        }
+
+        return $links;
     }
 
     public function register_page(): void

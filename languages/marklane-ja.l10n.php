@@ -11,6 +11,7 @@ return array(
     'project-id-version' => 'Marklane 1.9.0',
     'language' => 'ja',
     'messages' => array(
+        'Open' => '開く',
         'Action' => '操作',
         'Advanced settings' => '詳細設定',
         'Allow updating existing post' => '既存投稿の更新を許可',

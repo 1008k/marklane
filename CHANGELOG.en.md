@@ -1,7 +1,7 @@
 # Changelog
 
 ## [Unreleased]
-- Add an optional sponsorship link to the Plugins screen.
+- Add links to open Marklane and optionally sponsor development from the Plugins screen.
 
 ## [2.0.3]
 - Avoid unnecessary translation warnings in batch Dry Run and import results.
