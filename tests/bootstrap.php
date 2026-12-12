@@ -977,6 +977,20 @@ if (!function_exists('pll_save_post_translations')) {
     }
 }
 
+if (!function_exists('is_admin')) {
+    function is_admin(): bool
+    {
+        return false;
+    }
+}
+
+if (!function_exists('is_feed')) {
+    function is_feed(): bool
+    {
+        return false;
+    }
+}
+
 if (!function_exists('add_action')) {
     function add_action(string $hook, callable $callback, int $priority = 10, int $accepted_args = 1): void
     {

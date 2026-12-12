@@ -8,7 +8,6 @@ final class Marklane_Extended_Markdown_Integration
 {
     public const OPTION_KEY = 'marklane_enable_extended_markdown';
     private const STYLE_HANDLE = 'marklane-extended-markdown';
-    private const SCRIPT_HANDLE = 'marklane-extended-markdown';
 
     private bool $detected_callout = false;
 
@@ -16,7 +15,7 @@ final class Marklane_Extended_Markdown_Integration
     {
         add_action('wp', array($this, 'detect_callouts_in_main_query'));
         add_action('wp_enqueue_scripts', array($this, 'enqueue_assets'));
-        add_filter('the_content', array($this, 'track_callout_usage_in_content'), 1);
+        add_filter('the_content', array($this, 'render_callouts'), 20);
         add_action('wp_footer', array($this, 'enqueue_assets'), 1);
     }
 
@@ -33,14 +32,185 @@ final class Marklane_Extended_Markdown_Integration
         update_option(self::OPTION_KEY, $enabled ? '1' : '0');
     }
 
-    public function track_callout_usage_in_content(string $content): string
+    public function render_callouts(string $content): string
     {
-        if ($this->content_has_callout($content)) {
-            $this->detected_callout = true;
+        if (is_admin() || is_feed() || (defined('REST_REQUEST') && REST_REQUEST) || !self::is_enabled()) {
+            return $content;
+        }
+
+        if (!$this->content_has_callout($content)) {
+            if (str_contains($content, 'marklane-details')) {
+                $this->detected_callout = true;
+            }
+            return $content;
+        }
+
+        $this->detected_callout = true;
+        if (!class_exists(DOMDocument::class)) {
+            return $content;
+        }
+
+        // Only replace complete blockquote fragments. Leave all other source bytes intact.
+        // Tokenize quoted attributes and comments before locating matching closing tags.
+        $pattern = '~<!--.*?-->|<![^>]*>|</?([a-z][a-z0-9:-]*)\b(?:[^<>"\']|"[^"]*"|\'[^\']*\')*>~is';
+        if (preg_match_all($pattern, $content, $tokens, PREG_SET_ORDER | PREG_OFFSET_CAPTURE) === false) {
+            return $content;
+        }
+
+        $start = null;
+        $depth = 0;
+        $raw = '';
+        $replacements = array();
+        foreach ($tokens as $token) {
+            $tag = strtolower($token[1][0] ?? '');
+            $closing = str_starts_with($token[0][0], '</');
+            if ($raw !== '') {
+                if ($closing && $tag === $raw) {
+                    $raw = '';
+                }
+                continue;
+            }
+            if (!$closing && in_array($tag, array('script', 'style', 'textarea', 'title', 'xmp', 'iframe', 'noembed', 'noframes', 'noscript', 'pre', 'code', 'template', 'svg', 'math'), true)) {
+                $raw = $tag;
+                continue;
+            }
+            if ($tag !== 'blockquote') {
+                continue;
+            }
+            if (!$closing) {
+                if ($depth === 0) {
+                    $start = $token[0][1];
+                }
+                ++$depth;
+                continue;
+            }
+            if ($depth === 0 || $start === null) {
+                continue;
+            }
+            --$depth;
+            if ($depth !== 0) {
+                continue;
+            }
+            $length = $token[0][1] + strlen($token[0][0]) - $start;
+            $fragment = substr($content, $start, $length);
+            if ($this->content_has_callout($fragment)) {
+                $replacement = $this->render_callout_fragment($fragment);
+                if ($replacement !== $fragment) {
+                    $replacements[] = array($start, $length, $replacement);
+                }
+            }
+            $start = null;
+        }
+
+        foreach (array_reverse($replacements) as [$offset, $length, $replacement]) {
+            $content = substr_replace($content, $replacement, $offset, $length);
         }
 
         return $content;
     }
+
+    // phpcs:disable WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHP DOM extension properties use fixed names.
+    private function render_callout_fragment(string $fragment): string
+    {
+        $document = new DOMDocument('1.0', 'UTF-8');
+        $previous_errors = libxml_use_internal_errors(true);
+        try {
+            $loaded = $document->loadHTML(
+                '<?xml encoding="UTF-8"><div id="marklane-render-root">' . $fragment . '</div>',
+                LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NONET
+            );
+            if (!$loaded) {
+                return $fragment;
+            }
+
+            $root = $document->getElementById('marklane-render-root');
+            if (!$root instanceof DOMElement || $root->childNodes->length !== 1) {
+                return $fragment;
+            }
+
+            $quote = $root->firstChild;
+            if (!$quote instanceof DOMElement || $quote->tagName !== 'blockquote') {
+                return $fragment;
+            }
+
+            // Do not publish markup repaired by the legacy HTML parser.
+            if (libxml_get_errors() !== array()) {
+                return $fragment;
+            }
+
+            $renderer = new Marklane_Callout_Renderer();
+            $changed = false;
+            foreach ($root->getElementsByTagName('blockquote') as $blockquote) {
+                $before = $document->saveHTML($blockquote);
+                $renderer->enhance_alert_blockquote($document, $blockquote);
+                $this->add_callout_label($document, $blockquote);
+                if ($document->saveHTML($blockquote) !== $before) {
+                    $changed = true;
+                }
+            }
+
+            if (!$changed) {
+                return $fragment;
+            }
+
+            $html = $document->saveHTML($quote);
+            return is_string($html) ? $html : $fragment;
+        } catch (Throwable $error) {
+            return $fragment;
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($previous_errors);
+        }
+    }
+
+    private function add_callout_label(DOMDocument $document, DOMElement $quote): void
+    {
+        $classes = preg_split('/\s+/', trim($quote->getAttribute('class'))) ?: array();
+        if (!in_array('marklane-callout', $classes, true)) {
+            return;
+        }
+
+        $label = '';
+        foreach (array('note', 'tip', 'info', 'important', 'warning', 'caution', 'danger') as $type) {
+            if (in_array('marklane-callout-' . $type, $classes, true)) {
+                $label = ucfirst($type);
+                break;
+            }
+        }
+        if ($label === '') {
+            return;
+        }
+
+        foreach ($quote->childNodes as $child) {
+            if (!$child instanceof DOMElement || !$this->has_class($child, 'marklane-callout__title')) {
+                continue;
+            }
+            if (strcasecmp(trim($child->textContent), $label) === 0) {
+                return;
+            }
+            foreach ($child->getElementsByTagName('*') as $descendant) {
+                if ($this->has_class($descendant, 'marklane-callout__accessible-type')) {
+                    return;
+                }
+            }
+            $accessible_type = $document->createElement('span');
+            $accessible_type->setAttribute('class', 'marklane-callout__accessible-type');
+            $accessible_type->appendChild($document->createTextNode($label . ': '));
+            $child->insertBefore($accessible_type, $child->firstChild);
+            return;
+        }
+
+        $title = $document->createElement('div');
+        $title->setAttribute('class', 'marklane-callout__title');
+        $title->appendChild($document->createTextNode($label));
+        $quote->insertBefore($title, $quote->firstChild);
+    }
+
+    private function has_class(DOMElement $element, string $class): bool
+    {
+        return in_array($class, preg_split('/\s+/', trim($element->getAttribute('class'))) ?: array(), true);
+    }
+    // phpcs:enable WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 
     public function enqueue_assets(): void
     {
@@ -49,19 +219,11 @@ final class Marklane_Extended_Markdown_Integration
         }
 
         $style_path = MARKLANE_PLUGIN_PATH . 'assets/extended-markdown.css';
-        $script_path = MARKLANE_PLUGIN_PATH . 'assets/extended-markdown.js';
         wp_enqueue_style(
             self::STYLE_HANDLE,
             MARKLANE_PLUGIN_URL . 'assets/extended-markdown.css',
             array(),
             file_exists($style_path) ? (string) filemtime($style_path) : false
-        );
-        wp_enqueue_script(
-            self::SCRIPT_HANDLE,
-            MARKLANE_PLUGIN_URL . 'assets/extended-markdown.js',
-            array(),
-            file_exists($script_path) ? (string) filemtime($script_path) : false,
-            array('strategy' => 'defer')
         );
     }
 
@@ -73,7 +235,7 @@ final class Marklane_Extended_Markdown_Integration
                 continue;
             }
 
-            if ($this->content_has_callout($post->post_content)) {
+            if ($this->content_has_callout($post->post_content) || str_contains($post->post_content, 'marklane-details')) {
                 $this->detected_callout = true;
                 return;
             }
@@ -84,8 +246,7 @@ final class Marklane_Extended_Markdown_Integration
     {
         return self::is_enabled()
             && $this->detected_callout
-            && file_exists(MARKLANE_PLUGIN_PATH . 'assets/extended-markdown.css')
-            && file_exists(MARKLANE_PLUGIN_PATH . 'assets/extended-markdown.js');
+            && file_exists(MARKLANE_PLUGIN_PATH . 'assets/extended-markdown.css');
     }
 
     public function content_has_callout(string $content): bool
@@ -111,39 +272,12 @@ final class Marklane_Extended_Markdown_Integration
 
     private function normalize_callout_type(string $type): string
     {
-        $normalized = strtolower(sanitize_key($type));
-        $aliases = array(
-            'abstract' => 'note',
-            'attention' => 'warning',
-            'bug' => 'danger',
-            'caution' => 'caution',
-            'danger' => 'danger',
-            'error' => 'danger',
-            'failure' => 'danger',
-            'fail' => 'danger',
-            'faq' => 'tip',
-            'help' => 'tip',
-            'hint' => 'tip',
-            'info' => 'info',
-            'important' => 'important',
-            'missing' => 'danger',
-            'note' => 'note',
-            'question' => 'tip',
-            'quote' => 'note',
-            'seealso' => 'info',
-            'success' => 'tip',
-            'summary' => 'note',
-            'tip' => 'tip',
-            'todo' => 'info',
-            'warning' => 'warning',
-        );
-
-        return $aliases[$normalized] ?? $normalized;
+        return (new Marklane_Callout_Renderer())->normalize_callout_type($type);
     }
 
     private function is_supported_callout_type(string $type): bool
     {
-        return in_array($type, array('note', 'tip', 'info', 'important', 'warning', 'caution', 'danger'), true);
+        return (new Marklane_Callout_Renderer())->is_supported_callout_type($type);
     }
 
     /**

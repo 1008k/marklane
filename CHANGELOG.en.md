@@ -1,5 +1,8 @@
 # Changelog
 
+## [Unreleased]
+- Render callout titles on the server to avoid layout shifts from JavaScript.
+
 ## [2.0.3]
 - Avoid unnecessary translation warnings in batch Dry Run and import results.
 - Clarify documentation for optional plugin integrations.

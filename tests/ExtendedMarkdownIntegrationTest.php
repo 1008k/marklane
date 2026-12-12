@@ -56,7 +56,7 @@ final class ExtendedMarkdownIntegrationTest extends TestCase
         $integration->enqueue_assets();
         self::assertArrayNotHasKey('marklane-extended-markdown', $GLOBALS['Marklane_test_enqueued_styles'] ?? array());
 
-        $integration->track_callout_usage_in_content('<blockquote class="marklane-callout marklane-callout-note"><p>Note</p></blockquote>');
+        $integration->render_callouts('<blockquote class="marklane-callout marklane-callout-note"><p>Note</p></blockquote>');
         $integration->enqueue_assets();
 
         self::assertArrayHasKey('marklane-extended-markdown', $GLOBALS['Marklane_test_enqueued_styles']);
@@ -65,14 +65,48 @@ final class ExtendedMarkdownIntegrationTest extends TestCase
             $GLOBALS['Marklane_test_enqueued_styles']['marklane-extended-markdown']['src']
         );
         self::assertSame(array(), $GLOBALS['Marklane_test_enqueued_styles']['marklane-extended-markdown']['deps']);
-        self::assertArrayHasKey('marklane-extended-markdown', $GLOBALS['Marklane_test_enqueued_scripts']);
-        self::assertSame('defer', $GLOBALS['Marklane_test_enqueued_scripts']['marklane-extended-markdown']['strategy']);
-        self::assertFalse($GLOBALS['Marklane_test_enqueued_scripts']['marklane-extended-markdown']['in_footer']);
-        self::assertSame(
-            'https://example.com/plugins/marklane/assets/extended-markdown.js',
-            $GLOBALS['Marklane_test_enqueued_scripts']['marklane-extended-markdown']['src']
-        );
-        self::assertSame(array(), $GLOBALS['Marklane_test_enqueued_scripts']['marklane-extended-markdown']['deps']);
+        self::assertArrayNotHasKey('marklane-extended-markdown', $GLOBALS['Marklane_test_enqueued_scripts'] ?? array());
+    }
+
+    public function test_it_renders_titles_without_javascript_and_preserves_other_html(): void
+    {
+        Marklane_Extended_Markdown_Integration::update_enabled(true);
+        $integration = new Marklane_Extended_Markdown_Integration();
+        $prefix = "<figure data-x='1'><img src='test.png'></figure>";
+        $suffix = '<p>Other &amp; unchanged</p>';
+        $source = $prefix . '<blockquote class="marklane-callout marklane-callout-note"><p>Body</p></blockquote>' . $suffix;
+        $html = $integration->render_callouts($source);
+        self::assertSame($prefix . '<blockquote class="marklane-callout marklane-callout-note"><div class="marklane-callout__title">Note</div><p>Body</p></blockquote>' . $suffix, $html);
+        self::assertSame($html, $integration->render_callouts($html));
+    }
+
+    public function test_it_renders_legacy_markers_and_preserves_custom_titles(): void
+    {
+        Marklane_Extended_Markdown_Integration::update_enabled(true);
+        $integration = new Marklane_Extended_Markdown_Integration();
+        $html = $integration->render_callouts('<blockquote><p>[!SUCCESS] 日本語<br>Body</p></blockquote>');
+        self::assertStringContainsString('marklane-callout-tip', $html);
+        self::assertStringContainsString('<span class="marklane-callout__accessible-type">Tip: </span>', $html);
+        self::assertStringContainsString('日本語', $html);
+        self::assertStringContainsString('<p>Body</p>', $html);
+        self::assertStringNotContainsString('[!SUCCESS]', $html);
+        self::assertSame($html, $integration->render_callouts($html));
+    }
+
+    public function test_it_leaves_disabled_unknown_and_commented_callouts_unchanged(): void
+    {
+        $integration = new Marklane_Extended_Markdown_Integration();
+        $source = '<blockquote><p>[!NOTE] Body</p></blockquote>';
+        self::assertSame($source, $integration->render_callouts($source));
+        Marklane_Extended_Markdown_Integration::update_enabled(true);
+        foreach (array(
+            '<blockquote><p>[!UNKNOWN] Body</p></blockquote>',
+            '<!-- ' . $source . ' -->',
+            '<script>var x = "' . $source . '";</script>',
+            '<blockquote><p>[!NOTE] Unclosed',
+        ) as $html) {
+            self::assertSame($html, $integration->render_callouts($html));
+        }
     }
 
     public function test_it_detects_callouts_from_main_query_posts(): void
