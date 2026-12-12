@@ -2,7 +2,7 @@
 Contributors: cck23
 Tags: markdown, import, importer, frontmatter, posts
 Requires at least: 6.4
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.2
 Stable tag: 2.0.2
 License: GPLv2 or later

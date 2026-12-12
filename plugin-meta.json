@@ -8,7 +8,7 @@
     "textDomain": "marklane",
     "version": "2.0.2",
     "requiresAtLeast": "6.4",
-    "testedUpTo": "7.1",
+    "testedUpTo": "7.2",
     "requiresPhp": "8.2",
     "author": "Kodo",
     "authorUri": "https://happas.jp/en/",
