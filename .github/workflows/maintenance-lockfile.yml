@@ -88,7 +88,7 @@ jobs:
       - name: Synchronize Bun lockfile
         if: steps.select.outputs.bun == 'true'
         run: |
-          bun install --lockfile-only --ignore-scripts
+          bun install --ignore-scripts
           bun install --frozen-lockfile --ignore-scripts
 
       - name: Read minimum PHP version
