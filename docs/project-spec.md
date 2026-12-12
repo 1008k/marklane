@@ -97,6 +97,8 @@ Marklaneは、複数のMarkdown原稿を投稿設定とともにWordPressへ取�
 
 複数のMarkdownを投稿設定ごとWordPressへ。カスタムフィールドと一括取り込みに対応。
 
+プラグイン一覧の操作欄に、取り込み権限を持つ利用者向けの「開く」リンクを表示し、ツール > Marklaneへ移動する。メタ情報欄にはGitHub Sponsorsへの任意の開発支援リンクを表示する。通知や追加の外部通信は行わない。
+
 ## 2. 成功条件
 - 単一 `.md` ファイルから投稿を作成できる
 - 通常は `slug + post_type`、Polylang 連携時は `slug + post_type + lang` が一致する既存投稿を更新できる

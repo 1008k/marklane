@@ -1,5 +1,8 @@
 # Changelog
 
+## [Unreleased]
+- Add links to open Marklane and optionally sponsor development from the Plugins screen.
+
 ## [2.0.3]
 - Avoid unnecessary translation warnings in batch Dry Run and import results.
 - Clarify documentation for optional plugin integrations.
