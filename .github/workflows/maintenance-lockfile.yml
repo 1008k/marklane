@@ -87,8 +87,11 @@ jobs:
 
       - name: Synchronize Bun lockfile
         if: steps.select.outputs.bun == 'true'
+        env:
+          BUN_CONFIG_SKIP_SAVE_LOCKFILE: "0"
+          npm_config_registry: https://registry.npmjs.org/
         run: |
-          bun install --ignore-scripts
+          bun install --lockfile-only --ignore-scripts
           bun install --frozen-lockfile --ignore-scripts
 
       - name: Read minimum PHP version
