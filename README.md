@@ -225,7 +225,7 @@ add_filter(
 );
 ```
 
-Themes can override these styles because Marklane outputs ordinary HTML classes. Each callout type also exposes one color custom property. Marklane uses that color for the title and leading border and mixes it with transparency for a subtle background. Callouts use a smaller font size, compact spacing, and slightly rounded corners:
+Themes can override these styles because Marklane outputs ordinary HTML classes. Each callout type also exposes one color custom property. Marklane uses that color for the title and leading border and mixes it with transparency for a subtle background. Callouts use compact internal padding and slightly rounded corners. The theme controls outer spacing and the inherited text size:
 
 | Class | Purpose |
 | --- | --- |
