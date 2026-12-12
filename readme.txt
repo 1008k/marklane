@@ -194,6 +194,7 @@ Yes. Marklane is completely free, and all features are available without payment
 * Clarify documentation for optional plugin integrations.
 * Test with WordPress 7.2.
 * Update the Markdown parser to address a security vulnerability.
+* Update Mermaid to 12.4.1.
 
 = 2.0.2 =
 * Preview import results in greater detail with Dry Run.
