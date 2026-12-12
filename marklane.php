@@ -70,6 +70,14 @@ function marklane_bootstrap(): void
         return;
     }
 
+    add_filter('plugin_row_meta', static function (array $links, string $file): array {
+        if (plugin_basename(__FILE__) === $file) {
+            $links[] = '<a href="' . esc_url('https://github.com/sponsors/1008k') . '">' . esc_html__('Sponsor on GitHub', 'marklane') . '</a>';
+        }
+
+        return $links;
+    }, 10, 2);
+
     marklane_register_upload_hooks();
     marklane_register_admin_page();
 }

@@ -1,5 +1,8 @@
 # Changelog
 
+## [Unreleased]
+- Add an optional sponsorship link to the Plugins screen.
+
 ## [2.0.3]
 - Avoid unnecessary translation warnings in batch Dry Run and import results.
 - Clarify documentation for optional plugin integrations.
