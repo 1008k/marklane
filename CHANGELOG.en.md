@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 - Render callout titles on the server to avoid layout shifts from JavaScript.
-- Let themes control outer spacing for callouts, collapsible blocks, and math, and the text size of callouts.
+- Let themes control outer spacing for callouts, collapsible blocks, and math.
 
 ## [2.0.3]
 - Avoid unnecessary translation warnings in batch Dry Run and import results.

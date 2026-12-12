@@ -5,6 +5,7 @@
     border-inline-start: 0.25em solid var(--marklane-callout-color);
     border-radius: 4px;
     background: color-mix(in srgb, var(--marklane-callout-color) 8%, transparent);
+    font-size: smaller;
 
     & > :last-child {
         margin-bottom: 0;
