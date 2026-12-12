@@ -133,9 +133,12 @@ final class Marklane_Extended_Markdown_Integration
                 return $fragment;
             }
 
-            // Do not publish markup repaired by the legacy HTML parser.
-            if (libxml_get_errors() !== array()) {
-                return $fragment;
+            // The legacy HTML parser reports HTML5 element names as unknown (801).
+            // Preserve the original fragment for all other parser diagnostics.
+            foreach (libxml_get_errors() as $diagnostic) {
+                if ($diagnostic->code !== 801) {
+                    return $fragment;
+                }
             }
 
             $renderer = new Marklane_Callout_Renderer();
@@ -165,7 +168,10 @@ final class Marklane_Extended_Markdown_Integration
 
     private function add_callout_label(DOMDocument $document, DOMElement $quote): void
     {
-        $classes = preg_split('/\s+/', trim($quote->getAttribute('class'))) ?: array();
+        $classes = preg_split('/\s+/', trim($quote->getAttribute('class')));
+        if ($classes === false) {
+            return;
+        }
         if (!in_array('marklane-callout', $classes, true)) {
             return;
         }
@@ -206,9 +212,10 @@ final class Marklane_Extended_Markdown_Integration
         $quote->insertBefore($title, $quote->firstChild);
     }
 
-    private function has_class(DOMElement $element, string $class): bool
+    private function has_class(DOMElement $element, string $class_name): bool
     {
-        return in_array($class, preg_split('/\s+/', trim($element->getAttribute('class'))) ?: array(), true);
+        $classes = preg_split('/\s+/', trim($element->getAttribute('class')));
+        return is_array($classes) && in_array($class_name, $classes, true);
     }
     // phpcs:enable WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 

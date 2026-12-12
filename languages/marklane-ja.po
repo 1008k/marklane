@@ -633,3 +633,6 @@ msgstr "`translations`には連想配列を指定してください。"
 
 msgid "`translations` requires `lang` to be set."
 msgstr "`translations`を使うには`lang`の指定が必要です。"
+
+msgid "Open"
+msgstr "開く"

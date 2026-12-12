@@ -93,6 +93,22 @@ final class ExtendedMarkdownIntegrationTest extends TestCase
         self::assertSame($html, $integration->render_callouts($html));
     }
 
+    public function test_it_renders_callouts_containing_html5_elements(): void
+    {
+        Marklane_Extended_Markdown_Integration::update_enabled(true);
+        $integration = new Marklane_Extended_Markdown_Integration();
+        $body = '<figure><img src="test.png"><figcaption>Caption</figcaption></figure><details><summary>More</summary><p>Body</p></details>';
+        foreach (array(
+            '<blockquote class="marklane-callout marklane-callout-note">' . $body . '</blockquote>',
+            '<blockquote><p>[!NOTE]</p>' . $body . '</blockquote>',
+        ) as $source) {
+            $html = $integration->render_callouts($source);
+            self::assertStringContainsString('<div class="marklane-callout__title">Note</div>', $html);
+            self::assertStringContainsString($body, $html);
+            self::assertStringNotContainsString('[!NOTE]', $html);
+        }
+    }
+
     public function test_it_leaves_disabled_unknown_and_commented_callouts_unchanged(): void
     {
         $integration = new Marklane_Extended_Markdown_Integration();

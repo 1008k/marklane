@@ -3,6 +3,7 @@
 ## [Unreleased]
 - Render callout titles on the server to avoid layout shifts from JavaScript.
 - Let themes control outer spacing for callouts, collapsible blocks, and math.
+- Add links to open Marklane and optionally sponsor development from the Plugins screen.
 
 ## [2.0.3]
 - Avoid unnecessary translation warnings in batch Dry Run and import results.

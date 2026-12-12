@@ -132,5 +132,4 @@ final class Marklane_Callout_Renderer
     {
         return in_array($type, array('note', 'tip', 'info', 'important', 'warning', 'caution', 'danger'), true);
     }
-
 }

@@ -97,6 +97,8 @@ Marklaneは、複数のMarkdown原稿を投稿設定とともにWordPressへ取�
 
 複数のMarkdownを投稿設定ごとWordPressへ。カスタムフィールドと一括取り込みに対応。
 
+プラグイン一覧の操作欄に、取り込み権限を持つ利用者向けの「開く」リンクを表示し、ツール > Marklaneへ移動する。メタ情報欄にはGitHub Sponsorsへの任意の開発支援リンクを表示する。通知や追加の外部通信は行わない。
+
 ## 2. 成功条件
 - 単一 `.md` ファイルから投稿を作成できる
 - 通常は `slug + post_type`、Polylang 連携時は `slug + post_type + lang` が一致する既存投稿を更新できる
@@ -311,7 +313,7 @@ featuredImage: "./hero.jpg"
 - 管理画面で `Math rendering` を有効にした場合のみ、`$$...$$` の display math をローカル同梱の Temml とブラウザ標準の MathML でフロント側表示できる。追加アセットは数式ブロックを含むフロントページだけで読み込み、inline math は通常文中の通貨表記との衝突を避けるため展開しない
 - 相対パス画像は入力元ごとの基準ディレクトリと既存のフォールバック規則でMedia Libraryの画像attachmentを探し、見つかった場合はそのURLへ置換する
 - 画像解決は `Marklane_Media_Resolver` が担当し、canonical URL の採用、最適化後拡張子フォールバック、uploads 全体の basename フォールバックを含む
-- 変換後 HTML を `post_content` に保存し、通常本文の表示時レンダリングは行わない。ただし `Math rendering` 有効時の数式ブロックは、保存済みの軽いラッパーHTMLをフロント側で MathML 表示へ変換する
+- 変換後 HTML を `post_content` に保存し、通常本文は表示時に再変換しない。ただし有効化された表示拡張は保存済みHTMLを変更せずにフロント側で整形する。数式ブロックは軽いラッパーHTMLを MathML 表示へ変換する
 - 保存前の HTML は `wp_kses_post()` を通す
 - 管理画面で `Mermaid` レンダリングを有効にした場合のみ、フロント側で `language-mermaid` コードブロックに対して Mermaid.js を読み込み、図として置換表示できる
 - `Mermaid` レンダリングは保存済み HTML を書き換えず、本文中のコードブロックをフロント側だけで描画する
