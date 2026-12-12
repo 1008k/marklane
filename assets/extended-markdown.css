@@ -1,6 +1,5 @@
 .marklane-callout {
     --marklane-callout-color: var(--marklane-callout-color-note, #1f6feb);
-    margin-bottom: 1em;
     padding: 0.5em;
     border: 0;
     border-inline-start: 0.25em solid var(--marklane-callout-color);
