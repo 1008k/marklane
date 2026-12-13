@@ -109,6 +109,25 @@ final class ExtendedMarkdownIntegrationTest extends TestCase
         }
     }
 
+    public function test_it_preserves_fragments_with_html5_only_character_references(): void
+    {
+        Marklane_Extended_Markdown_Integration::update_enabled(true);
+        $integration = new Marklane_Extended_Markdown_Integration();
+        $ordinary = '<blockquote class="marklane-callout marklane-callout-note"><p>Normal &amp; safe</p></blockquote>';
+
+        foreach (array(
+            '<blockquote class="marklane-callout marklane-callout-note"><p>&hopf;</p></blockquote>',
+            '<blockquote><p>[!NOTE]</p><p>&NotEqualTilde;</p></blockquote>',
+            '<blockquote class="marklane-callout marklane-callout-note"><p title="&apos;">Text</p></blockquote>',
+        ) as $source) {
+            self::assertSame($source, $integration->render_callouts($source));
+            self::assertSame(
+                $source . '<blockquote class="marklane-callout marklane-callout-note"><div class="marklane-callout__title">Note</div><p>Normal &amp; safe</p></blockquote>',
+                $integration->render_callouts($source . $ordinary)
+            );
+        }
+    }
+
     public function test_it_leaves_disabled_unknown_and_commented_callouts_unchanged(): void
     {
         $integration = new Marklane_Extended_Markdown_Integration();

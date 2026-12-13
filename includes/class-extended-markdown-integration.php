@@ -112,6 +112,12 @@ final class Marklane_Extended_Markdown_Integration
     // phpcs:disable WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHP DOM extension properties use fixed names.
     private function render_callout_fragment(string $fragment): string
     {
+        // DOMDocument uses the HTML4 entity table and can silently change HTML5
+        // character references. Do not serialize fragments with unsupported references.
+        if ($this->has_unsupported_character_references($fragment)) {
+            return $fragment;
+        }
+
         $document = new DOMDocument('1.0', 'UTF-8');
         $previous_errors = libxml_use_internal_errors(true);
         try {
@@ -164,6 +170,23 @@ final class Marklane_Extended_Markdown_Integration
             libxml_clear_errors();
             libxml_use_internal_errors($previous_errors);
         }
+    }
+
+    private function has_unsupported_character_references(string $fragment): bool
+    {
+        if (preg_match_all('/&[A-Za-z][A-Za-z0-9]*;/', $fragment, $matches) === false) {
+            return true;
+        }
+
+        foreach ($matches[0] as $reference) {
+            $html4 = html_entity_decode($reference, ENT_QUOTES | ENT_HTML401, 'UTF-8');
+            $html5 = html_entity_decode($reference, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            if ($html4 !== $html5) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function add_callout_label(DOMDocument $document, DOMElement $quote): void
