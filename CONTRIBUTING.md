@@ -71,6 +71,8 @@ studio wp plugin activate marklane
 
 ### Versioning and release workflow
 - パッチ、マイナー、メジャーの変更範囲に合わせてセマンティックバージョンを決める。
+- 正式リリース後、次の変更を行う際に次期予定バージョンへ `-beta` を付ける（例: `2.0.4-beta`）。開発中は同じバージョンを維持し、正式リリース時に `-beta` を外す。開発中の変更履歴は `Unreleased` にまとめ、正式リリース時に確定バージョンへ変更する。
+- beta版は開発・テスト用とし、正式リリースworkflowでは公開しない。
 - `CHANGELOG.md` と `CHANGELOG.en.md` を共有ライティングルールに従って更新する。
 - `plugin-meta.json` の `version` を更新し、`composer sync-meta` でプラグインヘッダーと `readme.txt` の `Stable tag` を同期する。
 - `marklane.php` の `MARKLANE_VERSION` も同じバージョンに揃える。

@@ -3,7 +3,7 @@
  * Plugin Name: Marklane
  * Plugin URI: https://happas.jp/marklane/
  * Description: Import multiple Markdown files into WordPress posts with custom fields, taxonomies, and a Dry Run preview.
- * Version: 2.0.3
+ * Version: 2.0.4-beta
  * Requires at least: 6.4
  * Requires PHP: 8.2
  * Author: Kodo
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
 
 define('MARKLANE_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('MARKLANE_PLUGIN_URL', plugin_dir_url(__FILE__));
-define('MARKLANE_VERSION', '2.0.3');
+define('MARKLANE_VERSION', '2.0.4-beta');
 // Older Marklane Pro versions accept only extension API v1.
 define('MARKLANE_EXTENSION_API_VERSION', 2);
 
