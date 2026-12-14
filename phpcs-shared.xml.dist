@@ -10,7 +10,6 @@
     <!-- Configs -->
     <arg name="colors"/>
     <arg name="extensions" value="php"/>
-    <arg name="parallel" value="8"/>
     <arg value="sp"/>
 
     <!-- Rule sets -->
@@ -40,7 +39,7 @@
         <exclude name="WordPress.WhiteSpace.OperatorSpacing"/>
         <exclude name="WordPress.WhiteSpace.CastStructureSpacing"/>
 
-        <!-- Exclude file naming requirements (project uses its own naming structure under pro/includes) -->
+        <!-- Exclude file naming requirements -->
         <exclude name="WordPress.Files.FileName"/>
 
         <!-- Exclude strict commenting rules -->
@@ -70,14 +69,13 @@
     </rule>
 
     <!-- Set target WordPress version -->
-    <config name="minimum_supported_wp_version" value="5.6"/>
+    <config name="minimum_supported_wp_version" value="6.4"/>
 
     <!-- Set custom text domains -->
     <rule ref="WordPress.WP.I18n">
         <properties>
             <property name="text_domain" type="array">
                 <element value="marklane"/>
-                <element value="marklane-pro"/>
             </property>
         </properties>
     </rule>

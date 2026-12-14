@@ -34,28 +34,49 @@ final class MathIntegrationTest extends TestCase
     {
         Marklane_Math_Integration::update_enabled(true);
 
-        $integration = new Marklane_Math_Integration();
-        $integration->track_math_usage_in_content('<div class="marklane-math">x = y</div>');
-        $integration->enqueue_assets();
+        $runtime_dir = MARKLANE_PLUGIN_PATH . 'assets/vendor';
+        $runtime_path = $runtime_dir . '/temml.min.js';
+        $created_runtime_dir = !is_dir($runtime_dir);
+        $created_runtime = !file_exists($runtime_path);
 
-        self::assertArrayHasKey('marklane-math-renderer', $GLOBALS['Marklane_test_enqueued_styles']);
-        self::assertSame(array(), $GLOBALS['Marklane_test_enqueued_styles']['marklane-math-renderer']['deps']);
+        if ($created_runtime_dir) {
+            mkdir($runtime_dir, 0777, true);
+        }
+        if ($created_runtime) {
+            file_put_contents($runtime_path, 'var temml = {};');
+        }
 
-        self::assertArrayHasKey('marklane-temml', $GLOBALS['Marklane_test_enqueued_scripts']);
-        self::assertSame('defer', $GLOBALS['Marklane_test_enqueued_scripts']['marklane-temml']['strategy']);
-        self::assertFalse($GLOBALS['Marklane_test_enqueued_scripts']['marklane-temml']['in_footer']);
-        self::assertSame(
-            'https://example.com/plugins/marklane/assets/vendor/temml.min.js',
-            $GLOBALS['Marklane_test_enqueued_scripts']['marklane-temml']['src']
-        );
-        self::assertArrayHasKey('marklane-math-renderer', $GLOBALS['Marklane_test_enqueued_scripts']);
-        self::assertSame('defer', $GLOBALS['Marklane_test_enqueued_scripts']['marklane-math-renderer']['strategy']);
-        self::assertFalse($GLOBALS['Marklane_test_enqueued_scripts']['marklane-math-renderer']['in_footer']);
-        self::assertSame(
-            'https://example.com/plugins/marklane/assets/math-render.js',
-            $GLOBALS['Marklane_test_enqueued_scripts']['marklane-math-renderer']['src']
-        );
-        self::assertSame(array('marklane-temml'), $GLOBALS['Marklane_test_enqueued_scripts']['marklane-math-renderer']['deps']);
+        try {
+            $integration = new Marklane_Math_Integration();
+            $integration->track_math_usage_in_content('<div class="marklane-math">x = y</div>');
+            $integration->enqueue_assets();
+
+            self::assertArrayHasKey('marklane-math-renderer', $GLOBALS['Marklane_test_enqueued_styles']);
+            self::assertSame(array(), $GLOBALS['Marklane_test_enqueued_styles']['marklane-math-renderer']['deps']);
+
+            self::assertArrayHasKey('marklane-temml', $GLOBALS['Marklane_test_enqueued_scripts']);
+            self::assertSame('defer', $GLOBALS['Marklane_test_enqueued_scripts']['marklane-temml']['strategy']);
+            self::assertFalse($GLOBALS['Marklane_test_enqueued_scripts']['marklane-temml']['in_footer']);
+            self::assertSame(
+                'https://example.com/plugins/marklane/assets/vendor/temml.min.js',
+                $GLOBALS['Marklane_test_enqueued_scripts']['marklane-temml']['src']
+            );
+            self::assertArrayHasKey('marklane-math-renderer', $GLOBALS['Marklane_test_enqueued_scripts']);
+            self::assertSame('defer', $GLOBALS['Marklane_test_enqueued_scripts']['marklane-math-renderer']['strategy']);
+            self::assertFalse($GLOBALS['Marklane_test_enqueued_scripts']['marklane-math-renderer']['in_footer']);
+            self::assertSame(
+                'https://example.com/plugins/marklane/assets/math-render.js',
+                $GLOBALS['Marklane_test_enqueued_scripts']['marklane-math-renderer']['src']
+            );
+            self::assertSame(array('marklane-temml'), $GLOBALS['Marklane_test_enqueued_scripts']['marklane-math-renderer']['deps']);
+        } finally {
+            if ($created_runtime) {
+                unlink($runtime_path);
+            }
+            if ($created_runtime_dir) {
+                rmdir($runtime_dir);
+            }
+        }
     }
 
     public function test_it_skips_assets_when_disabled_or_no_math_exists(): void
