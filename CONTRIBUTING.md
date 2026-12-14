@@ -6,37 +6,18 @@ Issue・Pull Request・レビュー・マージの共通基準は [共通 CONTRI
 
 ### Development Setup
 - PHP依存は `composer install` でインストールする。
-- ローカルの手動QAは WordPress Studio を使う。
+- ローカルの手動QAは任意のWordPress環境で行う。
 - 対応バージョンと動作確認済みのWordPressバージョンは `plugin-meta.json` を参照する。WordPress・PHPのAPI互換性を維持し、ローカルQAで特定の旧バージョンを固定する必要はない。
 - JavaScriptパッケージ管理は `Bun` を既定とするが、必要なら `npm` / `npx` に切り替えてよい。
 - Mermaidのローカルruntimeは `bun install --frozen-lockfile` 後に `bun run assets:sync` で `node_modules/mermaid/dist` から同期する。生成先の `assets/vendor/mermaid/` はGit管理しない。
 
-#### WordPress Studio
-- Studioでローカルサイトを作成する。
-- このリポジトリをStudioサイトの `wp-content/plugins/marklane` に配置または同期する。
-- 管理画面の `Plugins` で Marklane を有効化する。
-- `Tools > Marklane` で Markdown import / Dry Run / Mermaid 表示を確認する。
+#### WordPress Integration
 
-Studioでの手動QA項目:
-- `Plugins` でMarklaneを有効化できる。
-- `Tools > Marklane` の画面が表示される。
-- frontmatter付きMarkdownでDry Runが成功し、作成予定内容が表示される。
-- 同じMarkdownを本実行でき、新規投稿が作成される。
-- 同じ `slug` のMarkdownを再実行すると既存投稿が更新される。
-- frontmatterなしMarkdownで、ファイル名または最初のH1から下書き投稿を作成できる。
-- 相対画像と `featuredImage` が既存Media Library attachmentに解決される。
-- `Ignore invalid frontmatter` が有効な場合、救済可能なfrontmatterエラーを警告として扱える。
-- Mermaid renderingを有効化すると、`language-mermaid` コードブロックを含む投稿でフロント側にMermaid用アセットが読み込まれる。
-- Polylangがない環境では、`lang` / `translations` に関する警告が出ても通常のインポートを継続できる。
+実WordPressでの検証は Actions の **WordPress Integration** を使用する。手動実行、PRの `integration-test` ラベル、Releaseから起動する。再実行はラベルを外して付け直す。通常のPR更新では起動しない。
 
-Studio CLIが使える場合の確認例:
+GitHub標準ランナーの一時MySQL 8.4、WP-CLI、最低対応PHP、最新安定版WordPressを使用し、配布ZIPのインストール、事前確認、新規作成、更新、変更なし、分類・メタ保存、権限拒否、Polylang翻訳連携を検証する。Plugin Checkも同じ配布物に対して実行する。ブラウザ操作、画像表示、FIFU連携は別途実環境で確認する。
 
-```powershell
-studio site status
-studio site start
-studio wp plugin list
-studio wp plugin activate marklane
-```
+ローカルでも配布ZIPを生成し、使い捨てMySQLサービス（DB・ユーザー名 `wordpress`、パスワード `integration`）に対して `WP_TEST_DB_HOST=127.0.0.1:3306 bash tests/integration/run.sh` を実行できる。既存サイトのDBを使わない。
 
 ### Quality Checks
 - フロントエンドruntime同期: `bun run assets:sync`
@@ -55,14 +36,14 @@ studio wp plugin activate marklane
 ### Before Merging
 - `plugin-meta.json` を更新した場合は `composer sync-meta` を実行して配布メタデータを同期する。
 - 配布確認が必要な変更では `composer build-dist` で成果物を作り直す。
-- WordPress.org の `readme.txt` 先頭タイトルは検索・訴求用の公開名として扱い、プラグインヘッダーの `Plugin Name: Marklane` と意図的に異なる。`mismatched_plugin_name` は release workflow で個別に許容し、警告解消だけを目的に両者を揃えない。
+- WordPress.org の `readme.txt` 先頭タイトルは検索・訴求用の公開名として扱い、プラグインヘッダーの `Plugin Name: Marklane` と意図的に異なる。`mismatched_plugin_name` は WordPress Integrationで個別に許容し、警告解消だけを目的に両者を揃えない。
 - `CHANGELOG.md` と `CHANGELOG.en.md` は共有ライティングルールに従う。変更を一律1行に制限せず、主要機能には短い見出しと利用者への効果を添えてよい。
 
 ### CI policy
 - 本番依存のセキュリティ監査はPRごとには実行せず、リリース時の `composer audit:security` または必要な手動確認で実行する。
-- Release workflowではPR CIと同じ `composer check:ci` を再実行せず、メタデータ検証、本番依存監査、配布物ビルド、Plugin Checkなどリリース固有の確認に絞る。
+- ReleaseはWordPress Integrationを呼び出し、メタデータ検証、本番依存監査、配布物ビルド、Plugin Check、統合テストを実行する。公開ジョブは検証済みZIPをArtifactから取得し、再ビルドしない。
 - 必要な場合は `CI` workflowを手動実行できる。
-- 配布物のPlugin Checkは通常CIではなく、リリース時に最終成果物へ対して実行する。
+- Plugin CheckはWordPress Integrationに集約する。
 
 ### Lockfile maintenance
 - 同一リポジトリ内のPRに `update-lockfile` ラベルを付けると、変更された `package.json` / `composer.json` に対応するlockfileを同期し、PRブランチへコミットする。Composerのラベル更新では依存全体を再解決するため差分を確認する。
@@ -77,9 +58,9 @@ studio wp plugin activate marklane
 - `readme.txt` の変更履歴は直近3バージョンまでに保ち、完全な履歴へのリンクを残す。
 - `composer check-meta`、`composer check`、`composer build-dist`、`git diff --check` を実行する。
 - 変更をコミットして `main` にマージした後、**Actions → Release → Run workflow** でブランチ `main` とバージョン（例: `2.0.0`）を指定して実行する。
-- Release workflowはメタデータ検証、本番依存監査、配布物ビルド、Plugin Checkの成功後に同名タグを作成し、GitHub Release作成とWordPress.orgデプロイを続けて実行する。途中の検証が失敗した場合はタグを作成しない。
+- Release workflowはメタデータ検証、本番依存監査、配布物ビルド、Plugin Check・WordPress統合テストの成功後に同名タグを作成し、GitHub Release作成とWordPress.orgデプロイを続けて実行する。途中の検証が失敗した場合はタグを作成しない。
 - タグが既にある場合は、最新 `main` と同一コミットを指している場合のみ手動再実行を許可する。タグの付け替えはしない。実行開始後に `main` が更新された場合は中止する。
-- 従来のセマンティックバージョンタグの手動pushでも同じRelease workflowが起動する。手動実行時のタグpushには `GITHUB_TOKEN` を使用するため、2回目のworkflowは起動しない。
+- mainから到達可能なコミットへのセマンティックバージョンタグの手動pushでも同じRelease workflowが起動する。手動実行時のタグpushには `GITHUB_TOKEN` を使用するため、2回目のworkflowは起動しない。
 - 同じ配布物をGitHub ReleaseとWordPress.orgの両方で使用し、重複ビルドを避ける。
 
 ### テストサイトへの手動デプロイ
