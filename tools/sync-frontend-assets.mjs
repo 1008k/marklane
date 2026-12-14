@@ -68,3 +68,10 @@ collectFiles(targetRoot);
 console.log(
   `Synced Mermaid ESM runtime: ${copiedFiles.length} files into assets/vendor/mermaid`
 );
+
+const temmlSource = join(root, 'node_modules', 'temml', 'dist', 'temml.min.js');
+if (!existsSync(temmlSource)) {
+  throw new Error('Temml runtime asset is unavailable. Run bun install --frozen-lockfile first.');
+}
+copyFileSync(temmlSource, join(root, 'assets', 'vendor', 'temml.min.js'));
+console.log('Synced Temml runtime.');

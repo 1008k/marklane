@@ -5,7 +5,7 @@
     "license": "GPL-2.0-or-later",
     "require": {
         "php": "^8.2",
-        "league/commonmark": "^2.9",
+        "league/commonmark": "^2.10.11",
         "symfony/yaml": "^7.4"
     },
     "require-dev": {
