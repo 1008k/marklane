@@ -22,10 +22,14 @@ jobs:
           ref: main
           persist-credentials: false
 
+      - name: Read PHP requirement
+        id: php
+        run: echo "version=$(jq -r .requiresPhp plugin-meta.json)" >> "$GITHUB_OUTPUT"
+
       - name: Set up PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
-          php-version: "8.1"
+          php-version: ${{ steps.php.outputs.version }}
           extensions: mbstring, dom, json, libxml, tokenizer, xml, xmlwriter, zip
           tools: composer:v2
 

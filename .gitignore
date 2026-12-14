@@ -4,7 +4,7 @@ coverage/
 vendor/
 !assets/vendor/
 assets/vendor/mermaid/
-!assets/vendor/temml.min.js
+assets/vendor/temml.min.js
 .phpunit.result.cache
 .test-php.ini
 .env

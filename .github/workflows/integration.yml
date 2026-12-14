@@ -1,17 +1,45 @@
-name: Preview Distribution
+name: WordPress Integration
 
 on:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      release_version:
+        required: true
+        type: string
+  pull_request:
+    types: [labeled]
 
 permissions:
   contents: read
 
 jobs:
-  preview:
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+  integration:
+    if: github.event_name != 'pull_request' || github.event.label.name == 'integration-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RELEASE_VERSION: ${{ inputs.release_version }}
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: integration
+          MYSQL_DATABASE: wordpress
+          MYSQL_USER: wordpress
+          MYSQL_PASSWORD: integration
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Read PHP requirement
         id: php
@@ -21,8 +49,8 @@ jobs:
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: ${{ steps.php.outputs.version }}
-          extensions: mbstring, dom, json, libxml, tokenizer, xml, xmlwriter, zip
-          tools: composer:v2
+          extensions: mbstring, dom, json, libxml, tokenizer, xml, xmlwriter, zip, mysqli, gd
+          tools: composer:v2, wp-cli
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
@@ -34,6 +62,20 @@ jobs:
           composer validate --strict
           composer check-meta
           composer audit:security
+
+      - name: Validate release metadata
+        if: inputs.release_version != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          VERSION="$RELEASE_VERSION"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Expected a semantic version such as 1.4.5, got: $VERSION" >&2
+            exit 1
+          fi
+
+          test "$(jq -r .version plugin-meta.json)" = "$VERSION"
 
       - name: Install frontend dependencies and sync runtime
         run: |
@@ -86,10 +128,15 @@ jobs:
           build-dir: dist/marklane
           ignore-codes: mismatched_plugin_name
 
-      - name: Upload preview ZIP
+      - name: Run WordPress integration tests
+        env:
+          WP_TEST_DB_HOST: 127.0.0.1:${{ job.services.mysql.ports[3306] }}
+        run: bash tests/integration/run.sh
+
+      - name: Upload tested ZIP
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: marklane-distribution-preview
+          name: tested-plugin
           path: dist/marklane.zip
           if-no-files-found: error
           retention-days: 7

@@ -442,6 +442,8 @@ featuredImage: "./hero.jpg"
 - `Marklane_Importer` では `slug + post_type` および `slug + post_type + lang` による新規作成、更新、重複検出、事前確認、Polylang 連携を統合テストする
 - 管理画面は nonce、権限チェック、保存結果表示を手動確認または WordPress 統合テストで検証する
 
+- 配布ZIPを実WordPress・MySQL・WP-CLI環境へインストールし、主要な保存処理とPolylang連携を検証する。通常のPHPUnitとは分離し、手動・PRラベル・リリース時に実行する。
+
 ## 18. 受け入れ条件
 - `.md` ファイルをアップロードして投稿作成できる
 - 同一 `slug + post_type` の既存投稿を更新できる
