@@ -48,7 +48,7 @@ jobs:
       - name: Checkout release source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && github.sha || github.ref }}
+          ref: ${{ github.sha }}
           fetch-depth: 0
 
       - name: Require tagged commit to be on main
@@ -97,7 +97,7 @@ jobs:
           test "$CONST_VERSION" = "$VERSION"
 
       - name: Download tested ZIP
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: tested-plugin
           path: dist

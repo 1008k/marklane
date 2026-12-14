@@ -37,4 +37,32 @@ wp_set_current_user($admin);
 marklane_integration_expect(!$denied['success'], 'Subscriber must not update posts.', $denied);
 marklane_integration_expect(str_contains(get_post($id)->post_content, 'Updated body.'), 'Denied update must preserve content.');
 
+// Exercise the actual uploads and attachment APIs, not just the PHPUnit stubs.
+$image = imagecreatetruecolor(16, 16);
+marklane_integration_expect($image !== false, 'Image fixture must be created.');
+ob_start();
+imagepng($image);
+$png = ob_get_clean();
+marklane_integration_expect(is_string($png) && $png !== '', 'PNG fixture must be encoded.');
+$upload = wp_upload_bits('marklane-integration-image.png', null, $png);
+marklane_integration_expect(empty($upload['error']), 'Image fixture must be uploaded.');
+$attachment = wp_insert_attachment(array(
+    'post_title' => 'Integration image',
+    'post_mime_type' => 'image/png',
+    'post_status' => 'inherit',
+), $upload['file'], 0, true);
+marklane_integration_expect(is_int($attachment) && $attachment > 0, 'Image attachment must be created.');
+require_once ABSPATH . 'wp-admin/includes/image.php';
+wp_update_attachment_metadata($attachment, wp_generate_attachment_metadata($attachment, $upload['file']));
+$media = marklane_integration_import(
+    'marklane-media-integration',
+    '![Integration image](./marklane-integration-image.png)',
+    $options,
+    "featuredImage: ./marklane-integration-image.png\n"
+);
+marklane_integration_expect($media['success'], 'Media import must succeed.', $media);
+$media_id = (int) $media['post_id'];
+marklane_integration_expect(str_contains(get_post($media_id)->post_content, $upload['url']), 'Body image must resolve to the uploaded URL.');
+marklane_integration_expect(get_post_thumbnail_id($media_id) === $attachment, 'Featured image must resolve to the attachment.');
+
 echo "Marklane import integration passed.\n";

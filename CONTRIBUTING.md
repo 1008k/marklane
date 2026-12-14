@@ -15,9 +15,9 @@ Issue・Pull Request・レビュー・マージの共通基準は [共通 CONTRI
 
 実WordPressでの検証は Actions の **WordPress Integration** を使用する。手動実行、PRの `integration-test` ラベル、Releaseから起動する。再実行はラベルを外して付け直す。通常のPR更新では起動しない。
 
-GitHub標準ランナーの一時MySQL 8.4、WP-CLI、最低対応PHP、最新安定版WordPressを使用し、配布ZIPのインストール、事前確認、新規作成、更新、変更なし、分類・メタ保存、権限拒否、Polylang翻訳連携を検証する。Plugin Checkも同じ配布物に対して実行する。ブラウザ操作、画像表示、FIFU連携は別途実環境で確認する。
+GitHub標準ランナーの一時MySQL 8.4、WP-CLI、最低対応PHP、最新安定版WordPressを使用し、配布ZIPのインストール、事前確認、新規作成、更新、変更なし、分類・メタ保存、権限拒否、相対画像・アイキャッチ解決、Polylang翻訳連携を検証する。Plugin Checkも同じ配布物に対して実行する。ブラウザ操作、フロント側の表示、FIFU連携は別途実環境で確認する。
 
-ローカルでも配布ZIPを生成し、使い捨てMySQLサービス（DB・ユーザー名 `wordpress`、パスワード `integration`）に対して `WP_TEST_DB_HOST=127.0.0.1:3306 bash tests/integration/run.sh` を実行できる。既存サイトのDBを使わない。
+ローカルでも配布ZIPを生成し、使い捨てMySQLサービス（DB・ユーザー名 `wordpress`、パスワード `integration`）に対して `WP_TEST_DB_HOST=127.0.0.1:3306 bash tests/integration/run.sh` を実行できる。実行ごとに新しい空のDBを用意し、既存サイトのDBや前回のテストDBを再利用しない。
 
 ### Quality Checks
 - フロントエンドruntime同期: `bun run assets:sync`
@@ -56,7 +56,7 @@ GitHub標準ランナーの一時MySQL 8.4、WP-CLI、最低対応PHP、最新�
 - `plugin-meta.json` の `version` を更新し、`composer sync-meta` でプラグインヘッダーと `readme.txt` の `Stable tag` を同期する。
 - `marklane.php` の `MARKLANE_VERSION` も同じバージョンに揃える。
 - `readme.txt` の変更履歴は直近3バージョンまでに保ち、完全な履歴へのリンクを残す。
-- `composer check-meta`、`composer check`、`composer build-dist`、`git diff --check` を実行する。
+- PRの通常CIとWordPress Integrationで検証する。ローカルでは必要に応じて `composer check`、`composer build-dist`、`git diff --check` を実行する。
 - 変更をコミットして `main` にマージした後、**Actions → Release → Run workflow** でブランチ `main` とバージョン（例: `2.0.0`）を指定して実行する。
 - Release workflowはメタデータ検証、本番依存監査、配布物ビルド、Plugin Check・WordPress統合テストの成功後に同名タグを作成し、GitHub Release作成とWordPress.orgデプロイを続けて実行する。途中の検証が失敗した場合はタグを作成しない。
 - タグが既にある場合は、最新 `main` と同一コミットを指している場合のみ手動再実行を許可する。タグの付け替えはしない。実行開始後に `main` が更新された場合は中止する。

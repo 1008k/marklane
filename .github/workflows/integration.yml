@@ -38,7 +38,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
         with:
           persist-credentials: false
 
@@ -76,17 +75,7 @@ jobs:
             exit 1
           fi
 
-          composer check-meta
-
-          PLUGIN_VERSION="$(sed -n 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*//p' marklane.php | head -n1 | tr -d '\r')"
-          STABLE_TAG="$(sed -n 's/^Stable tag:[[:space:]]*//Ip' readme.txt | head -n1 | tr -d '\r')"
-          META_VERSION="$(php -r 'echo json_decode(file_get_contents("plugin-meta.json"), true)["version"];')"
-          CONST_VERSION="$(php -r '$s=file_get_contents("marklane.php"); preg_match("/define\\(\\x27MARKLANE_VERSION\\x27, \\x27([^\\x27]+)\\x27\\)/", $s, $m); echo $m[1] ?? "";')"
-
-          test "$PLUGIN_VERSION" = "$VERSION"
-          test "$STABLE_TAG" = "$VERSION"
-          test "$META_VERSION" = "$VERSION"
-          test "$CONST_VERSION" = "$VERSION"
+          test "$(jq -r .version plugin-meta.json)" = "$VERSION"
 
       - name: Install frontend dependencies and sync runtime
         run: |
