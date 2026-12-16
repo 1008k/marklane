@@ -3,8 +3,10 @@ import {
   existsSync,
   mkdirSync,
   readdirSync,
+  readFileSync,
   rmSync,
   statSync,
+  writeFileSync,
 } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,7 +26,15 @@ if (!existsSync(sourceEntry) || !existsSync(sourceChunks)) {
 
 rmSync(targetRoot, { recursive: true, force: true });
 mkdirSync(targetRoot, { recursive: true });
-copyFileSync(sourceEntry, join(targetRoot, entryName));
+// Preserve the upstream ESM graph but use .js for hosts without .mjs MIME mappings.
+function copyModule(sourcePath, targetPath) {
+  const source = readFileSync(sourcePath, 'utf8');
+  // Upstream bundles use quoted relative module specifiers (static and dynamic imports).
+  const rewritten = source.replace(/(["'])(\.{1,2}\/[^"'\s]*?)\.mjs\1/g, '$1$2.js$1');
+  writeFileSync(targetPath.replace(/\.mjs$/, '.js'), rewritten);
+}
+
+copyModule(sourceEntry, join(targetRoot, entryName));
 
 function copyRuntimeModules(sourceDir, targetDir) {
   mkdirSync(targetDir, { recursive: true });
@@ -43,7 +53,7 @@ function copyRuntimeModules(sourceDir, targetDir) {
       continue;
     }
 
-    copyFileSync(sourcePath, targetPath);
+    copyModule(sourcePath, targetPath);
   }
 }
 
@@ -64,6 +74,18 @@ function collectFiles(directory) {
   }
 }
 collectFiles(targetRoot);
+
+// Check every local module reference in the generated graph, including lazy chunks.
+for (const file of copiedFiles) {
+  const path = join(root, file);
+  const source = readFileSync(path, 'utf8');
+  for (const match of source.matchAll(/(["'])(\.{1,2}\/[^"'\s]*?\.(?:mjs|js))\1/g)) {
+    const specifier = match[2];
+    if (specifier.endsWith('.mjs') || !existsSync(resolve(dirname(path), specifier))) {
+      throw new Error(`Unresolved Mermaid module in ${file}: ${specifier}`);
+    }
+  }
+}
 
 console.log(
   `Synced Mermaid ESM runtime: ${copiedFiles.length} files into assets/vendor/mermaid`

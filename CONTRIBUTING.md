@@ -9,7 +9,7 @@ Issue・Pull Request・レビュー・マージの共通基準は [共通 CONTRI
 - ローカルの手動QAは任意のWordPress環境で行う。
 - 対応バージョンと動作確認済みのWordPressバージョンは `plugin-meta.json` を参照する。WordPress・PHPのAPI互換性を維持し、ローカルQAで特定の旧バージョンを固定する必要はない。
 - JavaScriptパッケージ管理は `Bun` を既定とするが、必要なら `npm` / `npx` に切り替えてよい。
-- Mermaid・Temmlのローカルruntimeは `bun install --frozen-lockfile` 後に `bun run assets:sync` で各npmパッケージの `dist` から同期する。生成先の `assets/vendor/mermaid/` と `assets/vendor/temml.min.js` はGit管理しない。PHPUnitはフロントエンド依存のインストールなしで実行できる。
+- Mermaid・Temmlのローカルruntimeは `bun install --frozen-lockfile` 後に `bun run assets:sync` で各npmパッケージの `dist` から同期する。生成先の `assets/vendor/mermaid/` と `assets/vendor/temml.min.js` はGit管理しない。MermaidのES ModulesはサーバーのMIME設定への依存を減らすため、同期時に `.js` へ統一し、相対モジュール参照も変換・検証する。PHPUnitはフロントエンド依存のインストールなしで実行できる。
 
 #### WordPress Integration
 

@@ -37,7 +37,7 @@ final class MermaidIntegrationTest extends TestCase
         Marklane_Mermaid_Integration::update_enabled(true);
 
         $runtime_dir = MARKLANE_PLUGIN_PATH . 'assets/vendor/mermaid';
-        $runtime_path = $runtime_dir . '/mermaid.esm.min.mjs';
+        $runtime_path = $runtime_dir . '/mermaid.esm.min.js';
         $created_runtime_dir = false;
         $original_runtime = file_exists($runtime_path) ? file_get_contents($runtime_path) : null;
 

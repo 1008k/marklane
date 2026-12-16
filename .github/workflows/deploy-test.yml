@@ -48,7 +48,7 @@ jobs:
           php tools/build-dist.php
           test -f dist/marklane/marklane.php
           test -f dist/marklane/readme.txt
-          test -f dist/marklane/assets/vendor/mermaid/mermaid.esm.min.mjs
+          test -f dist/marklane/assets/vendor/mermaid/mermaid.esm.min.js
           test -d dist/marklane/assets/vendor/mermaid/chunks
           test -d dist/marklane/includes
           test -d dist/marklane/vendor

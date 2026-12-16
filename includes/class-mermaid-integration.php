@@ -89,7 +89,7 @@ final class Marklane_Mermaid_Integration
 
     private function has_local_runtime_asset(): bool
     {
-        return file_exists(MARKLANE_PLUGIN_PATH . 'assets/vendor/mermaid/mermaid.esm.min.mjs');
+        return file_exists(MARKLANE_PLUGIN_PATH . 'assets/vendor/mermaid/mermaid.esm.min.js');
     }
 
     /**
