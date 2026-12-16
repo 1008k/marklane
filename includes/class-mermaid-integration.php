@@ -48,6 +48,7 @@ final class Marklane_Mermaid_Integration
         }
 
         if (!$this->style_enqueued) {
+            // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Inline-only style has no external resource to cache.
             wp_register_style(self::STYLE_HANDLE, false, array(), null);
             wp_enqueue_style(self::STYLE_HANDLE);
             $this->style_enqueued = wp_add_inline_style(
