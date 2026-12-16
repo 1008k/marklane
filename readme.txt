@@ -4,7 +4,7 @@ Tags: markdown, import, importer, frontmatter, posts
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 2.0.3
+Stable tag: 2.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -189,6 +189,13 @@ Yes. Marklane is completely free, and all features are available without payment
 
 == Changelog ==
 
+= 2.0.4 =
+* Fix Mermaid diagrams failing to render on servers without a MIME mapping for .mjs files.
+* Fix Mermaid label colors being overridden by theme styles.
+* Reduce layout shifts when default callout titles appear.
+* Add links to open Marklane and optionally sponsor development from the Plugins screen.
+* Update dependencies.
+
 = 2.0.3 =
 * Avoid unnecessary translation warnings in batch Dry Run and import results.
 * Clarify documentation for optional plugin integrations.
@@ -201,15 +208,5 @@ Yes. Marklane is completely free, and all features are available without payment
 * Import Markdown files without a title or H1 heading.
 * Improve the design of callouts and collapsible blocks.
 * Clarify admin labels and usage guidance.
-
-= 2.0.1 =
-* Update the YAML parser to address a security vulnerability.
-* Compare the planned import with the current post so re-importing restores changes made in WordPress.
-* Show the Import button after a batch dry run with both unchanged and new or updated posts.
-* Clarify Japanese import labels and messages, including renaming Dry Run to 事前確認.
-* Remove redundant text from the import completion actions.
-* Load frontend rendering scripts without blocking HTML parsing.
-* Remove duplicate post-lookup diagnostics from import results.
-* Update the WordPress.org plugin icons.
 
 For the complete release history, see the [Marklane changelog](https://happas.jp/en/marklane/changelog/).
