@@ -12,6 +12,13 @@
         margin-bottom: 0;
     }
 
+    /* Reserve a line for the default title before the renderer inserts it. */
+    &:is(.marklane-callout-note, .marklane-callout-tip, .marklane-callout-info, .marklane-callout-important, .marklane-callout-warning, .marklane-callout-caution, .marklane-callout-danger):not(:has(> .marklane-callout__title))::before {
+        content: "";
+        display: block;
+        block-size: 1lh;
+    }
+
     & > .marklane-callout__title {
         display: flex;
         align-items: center;
