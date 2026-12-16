@@ -4,7 +4,7 @@
 - Fix Mermaid diagrams failing to render on servers without a MIME mapping for .mjs files.
 - Fix Mermaid label colors being overridden by theme styles.
 - Reduce layout shifts when default callout titles appear.
-- Add links to open Marklane and optionally sponsor development from the Plugins screen.
+- Add a link to open Marklane from the Plugins screen.
 - Update dependencies.
 
 ## [2.0.3]
