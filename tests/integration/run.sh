@@ -14,7 +14,8 @@ wp_site plugin install "$root/dist/marklane.zip" --activate
 
 # Check the installed distribution before adding optional integration dependencies.
 wp_site plugin install plugin-check --activate
-results="$(wp_site plugin check marklane --require="$site/wp-content/plugins/plugin-check/cli.php" --ignore-codes=mismatched_plugin_name --format=strict-json --fields=file,line,column,type,code,message,docs --no-color)"
+# Plugin Check detects runtime mode from the first two CLI arguments.
+results="$(wp plugin check marklane --path="$site" --require="$site/wp-content/plugins/plugin-check/cli.php" --ignore-codes=mismatched_plugin_name --format=strict-json --fields=file,line,column,type,code,message,docs --no-color)"
 printf '%s\n' "$results"
 
 # Plugin Check reports findings in its output, not necessarily its exit status.
