@@ -3,8 +3,10 @@ import {
   existsSync,
   mkdirSync,
   readdirSync,
+  readFileSync,
   rmSync,
   statSync,
+  writeFileSync,
 } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,7 +26,28 @@ if (!existsSync(sourceEntry) || !existsSync(sourceChunks)) {
 
 rmSync(targetRoot, { recursive: true, force: true });
 mkdirSync(targetRoot, { recursive: true });
-copyFileSync(sourceEntry, join(targetRoot, entryName));
+// Inspect actual ESM imports rather than paths in bundled strings or comments.
+const transpiler = new Bun.Transpiler({ loader: 'js' });
+function localModuleSpecifiers(source) {
+  return transpiler.scan(source).imports
+    .filter(({ kind, path }) =>
+      (kind === 'import-statement' || kind === 'dynamic-import') &&
+      /^(?:\.\/|\.\.\/)/.test(path)
+    )
+    .map(({ path }) => path);
+}
+
+// Preserve the upstream ESM graph but use .js for hosts without .mjs MIME mappings.
+function copyModule(sourcePath, targetPath) {
+  const source = readFileSync(sourcePath, 'utf8');
+  const modules = new Set(localModuleSpecifiers(source));
+  const rewritten = source.replace(/(["'])(\.{1,2}\/[^"'\s]*?\.mjs)\1/g, (match, quote, specifier) =>
+    modules.has(specifier) ? quote + specifier.replace(/\.mjs$/, '.js') + quote : match
+  );
+  writeFileSync(targetPath.replace(/\.mjs$/, '.js'), rewritten);
+}
+
+copyModule(sourceEntry, join(targetRoot, entryName));
 
 function copyRuntimeModules(sourceDir, targetDir) {
   mkdirSync(targetDir, { recursive: true });
@@ -43,7 +66,7 @@ function copyRuntimeModules(sourceDir, targetDir) {
       continue;
     }
 
-    copyFileSync(sourcePath, targetPath);
+    copyModule(sourcePath, targetPath);
   }
 }
 
@@ -64,6 +87,17 @@ function collectFiles(directory) {
   }
 }
 collectFiles(targetRoot);
+
+// Check every local module reference in the generated graph, including lazy chunks.
+for (const file of copiedFiles) {
+  const path = join(root, file);
+  const source = readFileSync(path, 'utf8');
+  for (const specifier of localModuleSpecifiers(source)) {
+    if (specifier.endsWith('.mjs') || !existsSync(resolve(dirname(path), specifier))) {
+      throw new Error(`Unresolved Mermaid module in ${file}: ${specifier}`);
+    }
+  }
+}
 
 console.log(
   `Synced Mermaid ESM runtime: ${copiedFiles.length} files into assets/vendor/mermaid`

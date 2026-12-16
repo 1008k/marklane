@@ -93,8 +93,9 @@ jobs:
           test -s dist/marklane.zip
           test -f dist/marklane/marklane.php
           test -f dist/marklane/readme.txt
-          test -f dist/marklane/assets/vendor/mermaid/mermaid.esm.min.mjs
+          test -f dist/marklane/assets/vendor/mermaid/mermaid.esm.min.js
           test -d dist/marklane/assets/vendor/mermaid/chunks
+          test -z "$(find dist/marklane/assets/vendor/mermaid -type f -name '*.mjs' -print -quit)"
           test -f dist/marklane/assets/vendor/temml.min.js
           test -d dist/marklane/includes
           test -f dist/marklane/vendor/autoload.php

@@ -20,7 +20,7 @@
     }
 
     const bridgeUrl = new URL(script.src, window.location.href);
-    const runtimeUrl = new URL('./vendor/mermaid/mermaid.esm.min.mjs', bridgeUrl);
+    const runtimeUrl = new URL('./vendor/mermaid/mermaid.esm.min.js', bridgeUrl);
     runtimeUrl.search = bridgeUrl.search;
 
     return runtimeUrl.href;

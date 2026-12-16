@@ -8,9 +8,11 @@ final class Marklane_Mermaid_Integration
 {
     public const OPTION_KEY = 'marklane_enable_mermaid';
 
+    private const STYLE_HANDLE = 'marklane-mermaid-renderer';
     private const BRIDGE_HANDLE = 'marklane-mermaid-renderer';
 
     private bool $detected_mermaid = false;
+    private bool $style_enqueued = false;
 
     public function register(): void
     {
@@ -43,6 +45,16 @@ final class Marklane_Mermaid_Integration
     {
         if (!$this->should_enqueue_assets()) {
             return;
+        }
+
+        if (!$this->style_enqueued) {
+            // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Inline-only style has no external resource to cache.
+            wp_register_style(self::STYLE_HANDLE, false, array(), null);
+            wp_enqueue_style(self::STYLE_HANDLE);
+            $this->style_enqueued = wp_add_inline_style(
+                self::STYLE_HANDLE,
+                '.marklane-mermaid foreignObject p { color: inherit; }'
+            );
         }
 
         $bridge_path = MARKLANE_PLUGIN_PATH . 'assets/mermaid-render.js';
@@ -89,7 +101,7 @@ final class Marklane_Mermaid_Integration
 
     private function has_local_runtime_asset(): bool
     {
-        return file_exists(MARKLANE_PLUGIN_PATH . 'assets/vendor/mermaid/mermaid.esm.min.mjs');
+        return file_exists(MARKLANE_PLUGIN_PATH . 'assets/vendor/mermaid/mermaid.esm.min.js');
     }
 
     /**
