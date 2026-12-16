@@ -26,11 +26,24 @@ if (!existsSync(sourceEntry) || !existsSync(sourceChunks)) {
 
 rmSync(targetRoot, { recursive: true, force: true });
 mkdirSync(targetRoot, { recursive: true });
+// Inspect actual ESM imports rather than paths in bundled strings or comments.
+const transpiler = new Bun.Transpiler({ loader: 'js' });
+function localModuleSpecifiers(source) {
+  return transpiler.scan(source).imports
+    .filter(({ kind, path }) =>
+      (kind === 'import-statement' || kind === 'dynamic-import') &&
+      /^(?:\.\/|\.\.\/)/.test(path)
+    )
+    .map(({ path }) => path);
+}
+
 // Preserve the upstream ESM graph but use .js for hosts without .mjs MIME mappings.
 function copyModule(sourcePath, targetPath) {
   const source = readFileSync(sourcePath, 'utf8');
-  // Upstream bundles use quoted relative module specifiers (static and dynamic imports).
-  const rewritten = source.replace(/(["'])(\.{1,2}\/[^"'\s]*?)\.mjs\1/g, '$1$2.js$1');
+  const modules = new Set(localModuleSpecifiers(source));
+  const rewritten = source.replace(/(["'])(\.{1,2}\/[^"'\s]*?\.mjs)\1/g, (match, quote, specifier) =>
+    modules.has(specifier) ? quote + specifier.replace(/\.mjs$/, '.js') + quote : match
+  );
   writeFileSync(targetPath.replace(/\.mjs$/, '.js'), rewritten);
 }
 
@@ -79,8 +92,7 @@ collectFiles(targetRoot);
 for (const file of copiedFiles) {
   const path = join(root, file);
   const source = readFileSync(path, 'utf8');
-  for (const match of source.matchAll(/(["'])(\.{1,2}\/[^"'\s]*?\.(?:mjs|js))\1/g)) {
-    const specifier = match[2];
+  for (const specifier of localModuleSpecifiers(source)) {
     if (specifier.endsWith('.mjs') || !existsSync(resolve(dirname(path), specifier))) {
       throw new Error(`Unresolved Mermaid module in ${file}: ${specifier}`);
     }
