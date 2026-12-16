@@ -1063,6 +1063,25 @@ if (!function_exists('wp_enqueue_style')) {
     }
 }
 
+if (!function_exists('wp_register_style')) {
+    function wp_register_style(string $handle, $src, array $deps = array(), $ver = false, string $media = 'all'): bool
+    {
+        $GLOBALS['Marklane_test_registered_styles'][$handle] = $src;
+        return true;
+    }
+}
+
+if (!function_exists('wp_add_inline_style')) {
+    function wp_add_inline_style(string $handle, string $data): bool
+    {
+        if (!array_key_exists($handle, $GLOBALS['Marklane_test_registered_styles'] ?? array())) {
+            return false;
+        }
+        $GLOBALS['Marklane_test_inline_styles'][$handle][] = $data;
+        return true;
+    }
+}
+
 if (!function_exists('wp_add_inline_script')) {
     function wp_add_inline_script(string $handle, string $data, string $position = 'after'): bool
     {

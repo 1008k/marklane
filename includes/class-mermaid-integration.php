@@ -12,6 +12,7 @@ final class Marklane_Mermaid_Integration
     private const BRIDGE_HANDLE = 'marklane-mermaid-renderer';
 
     private bool $detected_mermaid = false;
+    private bool $style_enqueued = false;
 
     public function register(): void
     {
@@ -46,13 +47,14 @@ final class Marklane_Mermaid_Integration
             return;
         }
 
-        $style_path = MARKLANE_PLUGIN_PATH . 'assets/mermaid-render.css';
-        wp_enqueue_style(
-            self::STYLE_HANDLE,
-            MARKLANE_PLUGIN_URL . 'assets/mermaid-render.css',
-            array(),
-            file_exists($style_path) ? (string) filemtime($style_path) : false
-        );
+        if (!$this->style_enqueued) {
+            wp_register_style(self::STYLE_HANDLE, false);
+            wp_enqueue_style(self::STYLE_HANDLE);
+            $this->style_enqueued = wp_add_inline_style(
+                self::STYLE_HANDLE,
+                '.marklane-mermaid foreignObject p { color: inherit; }'
+            );
+        }
 
         $bridge_path = MARKLANE_PLUGIN_PATH . 'assets/mermaid-render.js';
 

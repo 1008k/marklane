@@ -10,6 +10,8 @@ final class MermaidIntegrationTest extends TestCase
             $GLOBALS['Marklane_test_options'],
             $GLOBALS['Marklane_test_enqueued_scripts'],
             $GLOBALS['Marklane_test_enqueued_styles'],
+            $GLOBALS['Marklane_test_registered_styles'],
+            $GLOBALS['Marklane_test_inline_styles'],
             $GLOBALS['Marklane_test_inline_scripts'],
             $GLOBALS['post']
         );
@@ -54,9 +56,11 @@ final class MermaidIntegrationTest extends TestCase
             $integration->enqueue_assets();
 
             self::assertArrayHasKey('marklane-mermaid-renderer', $GLOBALS['Marklane_test_enqueued_styles']);
+            self::assertFalse($GLOBALS['Marklane_test_registered_styles']['marklane-mermaid-renderer']);
+            $integration->enqueue_assets();
             self::assertSame(
-                'https://example.com/plugins/marklane/assets/mermaid-render.css',
-                $GLOBALS['Marklane_test_enqueued_styles']['marklane-mermaid-renderer']['src']
+                array('.marklane-mermaid foreignObject p { color: inherit; }'),
+                $GLOBALS['Marklane_test_inline_styles']['marklane-mermaid-renderer']
             );
             self::assertArrayHasKey('marklane-mermaid-renderer', $GLOBALS['Marklane_test_enqueued_scripts']);
             self::assertSame('defer', $GLOBALS['Marklane_test_enqueued_scripts']['marklane-mermaid-renderer']['strategy']);
@@ -86,10 +90,12 @@ final class MermaidIntegrationTest extends TestCase
         $integration->enqueue_assets();
         self::assertArrayNotHasKey('marklane-mermaid-renderer', $GLOBALS['Marklane_test_enqueued_scripts'] ?? array());
         self::assertArrayNotHasKey('marklane-mermaid-renderer', $GLOBALS['Marklane_test_enqueued_styles'] ?? array());
+        self::assertArrayNotHasKey('marklane-mermaid-renderer', $GLOBALS['Marklane_test_inline_styles'] ?? array());
 
         Marklane_Mermaid_Integration::update_enabled(true);
         $integration->enqueue_assets();
         self::assertArrayNotHasKey('marklane-mermaid-renderer', $GLOBALS['Marklane_test_enqueued_scripts'] ?? array());
         self::assertArrayNotHasKey('marklane-mermaid-renderer', $GLOBALS['Marklane_test_enqueued_styles'] ?? array());
+        self::assertArrayNotHasKey('marklane-mermaid-renderer', $GLOBALS['Marklane_test_inline_styles'] ?? array());
     }
 }
