@@ -9,6 +9,7 @@ final class MermaidIntegrationTest extends TestCase
         unset(
             $GLOBALS['Marklane_test_options'],
             $GLOBALS['Marklane_test_enqueued_scripts'],
+            $GLOBALS['Marklane_test_enqueued_styles'],
             $GLOBALS['Marklane_test_inline_scripts'],
             $GLOBALS['post']
         );
@@ -52,6 +53,11 @@ final class MermaidIntegrationTest extends TestCase
             $integration->track_mermaid_usage_in_content('<pre><code class="language-mermaid">graph TD;</code></pre>');
             $integration->enqueue_assets();
 
+            self::assertArrayHasKey('marklane-mermaid-renderer', $GLOBALS['Marklane_test_enqueued_styles']);
+            self::assertSame(
+                'https://example.com/plugins/marklane/assets/mermaid-render.css',
+                $GLOBALS['Marklane_test_enqueued_styles']['marklane-mermaid-renderer']['src']
+            );
             self::assertArrayHasKey('marklane-mermaid-renderer', $GLOBALS['Marklane_test_enqueued_scripts']);
             self::assertSame('defer', $GLOBALS['Marklane_test_enqueued_scripts']['marklane-mermaid-renderer']['strategy']);
             self::assertFalse($GLOBALS['Marklane_test_enqueued_scripts']['marklane-mermaid-renderer']['in_footer']);
@@ -79,9 +85,11 @@ final class MermaidIntegrationTest extends TestCase
 
         $integration->enqueue_assets();
         self::assertArrayNotHasKey('marklane-mermaid-renderer', $GLOBALS['Marklane_test_enqueued_scripts'] ?? array());
+        self::assertArrayNotHasKey('marklane-mermaid-renderer', $GLOBALS['Marklane_test_enqueued_styles'] ?? array());
 
         Marklane_Mermaid_Integration::update_enabled(true);
         $integration->enqueue_assets();
         self::assertArrayNotHasKey('marklane-mermaid-renderer', $GLOBALS['Marklane_test_enqueued_scripts'] ?? array());
+        self::assertArrayNotHasKey('marklane-mermaid-renderer', $GLOBALS['Marklane_test_enqueued_styles'] ?? array());
     }
 }

@@ -264,6 +264,7 @@ function resolve_build_variants(array $argv, string $root, string $dist_root): a
                 'assets/admin-page.css',
                 'assets/admin-page.js',
                 'assets/mermaid-render.js',
+                'assets/mermaid-render.css',
                 'assets/vendor/mermaid/mermaid.esm.min.js',
                 'assets/vendor/temml.min.js',
             ),

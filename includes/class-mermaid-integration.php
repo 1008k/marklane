@@ -8,6 +8,7 @@ final class Marklane_Mermaid_Integration
 {
     public const OPTION_KEY = 'marklane_enable_mermaid';
 
+    private const STYLE_HANDLE = 'marklane-mermaid-renderer';
     private const BRIDGE_HANDLE = 'marklane-mermaid-renderer';
 
     private bool $detected_mermaid = false;
@@ -44,6 +45,14 @@ final class Marklane_Mermaid_Integration
         if (!$this->should_enqueue_assets()) {
             return;
         }
+
+        $style_path = MARKLANE_PLUGIN_PATH . 'assets/mermaid-render.css';
+        wp_enqueue_style(
+            self::STYLE_HANDLE,
+            MARKLANE_PLUGIN_URL . 'assets/mermaid-render.css',
+            array(),
+            file_exists($style_path) ? (string) filemtime($style_path) : false
+        );
 
         $bridge_path = MARKLANE_PLUGIN_PATH . 'assets/mermaid-render.js';
 

@@ -1,0 +1,4 @@
+/* Preserve Mermaid's label colors when themes style HTML paragraphs. */
+.marklane-mermaid foreignObject p {
+    color: inherit;
+}
