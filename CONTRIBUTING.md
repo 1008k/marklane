@@ -15,7 +15,7 @@ Issue・Pull Request・レビュー・マージの共通基準は [共通 CONTRI
 
 実WordPressでの検証は Actions の **WordPress Integration** を使用する。手動実行、PRの `integration-test` ラベル、Releaseから起動する。再実行はラベルを外して付け直す。通常のPR更新では起動しない。
 
-GitHub標準ランナーの一時MySQL 8.4、WP-CLI、最低対応PHP、最新安定版WordPressを使用し、配布ZIPのインストール、事前確認、新規作成、更新、変更なし、分類・メタ保存、権限拒否、相対画像・アイキャッチ解決、Polylang翻訳連携を検証する。Plugin Checkも同じ配布物に対して実行する。ブラウザ操作、フロント側の表示、FIFU連携は別途実環境で確認する。
+GitHub標準ランナーの一時MySQL 8.4、WP-CLI、最低対応PHP、最新安定版WordPressを使用し、配布ZIPのインストール、事前確認、新規作成、更新、変更なし、分類・メタ保存、権限拒否、相対画像・アイキャッチ解決、Polylang翻訳連携を検証する。Plugin Checkは公式Actionを使わず、同じWordPress環境にインストールした配布ZIPをWP-CLIで検査する。従来どおり `mismatched_plugin_name` のみ除外し、ERRORは失敗、WARNINGはログに出力する。Plugin Checkの出力形式異常も失敗とする。ブラウザ操作、フロント側の表示、FIFU連携は別途実環境で確認する。
 
 ローカルでも配布ZIPを生成し、使い捨てMySQLサービス（DB・ユーザー名 `wordpress`、パスワード `integration`）に対して `WP_TEST_DB_HOST=127.0.0.1:3306 bash tests/integration/run.sh` を実行できる。実行ごとに新しい空のDBを用意し、既存サイトのDBや前回のテストDBを再利用しない。
 
@@ -43,7 +43,7 @@ GitHub標準ランナーの一時MySQL 8.4、WP-CLI、最低対応PHP、最新�
 - 本番依存のセキュリティ監査はPRごとには実行せず、リリース時の `composer audit:security` または必要な手動確認で実行する。
 - ReleaseはWordPress Integrationを呼び出し、メタデータ検証、本番依存監査、配布物ビルド、Plugin Check、統合テストを実行する。公開ジョブは検証済みZIPをArtifactから取得し、再ビルドしない。
 - 必要な場合は `CI` workflowを手動実行できる。
-- Plugin CheckはWordPress Integrationに集約する。
+- Plugin CheckはWordPress IntegrationのWP-CLI環境を共有し、別のwp-env環境は構築しない。
 
 ### Lockfile maintenance
 - 同一リポジトリ内のPRに `update-lockfile` ラベルを付けると、変更された `package.json` / `composer.json` に対応するlockfileを同期し、PRブランチへコミットする。Composerのラベル更新では依存全体を再解決するため差分を確認する。

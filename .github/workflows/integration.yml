@@ -123,13 +123,7 @@ jobs:
           du -sh dist/marklane dist/marklane/vendor dist/marklane/assets/vendor
           du -h dist/marklane.zip
 
-      - name: Run Plugin Check
-        uses: wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1
-        with:
-          build-dir: dist/marklane
-          ignore-codes: mismatched_plugin_name
-
-      - name: Run WordPress integration tests
+      - name: Run Plugin Check and WordPress integration tests
         env:
           WP_TEST_DB_HOST: 127.0.0.1:${{ job.services.mysql.ports[3306] }}
         run: bash tests/integration/run.sh
