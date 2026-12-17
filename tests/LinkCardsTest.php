@@ -44,11 +44,37 @@ final class LinkCardsTest extends TestCase
         self::assertStringContainsString('記事 &amp; title', $result['html']);
         self::assertStringContainsString('Description', $result['html']);
         self::assertStringNotContainsString('Fallback', $result['html']);
+        self::assertStringNotContainsString('marklane-link-card__image', $result['html']);
         self::assertCount(1, $GLOBALS['Marklane_test_http_requests']);
         $args = $GLOBALS['Marklane_test_http_requests'][0][1];
         self::assertSame(0, $args['redirection']);
         self::assertSame(2, $args['timeout']);
         self::assertSame(262144, $args['limit_response_size']);
+    }
+
+    public function test_thumbnail_is_lazy_loaded_without_an_image_request_during_conversion(): void
+    {
+        Marklane_Link_Cards::update_enabled(true);
+        $this->fake_html('<head><title>Article</title><meta property="og:image" content="https://93.184.216.34/preview.jpg"></head>');
+        $converter = new Marklane_Markdown_Converter();
+        $html = $converter->convert(self::URL . "\n\n" . self::URL)['html'];
+
+        self::assertSame(2, substr_count($html, 'class="marklane-link-card__image"'));
+        self::assertStringContainsString('src="https://93.184.216.34/preview.jpg"', $html);
+        self::assertStringContainsString('loading="lazy"', $html);
+        self::assertStringContainsString('alt=""', $html);
+        self::assertCount(1, $GLOBALS['Marklane_test_http_requests']);
+    }
+
+    public function test_unsafe_thumbnail_is_omitted_without_losing_link_card(): void
+    {
+        Marklane_Link_Cards::update_enabled(true);
+        $this->fake_html('<head><title>Article</title><meta property="og:image" content="https://127.0.0.1/preview.jpg"><meta name="twitter:image" content="http://93.184.216.34/preview.jpg"></head>');
+        $html = (new Marklane_Markdown_Converter())->convert(self::URL)['html'];
+
+        self::assertStringContainsString('class="marklane-link-card"', $html);
+        self::assertStringNotContainsString('marklane-link-card__image', $html);
+        self::assertCount(1, $GLOBALS['Marklane_test_http_requests']);
     }
 
     public function test_non_standalone_urls_do_not_request_metadata(): void

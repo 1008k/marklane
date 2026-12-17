@@ -56,6 +56,15 @@ final class Marklane_Link_Cards
             $this->enqueue_style();
         }
 
+        // WordPress KSES on older supported versions strips referrerpolicy from stored images.
+        if (strpos($content, 'marklane-link-card__image') !== false) {
+            $processor = new WP_HTML_Tag_Processor($content);
+            while ($processor->next_tag(array('tag_name' => 'IMG', 'class_name' => 'marklane-link-card__image'))) {
+                $processor->set_attribute('referrerpolicy', 'no-referrer');
+            }
+            return $processor->get_updated_html();
+        }
+
         return $content;
     }
 
@@ -116,11 +125,18 @@ final class Marklane_Link_Cards
                     }
 
                     $link->data->append('attributes/class', 'marklane-link-card');
-                    $children = array(new HtmlInline('<strong class="marklane-link-card__title">' . esc_html($metadata['title']) . '</strong>'));
+                    $children = array(new HtmlInline('<span class="marklane-link-card__body">'), new HtmlInline('<strong class="marklane-link-card__title">' . esc_html($metadata['title']) . '</strong>'));
                     if ($metadata['description'] !== '') {
                         $children[] = new HtmlInline(' <span class="marklane-link-card__description">' . esc_html($metadata['description']) . '</span>');
                     }
                     $children[] = new HtmlInline(' <span class="marklane-link-card__host">' . esc_html((string) wp_parse_url($link->getUrl(), PHP_URL_HOST)) . '</span>');
+                    $children[] = new HtmlInline('</span>');
+                    if ($metadata['image'] !== '') {
+                        $children[] = new HtmlInline(
+                            ' <img class="marklane-link-card__image" src="' . esc_url($metadata['image'])
+                            . '" alt="" width="160" height="160" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
+                        );
+                    }
                     $link->replaceChildren($children);
                 }
             }
@@ -128,7 +144,7 @@ final class Marklane_Link_Cards
     }
 
     /**
-     * @return array{title: string, description: string}|null
+     * @return array{title: string, description: string, image: string}|null
      */
     private function get_metadata(string $url): ?array
     {
@@ -144,12 +160,12 @@ final class Marklane_Link_Cards
             return null;
         }
 
-        $key = 'marklane_card_' . hash('sha256', $request_url);
+        $key = 'marklane_card_v2_' . hash('sha256', $request_url);
         $cached = get_transient($key);
-        if (is_array($cached) && isset($cached['title'], $cached['description'])
-            && is_string($cached['title']) && is_string($cached['description'])
+        if (is_array($cached) && isset($cached['title'], $cached['description'], $cached['image'])
+            && is_string($cached['title']) && is_string($cached['description']) && is_string($cached['image'])
         ) {
-            return $cached['title'] === '' ? null : array('title' => $cached['title'], 'description' => $cached['description']);
+            return $cached['title'] === '' ? null : array('title' => $cached['title'], 'description' => $cached['description'], 'image' => $cached['image']);
         }
 
         if (self::$requests >= self::MAX_REQUESTS) {
@@ -174,11 +190,11 @@ final class Marklane_Link_Cards
                 && wp_remote_retrieve_response_code($response) === 200
                 && stripos((string) wp_remote_retrieve_header($response, 'content-type'), 'text/html') === 0
             ) {
-                $metadata = $this->parse_metadata(wp_remote_retrieve_body($response));
+                $metadata = $this->parse_metadata(wp_remote_retrieve_body($response), $request_url);
             }
         }
 
-        set_transient($key, $metadata ?? array('title' => '', 'description' => ''), $metadata === null ? 600 : 86400);
+        set_transient($key, $metadata ?? array('title' => '', 'description' => '', 'image' => ''), $metadata === null ? 600 : 86400);
 
         return $metadata;
     }
@@ -215,9 +231,9 @@ final class Marklane_Link_Cards
     }
 
     /**
-     * @return array{title: string, description: string}|null
+     * @return array{title: string, description: string, image: string}|null
      */
-    private function parse_metadata(string $html): ?array
+    private function parse_metadata(string $html, string $page_url): ?array
     {
         if ($html === '' || strlen($html) > self::MAX_RESPONSE_BYTES || !class_exists(DOMDocument::class)) {
             return null;
@@ -239,9 +255,12 @@ final class Marklane_Link_Cards
 
         $values = array();
         foreach ($head->getElementsByTagName('meta') as $meta) {
-            $key = strtolower($meta->getAttribute('property') ?: $meta->getAttribute('name'));
-            if (in_array($key, array('og:title', 'og:description', 'description'), true) && empty($values[$key])) {
-                $values[$key] = $this->clean_text($meta->getAttribute('content'), 300);
+            $property = $meta->getAttribute('property');
+            $key = strtolower($property !== '' ? $property : $meta->getAttribute('name'));
+            if (in_array($key, array('og:title', 'og:description', 'description', 'og:image:secure_url', 'og:image', 'og:image:url', 'twitter:image'), true) && empty($values[$key])) {
+                $values[$key] = in_array($key, array('og:image:secure_url', 'og:image', 'og:image:url', 'twitter:image'), true)
+                    ? trim($meta->getAttribute('content'))
+                    : $this->clean_text($meta->getAttribute('content'), 300);
             }
         }
 
@@ -255,8 +274,42 @@ final class Marklane_Link_Cards
 
         return array(
             'title' => $title,
-            'description' => ($values['og:description'] ?? '') ?: ($values['description'] ?? ''),
+            'description' => !empty($values['og:description']) ? $values['og:description'] : ($values['description'] ?? ''),
+            'image' => $this->get_image_url($values, $page_url),
         );
+    }
+
+    /**
+     * @param array<string, string> $values
+     */
+    private function get_image_url(array $values, string $page_url): string
+    {
+        foreach (array('og:image:secure_url', 'og:image', 'og:image:url', 'twitter:image') as $key) {
+            $image = $values[$key] ?? '';
+            if ($image === '' || strlen($image) > 2048 || preg_match('/[\x00-\x20\x7f]/', $image) === 1 || strpos($image, '\\') !== false) {
+                continue;
+            }
+
+            // OGP images are normally absolute. Support protocol-relative image URLs too.
+            if (strpos($image, '//') === 0) {
+                $image = 'https:' . $image;
+            }
+
+            $parts = wp_parse_url($image);
+            if (!is_array($parts) || !isset($parts['scheme'], $parts['host'])
+                || strtolower($parts['scheme']) !== 'https'
+                || isset($parts['user']) || isset($parts['pass'])
+                || (isset($parts['port']) && $parts['port'] !== 443)
+                || (strcasecmp($parts['host'], (string) wp_parse_url($page_url, PHP_URL_HOST)) !== 0
+                    && !$this->is_public_host($parts['host']))
+            ) {
+                continue;
+            }
+
+            return esc_url_raw(explode('#', $image, 2)[0]);
+        }
+
+        return '';
     }
 
     private function clean_text(string $text, int $limit): string
