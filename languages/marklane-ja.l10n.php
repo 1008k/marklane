@@ -93,6 +93,8 @@ return array(
         'Markdown files and images' => 'Markdownと画像',
         'Markdown files must be UTF-8 encoded.' => 'MarkdownファイルはUTF-8で保存してください。',
         'Matched existing post' => '更新対象の投稿',
+        'Link cards' => 'リンクカード',
+        'Convert standalone URLs to link cards. When enabled, Dry Run and import send requests to linked websites to retrieve titles and descriptions. Failed requests leave ordinary links. Only site administrators can change this setting.' => '単独行URLをリンクカードに変換します。有効にすると、事前確認と取り込み時にリンク先へ通信し、タイトルと説明を取得します。取得できない場合は通常のリンクのままになります。この設定はサイト管理者のみ変更できます。',
         'Math rendering' => '数式表示',
         'Mermaid diagrams' => 'Mermaidの図表表示',
         'Missing dependencies: %s. Run `composer install` in the plugin directory.' => '必要な依存パッケージがありません: %s。プラグインのディレクトリで`composer install`を実行してください。',
