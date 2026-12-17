@@ -32,6 +32,9 @@ final class Marklane_Markdown_Converter
         $math_enabled = class_exists(Marklane_Math_Integration::class) && Marklane_Math_Integration::is_enabled();
         $normalized_markdown = $this->normalize_cjk_strong_boundaries($markdown);
         $normalized_markdown = $this->normalize_optional_markdown_blocks($normalized_markdown, $enabled_profiles, $math_enabled);
+        if (Marklane_Link_Cards::is_enabled()) {
+            (new Marklane_Link_Cards())->extend_converter($converter, $normalized_markdown);
+        }
         $html = (string) $converter->convert($normalized_markdown);
         $html = str_replace(self::STRONG_BOUNDARY_COMMENT, '', $html);
         if (isset($enabled_profiles['blockquote_alerts'])) {

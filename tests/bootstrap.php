@@ -319,6 +319,57 @@ if (!function_exists('wp_json_encode')) {
     }
 }
 
+if (!function_exists('wp_parse_url')) {
+    function wp_parse_url(string $url, int $component = -1)
+    {
+        return parse_url($url, $component);
+    }
+}
+
+if (!function_exists('get_transient')) {
+    function get_transient(string $key)
+    {
+        return $GLOBALS['Marklane_test_transients'][$key] ?? false;
+    }
+}
+
+if (!function_exists('set_transient')) {
+    function set_transient(string $key, $value, int $expiration = 0): bool
+    {
+        $GLOBALS['Marklane_test_transients'][$key] = $value;
+        return true;
+    }
+}
+
+if (!function_exists('wp_safe_remote_get')) {
+    function wp_safe_remote_get(string $url, array $args = array())
+    {
+        $GLOBALS['Marklane_test_http_requests'][] = array($url, $args);
+        return $GLOBALS['Marklane_test_http_response'] ?? new WP_Error('http_error', 'Unavailable');
+    }
+}
+
+if (!function_exists('wp_remote_retrieve_response_code')) {
+    function wp_remote_retrieve_response_code(array $response): int
+    {
+        return $response['response']['code'];
+    }
+}
+
+if (!function_exists('wp_remote_retrieve_header')) {
+    function wp_remote_retrieve_header(array $response, string $name): string
+    {
+        return $response['headers'][$name] ?? '';
+    }
+}
+
+if (!function_exists('wp_remote_retrieve_body')) {
+    function wp_remote_retrieve_body(array $response): string
+    {
+        return $response['body'];
+    }
+}
+
 if (!function_exists('get_option')) {
     function get_option(string $option, $default = false)
     {
@@ -1109,6 +1160,7 @@ require_once dirname(__DIR__) . '/includes/class-admin-upload-helper.php';
 require_once dirname(__DIR__) . '/includes/class-admin-result-renderer.php';
 require_once dirname(__DIR__) . '/includes/class-logger.php';
 require_once dirname(__DIR__) . '/includes/class-extended-markdown-integration.php';
+require_once dirname(__DIR__) . '/includes/class-link-cards.php';
 require_once dirname(__DIR__) . '/includes/class-math-integration.php';
 require_once dirname(__DIR__) . '/includes/class-markdown-converter.php';
 require_once dirname(__DIR__) . '/includes/class-mermaid-integration.php';

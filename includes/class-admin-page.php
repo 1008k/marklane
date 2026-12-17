@@ -102,6 +102,9 @@ class Marklane_Admin_Page
             Marklane_Mermaid_Integration::update_enabled(!empty($_POST['marklane_enable_mermaid']));
             Marklane_Extended_Markdown_Integration::update_enabled(!empty($_POST['marklane_enable_extended_markdown']));
             Marklane_Math_Integration::update_enabled(!empty($_POST['marklane_enable_math']));
+            if (current_user_can('manage_options')) {
+                Marklane_Link_Cards::update_enabled(!empty($_POST['marklane_enable_link_cards']));
+            }
             $settings_saved = true;
         }
 
@@ -138,6 +141,7 @@ class Marklane_Admin_Page
             $selected_attachments = $this->get_requested_attachments($request->get_attachment_ids());
         }
 
+        $link_cards_enabled = Marklane_Link_Cards::is_enabled();
         $missing_dependencies = $this->importer->get_missing_dependencies();
         $selected_attachment_ids = $this->extract_attachment_ids($selected_attachments);
         $selected_attachment_names = $this->extract_attachment_names($selected_attachments);
@@ -340,6 +344,22 @@ class Marklane_Admin_Page
                                     </th>
                                     <td>
                                         <input type="checkbox" name="marklane_enable_math" value="1" <?php checked($math_enabled); ?>>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">
+                                        <span class="marklane-label-with-help">
+                                            <label for="marklane_enable_link_cards"><?php echo esc_html__('Link cards', 'marklane'); ?></label>
+                                            <?php
+                                            $link_cards_help_tip = $this->render_help_tip(
+                                                __('Convert standalone URLs to link cards. When enabled, Dry Run and import send requests to linked websites to retrieve titles and descriptions. Failed requests leave ordinary links. Only site administrators can change this setting.', 'marklane')
+                                            );
+                                            echo $link_cards_help_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
+                                            ?>
+                                        </span>
+                                    </th>
+                                    <td>
+                                        <input type="checkbox" id="marklane_enable_link_cards" name="marklane_enable_link_cards" value="1" <?php checked($link_cards_enabled); ?> <?php disabled(!current_user_can('manage_options')); ?>>
                                     </td>
                                 </tr>
                                             </tbody>

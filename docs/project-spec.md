@@ -121,7 +121,7 @@ Marklaneは、複数のMarkdown原稿を投稿設定とともにWordPressへ取�
 - 対応環境は `WordPress 6.4+`, `PHP 8.2+`, `Composer`
 - 投稿タイプは既存のもののみを対象とする
 - タクソノミーは既存のもののみを対象とするが、`category` と `post_tag` のターム追加だけはインポート時に許可する
-- Markdown 内の外部 URL は取得しない。コンテンツ中に残すだけとする
+- Markdown 内の外部 URL は原則取得しない。明示的にリンクカードを有効化した場合のみ、対象URLのHTMLを事前確認・取り込み時に取得する。
 - WordPress の `uploads` を年月ディレクトリで分けない運用を推奨する。同一ディレクトリ配置を優先するが、uploads全体とMedia Libraryのbasenameフォールバックも利用できる
 - Markdown 内の相対パス画像は、メディアライブラリ選択時はMarkdown attachmentの保存ディレクトリ、ローカル入力時はuploadsの想定配置先を基準に解決し、既存のMedia Library画像URLへ変換する
 - `featuredImage` が相対パスの場合も、本文画像と同じ入力経路別の基準を使用する
@@ -308,7 +308,9 @@ featuredImage: "./hero.jpg"
 - 管理画面で `Extended Markdown` を有効にした場合のみ、GitHub / Obsidian / GitLab 系の blockquote alert をフロント側で整形できる。追加アセットは callout を含むフロントページだけで読み込む
 - `Extended Markdown` 有効時、Zenn / Docusaurus / Quarto 系の `:::` callout と Zenn `:::details` は保存前に GitHub alert 風の blockquote Markdown へ正規化する
 - `:::details` はネイティブの `<details>/<summary>` 要素へ変換し、JavaScriptなしで折りたたみ表示できるようにする
-- `Extended Markdown` は既定で無効とし、外部埋め込み記法や外部 URL の展開は行わない
+- `Extended Markdown` は既定で無効とし、外部埋め込み記法は展開しない。
+- `Link cards` は独立した既定OFFのサイト設定とし、管理者だけが変更できる。独立したトップレベル段落の単独行HTTP(S) URLのみ、OGPタイトル・説明（HTML title/descriptionを代替）とドメインを通常のアンカー内に保存する。元URLはhrefに保持する。失敗時は通常リンクのままとする。画像・外部埋め込みは対象外。
+- 取得はWordPress標準の安全なHTTP APIを用い、公開IP・ポート80/443に制限、リダイレクトなし、2秒のHTTPタイムアウト、256 KiB、1リクエストにつき最大5件の未キャッシュURL（バッチ全体）とする。成功キャッシュは24時間、失敗時は10分。閲覧時の外部通信は行わない。設定をOFFにしても保存済みカードは維持し、再取り込み時に通常リンクに戻る。
 - `Extended Markdown` の対応プロファイルは filter で絞り込めること
 - 管理画面で `Math rendering` を有効にした場合のみ、`$$...$$` の display math をローカル同梱の Temml とブラウザ標準の MathML でフロント側表示できる。追加アセットは数式ブロックを含むフロントページだけで読み込み、inline math は通常文中の通貨表記との衝突を避けるため展開しない
 - 相対パス画像は入力元ごとの基準ディレクトリと既存のフォールバック規則でMedia Libraryの画像attachmentを探し、見つかった場合はそのURLへ置換する

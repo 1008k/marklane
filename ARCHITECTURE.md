@@ -31,6 +31,7 @@
 ## 4. 主要責務
 - `Marklane_Admin_Request`: WordPress管理画面のrequest値を正規化し、アップロードされたMarkdownを `Marklane_Markdown_Input` として扱う
 - `Marklane_Markdown_Input`: Markdown入力のファイル名・ローカルパス・付随メタデータを保持し、現行 importer の uploaded-file 配列契約との互換ブリッジを提供する
+- `Marklane_Link_Cards`: 任意の単独行URLをCommonMarkのASTで判定し、取得・キャッシュ・通常アンカーへの変換、表示CSSの読み込みを担当する。
 - `Marklane_Importer`: フロー制御の中心。更新判定、保存順序、失敗時処理、Dry Run 判定を扱います
 - `Marklane_Post_Mapper`: frontmatter を WordPress 投稿配列と taxonomy 操作へ落とし込みます
 - `Marklane_Media_Resolver`: relative image と `featuredImage` の解決を一元化します

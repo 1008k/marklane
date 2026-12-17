@@ -728,6 +728,7 @@ final class Marklane_Importer
             'recover_invalid_frontmatter' => $settings['recover_invalid_frontmatter'],
             'extended_markdown' => class_exists(Marklane_Extended_Markdown_Integration::class)
                 && Marklane_Extended_Markdown_Integration::is_enabled(),
+            'link_cards' => Marklane_Link_Cards::is_enabled(),
             'math' => class_exists(Marklane_Math_Integration::class)
                 && Marklane_Math_Integration::is_enabled(),
             'polylang_available' => $polylang_available,

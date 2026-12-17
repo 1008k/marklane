@@ -63,6 +63,7 @@ function marklane_register_admin_page(): void
 function marklane_bootstrap(): void
 {
     (new Marklane_Extended_Markdown_Integration())->register();
+    (new Marklane_Link_Cards())->register();
     (new Marklane_Math_Integration())->register();
     (new Marklane_Mermaid_Integration())->register();
 
