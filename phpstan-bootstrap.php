@@ -4,6 +4,7 @@
  */
 
 // Define constants expected by the plugin.
+define('WPINC', 'wp-includes');
 define('MARKLANE_PLUGIN_PATH', __DIR__ . '/');
 define('MARKLANE_PLUGIN_URL', 'https://example.com/wp-content/plugins/marklane/');
 

@@ -319,6 +319,28 @@ if (!function_exists('wp_json_encode')) {
     }
 }
 
+if (!function_exists('wp_parse_url')) {
+    function wp_parse_url(string $url, int $component = -1)
+    {
+        return parse_url($url, $component);
+    }
+}
+
+if (!function_exists('get_transient')) {
+    function get_transient(string $key)
+    {
+        return $GLOBALS['Marklane_test_transients'][$key] ?? false;
+    }
+}
+
+if (!function_exists('set_transient')) {
+    function set_transient(string $key, $value, int $expiration = 0): bool
+    {
+        $GLOBALS['Marklane_test_transients'][$key] = $value;
+        return true;
+    }
+}
+
 if (!function_exists('get_option')) {
     function get_option(string $option, $default = false)
     {
@@ -1109,6 +1131,7 @@ require_once dirname(__DIR__) . '/includes/class-admin-upload-helper.php';
 require_once dirname(__DIR__) . '/includes/class-admin-result-renderer.php';
 require_once dirname(__DIR__) . '/includes/class-logger.php';
 require_once dirname(__DIR__) . '/includes/class-extended-markdown-integration.php';
+require_once dirname(__DIR__) . '/includes/class-link-cards.php';
 require_once dirname(__DIR__) . '/includes/class-math-integration.php';
 require_once dirname(__DIR__) . '/includes/class-markdown-converter.php';
 require_once dirname(__DIR__) . '/includes/class-mermaid-integration.php';

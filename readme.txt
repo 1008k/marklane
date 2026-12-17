@@ -52,6 +52,7 @@ Enable optional features to enrich your published articles:
 * **Mermaid diagrams:** Display flowcharts, sequence diagrams, and other Mermaid diagrams.
 * **Callouts:** Highlight notes, tips, and warnings using familiar Markdown extensions, including GitHub alerts and Zenn-style callouts.
 * **Collapsible sections:** Organize additional details into expandable blocks.
+* **Link cards:** Optionally turn standalone URLs into cards with page metadata and optional thumbnails.
 * **Math formulas:** Render display math written with `$$...$$`.
 
 Additional rendering assets are loaded only on pages that need them.
@@ -168,6 +169,10 @@ Yes, optionally. Enable Mermaid rendering from `Tools > Marklane`, and Marklane 
 = Can it render GitHub alerts or Zenn-style callouts? =
 
 Yes, optionally. Enable Extended Markdown from `Tools > Marklane`, and Marklane will render common callout syntax such as GitHub / Obsidian / GitLab blockquote alerts. Zenn / Docusaurus / Quarto `:::` callouts are normalized during import, then enhanced on the front end. `:::details` is rendered as a native collapsible details element without JavaScript. External embed syntax such as tweets, cards, or videos is not expanded. Advanced sites can limit enabled normalization profiles with the `marklane_extended_markdown_profiles` filter.
+
+= Can it render link cards? =
+
+Enable Link cards in `Tools > Marklane` (site administrator only; disabled by default). During Dry Run and import, Marklane requests the linked website to retrieve its title and description, with a maximum of five uncached URLs per request. Metadata is cached for up to 24 hours. If metadata is unavailable, new URLs stay as ordinary links and existing cards for unchanged URLs are kept. New metadata requires a cURL connection that can be pinned to a validated public IPv4 address. Public HTTPS thumbnails are loaded directly from external image providers by visitors' browsers, using lazy loading and a no-referrer policy on the standard front end. The image provider can see the visitor's IP address, and controls image size and availability. No images are downloaded to the WordPress server or stored in its Media Library. Disable and reimport to restore normal links.
 
 = Can it render math formulas? =
 

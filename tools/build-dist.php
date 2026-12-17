@@ -258,6 +258,7 @@ function resolve_build_variants(array $argv, string $root, string $dist_root): a
                 'LICENSE',
                 $plugin_meta['bootstrapFile'],
                 'assets/extended-markdown.css',
+                'assets/link-cards.css',
                 'assets/extended-markdown.js',
                 'assets/math-render.css',
                 'assets/math-render.js',

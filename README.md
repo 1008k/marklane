@@ -35,6 +35,7 @@ Official site: <https://happas.jp/en/marklane/>
 
 - **Mermaid Rendering**: Turn ` ```mermaid ` code blocks into diagrams on pages that contain them when enabled.
 - **Extended Markdown**: Render common callout syntax such as GitHub alerts and Zenn messages when enabled.
+- **Link cards**: Optionally turn standalone URLs into cards using the linked page's title, description and optional thumbnail.
 - **Math Rendering**: Render `$$...$$` display formulas on pages that contain them when enabled.
 - **Light Front-End Loading**: Extended Markdown, Mermaid, and math assets are loaded only on pages that contain matching content.
 
@@ -139,6 +140,9 @@ A: Yes, optionally. Enable Mermaid rendering from `Tools > Marklane`, and Markla
 
 **Q: Can it render GitHub alerts or Zenn-style callouts?**
 A: Yes, optionally. Enable Extended Markdown from `Tools > Marklane`, and Marklane will render common callout syntax such as GitHub / Obsidian / GitLab blockquote alerts on front-end pages that contain callouts. Zenn / Docusaurus / Quarto `:::` callouts are normalized to GitHub-style blockquotes during import, then enhanced on the front end. External embed syntax such as tweets, cards, or videos is not expanded.
+
+**Q: Can it render link cards?**
+A: Enable Link cards in `Tools > Marklane` (site administrator only, off by default). A bare HTTP(S) URL in its own paragraph becomes a card with the title, description and domain. Dry Run and import request the linked website; metadata is cached. If metadata is unavailable, new URLs stay as ordinary links and existing cards for unchanged URLs are kept. New metadata requires a cURL connection that can be pinned to a validated public IPv4 address. Public HTTPS thumbnails from page metadata are loaded directly by visitors' browsers with lazy loading and a no-referrer policy on the standard front end. No image is downloaded to the server or stored in the Media Library. The image host can see the visitor's IP address; the image size and availability depend on that host. Existing cards remain readable when disabled; reimport to restore normal links. Requests are limited to five uncached URLs per import request, including batches.
 
 **Q: Can it render math formulas?**
 A: Yes, optionally. Enable Math rendering from `Tools > Marklane`, and Marklane will render display formulas written as `$$...$$` only on front-end pages that contain math blocks. Inline math is not expanded. Under the hood, Marklane converts the formulas to browser-native MathML with a bundled local renderer.

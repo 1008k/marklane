@@ -636,3 +636,9 @@ msgstr "`translations`を使うには`lang`の指定が必要です。"
 
 msgid "Open"
 msgstr "開く"
+
+msgid "Link cards"
+msgstr "リンクカード"
+
+msgid "Convert standalone URLs to link cards. Dry Run and import retrieve page metadata from linked websites. Visitors may load thumbnails directly from external image hosts. Failed metadata requests leave ordinary links. Only site administrators can change this setting."
+msgstr "単独行URLをリンクカードに変換します。事前確認と取り込み時にリンク先からメタデータを取得します。記事の閲覧者は外部の画像配信元からサムネイルを読み込む場合があります。メタデータの取得に失敗した場合は通常のリンクのままになります。この設定はサイト管理者のみ変更できます。"
