@@ -148,6 +148,7 @@ final class Marklane_Importer
                     $content_context,
                     $attachment_id,
                     $context['parsed']['markdown'],
+                    $existing_post instanceof WP_Post ? $existing_post->post_content : '',
                     $logger
                 );
             }
@@ -835,7 +836,11 @@ final class Marklane_Importer
             $logger,
             $media_context['has_relative_images']
         );
-        $conversion = $this->converter->convert($converted_markdown['markdown']);
+        $existing_post = $context['existing_post'];
+        $conversion = $this->converter->convert(
+            $converted_markdown['markdown'],
+            $existing_post instanceof WP_Post ? $existing_post->post_content : ''
+        );
         foreach ($conversion['warnings'] as $warning) {
             $logger->warning($warning);
         }
@@ -887,7 +892,7 @@ final class Marklane_Importer
      * @param array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, has_pending_terms: bool, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool} $content_context
      * @return array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, has_pending_terms: bool, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool}
      */
-    private function refresh_content_context_from_attachment(array $content_context, int $attachment_id, string $markdown, Marklane_Logger $logger): array
+    private function refresh_content_context_from_attachment(array $content_context, int $attachment_id, string $markdown, string $saved_html, Marklane_Logger $logger): array
     {
         $source_context_path = (string) get_attached_file($attachment_id);
         $converted_markdown = $this->media_resolver->resolve_markdown_image_references(
@@ -896,7 +901,7 @@ final class Marklane_Importer
             $logger,
             $content_context['media_context']['has_relative_images']
         );
-        $conversion = $this->converter->convert($converted_markdown['markdown']);
+        $conversion = $this->converter->convert($converted_markdown['markdown'], $saved_html);
         foreach ($conversion['warnings'] as $warning) {
             $logger->warning($warning);
         }

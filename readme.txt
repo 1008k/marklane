@@ -172,7 +172,7 @@ Yes, optionally. Enable Extended Markdown from `Tools > Marklane`, and Marklane 
 
 = Can it render link cards? =
 
-Enable Link cards in `Tools > Marklane` (site administrator only; disabled by default). During Dry Run and import, Marklane requests the linked website to retrieve its title and description, with a maximum of five uncached URLs per request. Metadata is cached for up to 24 hours. Failed requests leave ordinary links. Public HTTPS thumbnails are loaded directly from external image providers by visitors' browsers, using lazy loading and a no-referrer policy on the standard front end. The image provider can see the visitor's IP address, and controls image size and availability. No images are downloaded to the WordPress server or stored in its Media Library. Disable and reimport to restore normal links.
+Enable Link cards in `Tools > Marklane` (site administrator only; disabled by default). During Dry Run and import, Marklane requests the linked website to retrieve its title and description, with a maximum of five uncached URLs per request. Metadata is cached for up to 24 hours. If metadata is unavailable, new URLs stay as ordinary links and existing cards for unchanged URLs are kept. New metadata requires a cURL connection that can be pinned to a validated public IPv4 address. Public HTTPS thumbnails are loaded directly from external image providers by visitors' browsers, using lazy loading and a no-referrer policy on the standard front end. The image provider can see the visitor's IP address, and controls image size and availability. No images are downloaded to the WordPress server or stored in its Media Library. Disable and reimport to restore normal links.
 
 = Can it render math formulas? =
 

@@ -11,10 +11,14 @@ final class Marklane_Markdown_Converter
 {
     private const STRONG_BOUNDARY_COMMENT = '<!--marklane-strong-boundary-->';
 
+    public function __construct(private readonly ?Marklane_Link_Cards $link_cards = null)
+    {
+    }
+
     /**
      * @return array{html: string, warnings: array<int, string>}
      */
-    public function convert(string $markdown): array
+    public function convert(string $markdown, string $saved_html = ''): array
     {
         if (!class_exists(GithubFlavoredMarkdownConverter::class)) {
             throw new RuntimeException(__('Markdown converter not found. Run `composer install`.', 'marklane'));
@@ -33,7 +37,7 @@ final class Marklane_Markdown_Converter
         $normalized_markdown = $this->normalize_cjk_strong_boundaries($markdown);
         $normalized_markdown = $this->normalize_optional_markdown_blocks($normalized_markdown, $enabled_profiles, $math_enabled);
         if (Marklane_Link_Cards::is_enabled()) {
-            (new Marklane_Link_Cards())->extend_converter($converter, $normalized_markdown);
+            ($this->link_cards ?? new Marklane_Link_Cards())->extend_converter($converter, $normalized_markdown, $saved_html);
         }
         $html = (string) $converter->convert($normalized_markdown);
         $html = str_replace(self::STRONG_BOUNDARY_COMMENT, '', $html);
