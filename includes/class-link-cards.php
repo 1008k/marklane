@@ -289,7 +289,7 @@ final class Marklane_Link_Cards
     private function request_pinned_html(string $url, string $host, int $port, string $ip): ?string
     {
         // The URL retains the hostname for HTTP Host, TLS SNI and certificate checks.
-        // phpcs:disable WordPress.WP.AlternativeFunctions.curl -- WP HTTP transports cannot guarantee DNS pinning.
+        // phpcs:disable WordPress.WP.AlternativeFunctions.curl_curl_init, WordPress.WP.AlternativeFunctions.curl_curl_setopt_array, WordPress.WP.AlternativeFunctions.curl_curl_exec, WordPress.WP.AlternativeFunctions.curl_curl_getinfo -- WP HTTP transports cannot guarantee DNS pinning.
         $curl = curl_init($url);
         if ($curl === false) {
             return null;
@@ -328,7 +328,7 @@ final class Marklane_Link_Cards
         }
 
         return $body;
-        // phpcs:enable WordPress.WP.AlternativeFunctions.curl
+        // phpcs:enable WordPress.WP.AlternativeFunctions.curl_curl_init, WordPress.WP.AlternativeFunctions.curl_curl_setopt_array, WordPress.WP.AlternativeFunctions.curl_curl_exec, WordPress.WP.AlternativeFunctions.curl_curl_getinfo
     }
 
     private function is_public_host(string $host): bool
