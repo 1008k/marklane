@@ -5,7 +5,7 @@
 ## 1. エントリポイント
 - `marklane.php` がプラグインの起点です
 - Composer オートロードを読み込み、`includes/` 配下のクラスをロードします
-- `plugins_loaded` で `marklane_bootstrap()` を実行し、MIME type 許可、ホワイトリスト、管理画面向けサービス組み立てを行います
+- `init` フック（優先度20）で `marklane_bootstrap()` を実行し、MIME type 許可、ホワイトリスト、管理画面向けサービス組み立てを行います
 
 ## 2. 実行レイヤ
 - UI / 入力レイヤ: `Marklane_Admin_Page`, `Marklane_Admin_Request`, `Marklane_Markdown_Input`

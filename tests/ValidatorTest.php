@@ -425,4 +425,57 @@ final class ValidatorTest extends TestCase
         );
     }
 
+    public function test_it_rejects_subcategory_without_category_and_reports_subcategory_field(): void
+    {
+        $validator = new Marklane_Validator();
+
+        try {
+            $validator->validate(
+                array(
+                    'title' => 'Sample Post',
+                    'slug' => 'sample-post',
+                    'subCategory' => 'plugin',
+                ),
+                array(
+                    'post_types' => array('post'),
+                    'taxonomies' => array('category', 'post_tag'),
+                ),
+                new Marklane_Logger()
+            );
+            self::fail('Expected Marklane_Frontmatter_Exception for subCategory.');
+        } catch (Marklane_Frontmatter_Exception $exception) {
+            self::assertSame('`subCategory` is no longer supported. Use `category` instead.', $exception->getMessage());
+            self::assertSame(array('subCategory'), $exception->get_fields());
+        }
+    }
+
+    public function test_it_rejects_non_string_values_for_excerpt_post_type_and_status(): void
+    {
+        $validator = new Marklane_Validator();
+        $whitelist = array(
+            'post_types' => array('post'),
+            'taxonomies' => array('category', 'post_tag'),
+        );
+
+        foreach (array(
+            'excerpt' => array('invalid', 'excerpt'),
+            'postType' => array('invalid', 'postType'),
+            'status' => array('invalid', 'status'),
+        ) as $field => $expected) {
+            try {
+                $validator->validate(
+                    array(
+                        'title' => 'Sample Post',
+                        'slug' => 'sample-post',
+                        $field => array('not-a-string'),
+                    ),
+                    $whitelist,
+                    new Marklane_Logger()
+                );
+                self::fail('Expected Marklane_Frontmatter_Exception for ' . $field);
+            } catch (Marklane_Frontmatter_Exception $exception) {
+                self::assertSame(array($expected[1]), $exception->get_fields());
+            }
+        }
+    }
 }

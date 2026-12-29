@@ -210,7 +210,7 @@ final class Marklane_Markdown_Converter
         $previous_errors = libxml_use_internal_errors(true);
         $loaded = $document->loadHTML(
             '<?xml encoding="UTF-8"><div id="marklane-html-root">' . $html . '</div>',
-            LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD
+            LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NONET
         );
         libxml_clear_errors();
         libxml_use_internal_errors($previous_errors);

@@ -439,7 +439,7 @@ featuredImage: "./hero.jpg"
 
 ## 17. テスト方針
 - `Marklane_Frontmatter_Parser` では frontmatter 抽出、UTF-8 検証、YAML エラーを単体テストする
-- `Marklane_Validator` では補完後の必須値、ホワイトリスト、taxonomy 競合ルール、status 制約、`meta` の警告付き無視を単体テストする
+- `Marklane_Validator` では補完後の必須値、ホワイトリスト、taxonomy 競合ルール、status 制約を単体テストし、`Marklane_Frontmatter_Validator` では `meta` と `taxonomies` の検証を単体テストする
 - `Marklane_Post_Mapper` では frontmatter から WordPress 保存データへの変換を単体テストする
 - `Marklane_Media_Resolver` では相対画像、`featuredImage`、canonical URL、basename フォールバック、代替拡張子フォールバックを単体寄りの統合テストで検証する
 - `Marklane_Importer` では `slug + post_type` および `slug + post_type + lang` による新規作成、更新、重複検出、事前確認、Polylang 連携を統合テストする

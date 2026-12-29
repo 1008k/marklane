@@ -112,6 +112,8 @@ translations:
 | `date` | Post Date | Not specified | ISO 8601 etc. Maps to `post_date`. |
 | `lang` | Polylang Language | Not specified | Example: `en` |
 | `translations` | Polylang Translations | Not specified | Mapping format: `Language: Slug`. |
+| `meta` | Custom fields | Not specified | Associative array of scalar values or string lists. Protected keys are rejected by default. |
+| `taxonomies` | Custom taxonomies | Not specified | Mapping format: `taxonomy: [term, ...]`. Existing public `show_ui` taxonomies only; use `category` and `tags` for built-in terms. |
 
 ---
 

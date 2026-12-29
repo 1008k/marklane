@@ -112,6 +112,8 @@ translations:
 | `date` | 投稿日時 | 指定なし | ISO 8601等。`post_date` に反映されます。 |
 | `lang` | Polylang言語コード | 指定なし | 例: `ja` |
 | `translations` | Polylang翻訳紐づけ | 指定なし | `言語コード: スラッグ`の形式で指定。 |
+| `meta` | カスタムフィールド | 指定なし | スカラー値または文字列配列の連想配列。保護キーは既定で拒否されます。 |
+| `taxonomies` | カスタムタクソノミー | 指定なし | `taxonomy: [term, ...]`の形式で指定。既存のpublicかつ`show_ui`有効なもののみ対象（`category`・`post_tag`は専用キーを使用）。 |
 
 ---
 

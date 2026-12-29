@@ -44,38 +44,49 @@ final class Marklane_Frontmatter_Parser
         $markdown = $normalized;
         $frontmatter_recovery = false;
 
-        if (preg_match('/\A---\n(.*?)\n---\n?(.*)\z/s', $normalized, $matches)) {
-            if (!class_exists(Yaml::class)) {
-                throw new RuntimeException(__('YAML parser not found. Run `composer install`.', 'marklane'));
-            }
+        if (preg_match('/\A---\n---(?:\n|\z)(.*)\z/s', $normalized, $matches)) {
+            $frontmatter = array();
+            $markdown = ltrim($matches[1], "\n");
+        } elseif (preg_match('/\A---\n(.*?)\n---(?:\n|\z)(.*)\z/s', $normalized, $matches)) {
+            $raw_frontmatter = $matches[1];
+            $body = $matches[2];
 
-            $normalized_frontmatter = $this->normalize_plain_date_scalar($matches[1]);
-
-            try {
-                $frontmatter = Yaml::parse($normalized_frontmatter);
-            } catch (Throwable $throwable) {
-                if ($allow_invalid_frontmatter_fallback) {
-                    $frontmatter = array();
-                    $markdown = ltrim($matches[2], "\n");
-                    $frontmatter_recovery = true;
-                } else {
-                    // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The previous throwable is chained for internal error handling.
-                    throw new RuntimeException(__('Invalid YAML syntax.', 'marklane'), 0, $throwable);
+            if (trim($raw_frontmatter) === '') {
+                $frontmatter = array();
+                $markdown = ltrim($body, "\n");
+            } else {
+                if (!class_exists(Yaml::class)) {
+                    throw new RuntimeException(__('YAML parser not found. Run `composer install`.', 'marklane'));
                 }
-            }
 
-            if (!$frontmatter_recovery && !is_array($frontmatter)) {
-                if ($allow_invalid_frontmatter_fallback) {
-                    $frontmatter = array();
-                    $markdown = ltrim($matches[2], "\n");
-                    $frontmatter_recovery = true;
-                } else {
-                    throw new RuntimeException(__('Frontmatter must parse to an associative array.', 'marklane'));
+                $normalized_frontmatter = $this->normalize_plain_date_scalar($raw_frontmatter);
+
+                try {
+                    $frontmatter = Yaml::parse($normalized_frontmatter);
+                } catch (Throwable $throwable) {
+                    if ($allow_invalid_frontmatter_fallback) {
+                        $frontmatter = array();
+                        $markdown = ltrim($body, "\n");
+                        $frontmatter_recovery = true;
+                    } else {
+                        // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- The previous throwable is chained for internal error handling.
+                        throw new RuntimeException(__('Invalid YAML syntax.', 'marklane'), 0, $throwable);
+                    }
                 }
-            }
 
-            if (!$frontmatter_recovery) {
-                $markdown = ltrim($matches[2], "\n");
+                if (!$frontmatter_recovery && !is_array($frontmatter)) {
+                    if ($allow_invalid_frontmatter_fallback) {
+                        $frontmatter = array();
+                        $markdown = ltrim($body, "\n");
+                        $frontmatter_recovery = true;
+                    } else {
+                        throw new RuntimeException(__('Frontmatter must parse to an associative array.', 'marklane'));
+                    }
+                }
+
+                if (!$frontmatter_recovery) {
+                    $markdown = ltrim($body, "\n");
+                }
             }
         }
 

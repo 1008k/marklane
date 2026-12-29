@@ -79,4 +79,24 @@ final class FrontmatterParserTest extends TestCase
         self::assertTrue($result['frontmatter_recovery']);
         self::assertStringContainsString('# Heading', $result['markdown']);
     }
+
+    public function test_it_parses_empty_frontmatter_without_swallowing_horizontal_rule(): void
+    {
+        $parser = new Marklane_Frontmatter_Parser();
+        $result = $parser->parse_string(
+            <<<MD
+            ---
+            ---
+            # Heading
+
+            ---
+
+            After
+            MD
+        );
+
+        self::assertSame(array(), $result['frontmatter']);
+        self::assertFalse($result['frontmatter_recovery']);
+        self::assertSame("# Heading\n\n---\n\nAfter", $result['markdown']);
+    }
 }
