@@ -13,7 +13,7 @@ final class Marklane_Admin_Result_Renderer
     {
         ob_start();
         ?>
-        <hr style="margin:24px 0;">
+        <hr>
         <section aria-labelledby="marklane-results-heading">
             <h2 id="marklane-results-heading"><?php echo esc_html__('Results', 'marklane'); ?></h2>
             <?php $this->render_result($result); ?>

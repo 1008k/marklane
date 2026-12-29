@@ -36,11 +36,16 @@ final class AdminPageAuthorizationTest extends ImporterTestCase
     }
     public function test_truncated_upload_request_fails_before_importing_any_posts(): void
     {
-        $page = new Marklane_Admin_Page($this->createImporter());
+        $page = new class($this->createImporter()) extends Marklane_Admin_Page {
+            protected function get_max_file_uploads(): int
+            {
+                return 20;
+            }
+        };
         $method = new ReflectionMethod($page, 'process_import_request');
         $method->setAccessible(true);
         $request = new Marklane_Admin_Request(
-            array('marklane_selected_upload_count' => '2'),
+            array('marklane_selected_upload_count' => '21'),
             array('marklane_markdown_file' => array(
                 'name' => 'first.md',
                 'tmp_name' => $this->markdownPath,
@@ -53,7 +58,9 @@ final class AdminPageAuthorizationTest extends ImporterTestCase
 
         self::assertFalse($result['success']);
         self::assertSame('error', $result['action']);
-        self::assertStringContainsString('Not all selected files', $result['logs'][0]['message']);
+        self::assertStringContainsString('You selected 21 files, but the server received only 1.', $result['logs'][0]['message']);
+        self::assertStringContainsString('limit is currently 20', $result['logs'][0]['message']);
+        self::assertStringContainsString('Reduce the selection', $result['logs'][0]['message']);
     }
 
 
