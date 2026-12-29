@@ -35,7 +35,7 @@ Official site: <https://happas.jp/en/marklane/>
 
 - **Mermaid Rendering**: Turn ` ```mermaid ` code blocks into diagrams on pages that contain them when enabled.
 - **Extended Markdown**: Render common callout syntax such as GitHub alerts and Zenn messages when enabled.
-- **Link cards**: Optionally turn standalone URLs into cards using the linked page's title, description and optional thumbnail.
+- **Link cards**: Turn standalone URLs into cards using the linked page's title, description, and thumbnail when enabled.
 - **Math Rendering**: Render `$$...$$` display formulas on pages that contain them when enabled.
 - **Light Front-End Loading**: Extended Markdown, Mermaid, math, and link card assets are loaded only on pages that contain matching content.
 
