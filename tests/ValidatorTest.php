@@ -458,10 +458,10 @@ final class ValidatorTest extends TestCase
         );
 
         foreach (array(
-            'excerpt' => array('invalid', 'excerpt'),
-            'postType' => array('invalid', 'postType'),
-            'status' => array('invalid', 'status'),
-        ) as $field => $expected) {
+            'excerpt' => '`excerpt` must be a string.',
+            'postType' => '`postType` must be a string.',
+            'status' => '`status` must be either `draft` or `publish`.',
+        ) as $field => $expected_message) {
             try {
                 $validator->validate(
                     array(
@@ -474,7 +474,8 @@ final class ValidatorTest extends TestCase
                 );
                 self::fail('Expected Marklane_Frontmatter_Exception for ' . $field);
             } catch (Marklane_Frontmatter_Exception $exception) {
-                self::assertSame(array($expected[1]), $exception->get_fields());
+                self::assertSame($expected_message, $exception->getMessage());
+                self::assertSame(array($field), $exception->get_fields());
             }
         }
     }

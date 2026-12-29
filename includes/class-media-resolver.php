@@ -450,6 +450,15 @@ final class Marklane_Media_Resolver
                     }
                 }
 
+                if (trim($line) === '') {
+                    if ($buffer !== '') {
+                        $output .= $this->transform_inline_code_segments($buffer, $transform);
+                        $buffer = '';
+                    }
+                    $output .= $line . $ending;
+                    continue;
+                }
+
                 $buffer .= $line . $ending;
                 continue;
             }

@@ -766,4 +766,34 @@ final class MediaResolutionTest extends ImporterTestCase
         self::assertSame(array(), $resolution['resolved_images']);
         self::assertSame(array(), $logger->all());
     }
+
+    public function test_unmatched_backticks_across_paragraphs_do_not_hide_relative_image(): void
+    {
+        $logger = new Marklane_Logger();
+        $markdown = implode(
+            "\n",
+            array(
+                'First paragraph with an unmatched ` backtick',
+                '',
+                '![Hero](./hero.jpg)',
+                '',
+                'Last paragraph with another unmatched ` backtick',
+            )
+        );
+        $resolver = new Marklane_Media_Resolver();
+        $context = $resolver->resolve_media_context($markdown, '');
+
+        self::assertTrue($context['has_relative_images']);
+
+        $resolution = $resolver->resolve_markdown_image_references(
+            $markdown,
+            $this->existingAttachmentPath,
+            $logger,
+            $context['has_relative_images']
+        );
+
+        self::assertCount(1, $resolution['resolved_images']);
+        self::assertSame('resolved', $resolution['resolved_images'][0]['status']);
+        self::assertSame(array(), $logger->all());
+    }
 }
