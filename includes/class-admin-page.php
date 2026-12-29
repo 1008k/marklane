@@ -148,6 +148,11 @@ class Marklane_Admin_Page
         $cached_filename = isset($cached_upload['name']) ? (string) $cached_upload['name'] : '';
         $dropzone_message = $this->build_selector_message($selected_attachment_names, $cached_filename, $cached_uploads);
         $max_file_uploads = $this->get_max_file_uploads();
+        $dropzone_title = $is_custom_processor_active ? __('Drag and drop Markdown files and any related images here', 'marklane') : __('Drag and drop one Markdown file and any related images here', 'marklane');
+        if ($max_file_uploads > 0) {
+            /* translators: 1: local file selection heading, 2: maximum file count per request. */
+            $dropzone_title = sprintf(__('%1$s (max. %2$d files)', 'marklane'), $dropzone_title, $max_file_uploads);
+        }
         ?>
         <div class="wrap">
             <h1><?php echo esc_html($this->get_page_title()); ?></h1>
@@ -209,18 +214,10 @@ class Marklane_Admin_Page
                                     </th>
                                     <td>
                                         <div id="marklane-dropzone" style="border:2px dashed #8c8f94; border-radius:8px; padding:24px; text-align:center; background:#fff; max-width:640px;">
-                                            <p style="margin:0 0 8px; font-weight:600;"><?php echo esc_html($is_custom_processor_active ? __('Drag and drop Markdown files and any related images here', 'marklane') : __('Drag and drop one Markdown file and any related images here', 'marklane')); ?></p>
+                                            <p id="marklane-dropzone-title" style="margin:0 0 8px; font-weight:600;"><?php echo esc_html($dropzone_title); ?></p>
                                             <p id="marklane-dropzone-filename" data-default-message="<?php echo esc_attr($dropzone_message); ?>" style="margin:0 0 12px; color:#50575e;"><?php echo esc_html($dropzone_message); ?></p>
-                                            <?php if ($max_file_uploads > 0) : ?>
-                                                <p class="description" id="marklane-upload-limit">
-                                                    <?php
-                                                    /* translators: %d: maximum file count per request. */
-                                                    echo esc_html(sprintf(__('Local uploads: up to %d files at a time (including images).', 'marklane'), $max_file_uploads));
-                                                    ?>
-                                                </p>
-                                            <?php endif; ?>
                                             <div id="marklane-upload-limit-error" class="notice notice-error inline" role="alert" hidden><p></p></div>
-                                            <button type="button" class="button" id="marklane-select-file"<?php if ($max_file_uploads > 0) : ?> aria-describedby="marklane-upload-limit"<?php endif; ?>><?php echo esc_html__('Choose files', 'marklane'); ?></button>
+                                            <button type="button" class="button" id="marklane-select-file"<?php if ($max_file_uploads > 0) : ?> aria-describedby="marklane-dropzone-title"<?php endif; ?>><?php echo esc_html__('Choose files', 'marklane'); ?></button>
                                             <p style="margin:12px 0 0;"><button type="button" class="button-link" id="marklane-select-media"><?php echo esc_html__('Select from Media Library', 'marklane'); ?></button></p>
                                             <input type="hidden" id="marklane_attachment_ids" name="marklane_attachment_ids" value="<?php echo esc_attr(implode(',', array_map('strval', $selected_attachment_ids))); ?>">
                                             <input type="hidden" id="marklane_selected_upload_count" name="marklane_selected_upload_count" value="0">
