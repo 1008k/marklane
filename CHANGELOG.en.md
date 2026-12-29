@@ -2,6 +2,7 @@
 
 ## [2.1.0]
 - **Link cards:** Add an optional setting to turn standalone URLs into cards with the linked page's title, description, and an optional thumbnail (disabled by default).
+- Update the Markdown parser and related dependencies to address security advisories.
 
 ## [2.0.4]
 - Fix Mermaid diagrams failing to render on servers without a MIME mapping for .mjs files.
