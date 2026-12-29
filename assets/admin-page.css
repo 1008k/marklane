@@ -192,6 +192,45 @@
     }
 }
 
+#marklane-dropzone {
+    border: 2px dashed #8c8f94;
+    border-radius: 8px;
+    padding: 24px;
+    text-align: center;
+    background: #fff;
+    max-width: 640px;
+}
+
+#marklane-dropzone-title {
+    margin: 0 0 8px;
+    font-weight: 600;
+}
+
+#marklane-dropzone-filename {
+    margin: 0 0 12px;
+    color: #50575e;
+}
+
+#marklane-dropzone .marklane-dropzone-media {
+    margin: 12px 0 0;
+}
+
+#marklane_markdown_file {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+#marklane-submit-status {
+    color: #50575e;
+}
+
+#marklane-results-container > hr {
+    margin: 24px 0;
+}
+
 .marklane-import-actions {
     display: flex;
     align-items: center;

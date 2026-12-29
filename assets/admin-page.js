@@ -26,6 +26,8 @@
         const filename = document.getElementById('marklane-dropzone-filename');
         const attachmentIds = document.getElementById('marklane_attachment_ids');
         const selectedUploadCount = document.getElementById('marklane_selected_upload_count');
+        const maxFileUploads = Number(config.maxFileUploads || 0);
+        const uploadLimitError = document.getElementById('marklane-upload-limit-error');
         const submitButtons = form ? Array.from(form.querySelectorAll('button[type="submit"], input[type="submit"]')) : [];
         const dryRunButton = form ? form.querySelector('[name="marklane_submit_dry_run"]') : null;
         const importButton = form ? form.querySelector('[name="marklane_submit_import"]') : null;
@@ -37,7 +39,7 @@
         let mediaFrame = null;
         let requestRevision = 0;
 
-        if (!input || !dropzone || !button || !mediaButton || !filename || !attachmentIds || !selectedUploadCount || !form || submitButtons.length === 0 || !dryRunButton || !importButton || !submitSpinner || !submitStatus || !resultsContainer || !executionMode || !nonce || !ajaxUrl || !clearCacheAction) {
+        if (!input || !dropzone || !button || !mediaButton || !filename || !attachmentIds || !selectedUploadCount || !uploadLimitError || !form || submitButtons.length === 0 || !dryRunButton || !importButton || !submitSpinner || !submitStatus || !resultsContainer || !executionMode || !nonce || !ajaxUrl || !clearCacheAction) {
             return;
         }
 
@@ -71,7 +73,7 @@
         };
         const renderRequestError = (message) => {
             resultsContainer.innerHTML = `
-                <hr style="margin:24px 0;">
+                <hr>
                 <section aria-labelledby="marklane-results-heading">
                     <h2 id="marklane-results-heading">${escapeHtml(i18n.resultsHeading)}</h2>
                     <div class="notice notice-error inline"><p>${escapeHtml(message)}</p></div>
@@ -116,7 +118,17 @@
                 text.replaceWith(label);
             });
         };
+        const validateUploadCount = () => {
+            const count = input.files ? input.files.length : 0;
+            const exceedsLimit = maxFileUploads > 0 && count > maxFileUploads;
+            uploadLimitError.hidden = !exceedsLimit;
+            uploadLimitError.querySelector('p').textContent = exceedsLimit
+                ? config.uploadLimitError.replace('%1$d', String(count)).replace('%2$d', String(maxFileUploads))
+                : '';
+            return !exceedsLimit;
+        };
         const updateFilename = () => {
+            validateUploadCount();
             const files = input.files ? Array.from(input.files) : [];
             if (files.length === 0) {
                 filename.textContent = filename.dataset.defaultMessage || i18n.selectPrompt;
@@ -220,8 +232,8 @@
         ['dragleave', 'dragend', 'drop'].forEach((eventName) => {
             dropzone.addEventListener(eventName, (event) => {
                 event.preventDefault();
-                dropzone.style.borderColor = '#8c8f94';
-                dropzone.style.background = '#fff';
+                dropzone.style.borderColor = '';
+                dropzone.style.background = '';
             });
         });
 
@@ -299,6 +311,10 @@
             }
 
             event.preventDefault();
+            if (!validateUploadCount()) {
+                button.focus();
+                return;
+            }
 
             const requestedMode = submitter && submitter.getAttribute('name') === 'marklane_submit_dry_run'
                 ? 'dry_run'
@@ -311,7 +327,7 @@
 
             setSubmitting(true, i18n.processing);
             resultsContainer.innerHTML = `
-                <hr style="margin:24px 0;">
+                <hr>
                 <section aria-labelledby="marklane-results-heading">
                     <h2 id="marklane-results-heading">${escapeHtml(i18n.resultsHeading)}</h2>
                     <div class="notice notice-info inline"><p>${escapeHtml(i18n.processing)}</p><p>${escapeHtml(i18n.processingHint)}</p></div>
