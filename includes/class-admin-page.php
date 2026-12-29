@@ -217,7 +217,7 @@ class Marklane_Admin_Page
                                             <p id="marklane-dropzone-title" style="margin:0 0 8px; font-weight:600;"><?php echo esc_html($dropzone_title); ?></p>
                                             <p id="marklane-dropzone-filename" data-default-message="<?php echo esc_attr($dropzone_message); ?>" style="margin:0 0 12px; color:#50575e;"><?php echo esc_html($dropzone_message); ?></p>
                                             <div id="marklane-upload-limit-error" class="notice notice-error inline" role="alert" hidden><p></p></div>
-                                            <button type="button" class="button" id="marklane-select-file"<?php if ($max_file_uploads > 0) : ?> aria-describedby="marklane-dropzone-title"<?php endif; ?>><?php echo esc_html__('Choose files', 'marklane'); ?></button>
+                                            <button type="button" class="button" id="marklane-select-file" aria-describedby="marklane-dropzone-title"><?php echo esc_html__('Choose files', 'marklane'); ?></button>
                                             <p style="margin:12px 0 0;"><button type="button" class="button-link" id="marklane-select-media"><?php echo esc_html__('Select from Media Library', 'marklane'); ?></button></p>
                                             <input type="hidden" id="marklane_attachment_ids" name="marklane_attachment_ids" value="<?php echo esc_attr(implode(',', array_map('strval', $selected_attachment_ids))); ?>">
                                             <input type="hidden" id="marklane_selected_upload_count" name="marklane_selected_upload_count" value="0">
