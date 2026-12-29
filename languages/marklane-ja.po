@@ -642,3 +642,12 @@ msgstr "リンクカード"
 
 msgid "Convert standalone URLs to link cards. Dry Run and import retrieve page metadata from linked websites. Visitors may load thumbnails directly from external image hosts. Failed metadata requests leave ordinary links. Only site administrators can change this setting."
 msgstr "単独行URLをリンクカードに変換します。事前確認と取り込み時にリンク先からメタデータを取得します。記事の閲覧者は外部の画像配信元からサムネイルを読み込む場合があります。メタデータの取得に失敗した場合は通常のリンクのままになります。この設定はサイト管理者のみ変更できます。"
+
+msgid "Local uploads: up to %d files at a time (including images)."
+msgstr "ローカルから一度にアップロードできるファイルは画像を含め最大%d件です。"
+
+msgid "You selected %1$d files. Reduce the selection to %2$d files or fewer."
+msgstr "%1$d件のファイルが選択されています。%2$d件以下に減らしてください。"
+
+msgid "Reduce the selection and try again."
+msgstr "ファイルの選択数を減らして、もう一度お試しください。"

@@ -147,6 +147,7 @@ class Marklane_Admin_Page
         $selected_attachment_names = $this->extract_attachment_names($selected_attachments);
         $cached_filename = isset($cached_upload['name']) ? (string) $cached_upload['name'] : '';
         $dropzone_message = $this->build_selector_message($selected_attachment_names, $cached_filename, $cached_uploads);
+        $max_file_uploads = $this->get_max_file_uploads();
         ?>
         <div class="wrap">
             <h1><?php echo esc_html($this->get_page_title()); ?></h1>
@@ -188,6 +189,8 @@ class Marklane_Admin_Page
                         data-processing-hint="<?php echo esc_attr__('Results will appear below when processing is complete.', 'marklane'); ?>"
                         data-request-failed="<?php echo esc_attr__('The import request failed. Please try again.', 'marklane'); ?>"
                         data-results-heading="<?php echo esc_attr__('Results', 'marklane'); ?>"
+                        data-max-file-uploads="<?php echo esc_attr((string) $max_file_uploads); ?>"
+                        data-upload-limit-error="<?php /* translators: 1: selected file count, 2: maximum allowed file count. */ echo esc_attr__('You selected %1$d files. Reduce the selection to %2$d files or fewer.', 'marklane'); ?>"
                     >
                         <?php wp_nonce_field($this->get_nonce_action(), 'marklane_nonce'); ?>
                         <table class="form-table" role="presentation">
@@ -208,7 +211,16 @@ class Marklane_Admin_Page
                                         <div id="marklane-dropzone" style="border:2px dashed #8c8f94; border-radius:8px; padding:24px; text-align:center; background:#fff; max-width:640px;">
                                             <p style="margin:0 0 8px; font-weight:600;"><?php echo esc_html($is_custom_processor_active ? __('Drag and drop Markdown files and any related images here', 'marklane') : __('Drag and drop one Markdown file and any related images here', 'marklane')); ?></p>
                                             <p id="marklane-dropzone-filename" data-default-message="<?php echo esc_attr($dropzone_message); ?>" style="margin:0 0 12px; color:#50575e;"><?php echo esc_html($dropzone_message); ?></p>
-                                            <button type="button" class="button" id="marklane-select-file"><?php echo esc_html__('Choose files', 'marklane'); ?></button>
+                                            <?php if ($max_file_uploads > 0) : ?>
+                                                <p class="description" id="marklane-upload-limit">
+                                                    <?php
+                                                    /* translators: %d: maximum file count per request. */
+                                                    echo esc_html(sprintf(__('Local uploads: up to %d files at a time (including images).', 'marklane'), $max_file_uploads));
+                                                    ?>
+                                                </p>
+                                            <?php endif; ?>
+                                            <div id="marklane-upload-limit-error" class="notice notice-error inline" role="alert" hidden><p></p></div>
+                                            <button type="button" class="button" id="marklane-select-file"<?php if ($max_file_uploads > 0) : ?> aria-describedby="marklane-upload-limit"<?php endif; ?>><?php echo esc_html__('Choose files', 'marklane'); ?></button>
                                             <p style="margin:12px 0 0;"><button type="button" class="button-link" id="marklane-select-media"><?php echo esc_html__('Select from Media Library', 'marklane'); ?></button></p>
                                             <input type="hidden" id="marklane_attachment_ids" name="marklane_attachment_ids" value="<?php echo esc_attr(implode(',', array_map('strval', $selected_attachment_ids))); ?>">
                                             <input type="hidden" id="marklane_selected_upload_count" name="marklane_selected_upload_count" value="0">
@@ -515,8 +527,17 @@ class Marklane_Admin_Page
         $selected_upload_count = $request->get_selected_upload_count();
 
         if (empty($selected_attachments) && $selected_upload_count > count($request_files)) {
+            $max_file_uploads = $this->get_max_file_uploads();
+            if ($max_file_uploads > 0) {
+                /* translators: 1: selected file count, 2: received file count, 3: PHP upload limit. */
+                $message = sprintf(__('You selected %1$d files, but the server received only %2$d. The PHP `max_file_uploads` limit is currently %3$d, so files beyond that limit may not be uploaded.', 'marklane'), $selected_upload_count, count($request_files), $max_file_uploads);
+            } else {
+                /* translators: 1: selected file count, 2: received file count. */
+                $message = sprintf(__('You selected %1$d files, but the server received only %2$d. A server-side upload limit may have prevented some files from being uploaded.', 'marklane'), $selected_upload_count, count($request_files));
+            }
+
             return $this->build_import_error_result(
-                new RuntimeException(__('Not all selected files reached the server. Reduce the selection or increase the PHP upload limit.', 'marklane')),
+                new RuntimeException($message . ' ' . __('Reduce the selection and try again.', 'marklane')),
                 $dry_run
             );
         }

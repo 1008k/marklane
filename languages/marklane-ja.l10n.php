@@ -11,6 +11,9 @@ return array(
     'project-id-version' => 'Marklane 1.9.0',
     'language' => 'ja',
     'messages' => array(
+        'Local uploads: up to %d files at a time (including images).' => 'ローカルから一度にアップロードできるファイルは画像を含め最大%d件です。',
+        'You selected %1$d files. Reduce the selection to %2$d files or fewer.' => '%1$d件のファイルが選択されています。%2$d件以下に減らしてください。',
+        'Reduce the selection and try again.' => 'ファイルの選択数を減らして、もう一度お試しください。',
         'Open' => '開く',
         'Action' => '操作',
         'Advanced settings' => '詳細設定',
