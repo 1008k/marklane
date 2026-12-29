@@ -4,7 +4,7 @@ Tags: markdown, import, importer, frontmatter, posts
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 2.0.4
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -168,11 +168,11 @@ Yes, optionally. Enable Mermaid rendering from `Tools > Marklane`, and Marklane 
 
 = Can it render GitHub alerts or Zenn-style callouts? =
 
-Yes, optionally. Enable Extended Markdown from `Tools > Marklane`, and Marklane will render common callout syntax such as GitHub / Obsidian / GitLab blockquote alerts. Zenn / Docusaurus / Quarto `:::` callouts are normalized during import, then enhanced on the front end. `:::details` is rendered as a native collapsible details element without JavaScript. External embed syntax such as tweets, cards, or videos is not expanded. Advanced sites can limit enabled normalization profiles with the `marklane_extended_markdown_profiles` filter.
+Yes, optionally. Enable Extended Markdown from `Tools > Marklane`, and Marklane will render common callout syntax such as GitHub / Obsidian / GitLab blockquote alerts. Zenn / Docusaurus / Quarto `:::` callouts are normalized during import, then enhanced on the front end. `:::details` is rendered as a native collapsible details element without JavaScript. External embed syntax such as tweets or videos is not expanded; standalone URL link cards are a separate setting. Advanced sites can limit enabled normalization profiles with the `marklane_extended_markdown_profiles` filter.
 
 = Can it render link cards? =
 
-Enable Link cards in `Tools > Marklane` (site administrator only; disabled by default). During Dry Run and import, Marklane requests the linked website to retrieve its title and description, with a maximum of five uncached URLs per request. Metadata is cached for up to 24 hours. If metadata is unavailable, new URLs stay as ordinary links and existing cards for unchanged URLs are kept. New metadata requires a cURL connection that can be pinned to a validated public IPv4 address. Public HTTPS thumbnails are loaded directly from external image providers by visitors' browsers, using lazy loading and a no-referrer policy on the standard front end. The image provider can see the visitor's IP address, and controls image size and availability. No images are downloaded to the WordPress server or stored in its Media Library. Disable and reimport to restore normal links.
+Enable Link cards in `Tools > Marklane` (site administrator only; disabled by default). Write a bare HTTP(S) URL on its own line, separated from other text by blank lines. Ordinary inline Markdown links remain unchanged. During Dry Run and import, Marklane requests the linked website to retrieve its title and description, with a maximum of five uncached URLs per request. Metadata is cached for up to 24 hours. If metadata is unavailable, new URLs stay as ordinary links and existing cards for unchanged URLs are kept. New metadata requires a cURL connection that can be pinned to a validated public IPv4 address. Public HTTPS thumbnails are loaded directly from external image providers by visitors' browsers, using lazy loading and a no-referrer policy on the standard front end. The image provider can see the visitor's IP address, and controls image size and availability. No images are downloaded to the WordPress server or stored in its Media Library. Disable and reimport to restore normal links.
 
 = Can it render math formulas? =
 
@@ -180,7 +180,7 @@ Yes, optionally. Enable Math rendering from `Tools > Marklane`, and Marklane wil
 
 = Can my theme override these styles? =
 
-Yes. Your theme can customize callouts, Mermaid diagrams, and math blocks using CSS. Callout colors can also be customized with variables such as `--marklane-callout-color-note`.
+Yes. Your theme can customize callouts, Mermaid diagrams, math blocks, and link cards using CSS. Callout colors can also be customized with variables such as `--marklane-callout-color-note`.
 
 For styling examples and more information, see the [Marklane official guide](https://happas.jp/en/marklane/).
 
@@ -193,6 +193,11 @@ Yes. Marklane is completely free, and all features are available without payment
 1. Import screen with Markdown file selection, related image selection, post status options, Dry Run, and import controls.
 
 == Changelog ==
+
+= 2.1.0 =
+* Add an optional setting to turn standalone URLs into cards with the linked page's title, description, and an optional thumbnail (disabled by default).
+* Show the local upload file limit before selection and clarify errors when the limit is exceeded.
+* Update the Markdown parser and related dependencies to address security advisories.
 
 = 2.0.4 =
 * Fix Mermaid diagrams failing to render on servers without a MIME mapping for .mjs files.
@@ -207,11 +212,5 @@ Yes. Marklane is completely free, and all features are available without payment
 * Test with WordPress 7.2.
 * Update the Markdown parser to address a security vulnerability.
 * Update Mermaid to 12.4.1.
-
-= 2.0.2 =
-* Preview import results in greater detail with Dry Run.
-* Import Markdown files without a title or H1 heading.
-* Improve the design of callouts and collapsible blocks.
-* Clarify admin labels and usage guidance.
 
 For the complete release history, see the [Marklane changelog](https://happas.jp/en/marklane/changelog/).
