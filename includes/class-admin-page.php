@@ -213,12 +213,12 @@ class Marklane_Admin_Page
                                         </span>
                                     </th>
                                     <td>
-                                        <div id="marklane-dropzone" style="border:2px dashed #8c8f94; border-radius:8px; padding:24px; text-align:center; background:#fff; max-width:640px;">
-                                            <p id="marklane-dropzone-title" style="margin:0 0 8px; font-weight:600;"><?php echo esc_html($dropzone_title); ?></p>
-                                            <p id="marklane-dropzone-filename" data-default-message="<?php echo esc_attr($dropzone_message); ?>" style="margin:0 0 12px; color:#50575e;"><?php echo esc_html($dropzone_message); ?></p>
+                                        <div id="marklane-dropzone">
+                                            <p id="marklane-dropzone-title"><?php echo esc_html($dropzone_title); ?></p>
+                                            <p id="marklane-dropzone-filename" data-default-message="<?php echo esc_attr($dropzone_message); ?>"><?php echo esc_html($dropzone_message); ?></p>
                                             <div id="marklane-upload-limit-error" class="notice notice-error inline" role="alert" hidden><p></p></div>
                                             <button type="button" class="button" id="marklane-select-file" aria-describedby="marklane-dropzone-title"><?php echo esc_html__('Choose files', 'marklane'); ?></button>
-                                            <p style="margin:12px 0 0;"><button type="button" class="button-link" id="marklane-select-media"><?php echo esc_html__('Select from Media Library', 'marklane'); ?></button></p>
+                                            <p class="marklane-dropzone-media"><button type="button" class="button-link" id="marklane-select-media"><?php echo esc_html__('Select from Media Library', 'marklane'); ?></button></p>
                                             <input type="hidden" id="marklane_attachment_ids" name="marklane_attachment_ids" value="<?php echo esc_attr(implode(',', array_map('strval', $selected_attachment_ids))); ?>">
                                             <input type="hidden" id="marklane_selected_upload_count" name="marklane_selected_upload_count" value="0">
                                             <input type="hidden" id="marklane_execution_mode" name="marklane_execution_mode" value="import">
@@ -228,7 +228,6 @@ class Marklane_Admin_Page
                                                 name="marklane_markdown_file[]"
                                                 accept=".md,text/markdown,text/plain,.jpg,.jpeg,.png,.gif,.webp,.avif"
                                                 multiple
-                                                style="position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;"
                                             >
                                         </div>
                                     </td>
@@ -385,7 +384,7 @@ class Marklane_Admin_Page
                             <?php submit_button(__('Dry Run', 'marklane'), 'secondary', 'marklane_submit_dry_run', false); ?>
                             <?php submit_button(__('Import', 'marklane'), 'primary', 'marklane_submit_import', false); ?>
                             <span id="marklane-submit-spinner" class="spinner" aria-hidden="true"></span>
-                            <span id="marklane-submit-status" style="color:#50575e;"></span>
+                            <span id="marklane-submit-status"></span>
                         </div>
                     </form>
 

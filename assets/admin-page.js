@@ -73,7 +73,7 @@
         };
         const renderRequestError = (message) => {
             resultsContainer.innerHTML = `
-                <hr style="margin:24px 0;">
+                <hr>
                 <section aria-labelledby="marklane-results-heading">
                     <h2 id="marklane-results-heading">${escapeHtml(i18n.resultsHeading)}</h2>
                     <div class="notice notice-error inline"><p>${escapeHtml(message)}</p></div>
@@ -224,16 +224,14 @@
         ['dragenter', 'dragover'].forEach((eventName) => {
             dropzone.addEventListener(eventName, (event) => {
                 event.preventDefault();
-                dropzone.style.borderColor = '#2271b1';
-                dropzone.style.background = '#f0f6fc';
+                dropzone.classList.add('is-dragover');
             });
         });
 
         ['dragleave', 'dragend', 'drop'].forEach((eventName) => {
             dropzone.addEventListener(eventName, (event) => {
                 event.preventDefault();
-                dropzone.style.borderColor = '#8c8f94';
-                dropzone.style.background = '#fff';
+                dropzone.classList.remove('is-dragover');
             });
         });
 
@@ -327,7 +325,7 @@
 
             setSubmitting(true, i18n.processing);
             resultsContainer.innerHTML = `
-                <hr style="margin:24px 0;">
+                <hr>
                 <section aria-labelledby="marklane-results-heading">
                     <h2 id="marklane-results-heading">${escapeHtml(i18n.resultsHeading)}</h2>
                     <div class="notice notice-info inline"><p>${escapeHtml(i18n.processing)}</p><p>${escapeHtml(i18n.processingHint)}</p></div>
