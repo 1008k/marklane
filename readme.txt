@@ -4,7 +4,7 @@ Tags: markdown, import, importer, frontmatter, posts
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 2.0.4
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -194,6 +194,9 @@ Yes. Marklane is completely free, and all features are available without payment
 
 == Changelog ==
 
+= 2.1.0 =
+* Add an optional setting to turn standalone URLs into cards with the linked page's title, description, and an optional thumbnail (disabled by default).
+
 = 2.0.4 =
 * Fix Mermaid diagrams failing to render on servers without a MIME mapping for .mjs files.
 * Fix Mermaid label colors being overridden by theme styles.
@@ -207,11 +210,5 @@ Yes. Marklane is completely free, and all features are available without payment
 * Test with WordPress 7.2.
 * Update the Markdown parser to address a security vulnerability.
 * Update Mermaid to 12.4.1.
-
-= 2.0.2 =
-* Preview import results in greater detail with Dry Run.
-* Import Markdown files without a title or H1 heading.
-* Improve the design of callouts and collapsible blocks.
-* Clarify admin labels and usage guidance.
 
 For the complete release history, see the [Marklane changelog](https://happas.jp/en/marklane/changelog/).
