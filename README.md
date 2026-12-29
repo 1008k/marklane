@@ -164,7 +164,7 @@ To ensure the most reliable operation, we recommend the following:
 
 ## Advanced Customization
 
-The sections below are optional. Use them only when you need compatibility tuning, custom renderers, or theme-level styling.
+The sections below are optional. Use them only when you need compatibility tuning or theme-level styling.
 
 ### Markdown Compatibility Filters
 
@@ -249,6 +249,7 @@ Themes can override these styles because Marklane outputs ordinary HTML classes.
 | `marklane-details__content` | Details body |
 | `marklane-mermaid` | Mermaid diagram container |
 | `marklane-math` | Block math container |
+| `marklane-link-card` | Link card container |
 
 If your theme stylesheet loads after Marklane's stylesheet, the same selectors can override the defaults. Otherwise, use a more specific selector:
 

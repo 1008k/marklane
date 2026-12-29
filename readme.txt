@@ -52,7 +52,7 @@ Enable optional features to enrich your published articles:
 * **Mermaid diagrams:** Display flowcharts, sequence diagrams, and other Mermaid diagrams.
 * **Callouts:** Highlight notes, tips, and warnings using familiar Markdown extensions, including GitHub alerts and Zenn-style callouts.
 * **Collapsible sections:** Organize additional details into expandable blocks.
-* **Link cards:** Optionally turn standalone URLs into cards with page metadata and optional thumbnails.
+* **Link cards:** Turn standalone URLs into cards with page metadata and thumbnails.
 * **Math formulas:** Render display math written with `$$...$$`.
 
 Additional rendering assets are loaded only on pages that need them.
