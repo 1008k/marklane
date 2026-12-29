@@ -199,11 +199,6 @@
     text-align: center;
     background: #fff;
     max-width: 640px;
-
-    &.is-dragover {
-        border-color: #2271b1;
-        background: #f0f6fc;
-    }
 }
 
 #marklane-dropzone-title {

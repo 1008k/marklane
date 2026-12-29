@@ -224,14 +224,16 @@
         ['dragenter', 'dragover'].forEach((eventName) => {
             dropzone.addEventListener(eventName, (event) => {
                 event.preventDefault();
-                dropzone.classList.add('is-dragover');
+                dropzone.style.borderColor = '#2271b1';
+                dropzone.style.background = '#f0f6fc';
             });
         });
 
         ['dragleave', 'dragend', 'drop'].forEach((eventName) => {
             dropzone.addEventListener(eventName, (event) => {
                 event.preventDefault();
-                dropzone.classList.remove('is-dragover');
+                dropzone.style.borderColor = '';
+                dropzone.style.background = '';
             });
         });
 
