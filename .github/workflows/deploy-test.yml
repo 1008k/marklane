@@ -1,7 +1,14 @@
 name: Deploy Test Site
+run-name: Deploy Test Site (${{ inputs.branch }})
 
 on:
   workflow_dispatch:
+    inputs:
+      branch:
+        description: Existing trusted branch to deploy
+        required: true
+        default: main
+        type: string
 
 permissions:
   contents: read
@@ -16,10 +23,16 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check out latest main
+      - name: Validate target branch
+        env:
+          TARGET_BRANCH: ${{ inputs.branch }}
+        shell: bash
+        run: git check-ref-format "refs/heads/$TARGET_BRANCH"
+
+      - name: Check out target branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
+          ref: refs/heads/${{ inputs.branch }}
           persist-credentials: false
 
       - name: Read PHP requirement

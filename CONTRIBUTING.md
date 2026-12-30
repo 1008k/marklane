@@ -65,7 +65,7 @@ GitHub標準ランナーの一時MySQL 8.4、WP-CLI、最低対応PHP、最新�
 
 ### テストサイトへの手動デプロイ
 
-**Deploy Test Site** workflowは、最新の `main` からMarklaneをビルドし、WordPressテストサイト（https://xs956904.xsrv.jp/wp-admin/）へ手動でデプロイする。push、PR、マージ、リリースでは自動実行しない。
+**Deploy Test Site** workflowは、指定した同一リポジトリ内のブランチ（既定は `main`）からMarklaneをビルドし、WordPressテストサイト（https://xs956904.xsrv.jp/wp-admin/）へ手動でデプロイする。push、PR、マージ、リリースでは自動実行しない。
 
 このリポジトリの **Settings → Secrets and variables → Actions** に以下を登録する。
 
@@ -77,9 +77,9 @@ GitHub標準ランナーの一時MySQL 8.4、WP-CLI、最低対応PHP、最新�
 
 XServer側でSSHを有効化し、公開鍵を登録する。`TEST_SSH_KNOWN_HOSTS` の登録前に信頼できる方法でホスト鍵のfingerprintを確認し、未検証の `ssh-keyscan` 結果をそのまま信用しない。`TEST_SSH_TARGET` には、SSHで確認したWordPress設置先の**絶対パス**を指定する。テストサイトのURLだけではSSH接続先や設置パスは確定しない。
 
-マージ後に **Actions → Deploy Test Site → Run workflow** を開き、`main` を選んで実行する。最新の `main` をチェックアウトし、Bunの依存とComposerの本番依存をインストールして `dist/marklane/` のみをビルドし、SSH（ポート10022）と `rsync` で転送する。`--delete` は使用せず、WordPressのデータベース・設定・プラグインの有効化状態は変更しない。デプロイしたGit commit SHAはActionのログで確認できる。タグ作成やバージョン更新は不要だが、テストデプロイ間でWordPress上の表示バージョンが変わらない場合がある。
+**Actions → Deploy Test Site → Run workflow** を開き、workflow実行元は `main` のまま、入力欄 `branch` にデプロイ対象のブランチ名を指定する（既定は `main`、例: `feature/example`）。マージ前のブランチも指定できるが、ビルドとデプロイを実行するため、自分で確認した信頼できる同一リポジトリ内のブランチに限定する。指定ブランチが存在しない場合は失敗し、`main` にフォールバックしない。対象ブランチの最新コミットをチェックアウトし、Bunの依存とComposerの本番依存をインストールして `dist/marklane/` のみをビルドし、SSH（ポート10022）と `rsync` で転送する。`--delete` は使用せず、WordPressのデータベース・設定・プラグインの有効化状態は変更しない。デプロイしたGit commit SHAはActionのログで確認できる。タグ作成やバージョン更新は不要だが、テストデプロイ間でWordPress上の表示バージョンが変わらない場合がある。
 
-デプロイ用の鍵はテスト環境だけに権限を限定する。初回実行前に接続先とSSH設定を確認し、転送後はテストサイトの管理画面でプラグインの動作を確認する。workflowの初回実行は、ファイルが `main` にマージされてから可能になる。
+デプロイ用の鍵はテスト環境だけに権限を限定する。初回実行前に接続先とSSH設定を確認し、転送後はテストサイトの管理画面でプラグインの動作を確認する。workflowの変更は、`main` にマージされてから利用できる。
 
 ### WordPress.org Release
 - GitHubリポジトリのシークレットに `SVN_USERNAME` と `SVN_PASSWORD` を登録する。
