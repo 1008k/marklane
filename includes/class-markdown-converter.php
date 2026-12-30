@@ -69,7 +69,14 @@ final class Marklane_Markdown_Converter
         $normalized_markdown = $this->normalize_cjk_strong_boundaries($markdown);
         $normalized_markdown = $this->normalize_optional_markdown_blocks($normalized_markdown, $enabled_profiles, $math_enabled);
         if (Marklane_Link_Cards::is_enabled()) {
-            ($this->link_cards ?? new Marklane_Link_Cards())->extend_converter($converter, $normalized_markdown, $saved_html);
+            ($this->link_cards ?? new Marklane_Link_Cards())->extend_converter(
+                $converter,
+                $normalized_markdown,
+                $saved_html,
+                static function (string $warning) use (&$warnings): void {
+                    $warnings[] = $warning;
+                }
+            );
         }
         $html = (string) $converter->convert($normalized_markdown);
         $html = str_replace(self::STRONG_BOUNDARY_COMMENT, '', $html);

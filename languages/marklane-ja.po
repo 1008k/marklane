@@ -657,3 +657,6 @@ msgstr "%1$d件のファイルが選択されています。%2$d件以下に減�
 
 msgid "Reduce the selection and try again."
 msgstr "ファイルの選択数を減らして、もう一度お試しください。"
+
+msgid "Link card could not be created at Markdown body line %1$d (%2$s). The ordinary link was kept."
+msgstr "Markdown本文の%1$d行目をリンクカードに変換できませんでした（%2$s）。通常のリンクのままにしました。"

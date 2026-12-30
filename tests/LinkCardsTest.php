@@ -102,8 +102,30 @@ final class LinkCardsTest extends TestCase
         $result = $converter->convert(self::URL);
         self::assertStringNotContainsString('marklane-link-card', $result['html']);
         self::assertStringContainsString('href="' . self::URL . '"', $result['html']);
-        $converter->convert(self::URL);
+        self::assertStringContainsString('request-failed', $result['warnings'][0]);
+        $cached = $converter->convert(self::URL);
+        self::assertSame($result['warnings'], $cached['warnings']);
         self::assertCount(1, $this->requests);
+    }
+
+    public function test_failure_diagnostics_do_not_expose_url_or_duplicate_reason(): void
+    {
+        Marklane_Link_Cards::update_enabled(true);
+        $url = self::URL . '?token=sensitive-value';
+        $result = $this->converter()->convert($url . "\n\n" . $url);
+        self::assertCount(1, $result['warnings']);
+        self::assertStringContainsString('request-failed', $result['warnings'][0]);
+        self::assertStringNotContainsString('sensitive-value', $result['warnings'][0]);
+    }
+
+    public function test_invalid_metadata_and_private_address_have_distinct_diagnostics(): void
+    {
+        Marklane_Link_Cards::update_enabled(true);
+        $this->response = '<head></head>';
+        $result = $this->converter()->convert(self::URL . "\n\nhttp://127.0.0.1/");
+        self::assertCount(2, $result['warnings']);
+        self::assertStringContainsString('metadata-unavailable', $result['warnings'][0]);
+        self::assertStringContainsString('no-public-ipv4', $result['warnings'][1]);
     }
 
     public function test_failed_refresh_keeps_only_cards_for_unchanged_urls(): void
@@ -119,6 +141,7 @@ final class LinkCardsTest extends TestCase
         $other = self::URL . '/new';
         $result = $converter->convert($url . "\n\n" . $other, $saved_html);
         self::assertSame(1, substr_count($result['html'], 'class="marklane-link-card"'));
+        self::assertCount(1, $result['warnings']);
         self::assertStringContainsString(trim($saved_html), $result['html']);
         self::assertStringContainsString('href="' . $other . '">' . $other . '</a>', $result['html']);
 
@@ -142,6 +165,8 @@ final class LinkCardsTest extends TestCase
         }
         $this->response = null;
         $converter->convert(implode("\n\n", $urls));
+        $result = $converter->convert(self::URL . '/over-limit');
+        self::assertStringContainsString('request-limit', $result['warnings'][0]);
         self::assertSame($saved_html, $converter->convert(self::URL, $saved_html)['html']);
         self::assertCount(6, $this->requests);
     }

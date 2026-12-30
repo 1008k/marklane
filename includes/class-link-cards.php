@@ -88,7 +88,10 @@ final class Marklane_Link_Cards
         );
     }
 
-    public function extend_converter(GithubFlavoredMarkdownConverter $converter, string $markdown, string $saved_html = ''): void
+    /**
+     * @param (callable(string): void)|null $on_warning
+     */
+    public function extend_converter(GithubFlavoredMarkdownConverter $converter, string $markdown, string $saved_html = '', ?callable $on_warning = null): void
     {
         $lines = preg_split('/\r\n|\r|\n/', $markdown);
         if (!is_array($lines)) {
@@ -97,8 +100,9 @@ final class Marklane_Link_Cards
 
         $converter->getEnvironment()->addEventListener(
             DocumentPreRenderEvent::class,
-            function (DocumentPreRenderEvent $event) use ($lines, $saved_html): void {
+            function (DocumentPreRenderEvent $event) use ($lines, $saved_html, $on_warning): void {
                 $saved_cards = null;
+                $reported_reasons = array();
                 foreach ($event->getDocument()->children() as $paragraph) {
                     if (!$paragraph instanceof Paragraph || $paragraph->getStartLine() !== $paragraph->getEndLine()) {
                         continue;
@@ -125,11 +129,21 @@ final class Marklane_Link_Cards
                     }
 
                     $url = $link->getUrl();
-                    $metadata = $this->get_metadata($url);
+                    $reason = '';
+                    $metadata = $this->get_metadata($url, $reason);
                     if ($metadata === null) {
                         $saved_cards ??= $this->read_saved_cards($saved_html);
                         $metadata = $saved_cards[$url] ?? null;
                         if ($metadata === null) {
+                            if ($on_warning !== null && !isset($reported_reasons[$reason]) && count($reported_reasons) < self::MAX_REQUESTS) {
+                                $reported_reasons[$reason] = true;
+                                $on_warning(sprintf(
+                                    /* translators: 1: line number in Markdown body, 2: diagnostic code. */
+                                    __('Link card could not be created at Markdown body line %1$d (%2$s). The ordinary link was kept.', 'marklane'),
+                                    $line_number,
+                                    $reason
+                                ));
+                            }
                             continue;
                         }
                     }
@@ -212,7 +226,7 @@ final class Marklane_Link_Cards
     /**
      * @return array{title: string, description: string, image: string}|null
      */
-    private function get_metadata(string $url): ?array
+    private function get_metadata(string $url, string &$reason): ?array
     {
         // The original link remains unchanged. Fragments are not sent to servers.
         $request_url = explode('#', $url, 2)[0];
@@ -225,6 +239,7 @@ final class Marklane_Link_Cards
             || preg_match('/[\x00-\x20\x7f]/', $request_url) === 1
             || strpos($request_url, '\\') !== false
         ) {
+            $reason = 'invalid-url';
             return null;
         }
 
@@ -233,10 +248,18 @@ final class Marklane_Link_Cards
         if (is_array($cached) && isset($cached['title'], $cached['description'], $cached['image'])
             && is_string($cached['title']) && is_string($cached['description']) && is_string($cached['image'])
         ) {
-            return $cached['title'] === '' ? null : array('title' => $cached['title'], 'description' => $cached['description'], 'image' => $cached['image']);
+            if ($cached['title'] !== '') {
+                return array('title' => $cached['title'], 'description' => $cached['description'], 'image' => $cached['image']);
+            }
+            if (isset($cached['reason']) && is_string($cached['reason']) && preg_match('/^[a-z0-9-]+$/D', $cached['reason']) === 1) {
+                $reason = $cached['reason'];
+                return null;
+            }
+            // Retry old negative cache entries once so failures have a diagnostic code.
         }
 
         if (self::$requests >= self::MAX_REQUESTS) {
+            $reason = 'request-limit';
             return null;
         }
 
@@ -248,37 +271,47 @@ final class Marklane_Link_Cards
         $canonical_url = $scheme . '://' . $host . (isset($parts['port']) ? ':' . $port : '')
             . ($parts['path'] ?? '/') . (isset($parts['query']) ? '?' . $parts['query'] : '');
         // Use IPv4 only for metadata. The browser-only thumbnail validation also accepts AAAA records.
-        $ip = null;
-        if ($this->fetch_metadata_html !== null || $this->can_request_pinned_html($canonical_url)) {
+        if ($this->fetch_metadata_html !== null || $this->can_request_pinned_html($canonical_url, $reason)) {
             $ip = $this->resolve_public_host($host, DNS_A);
-        }
-        if ($ip !== null && filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false) {
-            $html = $this->fetch_metadata_html !== null
-                ? ($this->fetch_metadata_html)($canonical_url, $host, $port, $ip)
-                : $this->request_pinned_html($canonical_url, $host, $port, $ip);
-            if ($html !== null) {
-                $metadata = $this->parse_metadata($html, $request_url);
+            if ($ip === null || filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false) {
+                $reason = 'no-public-ipv4';
+            } else {
+                $reason = 'request-failed';
+                $html = $this->fetch_metadata_html !== null
+                    ? ($this->fetch_metadata_html)($canonical_url, $host, $port, $ip)
+                    : $this->request_pinned_html($canonical_url, $host, $port, $ip, $reason);
+                if ($html !== null) {
+                    $reason = class_exists(DOMDocument::class) ? 'metadata-unavailable' : 'dom-unavailable';
+                    $metadata = $this->parse_metadata($html, $request_url);
+                }
             }
         }
 
-        set_transient($key, $metadata ?? array('title' => '', 'description' => '', 'image' => ''), $metadata === null ? 600 : 86400);
+        set_transient($key, $metadata ?? array('title' => '', 'description' => '', 'image' => '', 'reason' => $reason), $metadata === null ? 600 : 86400);
 
         return $metadata;
     }
 
-    private function can_request_pinned_html(string $url): bool
+    private function can_request_pinned_html(string $url, string &$reason): bool
     {
-        if (!function_exists('curl_init') || !defined('CURLOPT_RESOLVE') || (new WP_Http())->block_request($url)) {
+        if (!function_exists('curl_init') || !defined('CURLOPT_RESOLVE')) {
+            $reason = 'curl-unavailable';
+            return false;
+        }
+        if ((new WP_Http())->block_request($url)) {
+            $reason = 'outbound-http-blocked';
             return false;
         }
 
         // An HTTP proxy would resolve the destination itself. Do not bypass a configured proxy.
         $proxy = new WP_HTTP_Proxy();
         if ($proxy->is_enabled() && $proxy->send_through_proxy($url)) {
+            $reason = 'http-proxy-configured';
             return false;
         }
         foreach (array('http_proxy', 'HTTP_PROXY', 'https_proxy', 'HTTPS_PROXY', 'all_proxy', 'ALL_PROXY') as $variable) {
             if (getenv($variable)) {
+                $reason = 'http-proxy-configured';
                 return false;
             }
         }
@@ -286,16 +319,18 @@ final class Marklane_Link_Cards
         return true;
     }
 
-    private function request_pinned_html(string $url, string $host, int $port, string $ip): ?string
+    private function request_pinned_html(string $url, string $host, int $port, string $ip, string &$reason): ?string
     {
         // The URL retains the hostname for HTTP Host, TLS SNI and certificate checks.
-        // phpcs:disable WordPress.WP.AlternativeFunctions.curl_curl_init, WordPress.WP.AlternativeFunctions.curl_curl_setopt_array, WordPress.WP.AlternativeFunctions.curl_curl_exec, WordPress.WP.AlternativeFunctions.curl_curl_getinfo -- WP HTTP transports cannot guarantee DNS pinning.
+        // phpcs:disable WordPress.WP.AlternativeFunctions.curl_curl_init, WordPress.WP.AlternativeFunctions.curl_curl_setopt_array, WordPress.WP.AlternativeFunctions.curl_curl_exec, WordPress.WP.AlternativeFunctions.curl_curl_getinfo, WordPress.WP.AlternativeFunctions.curl_curl_errno -- WP HTTP transports cannot guarantee DNS pinning.
         $curl = curl_init($url);
         if ($curl === false) {
+            $reason = 'curl-init-failed';
             return null;
         }
 
         $body = '';
+        $too_large = false;
         $options = array(
             CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_PROXY => '',
@@ -306,9 +341,10 @@ final class Marklane_Link_Cards
             CURLOPT_CAINFO => ABSPATH . WPINC . '/certificates/ca-bundle.crt',
             CURLOPT_USERAGENT => 'Marklane',
             CURLOPT_HTTPHEADER => array('Accept: text/html', 'Accept-Encoding: identity'),
-            CURLOPT_WRITEFUNCTION => static function (CurlHandle $handle, string $chunk) use (&$body): int {
+            CURLOPT_WRITEFUNCTION => static function (CurlHandle $handle, string $chunk) use (&$body, &$too_large): int {
                 $length = strlen($chunk);
                 if (strlen($body) + $length > self::MAX_RESPONSE_BYTES) {
+                    $too_large = true;
                     return 0;
                 }
 
@@ -325,16 +361,30 @@ final class Marklane_Link_Cards
             $options[CURLOPT_RESOLVE] = array($host . ':' . $port . ':' . $ip);
         }
 
-        if (!curl_setopt_array($curl, $options) || curl_exec($curl) !== true
-            || (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE) !== 200
-            || curl_getinfo($curl, CURLINFO_PRIMARY_IP) !== $ip
-            || preg_match('~^text/html(?:\s*;|$)~iD', (string) curl_getinfo($curl, CURLINFO_CONTENT_TYPE)) !== 1
-        ) {
+        if (!curl_setopt_array($curl, $options)) {
+            $reason = 'curl-options-failed';
+            return null;
+        }
+        if (curl_exec($curl) !== true) {
+            $reason = $too_large ? 'response-too-large' : 'curl-error-' . curl_errno($curl);
+            return null;
+        }
+        if (curl_getinfo($curl, CURLINFO_PRIMARY_IP) !== $ip) {
+            $reason = 'connection-ip-mismatch';
+            return null;
+        }
+        $status = (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+        if ($status !== 200) {
+            $reason = 'http-status-' . $status;
+            return null;
+        }
+        if (preg_match('~^text/html(?:\s*;|$)~iD', (string) curl_getinfo($curl, CURLINFO_CONTENT_TYPE)) !== 1) {
+            $reason = 'non-html-response';
             return null;
         }
 
         return $body;
-        // phpcs:enable WordPress.WP.AlternativeFunctions.curl_curl_init, WordPress.WP.AlternativeFunctions.curl_curl_setopt_array, WordPress.WP.AlternativeFunctions.curl_curl_exec, WordPress.WP.AlternativeFunctions.curl_curl_getinfo
+        // phpcs:enable WordPress.WP.AlternativeFunctions.curl_curl_init, WordPress.WP.AlternativeFunctions.curl_curl_setopt_array, WordPress.WP.AlternativeFunctions.curl_curl_exec, WordPress.WP.AlternativeFunctions.curl_curl_getinfo, WordPress.WP.AlternativeFunctions.curl_curl_errno
     }
 
     private function is_public_host(string $host): bool

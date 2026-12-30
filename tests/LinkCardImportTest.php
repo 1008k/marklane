@@ -15,6 +15,30 @@ final class LinkCardImportTest extends ImporterTestCase
         parent::tearDown();
     }
 
+    public function test_failed_card_is_reported_in_import_log_without_failing_import(): void
+    {
+        $converter = new Marklane_Markdown_Converter(new Marklane_Link_Cards(
+            static fn (): ?string => null
+        ));
+        $importer = new Marklane_Importer(
+            new Marklane_Frontmatter_Parser(),
+            $converter,
+            new Marklane_Validator(),
+            new Marklane_Post_Mapper(),
+            array('post_types' => array('post'), 'taxonomies' => array(), 'meta_keys' => array())
+        );
+        Marklane_Link_Cards::update_enabled(true);
+        $url = 'https://93.184.216.34/example';
+        file_put_contents($this->markdownPath, "---\ntitle: Link card diagnostics\nslug: link-card-diagnostics\n---\n" . $url);
+        $file = array('name' => 'link-card-diagnostics.md', 'tmp_name' => $this->markdownPath, 'error' => UPLOAD_ERR_OK);
+
+        foreach (array(true, false) as $dry_run) {
+            $result = $importer->process($file, array('dry_run' => $dry_run, 'allow_update' => true));
+            self::assertTrue($result['success'], json_encode($result['logs']));
+            self::assertStringContainsString('request-failed', (string) json_encode($result['logs']));
+        }
+    }
+
     public function test_reimport_keeps_saved_card_until_disabled(): void
     {
         $response = '<head><title>Saved card</title></head>';
