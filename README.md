@@ -1,6 +1,6 @@
 # Marklane
 
-![Banner](assets/banner.png)
+![Marklane: Batch Markdown import for WordPress](assets/banner.png)
 
 <div align="center">
 
@@ -14,7 +14,7 @@
 
 **Import multiple Markdown articles into WordPress—with their post settings.**
 
-`Marklane` turns Markdown files into WordPress posts, complete with publishing settings. Import one file or several at once, and preview changes with Dry Run before creating or updating posts.
+`Marklane` turns Markdown files into WordPress posts, complete with publishing settings. Preview changes with Dry Run before saving, skip unchanged posts on re-import, and store standard HTML without proprietary shortcodes. Your content remains available if you disable optional features or the plugin, although enhanced rendering such as diagrams and formulas may change.
 
 YAML frontmatter can set titles, post status, categories, images, **supported custom fields and existing custom taxonomies**. Use Markdown from your preferred editor or workflow without re-entering the same settings in WordPress.
 
@@ -52,7 +52,14 @@ Custom fields (`meta`) and existing custom taxonomies (`taxonomies`) use WordPre
 
 ## Preview
 
-![Admin Mockup](assets/admin-mockup.png)
+![Marklane WordPress admin import screen with dropzone, post settings, Dry Run, and Import buttons](assets/admin-mockup.png)
+
+---
+
+## Installation
+
+- **WordPress admin**: Go to `Plugins > Add New`, search for `Marklane`, click **Install Now**, and activate the plugin.
+- **Manual ZIP install**: Download the latest release ZIP from [GitHub Releases](https://github.com/1008k/marklane/releases), upload it under `Plugins > Add New > Upload Plugin`, and activate it.
 
 ---
 
@@ -63,6 +70,8 @@ Custom fields (`meta`) and existing custom taxonomies (`taxonomies`) use WordPre
 3.  **Choose post settings**: Select the post status and post date. To update an existing post, enable **Allow updating existing posts** in **Advanced settings**.
 4.  **Dry Run**: Check the planned changes, image resolution, warnings, and errors before saving.
 5.  **Import**: Create or update the posts with the selected settings.
+
+By default, each request accepts up to 50 Markdown files (5 MiB each). Local uploads are also limited by PHP's `max_file_uploads`, counting Markdown files and related images together. The file selection area shows this upload limit.
 
 Post date options:
 
@@ -114,6 +123,8 @@ translations:
 | `translations` | Polylang Translations | Not specified | Mapping format: `Language: Slug`. |
 | `meta` | Custom fields | Not specified | Associative array of scalar values or string lists. Protected keys are rejected by default. |
 | `taxonomies` | Custom taxonomies | Not specified | Mapping format: `taxonomy: [term, ...]`. Existing public `show_ui` taxonomies only; use `category` and `tags` for built-in terms. |
+
+Site-specific post type, taxonomy, and meta key allowances can be configured with the `marklane_whitelist` filter.
 
 ---
 
@@ -283,6 +294,16 @@ $$
 Inline math is not expanded, which avoids conflicts with currency notation in ordinary prose.
 
 Under the hood, Marklane uses a bundled local renderer to convert formulas to browser-native MathML.
+
+### Link Cards
+
+When a site administrator enables **Link cards** in `Tools > Marklane`, place a bare HTTP(S) URL on its own line (separated by blank lines) to render a link card:
+
+```md
+https://example.com/article
+```
+
+To revert link cards back to ordinary links, disable the option and re-import the Markdown file. You can customize the appearance with the `.marklane-link-card` CSS class.
 
 ---
 
