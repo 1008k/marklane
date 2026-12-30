@@ -19,9 +19,10 @@ final class Marklane_Markdown_Converter
 
     /**
      * @param (callable(string): array<string, scalar>)|null $resolve_image
-     * @return array{html: string, warnings: array<int, string>, resolved_images: array<int, array<string, scalar>>}
+     * @param array<string, array{title: string, description: string, image: string}> $saved_link_cards
+     * @return array{html: string, warnings: array<int, string>, resolved_images: array<int, array<string, scalar>>, link_cards: array<string, array{title: string, description: string, image: string}>}
      */
-    public function convert(string $markdown, string $saved_html = '', ?callable $resolve_image = null): array
+    public function convert(string $markdown, string $saved_html = '', ?callable $resolve_image = null, array $saved_link_cards = array()): array
     {
         if (!class_exists(GithubFlavoredMarkdownConverter::class)) {
             throw new RuntimeException(__('Markdown converter not found. Run `composer install`.', 'marklane'));
@@ -36,6 +37,7 @@ final class Marklane_Markdown_Converter
 
         $warnings = array();
         $resolved_images = array();
+        $link_cards = array();
         $converter->getEnvironment()->addEventListener(
             DocumentPreRenderEvent::class,
             static function (DocumentPreRenderEvent $event) use ($resolve_image, &$resolved_images, &$warnings): void {
@@ -75,6 +77,10 @@ final class Marklane_Markdown_Converter
                 $saved_html,
                 static function (string $warning) use (&$warnings): void {
                     $warnings[] = $warning;
+                },
+                $saved_link_cards,
+                static function (string $url, array $metadata) use (&$link_cards): void {
+                    $link_cards[$url] = $metadata;
                 }
             );
         }
@@ -88,6 +94,7 @@ final class Marklane_Markdown_Converter
             'html' => wp_kses_post($html),
             'warnings' => $warnings,
             'resolved_images' => $resolved_images,
+            'link_cards' => $link_cards,
         );
     }
 

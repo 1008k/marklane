@@ -149,7 +149,8 @@ final class Marklane_Importer
                     $attachment_id,
                     $context['parsed']['markdown'],
                     $existing_post instanceof WP_Post ? $existing_post->post_content : '',
-                    $logger
+                    $logger,
+                    $existing_post instanceof WP_Post ? Marklane_Link_Cards::get_saved_metadata((int) $existing_post->ID) : array()
                 );
             }
             $preview = $this->build_preview(
@@ -621,6 +622,10 @@ final class Marklane_Importer
             }
         }
 
+        if (Marklane_Link_Cards::get_saved_metadata($post_id) !== $mapping['link_cards']) {
+            return false;
+        }
+
         if ((int) get_post_meta($post_id, '_marklane_markdown_attachment_id', true) !== $attachment_id) {
             return false;
         }
@@ -831,13 +836,15 @@ final class Marklane_Importer
         $conversion = $this->converter->convert(
             $context['parsed']['markdown'],
             $existing_post instanceof WP_Post ? $existing_post->post_content : '',
-            fn (string $reference): array => $this->media_resolver->resolve_inline_image($reference, $source_context_path, $logger)
+            fn (string $reference): array => $this->media_resolver->resolve_inline_image($reference, $source_context_path, $logger),
+            $existing_post instanceof WP_Post ? Marklane_Link_Cards::get_saved_metadata((int) $existing_post->ID) : array()
         );
         foreach ($conversion['warnings'] as $warning) {
             $logger->warning($warning);
         }
 
         $mapping['post']['post_content'] = $conversion['html'];
+        $mapping['link_cards'] = $conversion['link_cards'];
         $mapping['featured_image'] = array();
         if ($source_context_path !== '' || !$featured_is_relative || $context['settings']['dry_run']) {
             $mapping['featured_image'] = $this->media_resolver->resolve_featured_image(
@@ -884,13 +891,14 @@ final class Marklane_Importer
      * @param array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, has_pending_terms: bool, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, resolved_images: array<int, array<string, scalar>>, source_context_path: string, featured_image_reference: string, featured_is_relative: bool, should_refresh_from_attachment: bool} $content_context
      * @return array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, has_pending_terms: bool, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, resolved_images: array<int, array<string, scalar>>, source_context_path: string, featured_image_reference: string, featured_is_relative: bool, should_refresh_from_attachment: bool}
      */
-    private function refresh_content_context_from_attachment(array $content_context, int $attachment_id, string $markdown, string $saved_html, Marklane_Logger $logger): array
+    private function refresh_content_context_from_attachment(array $content_context, int $attachment_id, string $markdown, string $saved_html, Marklane_Logger $logger, array $saved_link_cards): array
     {
         $source_context_path = (string) get_attached_file($attachment_id);
         $conversion = $this->converter->convert(
             $markdown,
             $saved_html,
-            fn (string $reference): array => $this->media_resolver->resolve_inline_image($reference, $source_context_path, $logger)
+            fn (string $reference): array => $this->media_resolver->resolve_inline_image($reference, $source_context_path, $logger),
+            $saved_link_cards
         );
         foreach ($conversion['warnings'] as $warning) {
             $logger->warning($warning);
@@ -899,6 +907,7 @@ final class Marklane_Importer
         $content_context['source_context_path'] = $source_context_path;
         $content_context['resolved_images'] = $conversion['resolved_images'];
         $content_context['mapping']['post']['post_content'] = $conversion['html'];
+        $content_context['mapping']['link_cards'] = $conversion['link_cards'];
         $content_context['mapping']['featured_image'] = $this->media_resolver->resolve_featured_image(
             $content_context['featured_image_reference'],
             $source_context_path,
@@ -1342,6 +1351,7 @@ final class Marklane_Importer
         $post_id = $this->persist_post_record($mapping['post'], $existing_post);
         $this->persist_resolved_terms($post_id, $resolved_terms);
         $this->apply_featured_image_mapping($post_id, isset($mapping['featured_image']) && is_array($mapping['featured_image']) ? $mapping['featured_image'] : array());
+        $this->sync_link_card_metadata($post_id, $mapping['link_cards']);
         $this->handle_post_import_actions(
             $post_id,
             $attachment_id,
@@ -1379,6 +1389,7 @@ final class Marklane_Importer
 
         $meta_keys = array(
             '_thumbnail_id',
+            Marklane_Link_Cards::META_KEY,
             '_marklane_markdown_attachment_id',
             '_marklane_markdown_source_hash',
             '_marklane_markdown_import_fingerprint',
@@ -1611,6 +1622,24 @@ final class Marklane_Importer
         update_post_meta($post_id, '_marklane_markdown_source_hash', $source_hash);
         update_post_meta($post_id, '_marklane_markdown_import_fingerprint', $import_fingerprint);
         update_post_meta($post_id, '_marklane_markdown_imported_at', $imported_at);
+    }
+
+    /**
+     * @param array<string, array{title: string, description: string, image: string}> $cards
+     */
+    private function sync_link_card_metadata(int $post_id, array $cards): void
+    {
+        if ($cards === array()) {
+            if (metadata_exists('post', $post_id, Marklane_Link_Cards::META_KEY)) {
+                delete_post_meta($post_id, Marklane_Link_Cards::META_KEY);
+            }
+        } elseif (Marklane_Link_Cards::get_saved_metadata($post_id) !== $cards) {
+            update_post_meta($post_id, Marklane_Link_Cards::META_KEY, wp_slash($cards));
+        }
+
+        if (Marklane_Link_Cards::get_saved_metadata($post_id) !== $cards) {
+            throw new RuntimeException(__('Failed to save link card metadata.', 'marklane'));
+        }
     }
 
     private function sync_source_attachment_meta(int $post_id, int $attachment_id): void

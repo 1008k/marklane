@@ -646,8 +646,8 @@ msgstr "開く"
 msgid "Link cards"
 msgstr "リンクカード"
 
-msgid "Convert standalone URLs and Markdown links to link cards. Dry Run and import retrieve page metadata from linked websites. Visitors may load thumbnails directly from external image hosts. Failed metadata requests leave ordinary links. Only site administrators can change this setting."
-msgstr "単独行のURLとMarkdownリンクをリンクカードに変換します。事前確認と取り込み時にリンク先からメタデータを取得します。記事の閲覧者は外部の画像配信元からサムネイルを読み込む場合があります。メタデータの取得に失敗した場合は通常のリンクのままになります。この設定はサイト管理者のみ変更できます。"
+msgid "Display standalone URLs and Markdown links as link cards. Dry Run and import retrieve page metadata; cards are rendered on the front end. Visitors may load thumbnails directly from external image hosts. Failed metadata requests leave ordinary links. Only site administrators can change this setting."
+msgstr "単独行のURLとMarkdownリンクをリンクカードとして表示します。事前確認と取り込み時にメタデータを取得し、フロント側でカードを表示します。記事の閲覧者は外部の画像配信元からサムネイルを読み込む場合があります。メタデータの取得に失敗した場合は通常のリンクのままになります。この設定はサイト管理者のみ変更できます。"
 
 msgid "%1$s (max. %2$d files)"
 msgstr "%1$s（最大%2$d件）"
@@ -660,3 +660,6 @@ msgstr "ファイルの選択数を減らして、もう一度お試しくださ
 
 msgid "Link card could not be created (%s). The ordinary link was kept."
 msgstr "リンクカードに変換できませんでした（%s）。通常のリンクのままにしました。"
+
+msgid "Failed to save link card metadata."
+msgstr "リンクカードのメタデータを保存できませんでした。"

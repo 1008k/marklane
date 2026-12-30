@@ -42,12 +42,12 @@ final class LinkCardsTest extends TestCase
         $this->response = '<html><head><title>Fallback</title><meta property="og:title" content="記事 &amp; title"><meta name="description" content="Description"></head></html>';
         $converter = $this->converter();
         $result = $converter->convert(self::URL . "\n\n" . self::URL);
-        self::assertSame(2, substr_count($result['html'], 'class="marklane-link-card"'));
+        self::assertSame(2, substr_count($result['html'], 'data-marklane-link-card='));
         self::assertStringContainsString('href="' . self::URL . '"', $result['html']);
-        self::assertStringContainsString('記事 &amp; title', $result['html']);
-        self::assertStringContainsString('Description', $result['html']);
-        self::assertStringNotContainsString('Fallback', $result['html']);
-        self::assertStringNotContainsString('marklane-link-card__image', $result['html']);
+        self::assertStringContainsString('href="' . self::URL . '">' . self::URL . '</a>', $result['html']);
+        self::assertSame(array(self::URL => array('title' => '記事 & title', 'description' => 'Description', 'image' => '')), $result['link_cards']);
+        self::assertStringNotContainsString('Description', $result['html']);
+        self::assertStringNotContainsString('class="marklane-link-card"', $result['html']);
         self::assertCount(1, $this->requests);
         self::assertSame(array(self::URL, '93.184.216.34', 443, '93.184.216.34'), $this->requests[0]);
     }
@@ -58,14 +58,17 @@ final class LinkCardsTest extends TestCase
         $this->response = '<head><title>Fetched &amp; title</title><meta name="description" content="Description"></head>';
         $converter = $this->converter();
         $url = self::URL;
-        $markdown = "[記事 & title]($url)\n\n[Second][ref]\n\n[ref]: $url\n\n$url";
-        $html = $converter->convert($markdown)['html'];
+        $markdown = "# Heading\n\n$url\n\n## Another heading\n\n[記事 & title]($url)\n\n[Second][ref]\n\n[ref]: $url";
+        $result = $converter->convert($markdown);
+        $html = $result['html'];
 
-        self::assertSame(3, substr_count($html, 'class="marklane-link-card"'));
-        self::assertStringContainsString('class="marklane-link-card__title">記事 &amp; title</strong>', $html);
-        self::assertStringContainsString('class="marklane-link-card__title">Second</strong>', $html);
-        self::assertStringContainsString('class="marklane-link-card__title">Fetched &amp; title</strong>', $html);
-        self::assertSame(3, substr_count($html, 'Description'));
+        self::assertSame(3, substr_count($html, 'data-marklane-link-card='));
+        self::assertSame(2, substr_count($html, 'data-marklane-link-card="label"'));
+        self::assertStringContainsString('data-marklane-link-card="auto"', $html);
+        self::assertStringContainsString('>記事 &amp; title</a>', $html);
+        self::assertStringContainsString('>Second</a>', $html);
+        self::assertStringNotContainsString('Fetched', $html);
+        self::assertSame(array($url => array('title' => 'Fetched & title', 'description' => 'Description', 'image' => '')), $result['link_cards']);
         self::assertCount(1, $this->requests);
     }
 
@@ -75,15 +78,15 @@ final class LinkCardsTest extends TestCase
         $this->response = '<head><title>Fetched title</title><meta name="description" content="Description"></head>';
         $converter = $this->converter();
         $url = self::URL;
-        $saved_html = $converter->convert("[Old label]($url)")['html'];
-        self::assertStringContainsString('data-marklane-card-title="Fetched title"', $saved_html);
+        $saved = $converter->convert("[Old label]($url)");
+        self::assertStringContainsString('data-marklane-link-card="label"', $saved['html']);
 
         unset($GLOBALS['Marklane_test_transients']);
         $this->response = null;
-        $result = $converter->convert("[New label]($url)\n\n$url", $saved_html);
-        self::assertSame(2, substr_count($result['html'], 'class="marklane-link-card"'));
-        self::assertStringContainsString('class="marklane-link-card__title">New label</strong>', $result['html']);
-        self::assertStringContainsString('class="marklane-link-card__title">Fetched title</strong>', $result['html']);
+        $result = $converter->convert("[New label]($url)\n\n$url", $saved['html'], null, $saved['link_cards']);
+        self::assertSame(2, substr_count($result['html'], 'data-marklane-link-card='));
+        self::assertStringContainsString('>New label</a>', $result['html']);
+        self::assertSame($saved['link_cards'], $result['link_cards']);
         self::assertStringNotContainsString('Old label', $result['html']);
         self::assertEmpty($result['warnings']);
         self::assertCount(2, $this->requests);
@@ -103,12 +106,12 @@ final class LinkCardsTest extends TestCase
         Marklane_Link_Cards::update_enabled(true);
         $this->response = '<head><title>Article</title><meta property="og:image" content="https://93.184.216.34/preview.jpg"></head>';
         $converter = $this->converter();
-        $html = $converter->convert(self::URL . "\n\n" . self::URL)['html'];
+        $result = $converter->convert(self::URL . "\n\n" . self::URL);
 
-        self::assertSame(2, substr_count($html, 'class="marklane-link-card__image"'));
-        self::assertStringContainsString('src="https://93.184.216.34/preview.jpg"', $html);
-        self::assertStringContainsString('loading="lazy"', $html);
-        self::assertStringContainsString('alt=""', $html);
+        self::assertSame(2, substr_count($result['html'], 'data-marklane-link-card='));
+        self::assertStringNotContainsString('<img', $result['html']);
+        self::assertStringNotContainsString('preview.jpg', $result['html']);
+        self::assertSame('https://93.184.216.34/preview.jpg', $result['link_cards'][self::URL]['image']);
         self::assertCount(1, $this->requests);
     }
 
@@ -116,10 +119,10 @@ final class LinkCardsTest extends TestCase
     {
         Marklane_Link_Cards::update_enabled(true);
         $this->response = '<head><title>Article</title><meta property="og:image" content="https://127.0.0.1/preview.jpg"><meta name="twitter:image" content="http://93.184.216.34/preview.jpg"></head>';
-        $html = $this->converter()->convert(self::URL)['html'];
+        $result = $this->converter()->convert(self::URL);
 
-        self::assertStringContainsString('class="marklane-link-card"', $html);
-        self::assertStringNotContainsString('marklane-link-card__image', $html);
+        self::assertStringContainsString('data-marklane-link-card=', $result['html']);
+        self::assertSame('', $result['link_cards'][self::URL]['image']);
         self::assertCount(1, $this->requests);
     }
 
@@ -180,20 +183,36 @@ final class LinkCardsTest extends TestCase
         $this->response = '<head><title>Saved &amp; ready</title><meta name="description" content="Original"><meta property="og:image" content="https://93.184.216.34/preview.jpg"></head>';
         $converter = $this->converter();
         $url = self::URL . '?a=1&b=2#section';
-        $saved_html = $converter->convert($url)['html'];
+        $saved = $converter->convert($url);
 
         unset($GLOBALS['Marklane_test_transients']);
         $this->response = null;
         $other = self::URL . '/new';
-        $result = $converter->convert($url . "\n\n" . $other, $saved_html);
-        self::assertSame(1, substr_count($result['html'], 'class="marklane-link-card"'));
+        $result = $converter->convert($url . "\n\n" . $other, $saved['html'], null, $saved['link_cards']);
+        self::assertSame(1, substr_count($result['html'], 'data-marklane-link-card='));
         self::assertCount(1, $result['warnings']);
-        self::assertStringContainsString(trim($saved_html), $result['html']);
+        self::assertStringContainsString(trim($saved['html']), $result['html']);
+        self::assertSame($saved['link_cards'], $result['link_cards']);
         self::assertStringContainsString('href="' . $other . '">' . $other . '</a>', $result['html']);
 
         Marklane_Link_Cards::update_enabled(false);
-        $result = $converter->convert($url, $saved_html);
+        $result = $converter->convert($url, $saved['html'], null, $saved['link_cards']);
         self::assertStringNotContainsString('marklane-link-card', $result['html']);
+        self::assertEmpty($result['link_cards']);
+    }
+
+    public function test_legacy_card_is_converted_to_normal_link_even_when_metadata_refresh_fails(): void
+    {
+        Marklane_Link_Cards::update_enabled(true);
+        $url = self::URL;
+        $saved_html = '<p><a class="marklane-link-card" href="' . $url . '"><span class="marklane-link-card__body"><strong class="marklane-link-card__title">Old title</strong><span class="marklane-link-card__description">Old description</span></span></a></p>';
+        $result = $this->converter()->convert($url, $saved_html);
+
+        self::assertStringContainsString('data-marklane-link-card="auto"', $result['html']);
+        self::assertStringContainsString('>' . $url . '</a>', $result['html']);
+        self::assertStringNotContainsString('class="marklane-link-card"', $result['html']);
+        self::assertSame(array($url => array('title' => 'Old title', 'description' => 'Old description', 'image' => '')), $result['link_cards']);
+        self::assertEmpty($result['warnings']);
     }
 
     public function test_exhausted_batch_budget_keeps_saved_card(): void
@@ -201,7 +220,7 @@ final class LinkCardsTest extends TestCase
         Marklane_Link_Cards::update_enabled(true);
         $this->response = '<head><title>Saved</title></head>';
         $converter = $this->converter();
-        $saved_html = $converter->convert(self::URL)['html'];
+        $saved = $converter->convert(self::URL);
 
         unset($GLOBALS['Marklane_test_transients']);
         (new ReflectionProperty(Marklane_Link_Cards::class, 'requests'))->setValue(null, 0);
@@ -213,7 +232,9 @@ final class LinkCardsTest extends TestCase
         $converter->convert(implode("\n\n", $urls));
         $result = $converter->convert(self::URL . '/over-limit');
         self::assertStringContainsString('request-limit', $result['warnings'][0]);
-        self::assertSame($saved_html, $converter->convert(self::URL, $saved_html)['html']);
+        $result = $converter->convert(self::URL, $saved['html'], null, $saved['link_cards']);
+        self::assertSame($saved['html'], $result['html']);
+        self::assertSame($saved['link_cards'], $result['link_cards']);
         self::assertCount(6, $this->requests);
     }
 }

@@ -63,7 +63,10 @@ final class LinkCardImportTest extends ImporterTestCase
         $initial = $importer->process($file, $options);
         self::assertTrue($initial['success'], json_encode($initial['logs']));
         $post_id = $initial['post_id'];
-        self::assertStringContainsString('class="marklane-link-card"', get_post($post_id)->post_content);
+        self::assertStringContainsString('data-marklane-link-card="auto"', get_post($post_id)->post_content);
+        self::assertStringNotContainsString('class="marklane-link-card"', get_post($post_id)->post_content);
+        self::assertStringNotContainsString('Saved card', get_post($post_id)->post_content);
+        self::assertSame('Saved card', Marklane_Link_Cards::get_saved_metadata($post_id)[$url]['title']);
 
         unset($GLOBALS['Marklane_test_transients']);
         $response = null;
@@ -71,10 +74,20 @@ final class LinkCardImportTest extends ImporterTestCase
         self::assertSame('no_change', $dry_run['action']);
         self::assertSame('no_change', $importer->process($file, $options)['action']);
 
+        // A changed title alone must update post metadata, even though the saved anchor is unchanged.
+        unset($GLOBALS['Marklane_test_transients']);
+        $response = '<head><title>Refreshed title</title></head>';
+        $preview = $importer->process($file, array('dry_run' => true, 'allow_update' => true));
+        self::assertSame('update', $preview['action']);
+        self::assertSame('Saved card', Marklane_Link_Cards::get_saved_metadata($post_id)[$url]['title']);
+        self::assertSame('update', $importer->process($file, $options)['action']);
+        self::assertSame('Refreshed title', Marklane_Link_Cards::get_saved_metadata($post_id)[$url]['title']);
+
         Marklane_Link_Cards::update_enabled(false);
         $updated = $importer->process($file, $options);
         self::assertTrue($updated['success']);
         self::assertStringNotContainsString('marklane-link-card', get_post($post_id)->post_content);
+        self::assertFalse(metadata_exists('post', $post_id, Marklane_Link_Cards::META_KEY));
         self::assertStringContainsString('href="' . $url . '"', get_post($post_id)->post_content);
     }
 }
