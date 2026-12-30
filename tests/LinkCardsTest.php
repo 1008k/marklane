@@ -102,8 +102,8 @@ final class LinkCardsTest extends TestCase
         $result = $converter->convert(self::URL);
         self::assertStringNotContainsString('marklane-link-card', $result['html']);
         self::assertStringContainsString('href="' . self::URL . '"', $result['html']);
-        self::assertStringContainsString('request-failed', $result['warnings'][0]);
-        $cached = $converter->convert(self::URL);
+        self::assertSame(array('Link card could not be created (request-failed). The ordinary link was kept.'), $result['warnings']);
+        $cached = $converter->convert("# Heading\n\n" . self::URL);
         self::assertSame($result['warnings'], $cached['warnings']);
         self::assertCount(1, $this->requests);
     }

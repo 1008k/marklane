@@ -138,9 +138,8 @@ final class Marklane_Link_Cards
                             if ($on_warning !== null && !isset($reported_reasons[$reason]) && count($reported_reasons) < self::MAX_REQUESTS) {
                                 $reported_reasons[$reason] = true;
                                 $on_warning(sprintf(
-                                    /* translators: 1: line number in Markdown body, 2: diagnostic code. */
-                                    __('Link card could not be created at Markdown body line %1$d (%2$s). The ordinary link was kept.', 'marklane'),
-                                    $line_number,
+                                    /* translators: %s: diagnostic code. */
+                                    __('Link card could not be created (%s). The ordinary link was kept.', 'marklane'),
                                     $reason
                                 ));
                             }
