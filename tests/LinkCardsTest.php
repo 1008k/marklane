@@ -52,6 +52,52 @@ final class LinkCardsTest extends TestCase
         self::assertSame(array(self::URL, '93.184.216.34', 443, '93.184.216.34'), $this->requests[0]);
     }
 
+    public function test_standalone_markdown_links_use_their_labels_without_changing_cached_metadata(): void
+    {
+        Marklane_Link_Cards::update_enabled(true);
+        $this->response = '<head><title>Fetched &amp; title</title><meta name="description" content="Description"></head>';
+        $converter = $this->converter();
+        $url = self::URL;
+        $markdown = "[記事 & title]($url)\n\n[Second][ref]\n\n[ref]: $url\n\n$url";
+        $html = $converter->convert($markdown)['html'];
+
+        self::assertSame(3, substr_count($html, 'class="marklane-link-card"'));
+        self::assertStringContainsString('class="marklane-link-card__title">記事 &amp; title</strong>', $html);
+        self::assertStringContainsString('class="marklane-link-card__title">Second</strong>', $html);
+        self::assertStringContainsString('class="marklane-link-card__title">Fetched &amp; title</strong>', $html);
+        self::assertSame(3, substr_count($html, 'Description'));
+        self::assertCount(1, $this->requests);
+    }
+
+    public function test_saved_labeled_card_retains_metadata_title_and_uses_current_label(): void
+    {
+        Marklane_Link_Cards::update_enabled(true);
+        $this->response = '<head><title>Fetched title</title><meta name="description" content="Description"></head>';
+        $converter = $this->converter();
+        $url = self::URL;
+        $saved_html = $converter->convert("[Old label]($url)")['html'];
+        self::assertStringContainsString('data-marklane-card-title="Fetched title"', $saved_html);
+
+        unset($GLOBALS['Marklane_test_transients']);
+        $this->response = null;
+        $result = $converter->convert("[New label]($url)\n\n$url", $saved_html);
+        self::assertSame(2, substr_count($result['html'], 'class="marklane-link-card"'));
+        self::assertStringContainsString('class="marklane-link-card__title">New label</strong>', $result['html']);
+        self::assertStringContainsString('class="marklane-link-card__title">Fetched title</strong>', $result['html']);
+        self::assertStringNotContainsString('Old label', $result['html']);
+        self::assertEmpty($result['warnings']);
+        self::assertCount(2, $this->requests);
+    }
+
+    public function test_failed_standalone_markdown_link_keeps_original_label(): void
+    {
+        Marklane_Link_Cards::update_enabled(true);
+        $result = $this->converter()->convert('[Original label](' . self::URL . ')');
+        self::assertStringNotContainsString('marklane-link-card', $result['html']);
+        self::assertStringContainsString('href="' . self::URL . '">Original label</a>', $result['html']);
+        self::assertCount(1, $result['warnings']);
+    }
+
     public function test_thumbnail_is_lazy_loaded_without_an_image_request_during_conversion(): void
     {
         Marklane_Link_Cards::update_enabled(true);
@@ -81,7 +127,7 @@ final class LinkCardsTest extends TestCase
     {
         Marklane_Link_Cards::update_enabled(true);
         $url = self::URL;
-        $markdown = "See $url\n\n[{$url}]({$url})\n\n<$url>\n\n- $url\n\n> $url\n\n```\n$url\n```\n\nText\n$url\n";
+        $markdown = "See $url\n\nSee [Article]($url)\n\n[One]($url) [Two]($url)\n\n<$url>\n\n- $url\n\n- [Article]($url)\n\n> $url\n\n> [Article]($url)\n\n```\n$url\n```\n\nText\n$url\n\nText\n[Article]($url)\n\n[Local](/path)\n\n[Mail](mailto:example@example.com)\n\n[![Image](https://example.com/image.png)]($url)\n\n[**Formatted**]($url)";
         $result = $this->converter()->convert($markdown);
         self::assertStringNotContainsString('marklane-link-card', $result['html']);
         self::assertEmpty($this->requests);

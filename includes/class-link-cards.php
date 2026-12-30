@@ -114,7 +114,8 @@ final class Marklane_Link_Cards
                     }
 
                     $source = trim($lines[$line_number - 1] ?? '');
-                    if (preg_match('~^https?://[^\s<>]+$~iD', $source) !== 1) {
+                    $is_bare_url = preg_match('~^https?://[^\s<>]+$~iD', $source) === 1;
+                    if (!$is_bare_url && !str_starts_with($source, '[')) {
                         continue;
                     }
 
@@ -124,11 +125,16 @@ final class Marklane_Link_Cards
                     }
 
                     $label = $link->firstChild();
-                    if (!$label instanceof Text || $label !== $link->lastChild() || $label->getLiteral() !== $source) {
+                    if (!$label instanceof Text || $label !== $link->lastChild() || trim($label->getLiteral()) === ''
+                        || ($is_bare_url && $label->getLiteral() !== $source)) {
                         continue;
                     }
 
                     $url = $link->getUrl();
+                    if (preg_match('~^https?://~i', $url) !== 1) {
+                        continue;
+                    }
+
                     $reason = '';
                     $metadata = $this->get_metadata($url, $reason);
                     if ($metadata === null) {
@@ -148,7 +154,13 @@ final class Marklane_Link_Cards
                     }
 
                     $link->data->append('attributes/class', 'marklane-link-card');
-                    $children = array(new HtmlInline('<span class="marklane-link-card__body">'), new HtmlInline('<strong class="marklane-link-card__title">' . esc_html($metadata['title']) . '</strong>'));
+                    $title = $metadata['title'];
+                    if (!$is_bare_url) {
+                        $title = $label->getLiteral();
+                        // Preserve the fetched title separately for saved-card fallback across different link labels.
+                        $link->data->set('attributes/data-marklane-card-title', $metadata['title']);
+                    }
+                    $children = array(new HtmlInline('<span class="marklane-link-card__body">'), new HtmlInline('<strong class="marklane-link-card__title">' . esc_html($title) . '</strong>'));
                     if ($metadata['description'] !== '') {
                         $children[] = new HtmlInline(' <span class="marklane-link-card__description">' . esc_html($metadata['description']) . '</span>');
                     }
@@ -202,7 +214,10 @@ final class Marklane_Link_Cards
 
             $url = $card->getAttribute('href');
             $title_nodes = $xpath->query('./span/strong[@class="marklane-link-card__title"]', $card);
-            $title = $title_nodes === false ? '' : $this->clean_text($title_nodes->item(0)?->textContent ?? '', 300);
+            $title = $this->clean_text($card->getAttribute('data-marklane-card-title'), 300);
+            if ($title === '') {
+                $title = $title_nodes === false ? '' : $this->clean_text($title_nodes->item(0)?->textContent ?? '', 300);
+            }
             if ($url === '' || $title === '' || isset($saved[$url])) {
                 continue;
             }

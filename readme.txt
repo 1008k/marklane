@@ -46,7 +46,7 @@ Choose "Follow frontmatter" for post status to use the file's status. Plain Mark
 
 * **Mermaid diagrams:** Display Mermaid diagrams on pages that contain them.
 * **Callouts & details:** Render GitHub alerts, Zenn-style callouts, and collapsible `:::details` sections.
-* **Link cards:** Turn standalone URLs into cards with page metadata and optional thumbnails (disabled by default).
+* **Link cards:** Turn standalone URLs and Markdown links into cards with page metadata and optional thumbnails (disabled by default).
 * **Math formulas:** Render `$$...$$` display math as browser-native MathML.
 
 Additional assets load only on pages that need them.
@@ -107,7 +107,7 @@ Enable each option in `Tools > Marklane`. Mermaid and math use bundled local ren
 
 = How do link cards work? =
 
-Site administrators can enable Link cards in `Tools > Marklane` (off by default). A bare HTTP(S) URL on its own line, separated by blank lines, can become a card with page metadata and an optional thumbnail. Ordinary inline links remain unchanged. Dry Run and import contact linked websites (successful metadata cached for 24 hours; up to five uncached URLs per request). New metadata requires cURL that can pin the connection to a validated public IPv4 address. If metadata is unavailable, new URLs remain ordinary links and existing cards for unchanged URLs are retained. Public HTTPS thumbnails load directly in visitors' browsers with lazy loading and `no-referrer` on the standard front end; image hosts see visitors' IP addresses and control image size and availability. No thumbnails are downloaded to or stored in WordPress. Disable and re-import to restore ordinary links.
+Site administrators can enable Link cards in `Tools > Marklane` (off by default). A bare HTTP(S) URL or Markdown link with a plain-text label on its own line, separated by blank lines, can become a card with page metadata and an optional thumbnail. The explicit label takes precedence over the page title. Inline links, links in lists or blockquotes, image links and formatted labels remain unchanged. Dry Run and import contact linked websites (successful metadata cached for 24 hours; up to five uncached URLs per request). New metadata requires cURL that can pin the connection to a validated public IPv4 address. If metadata is unavailable, new URLs remain ordinary links and existing cards for unchanged URLs are retained. Public HTTPS thumbnails load directly in visitors' browsers with lazy loading and `no-referrer` on the standard front end; image hosts see visitors' IP addresses and control image size and availability. No thumbnails are downloaded to or stored in WordPress. Disable and re-import to restore ordinary links.
 
 = Can I customize styles or enable CJK strong-emphasis compatibility? =
 

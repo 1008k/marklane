@@ -98,7 +98,7 @@ return array(
         'Matched existing post' => '更新対象の投稿',
         'Link card could not be created (%s). The ordinary link was kept.' => 'リンクカードに変換できませんでした（%s）。通常のリンクのままにしました。',
         'Link cards' => 'リンクカード',
-        'Convert standalone URLs to link cards. Dry Run and import retrieve page metadata from linked websites. Visitors may load thumbnails directly from external image hosts. Failed metadata requests leave ordinary links. Only site administrators can change this setting.' => '単独行URLをリンクカードに変換します。事前確認と取り込み時にリンク先からメタデータを取得します。記事の閲覧者は外部の画像配信元からサムネイルを読み込む場合があります。メタデータの取得に失敗した場合は通常のリンクのままになります。この設定はサイト管理者のみ変更できます。',
+        'Convert standalone URLs and Markdown links to link cards. Dry Run and import retrieve page metadata from linked websites. Visitors may load thumbnails directly from external image hosts. Failed metadata requests leave ordinary links. Only site administrators can change this setting.' => '単独行のURLとMarkdownリンクをリンクカードに変換します。事前確認と取り込み時にリンク先からメタデータを取得します。記事の閲覧者は外部の画像配信元からサムネイルを読み込む場合があります。メタデータの取得に失敗した場合は通常のリンクのままになります。この設定はサイト管理者のみ変更できます。',
         'Math rendering' => '数式表示',
         'Mermaid diagrams' => 'Mermaidの図表表示',
         'Missing dependencies: %s. Run `composer install` in the plugin directory.' => '必要な依存パッケージがありません: %s。プラグインのディレクトリで`composer install`を実行してください。',
