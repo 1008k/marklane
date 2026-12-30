@@ -8,124 +8,81 @@ final class LinkCardsTest extends TestCase
     private ?string $response = null;
     private array $requests = array();
 
-    private function converter(): Marklane_Markdown_Converter
+    private function service(): Marklane_Link_Cards
     {
-        return new Marklane_Markdown_Converter(new Marklane_Link_Cards(
+        return new Marklane_Link_Cards(
             function (string $url, string $host, int $port, string $ip): ?string {
                 $this->requests[] = array($url, $host, $port, $ip);
                 return $this->response;
             }
-        ));
+        );
+    }
+
+    private function html(string $markdown): string
+    {
+        return (new Marklane_Markdown_Converter())->convert($markdown)['html'];
+    }
+
+    private function cache_key(string $url): string
+    {
+        return 'marklane_card_v3_' . hash('sha256', explode('#', $url, 2)[0]);
     }
 
     protected function setUp(): void
     {
-        unset($GLOBALS['Marklane_test_options'], $GLOBALS['Marklane_test_transients']);
+        unset($GLOBALS['Marklane_test_options'], $GLOBALS['Marklane_test_transients'], $GLOBALS['Marklane_test_transient_expirations']);
         (new ReflectionProperty(Marklane_Link_Cards::class, 'requests'))->setValue(null, 0);
     }
 
     protected function tearDown(): void
     {
-        unset($GLOBALS['Marklane_test_options'], $GLOBALS['Marklane_test_transients']);
+        unset($GLOBALS['Marklane_test_options'], $GLOBALS['Marklane_test_transients'], $GLOBALS['Marklane_test_transient_expirations']);
     }
 
-    public function test_default_does_not_request_urls(): void
+    public function test_disabled_setting_does_not_request_or_mark_urls(): void
     {
-        $result = $this->converter()->convert(self::URL);
-        self::assertStringNotContainsString('marklane-link-card', $result['html']);
+        $result = $this->service()->collect_metadata($this->html(self::URL), true);
+        self::assertSame(array('cards' => array(), 'missing' => array()), $result);
         self::assertEmpty($this->requests);
     }
 
-    public function test_standalone_url_uses_metadata_and_cache(): void
+    public function test_rendering_only_reads_cache_and_async_fetch_reuses_it_for_thirty_days(): void
     {
         Marklane_Link_Cards::update_enabled(true);
-        $this->response = '<html><head><title>Fallback</title><meta property="og:title" content="記事 &amp; title"><meta name="description" content="Description"></head></html>';
-        $converter = $this->converter();
-        $result = $converter->convert(self::URL . "\n\n" . self::URL);
-        self::assertSame(2, substr_count($result['html'], '<a href='));
-        self::assertStringNotContainsString('data-marklane-', $result['html']);
-        self::assertStringContainsString('href="' . self::URL . '"', $result['html']);
-        self::assertStringContainsString('href="' . self::URL . '">' . self::URL . '</a>', $result['html']);
-        self::assertSame(array(self::URL => array('title' => '記事 & title', 'description' => 'Description', 'image' => '')), $result['link_cards']);
-        self::assertStringNotContainsString('Description', $result['html']);
-        self::assertStringNotContainsString('class="marklane-link-card"', $result['html']);
+        $this->response = '<head><title>Fallback</title><meta property="og:title" content="記事 &amp; title"><meta name="description" content="Description"></head>';
+        $service = $this->service();
+        $html = $this->html(self::URL . "\n\n" . self::URL);
+        $initial = $service->collect_metadata($html, false);
+        self::assertSame(array('cards' => array(), 'missing' => array(self::URL => true)), $initial);
+        self::assertEmpty($this->requests);
+        self::assertFalse(get_transient($this->cache_key(self::URL)));
+
+        $result = $service->collect_metadata($html, true);
+        self::assertSame(array(self::URL => array('title' => '記事 & title', 'description' => 'Description', 'image' => '')), $result['cards']);
+        self::assertEmpty($result['missing']);
         self::assertCount(1, $this->requests);
         self::assertSame(array(self::URL, '93.184.216.34', 443, '93.184.216.34'), $this->requests[0]);
+        self::assertSame(30 * 86400, $GLOBALS['Marklane_test_transient_expirations'][$this->cache_key(self::URL)]);
+        self::assertSame($result, $service->collect_metadata($html, false));
+        self::assertCount(1, $this->requests);
     }
 
-    public function test_standalone_markdown_links_use_their_labels_without_changing_cached_metadata(): void
+    public function test_plain_labels_and_saved_html_remain_unchanged(): void
     {
-        Marklane_Link_Cards::update_enabled(true);
-        $this->response = '<head><title>Fetched &amp; title</title><meta name="description" content="Description"></head>';
-        $converter = $this->converter();
         $url = self::URL;
-        $markdown = "# Heading\n\n$url\n\n## Another heading\n\n[記事 & title]($url)\n\n[Second][ref]\n\n[ref]: $url";
-        $result = $converter->convert($markdown);
-        $html = $result['html'];
-
-        self::assertSame(3, substr_count($html, '<a href='));
+        $markdown = "# Heading\n\n<$url>\n\n[記事 & title]($url)\n\n[Second][ref]\n\n[ref]: $url";
+        $plain = $this->html($markdown);
+        Marklane_Link_Cards::update_enabled(true);
+        $this->response = '<head><title>Fetched title</title></head>';
+        $html = $this->html($markdown);
+        self::assertSame($plain, $html);
         self::assertStringNotContainsString('data-marklane-', $html);
+        self::assertEmpty($this->requests);
+
+        $result = $this->service()->collect_metadata($html, true);
+        self::assertSame(array($url), array_keys($result['cards']));
         self::assertStringContainsString('>記事 &amp; title</a>', $html);
         self::assertStringContainsString('>Second</a>', $html);
-        self::assertStringNotContainsString('Fetched', $html);
-        self::assertSame(array($url => array('title' => 'Fetched & title', 'description' => 'Description', 'image' => '')), $result['link_cards']);
-        self::assertCount(1, $this->requests);
-    }
-
-    public function test_saved_labeled_card_retains_metadata_title_and_uses_current_label(): void
-    {
-        Marklane_Link_Cards::update_enabled(true);
-        $this->response = '<head><title>Fetched title</title><meta name="description" content="Description"></head>';
-        $converter = $this->converter();
-        $url = self::URL;
-        $saved = $converter->convert("[Old label]($url)");
-        self::assertStringContainsString('>Old label</a>', $saved['html']);
-
-        unset($GLOBALS['Marklane_test_transients']);
-        $this->response = null;
-        $result = $converter->convert("[New label]($url)\n\n$url", null, $saved['link_cards']);
-        self::assertSame(2, substr_count($result['html'], '<a href='));
-        self::assertStringNotContainsString('data-marklane-', $result['html']);
-        self::assertStringContainsString('>New label</a>', $result['html']);
-        self::assertSame($saved['link_cards'], $result['link_cards']);
-        self::assertStringNotContainsString('Old label', $result['html']);
-        self::assertEmpty($result['warnings']);
-        self::assertCount(2, $this->requests);
-    }
-
-    public function test_failed_standalone_markdown_link_keeps_original_label(): void
-    {
-        Marklane_Link_Cards::update_enabled(true);
-        $result = $this->converter()->convert('[Original label](' . self::URL . ')');
-        self::assertStringNotContainsString('marklane-link-card', $result['html']);
-        self::assertStringContainsString('href="' . self::URL . '">Original label</a>', $result['html']);
-        self::assertCount(1, $result['warnings']);
-    }
-
-    public function test_thumbnail_is_lazy_loaded_without_an_image_request_during_conversion(): void
-    {
-        Marklane_Link_Cards::update_enabled(true);
-        $this->response = '<head><title>Article</title><meta property="og:image" content="https://93.184.216.34/preview.jpg"></head>';
-        $converter = $this->converter();
-        $result = $converter->convert(self::URL . "\n\n" . self::URL);
-
-        self::assertSame(2, substr_count($result['html'], '<a href='));
-        self::assertStringNotContainsString('data-marklane-', $result['html']);
-        self::assertStringNotContainsString('<img', $result['html']);
-        self::assertStringNotContainsString('preview.jpg', $result['html']);
-        self::assertSame('https://93.184.216.34/preview.jpg', $result['link_cards'][self::URL]['image']);
-        self::assertCount(1, $this->requests);
-    }
-
-    public function test_unsafe_thumbnail_is_omitted_without_losing_link_card(): void
-    {
-        Marklane_Link_Cards::update_enabled(true);
-        $this->response = '<head><title>Article</title><meta property="og:image" content="https://127.0.0.1/preview.jpg"><meta name="twitter:image" content="http://93.184.216.34/preview.jpg"></head>';
-        $result = $this->converter()->convert(self::URL);
-
-        self::assertStringNotContainsString('data-marklane-', $result['html']);
-        self::assertArrayHasKey(self::URL, $result['link_cards']);
-        self::assertSame('', $result['link_cards'][self::URL]['image']);
         self::assertCount(1, $this->requests);
     }
 
@@ -133,141 +90,88 @@ final class LinkCardsTest extends TestCase
     {
         Marklane_Link_Cards::update_enabled(true);
         $url = self::URL;
-        $markdown = "See $url\n\nSee [Article]($url)\n\n[One]($url) [Two]($url)\n\n- $url\n\n- [Article]($url)\n\n> $url\n\n> [Article]($url)\n\n```\n$url\n```\n\nText\n$url\n\nText\n[Article]($url)\n\n[Local](/path)\n\n[Mail](mailto:example@example.com)\n\n[![Image](https://example.com/image.png)]($url)\n\n[**Formatted**]($url)";
-        $result = $this->converter()->convert($markdown);
-        self::assertStringNotContainsString('marklane-link-card', $result['html']);
+        $markdown = "See $url\n\nSee [Article]($url)\n\n[One]($url) [Two]($url)\n\n- $url\n\n- [Article]($url)\n\n> $url\n\n> [Article]($url)\n\n```\n$url\n```\n\nText\n$url\n\n[Local](/path)\n\n[Mail](mailto:example@example.com)\n\n[![Image](https://example.com/image.png)]($url)\n\n[**Formatted**]($url)";
+        $result = $this->service()->collect_metadata($this->html($markdown), true);
+        self::assertEmpty($result['cards']);
         self::assertEmpty($this->requests);
     }
 
-    public function test_private_address_does_not_request_metadata(): void
+    public function test_private_addresses_and_disallowed_ports_never_request_metadata(): void
     {
         Marklane_Link_Cards::update_enabled(true);
-        $result = $this->converter()->convert("http://127.0.0.1/\n\nhttp://169.254.169.254/\n\nhttp://localhost/");
-        self::assertStringNotContainsString('marklane-link-card', $result['html']);
+        $html = $this->html("http://127.0.0.1/\n\nhttp://169.254.169.254/\n\nhttp://localhost/\n\nhttps://93.184.216.34:8443/");
+        $result = $this->service()->collect_metadata($html, true);
+        self::assertEmpty($result['cards']);
         self::assertEmpty($this->requests);
     }
 
-    public function test_failed_response_keeps_original_link_and_is_cached(): void
+    public function test_failed_response_is_cached_for_one_hour_and_needs_no_repeat_fetch(): void
     {
         Marklane_Link_Cards::update_enabled(true);
-        $converter = $this->converter();
-        $result = $converter->convert(self::URL);
-        self::assertStringNotContainsString('marklane-link-card', $result['html']);
-        self::assertStringContainsString('href="' . self::URL . '"', $result['html']);
-        self::assertSame(array('Link card could not be created (request-failed). The ordinary link was kept.'), $result['warnings']);
-        $cached = $converter->convert("# Heading\n\n" . self::URL);
-        self::assertSame($result['warnings'], $cached['warnings']);
+        $html = $this->html(self::URL);
+        $service = $this->service();
+        $result = $service->collect_metadata($html, true);
+        self::assertEmpty($result['cards']);
+        self::assertSame('request-failed', get_transient($this->cache_key(self::URL))['reason']);
+        self::assertSame(3600, $GLOBALS['Marklane_test_transient_expirations'][$this->cache_key(self::URL)]);
+        self::assertSame(array('cards' => array(), 'missing' => array()), $service->collect_metadata($html, false));
+        self::assertSame($result, $service->collect_metadata($html, true));
         self::assertCount(1, $this->requests);
     }
 
-    public function test_failure_diagnostics_do_not_expose_url_or_duplicate_reason(): void
+    public function test_thumbnail_is_not_downloaded_by_the_server_and_unsafe_url_is_omitted(): void
     {
         Marklane_Link_Cards::update_enabled(true);
-        $url = self::URL . '?token=sensitive-value';
-        $result = $this->converter()->convert($url . "\n\n" . $url);
-        self::assertCount(1, $result['warnings']);
-        self::assertStringContainsString('request-failed', $result['warnings'][0]);
-        self::assertStringNotContainsString('sensitive-value', $result['warnings'][0]);
-    }
-
-    public function test_invalid_metadata_and_private_address_have_distinct_diagnostics(): void
-    {
-        Marklane_Link_Cards::update_enabled(true);
-        $this->response = '<head></head>';
-        $result = $this->converter()->convert(self::URL . "\n\nhttp://127.0.0.1/");
-        self::assertCount(2, $result['warnings']);
-        self::assertStringContainsString('metadata-unavailable', $result['warnings'][0]);
-        self::assertStringContainsString('no-public-ipv4', $result['warnings'][1]);
-    }
-
-    public function test_failed_refresh_keeps_only_cards_for_unchanged_urls(): void
-    {
-        Marklane_Link_Cards::update_enabled(true);
-        $this->response = '<head><title>Saved &amp; ready</title><meta name="description" content="Original"><meta property="og:image" content="https://93.184.216.34/preview.jpg"></head>';
-        $converter = $this->converter();
-        $url = self::URL . '?a=1&b=2#section';
-        $saved = $converter->convert($url);
-
-        unset($GLOBALS['Marklane_test_transients']);
-        $this->response = null;
-        $other = self::URL . '/new';
-        $result = $converter->convert($url . "\n\n" . $other, null, $saved['link_cards']);
-        self::assertSame(2, substr_count($result['html'], '<a href='));
-        self::assertStringNotContainsString('data-marklane-', $result['html']);
-        self::assertCount(1, $result['warnings']);
-        self::assertStringContainsString(trim($saved['html']), $result['html']);
-        self::assertSame($saved['link_cards'], $result['link_cards']);
-        self::assertStringContainsString('href="' . $other . '">' . $other . '</a>', $result['html']);
-
-        Marklane_Link_Cards::update_enabled(false);
-        $result = $converter->convert($url, null, $saved['link_cards']);
-        self::assertStringNotContainsString('marklane-link-card', $result['html']);
-        self::assertEmpty($result['link_cards']);
-    }
-
-    public function test_metadata_uses_plain_html_and_does_not_change_saved_content(): void
-    {
-        $url = self::URL;
-        $markdown = "<$url>\n\n[Label]($url)\n\nSee [inline]($url)";
-        $converter = $this->converter();
-        $plain = $converter->convert($markdown);
-        Marklane_Link_Cards::update_enabled(true);
-        $this->response = '<head><title>Page title</title></head>';
-        $result = $converter->convert($markdown);
-
-        self::assertSame($plain['html'], $result['html']);
-        self::assertSame(array($url), array_keys($result['link_cards']));
+        $this->response = '<head><title>Article</title><meta property="og:image" content="https://93.184.216.34/preview.jpg"></head>';
+        $service = $this->service();
+        $result = $service->collect_metadata($this->html(self::URL), true);
+        self::assertSame('https://93.184.216.34/preview.jpg', $result['cards'][self::URL]['image']);
         self::assertCount(1, $this->requests);
+
+        $other = self::URL . '/other';
+        $this->response = '<head><title>Article</title><meta property="og:image" content="https://127.0.0.1/preview.jpg"><meta name="twitter:image" content="http://93.184.216.34/preview.jpg"></head>';
+        $result = $service->collect_metadata($this->html($other), true);
+        self::assertSame('', $result['cards'][$other]['image']);
+        self::assertCount(2, $this->requests);
     }
 
-    public function test_existing_html_reuses_saved_metadata_and_continues_after_request_limit(): void
+    public function test_pending_request_does_not_trigger_another_fetch(): void
     {
         Marklane_Link_Cards::update_enabled(true);
-        $this->response = '<head><title>Page title</title></head>';
-        $service = new Marklane_Link_Cards(function (string $url): ?string {
-            $this->requests[] = $url;
-            return $this->response;
-        });
-        $html = '';
-        for ($i = 0; $i < 6; ++$i) {
-            $url = self::URL . '/' . $i;
-            $html .= '<p><a href="' . $url . '">Article</a></p>';
-        }
-        $html .= '<p>See <a href="' . self::URL . '/inline">inline</a></p>';
-        $html .= '<blockquote><p><a href="' . self::URL . '/quote">quote</a></p></blockquote>';
-        $html .= '<p><a href="' . self::URL . '/formatted"><strong>formatted</strong></a></p>';
-        $first = $service->collect_metadata($html, array(), true);
-        self::assertCount(5, $first['cards']);
-        self::assertSame(array('request-limit'), $first['failures']);
-
-        unset($GLOBALS['Marklane_test_transients']);
-        (new ReflectionProperty(Marklane_Link_Cards::class, 'requests'))->setValue(null, 0);
-        $second = $service->collect_metadata($html, $first['cards'], true);
-        self::assertCount(6, $second['cards']);
-        self::assertEmpty($second['failures']);
-        self::assertCount(6, $this->requests);
+        set_transient($this->cache_key(self::URL), array('title' => '', 'description' => '', 'image' => '', 'reason' => 'request-pending'), 30);
+        $service = $this->service();
+        self::assertSame(array('cards' => array(), 'missing' => array()), $service->collect_metadata($this->html(self::URL), true));
+        self::assertEmpty($this->requests);
     }
 
-    public function test_exhausted_batch_budget_keeps_saved_card(): void
+    public function test_request_budget_continues_on_later_view_using_url_cache(): void
     {
         Marklane_Link_Cards::update_enabled(true);
-        $this->response = '<head><title>Saved</title></head>';
-        $converter = $this->converter();
-        $saved = $converter->convert(self::URL);
-
-        unset($GLOBALS['Marklane_test_transients']);
-        (new ReflectionProperty(Marklane_Link_Cards::class, 'requests'))->setValue(null, 0);
+        $this->response = '<head><title>Article</title></head>';
+        $service = $this->service();
         $urls = array();
-        for ($i = 0; $i < 5; ++$i) {
+        for ($i = 0; $i < 6; ++$i) {
             $urls[] = self::URL . '/' . $i;
         }
-        $this->response = null;
-        $converter->convert(implode("\n\n", $urls));
-        $result = $converter->convert(self::URL . '/over-limit');
-        self::assertStringContainsString('request-limit', $result['warnings'][0]);
-        $result = $converter->convert(self::URL, null, $saved['link_cards']);
-        self::assertSame($saved['html'], $result['html']);
-        self::assertSame($saved['link_cards'], $result['link_cards']);
+        $html = $this->html(implode("\n\n", $urls));
+        $first = $service->collect_metadata($html, true);
+        self::assertCount(5, $first['cards']);
+        self::assertCount(5, $this->requests);
+        self::assertSame(array($urls[5] => true), $service->collect_metadata($html, false)['missing']);
+        (new ReflectionProperty(Marklane_Link_Cards::class, 'requests'))->setValue(null, 0);
+        $second = $service->collect_metadata($html, true);
+        self::assertCount(6, $second['cards']);
         self::assertCount(6, $this->requests);
+    }
+
+    public function test_fragments_share_cache_but_keep_original_urls(): void
+    {
+        Marklane_Link_Cards::update_enabled(true);
+        $this->response = '<head><title>Article</title></head>';
+        $url = self::URL . '?a=1&b=2';
+        $result = $this->service()->collect_metadata($this->html($url . "#one\n\n" . $url . '#two'), true);
+        self::assertSame(array($url . '#one', $url . '#two'), array_keys($result['cards']));
+        self::assertCount(1, $this->requests);
+        self::assertSame($url, $this->requests[0][0]);
     }
 }

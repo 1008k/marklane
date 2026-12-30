@@ -7,8 +7,12 @@ if (!defined('ABSPATH')) {
 final class Marklane_Link_Cards
 {
     public const OPTION_KEY = 'marklane_enable_link_cards';
-    public const META_KEY = '_marklane_link_cards';
-    private const BULK_ACTION = 'marklane_fetch_link_cards';
+    private const REST_NAMESPACE = 'marklane/v1';
+    private const REST_ROUTE = '/link-cards';
+    private const MAX_POSTS = 20;
+    private const CACHE_SUCCESS_SECONDS = 30 * 86400;
+    private const CACHE_FAILURE_SECONDS = 3600;
+    private const CACHE_PENDING_SECONDS = 30;
     private const MAX_REQUESTS = 5;
     private const MAX_RESPONSE_BYTES = 262144;
     private static int $requests = 0;
@@ -29,40 +33,71 @@ final class Marklane_Link_Cards
 
     public function register(): void
     {
-        add_action('wp_enqueue_scripts', array($this, 'enqueue_for_main_query'));
         add_filter('the_content', array($this, 'enqueue_for_content'), 1);
-        add_action('current_screen', array($this, 'register_bulk_actions'));
+        add_action('rest_api_init', array($this, 'register_rest_route'));
     }
 
-    public function enqueue_for_main_query(): void
+    public function register_rest_route(): void
     {
-        global $wp_query;
+        register_rest_route(self::REST_NAMESPACE, self::REST_ROUTE, array(
+            'methods' => WP_REST_Server::CREATABLE,
+            'permission_callback' => array(self::class, 'is_enabled'),
+            'callback' => array($this, 'fetch_for_posts'),
+            'args' => array(
+                'post_ids' => array(
+                    'required' => true,
+                    'type' => 'array',
+                    'maxItems' => self::MAX_POSTS,
+                    'items' => array('type' => 'integer', 'minimum' => 1),
+                ),
+            ),
+        ));
+    }
 
-        if (!self::is_enabled() || !($wp_query instanceof WP_Query) || !is_array($wp_query->posts)) {
-            return;
+    /**
+     * Clients supply post IDs, never arbitrary URLs. Only publicly viewable,
+     * unprotected saved content is eligible for external requests.
+     *
+     * @return array{cards: array<string, array{title: string, description: string, image: string}>}
+     */
+    public function fetch_for_posts(WP_REST_Request $request): array
+    {
+        $cards = array();
+        $post_ids = $request->get_param('post_ids');
+        if (!self::is_enabled() || !is_array($post_ids) || count($post_ids) > self::MAX_POSTS) {
+            return array('cards' => $cards);
         }
 
-        foreach ($wp_query->posts as $post) {
-            if (!$post instanceof WP_Post) {
+        foreach (array_unique(array_map('absint', $post_ids)) as $post_id) {
+            $post = $post_id > 0 ? get_post($post_id) : null;
+            if (!$post instanceof WP_Post || !$this->is_eligible_post($post)) {
                 continue;
             }
-            if (stripos($post->post_content, '<a') !== false && self::get_saved_metadata((int) $post->ID) !== array()) {
-                $this->enqueue_assets();
-                return;
-            }
+
+            $result = $this->collect_metadata($post->post_content, true);
+            $cards += $result['cards'];
         }
+
+        return array('cards' => $cards);
+    }
+
+    private function is_eligible_post(WP_Post $post): bool
+    {
+        return $post->post_password === '' && is_post_publicly_viewable($post);
     }
 
     public function enqueue_for_content(string $content): string
     {
-        // The persisted link remains ordinary HTML; attach metadata only to rendered content.
         global $post;
-        if (!self::is_enabled() || !$post instanceof WP_Post || stripos($content, '<a') === false || is_feed()) {
+        if (!self::is_enabled() || !$post instanceof WP_Post || !$this->is_eligible_post($post)
+            || is_feed() || (defined('REST_REQUEST') && REST_REQUEST)
+        ) {
             return $content;
         }
 
-        $cards = self::get_saved_metadata((int) $post->ID);
-        if ($cards === array()) {
+        // Only read the cache during page rendering. Uncached links are resolved asynchronously.
+        $result = $this->collect_metadata($content, false);
+        if ($result['cards'] === array() && $result['missing'] === array()) {
             return $content;
         }
 
@@ -70,14 +105,20 @@ final class Marklane_Link_Cards
         $found = false;
         while ($processor->next_tag(array('tag_name' => 'A'))) {
             $url = $processor->get_attribute('href');
-            if (!is_string($url) || !isset($cards[$url])) {
+            if (!is_string($url)) {
                 continue;
             }
 
-            $metadata = $cards[$url];
-            $processor->set_attribute('data-marklane-card-title', $metadata['title']);
-            $processor->set_attribute('data-marklane-card-description', $metadata['description']);
-            $processor->set_attribute('data-marklane-card-image', $metadata['image']);
+            if (isset($result['cards'][$url])) {
+                $metadata = $result['cards'][$url];
+                $processor->set_attribute('data-marklane-card-title', $metadata['title']);
+                $processor->set_attribute('data-marklane-card-description', $metadata['description']);
+                $processor->set_attribute('data-marklane-card-image', $metadata['image']);
+            } elseif (isset($result['missing'][$url])) {
+                $processor->set_attribute('data-marklane-card-post', (string) $post->ID);
+            } else {
+                continue;
+            }
             $found = true;
         }
         if ($found) {
@@ -90,6 +131,10 @@ final class Marklane_Link_Cards
 
     private function enqueue_assets(): void
     {
+        if (wp_script_is('marklane-link-cards', 'enqueued')) {
+            return;
+        }
+
         $style_path = MARKLANE_PLUGIN_PATH . 'assets/link-cards.css';
         wp_enqueue_style(
             'marklane-link-cards',
@@ -105,86 +150,37 @@ final class Marklane_Link_Cards
             file_exists($path) ? (string) filemtime($path) : false,
             array('strategy' => 'defer', 'in_footer' => true)
         );
+        wp_add_inline_script(
+            'marklane-link-cards',
+            'window.marklaneLinkCardsEndpoint = ' . wp_json_encode(rest_url(self::REST_NAMESPACE . self::REST_ROUTE), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';',
+            'before'
+        );
     }
 
     /**
-     * @return array<string, array{title: string, description: string, image: string}>
-     */
-    public static function get_saved_metadata(int $post_id): array
-    {
-        $stored = get_post_meta($post_id, self::META_KEY, true);
-        if (!is_array($stored)) {
-            return array();
-        }
-
-        $cards = array();
-        foreach ($stored as $url => $metadata) {
-            if (is_string($url) && is_array($metadata) && isset($metadata['title'], $metadata['description'], $metadata['image'])
-                && is_string($metadata['title']) && $metadata['title'] !== ''
-                && is_string($metadata['description']) && is_string($metadata['image'])
-            ) {
-                $cards[$url] = array(
-                    'title' => $metadata['title'],
-                    'description' => $metadata['description'],
-                    'image' => $metadata['image'],
-                );
-            }
-        }
-
-        return $cards;
-    }
-
-    /**
-     * @param array<string, array{title: string, description: string, image: string}> $cards
-     */
-    public static function save_metadata(int $post_id, array $cards): bool
-    {
-        if ($cards === array()) {
-            if (metadata_exists('post', $post_id, self::META_KEY)) {
-                delete_post_meta($post_id, self::META_KEY);
-            }
-            return !metadata_exists('post', $post_id, self::META_KEY);
-        }
-
-        if (self::get_saved_metadata($post_id) !== $cards) {
-            update_post_meta($post_id, self::META_KEY, wp_slash($cards));
-        }
-
-        return self::get_saved_metadata($post_id) === $cards;
-    }
-
-    /**
-     * Collect metadata from ordinary saved HTML, without changing the content.
+     * Collect URL-keyed metadata without changing content or post meta.
      *
-     * @param array<string, array{title: string, description: string, image: string}> $saved_metadata
-     * @return array{cards: array<string, array{title: string, description: string, image: string}>, failures: list<string>}
+     * @return array{cards: array<string, array{title: string, description: string, image: string}>, missing: array<string, true>}
      */
-    public function collect_metadata(string $html, array $saved_metadata = array(), bool $missing_only = false): array
+    public function collect_metadata(string $html, bool $allow_request): array
     {
         $cards = array();
-        $failures = array();
+        $missing = array();
         if (!self::is_enabled()) {
-            return array('cards' => $cards, 'failures' => $failures);
+            return array('cards' => $cards, 'missing' => $missing);
         }
 
-        $urls = $this->find_standalone_urls($html);
-        if ($urls === null) {
-            return array('cards' => $saved_metadata, 'failures' => array(class_exists(DOMDocument::class) ? 'html-parse-failed' : 'dom-unavailable'));
-        }
-
-        foreach ($urls as $url) {
+        foreach ($this->find_standalone_urls($html) ?? array() as $url) {
             $reason = '';
-            $saved = $saved_metadata[$url] ?? null;
-            $metadata = $missing_only && $saved !== null ? $saved : ($this->get_metadata($url, $reason) ?? $saved);
-            if ($metadata === null) {
-                $failures[] = $reason;
-                continue;
+            $metadata = $this->get_metadata($url, $reason, $allow_request);
+            if ($metadata !== null) {
+                $cards[$url] = $metadata;
+            } elseif ($reason === 'cache-miss') {
+                $missing[$url] = true;
             }
-
-            $cards[$url] = $metadata;
         }
 
-        return array('cards' => $cards, 'failures' => $failures);
+        return array('cards' => $cards, 'missing' => $missing);
     }
 
     /** @return list<string>|null */
@@ -230,94 +226,10 @@ final class Marklane_Link_Cards
         return array_keys($urls);
     }
 
-    public function register_bulk_actions(WP_Screen $screen): void
-    {
-        if ($screen->base !== 'edit' || !self::is_enabled() || !current_user_can('manage_options') || !class_exists(DOMDocument::class)) {
-            return;
-        }
-
-        add_filter('bulk_actions-' . $screen->id, array($this, 'add_bulk_action'));
-        add_filter('handle_bulk_actions-' . $screen->id, array($this, 'handle_bulk_action'), 10, 3);
-        add_action('admin_notices', array($this, 'show_bulk_notice'));
-    }
-
-    /**
-     * @param array<string, string> $actions
-     * @return array<string, string>
-     */
-    public function add_bulk_action(array $actions): array
-    {
-        $actions[self::BULK_ACTION] = __('Fetch link card metadata', 'marklane');
-        return $actions;
-    }
-
-    /**
-     * @param array<int, int> $post_ids
-     */
-    public function handle_bulk_action(string $redirect, string $action, array $post_ids): string
-    {
-        if ($action !== self::BULK_ACTION || !self::is_enabled() || !current_user_can('manage_options')) {
-            return $redirect;
-        }
-
-        // WordPress verifies the bulk-posts nonce before calling this filter.
-        $processed = 0;
-        $unavailable = 0;
-        $skipped = 0;
-        $screen = get_current_screen();
-        foreach (array_unique($post_ids) as $post_id) {
-            $post = $post_id > 0 ? get_post($post_id) : null;
-            if (!$post instanceof WP_Post || $screen === null || $post->post_type !== $screen->post_type
-                || $post->post_status === 'trash' || !current_user_can('edit_post', $post_id)
-            ) {
-                ++$skipped;
-                continue;
-            }
-
-            $result = $this->collect_metadata($post->post_content, self::get_saved_metadata($post_id), true);
-            if (!self::save_metadata($post_id, $result['cards'])) {
-                ++$skipped;
-                continue;
-            }
-
-            ++$processed;
-            $unavailable += count($result['failures']);
-        }
-
-        return add_query_arg(array(
-            'marklane_cards_processed' => $processed,
-            'marklane_cards_unavailable' => $unavailable,
-            'marklane_cards_skipped' => $skipped,
-        ), $redirect);
-    }
-
-    public function show_bulk_notice(): void
-    {
-        // Read-only notice reporting the counts returned by the bulk action.
-        $processed = filter_input(INPUT_GET, 'marklane_cards_processed', FILTER_VALIDATE_INT);
-        if (!is_int($processed) || $processed < 0) {
-            return;
-        }
-
-        $unavailable = absint(filter_input(INPUT_GET, 'marklane_cards_unavailable', FILTER_VALIDATE_INT));
-        $skipped = absint(filter_input(INPUT_GET, 'marklane_cards_skipped', FILTER_VALIDATE_INT));
-        $message = sprintf(
-            /* translators: 1: posts processed, 2: unavailable links, 3: skipped posts. */
-            __('Link cards: %1$d posts processed, %2$d links unavailable, %3$d posts skipped. Run the bulk action again to retry unavailable links.', 'marklane'),
-            $processed,
-            $unavailable,
-            $skipped
-        );
-        wp_admin_notice(esc_html($message), array(
-            'type' => $unavailable > 0 || $skipped > 0 ? 'warning' : 'success',
-            'dismissible' => true,
-        ));
-    }
-
     /**
      * @return array{title: string, description: string, image: string}|null
      */
-    private function get_metadata(string $url, string &$reason): ?array
+    private function get_metadata(string $url, string &$reason, bool $allow_request): ?array
     {
         // The original link remains unchanged. Fragments are not sent to servers.
         $request_url = explode('#', $url, 2)[0];
@@ -349,12 +261,19 @@ final class Marklane_Link_Cards
             // Ignore malformed cache entries.
         }
 
+        if (!$allow_request) {
+            $reason = 'cache-miss';
+            return null;
+        }
+
         if (self::$requests >= self::MAX_REQUESTS) {
             $reason = 'request-limit';
             return null;
         }
 
         ++self::$requests;
+        // Short-lived marker reduces duplicate outbound requests during concurrent cache misses.
+        set_transient($key, array('title' => '', 'description' => '', 'image' => '', 'reason' => 'request-pending'), self::CACHE_PENDING_SECONDS);
         $metadata = null;
         $host = strtolower($parts['host']);
         $scheme = strtolower($parts['scheme']);
@@ -378,7 +297,7 @@ final class Marklane_Link_Cards
             }
         }
 
-        set_transient($key, $metadata ?? array('title' => '', 'description' => '', 'image' => '', 'reason' => $reason), $metadata === null ? 600 : 86400);
+        set_transient($key, $metadata ?? array('title' => '', 'description' => '', 'image' => '', 'reason' => $reason), $metadata === null ? self::CACHE_FAILURE_SECONDS : self::CACHE_SUCCESS_SECONDS);
 
         return $metadata;
     }

@@ -31,7 +31,7 @@
 ## 4. 主要責務
 - `Marklane_Admin_Request`: WordPress管理画面のrequest値を正規化し、アップロードされたMarkdownを `Marklane_Markdown_Input` として扱う
 - `Marklane_Markdown_Input`: Markdown入力のファイル名・ローカルパス・付随メタデータを保持し、現行 importer の uploaded-file 配列契約との互換ブリッジを提供する
-- `Marklane_Link_Cards`: 保存HTMLから単独段落のリンクを判定し、取得・キャッシュ、投稿一覧の一括操作、投稿メタからの表示データ供給とJS/CSSの読み込みを担当する。
+- `Marklane_Link_Cards`: 公開投稿の単独段落リンクを判定し、URL単位のキャッシュ、閲覧時のRESTメタデータ取得とJS/CSSの読み込みを担当する。取り込み処理とは独立する。
 - `Marklane_Importer`: フロー制御の中心。更新判定、保存順序、失敗時処理、Dry Run 判定を扱います
 - `Marklane_Post_Mapper`: frontmatter を WordPress 投稿配列と taxonomy 操作へ落とし込みます
 - `Marklane_Media_Resolver`: relative image と `featuredImage` の解決を一元化します
@@ -53,7 +53,7 @@
 - Composer 依存は `league/commonmark` と `symfony/yaml` が中心です
 - テストは `phpunit/phpunit` を利用します
 - 外部サービス通信は基本機能では持たず、WordPress / プラグイン連携は既存環境上で完結します
-- リンクカードを有効にした場合だけ、事前確認・取り込み時または投稿一覧の一括操作時に検証済み公開IPv4へ接続を固定してメタデータを取得します。未取得の新規URLは通常リンクとし、同じURLの保存済みメタデータを利用できます。本文の通常アンカーは保持し、OGPメタデータを投稿メタから渡してフロントJSでカード化します。
+- リンクカードを有効にした場合だけ、閲覧時のキャッシュミスに応じて検証済み公開IPv4へ接続を固定してメタデータを取得する。キャッシュ済みのURLは投稿間で再利用し、本文は通常アンカーのままフロントJSでカード化する。
 
 ## 8. 補助文書との関係
 - 仕様と受け入れ条件: `docs/project-spec.md`

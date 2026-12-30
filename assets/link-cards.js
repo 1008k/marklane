@@ -6,17 +6,21 @@
         return element;
     }
 
-    function renderCard(link) {
+    function isStandalone(link) {
         const paragraph = link.parentElement;
-        if (link.classList.contains('marklane-link-card') || !paragraph || paragraph.tagName !== 'P'
-            || paragraph.children.length !== 1 || paragraph.textContent.trim() !== link.textContent.trim()
-            || link.children.length !== 0 || paragraph.closest('blockquote, li, pre, code, td, th, template, noscript')) {
+        return !link.classList.contains('marklane-link-card') && paragraph && paragraph.tagName === 'P'
+            && paragraph.children.length === 1 && paragraph.textContent.trim() === link.textContent.trim()
+            && link.children.length === 0 && !paragraph.closest('blockquote, li, pre, code, td, th, template, noscript');
+    }
+
+    function renderCard(link, metadata) {
+        if (!isStandalone(link) || typeof metadata?.title !== 'string' || !metadata.title) {
             return;
         }
 
-        const metadataTitle = link.getAttribute('data-marklane-card-title');
+        const metadataTitle = metadata.title;
         const label = link.textContent.trim();
-        if (!metadataTitle || !label) {
+        if (!label) {
             return;
         }
 
@@ -44,14 +48,14 @@
         const body = document.createElement('span');
         body.className = 'marklane-link-card__body';
         body.append(createText('strong', 'marklane-link-card__title', title));
-        const description = link.getAttribute('data-marklane-card-description');
+        const description = metadata.description;
         if (description) {
             body.append(createText('span', 'marklane-link-card__description', description));
         }
         body.append(createText('span', 'marklane-link-card__host', url.hostname));
 
         const children = [body];
-        const imageUrl = link.getAttribute('data-marklane-card-image');
+        const imageUrl = metadata.image;
         if (imageUrl) {
             try {
                 const image = new URL(imageUrl);
@@ -77,8 +81,59 @@
         link.classList.add('marklane-link-card');
     }
 
-    function renderAll() {
-        document.querySelectorAll('a[data-marklane-card-title]').forEach(renderCard);
+    async function renderAll() {
+        const missing = [];
+        const postIds = new Set();
+        document.querySelectorAll('a[data-marklane-card-title], a[data-marklane-card-post]').forEach(link => {
+            if (!isStandalone(link)) {
+                return;
+            }
+
+            const title = link.getAttribute('data-marklane-card-title');
+            if (title) {
+                renderCard(link, {
+                    title,
+                    description: link.getAttribute('data-marklane-card-description'),
+                    image: link.getAttribute('data-marklane-card-image')
+                });
+                return;
+            }
+
+            const postId = Number(link.getAttribute('data-marklane-card-post'));
+            if (Number.isSafeInteger(postId) && postId > 0) {
+                postIds.add(postId);
+                missing.push(link);
+            }
+        });
+
+        if (!missing.length || !window.marklaneLinkCardsEndpoint) {
+            return;
+        }
+
+        try {
+            const endpoint = new URL(window.marklaneLinkCardsEndpoint, window.location.href);
+            if (endpoint.origin !== window.location.origin) {
+                return;
+            }
+            const response = await fetch(endpoint.href, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ post_ids: Array.from(postIds).slice(0, 20) })
+            });
+            if (!response.ok) {
+                return;
+            }
+
+            const { cards } = await response.json();
+            for (const link of missing) {
+                if (link.isConnected && cards && Object.hasOwn(cards, link.getAttribute('href'))) {
+                    renderCard(link, cards[link.getAttribute('href')]);
+                }
+            }
+        } catch {
+            // Leave ordinary links intact if metadata is unavailable.
+        }
     }
 
     if (document.readyState === 'loading') {

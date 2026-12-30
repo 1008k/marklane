@@ -65,7 +65,7 @@ $media_id = (int) $media['post_id'];
 marklane_integration_expect(str_contains(get_post($media_id)->post_content, $upload['url']), 'Body image must resolve to the uploaded URL.');
 marklane_integration_expect(get_post_thumbnail_id($media_id) === $attachment, 'Featured image must resolve to the attachment.');
 
-// Link cards use ordinary saved anchors and post metadata, including through real WordPress KSES.
+// Link cards leave saved content and import independent, including through real WordPress KSES.
 $card_url = 'https://93.184.216.34/example?a=1&b=2';
 $card_metadata = array('title' => 'Fetched & title', 'description' => 'Card description', 'image' => 'https://93.184.216.34/preview.jpg');
 $card_cache_key = 'marklane_card_v3_' . hash('sha256', $card_url);
@@ -79,7 +79,7 @@ $card_post = get_post($card_id);
 marklane_integration_expect($card_post instanceof WP_Post, 'Card post must exist.');
 marklane_integration_expect(!str_contains($card_post->post_content, 'data-marklane-'), 'Saved content must not have card attributes.');
 marklane_integration_expect(!str_contains($card_post->post_content, 'class="marklane-link-card"') && !str_contains($card_post->post_content, 'Card description'), 'Saved content must contain ordinary links only.');
-marklane_integration_expect(Marklane_Link_Cards::get_saved_metadata($card_id) === array($card_url => $card_metadata), 'Metadata must persist separately.');
+marklane_integration_expect(!metadata_exists('post', $card_id, '_marklane_link_cards'), 'Import must not save card metadata.');
 
 $previous_post = $GLOBALS['post'] ?? null;
 $GLOBALS['post'] = $card_post;
@@ -96,47 +96,57 @@ marklane_integration_expect($rendered_count === 2, 'Both rendered links must rec
 marklane_integration_expect(wp_script_is('marklane-link-cards', 'enqueued'), 'Card rendering JS must be enqueued.');
 marklane_integration_expect(!str_contains(get_post($card_id)->post_content, 'data-marklane-card-title'), 'Frontend metadata must not be saved in content.');
 
-// Existing WordPress posts can acquire metadata without updating post_content.
-$existing_card_html = '<p><a href="' . esc_attr($card_url) . '">Existing article</a></p>';
-$existing_card_id = wp_insert_post(array(
-    'post_title' => 'Existing card integration',
-    'post_content' => wp_slash($existing_card_html),
-    'post_status' => 'publish',
-    'post_type' => 'post',
-), true);
-marklane_integration_expect(is_int($existing_card_id) && $existing_card_id > 0, 'Existing post fixture must be created.');
-$existing_card_post = get_post($existing_card_id);
-marklane_integration_expect($existing_card_post instanceof WP_Post, 'Existing post must exist.');
-$existing_card_content = $existing_card_post->post_content;
-
-require_once ABSPATH . 'wp-admin/includes/admin.php';
-set_current_screen('edit-post');
+// Existing posts resolve cache misses on demand without changing post_content.
+$cold_url = 'https://93.184.216.34/cold';
+$inline_url = 'https://93.184.216.34/inline';
+$private_url = 'https://93.184.216.34/private';
+$cold_key = 'marklane_card_v3_' . hash('sha256', $cold_url);
+delete_transient($cold_key);
+$make_post = static function (string $html, string $status = 'publish', string $password = ''): int {
+    $id = wp_insert_post(array(
+        'post_title' => 'Existing card integration',
+        'post_content' => wp_slash($html),
+        'post_status' => $status,
+        'post_password' => $password,
+        'post_type' => 'post',
+    ), true);
+    marklane_integration_expect(is_int($id) && $id > 0, 'Post fixture must be created.');
+    return $id;
+};
+$existing_id = $make_post('<p><a href="' . $cold_url . '">Existing article</a></p><p>See <a href="' . $inline_url . '">inline link</a>.</p>');
+$private_id = $make_post('<p><a href="' . $private_url . '">Private</a></p>', 'private');
+$protected_id = $make_post('<p><a href="' . $private_url . '">Protected</a></p>', 'publish', 'secret');
+$existing = get_post($existing_id);
+$GLOBALS['post'] = $existing;
 $service = new Marklane_Link_Cards();
-$redirect = admin_url('edit.php');
-wp_set_current_user($subscriber);
-marklane_integration_expect($service->handle_bulk_action($redirect, 'marklane_fetch_link_cards', array($existing_card_id)) === $redirect, 'Subscriber cannot collect card metadata.');
-marklane_integration_expect(Marklane_Link_Cards::get_saved_metadata($existing_card_id) === array(), 'Unauthorized action must not save metadata.');
+$pending = $service->enqueue_for_content($existing->post_content);
+marklane_integration_expect(str_contains($pending, 'data-marklane-card-post'), 'Existing post must identify cache misses.');
+marklane_integration_expect(get_transient($cold_key) === false, 'Page rendering must not fetch remote metadata.');
+marklane_integration_expect(get_post($existing_id)->post_content === $existing->post_content, 'Rendering must not change saved content.');
+
+foreach (array($cold_url, $inline_url, $private_url) as $url) {
+    set_transient('marklane_card_v3_' . hash('sha256', $url), $card_metadata, 3600);
+}
+$request = new WP_REST_Request('POST', '/marklane/v1/link-cards');
+$request->set_param('post_ids', array($existing_id, $private_id, $protected_id));
+$request->set_param('urls', array($inline_url, $private_url));
+wp_set_current_user(0);
+$response = rest_do_request($request);
+marklane_integration_expect($response->get_status() === 200 && $response->get_data()['cards'] === array($cold_url => $card_metadata), 'Public REST endpoint must resolve only eligible links from public unprotected posts.');
 wp_set_current_user($admin);
-$actions = apply_filters('bulk_actions-edit-post', array());
-marklane_integration_expect(isset($actions['marklane_fetch_link_cards']), 'Link card action must be available.');
-$bulk_redirect = apply_filters('handle_bulk_actions-edit-post', $redirect, 'marklane_fetch_link_cards', array($existing_card_id));
-marklane_integration_expect(str_contains($bulk_redirect, 'marklane_cards_processed=1'), 'Existing post must be processed.');
-marklane_integration_expect(Marklane_Link_Cards::get_saved_metadata($existing_card_id) === array($card_url => $card_metadata), 'Existing post must acquire metadata.');
-marklane_integration_expect(get_post($existing_card_id)->post_content === $existing_card_content, 'Bulk action must not change saved HTML.');
-
-$GLOBALS['post'] = $existing_card_post;
-marklane_integration_expect(str_contains($service->enqueue_for_content($existing_card_content), 'data-marklane-card-title'), 'Existing post must render a card.');
+marklane_integration_expect(!metadata_exists('post', $existing_id, '_marklane_link_cards'), 'REST endpoint must not save post metadata.');
+marklane_integration_expect(str_contains($service->enqueue_for_content($existing->post_content), 'data-marklane-card-title'), 'Cached metadata must render on later visits.');
 Marklane_Link_Cards::update_enabled(false);
-marklane_integration_expect($service->enqueue_for_content($existing_card_content) === $existing_card_content, 'Disabling must immediately leave the ordinary links.');
-marklane_integration_expect(Marklane_Link_Cards::get_saved_metadata($existing_card_id) === array($card_url => $card_metadata), 'Disabling must not delete existing metadata.');
+marklane_integration_expect($service->enqueue_for_content($existing->post_content) === $existing->post_content, 'Disabling must immediately leave ordinary links.');
+marklane_integration_expect(rest_do_request($request)->get_status() >= 400, 'Disabled endpoint must reject requests.');
 Marklane_Link_Cards::update_enabled(true);
-marklane_integration_expect(str_contains($service->enqueue_for_content($existing_card_content), 'data-marklane-card-title'), 'Re-enabling must restore card rendering.');
+marklane_integration_expect(str_contains($service->enqueue_for_content($existing->post_content), 'data-marklane-card-title'), 'Re-enabling must reuse cached metadata.');
 $GLOBALS['post'] = $previous_post;
-
 Marklane_Link_Cards::update_enabled(false);
 $card_update = marklane_integration_import('marklane-card-integration', $card_markdown, $options);
-marklane_integration_expect($card_update['success'] && $card_update['action'] === 'update', 'Disabled card import must update the post.');
-marklane_integration_expect(!metadata_exists('post', $card_id, Marklane_Link_Cards::META_KEY) && !str_contains(get_post($card_id)->post_content, 'data-marklane-'), 'Disabled reimport must remove metadata without changing the ordinary HTML.');
-delete_transient($card_cache_key);
+marklane_integration_expect($card_update['success'] && $card_update['action'] === 'no_change', 'Link card settings must not affect import fingerprint.');
+foreach (array($card_url, $cold_url, $inline_url, $private_url) as $url) {
+    delete_transient('marklane_card_v3_' . hash('sha256', $url));
+}
 
 echo "Marklane import integration passed.\n";

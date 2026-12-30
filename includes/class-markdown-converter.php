@@ -13,16 +13,11 @@ final class Marklane_Markdown_Converter
 {
     private const STRONG_BOUNDARY_COMMENT = '<!--marklane-strong-boundary-->';
 
-    public function __construct(private readonly ?Marklane_Link_Cards $link_cards = null)
-    {
-    }
-
     /**
      * @param (callable(string): array<string, scalar>)|null $resolve_image
-     * @param array<string, array{title: string, description: string, image: string}> $saved_link_cards
-     * @return array{html: string, warnings: array<int, string>, resolved_images: array<int, array<string, scalar>>, link_cards: array<string, array{title: string, description: string, image: string}>}
+     * @return array{html: string, warnings: array<int, string>, resolved_images: array<int, array<string, scalar>>}
      */
-    public function convert(string $markdown, ?callable $resolve_image = null, array $saved_link_cards = array()): array
+    public function convert(string $markdown, ?callable $resolve_image = null): array
     {
         if (!class_exists(GithubFlavoredMarkdownConverter::class)) {
             throw new RuntimeException(__('Markdown converter not found. Run `composer install`.', 'marklane'));
@@ -37,7 +32,6 @@ final class Marklane_Markdown_Converter
 
         $warnings = array();
         $resolved_images = array();
-        $link_cards = array();
         $converter->getEnvironment()->addEventListener(
             DocumentPreRenderEvent::class,
             static function (DocumentPreRenderEvent $event) use ($resolve_image, &$resolved_images, &$warnings): void {
@@ -76,24 +70,10 @@ final class Marklane_Markdown_Converter
             $html = $this->enhance_alert_blockquotes($html);
         }
 
-        $html = wp_kses_post($html);
-        if (Marklane_Link_Cards::is_enabled()) {
-            $result = ($this->link_cards ?? new Marklane_Link_Cards())->collect_metadata($html, $saved_link_cards);
-            $link_cards = $result['cards'];
-            foreach (array_slice(array_unique($result['failures']), 0, 5) as $reason) {
-                $warnings[] = sprintf(
-                    /* translators: %s: diagnostic code. */
-                    __('Link card could not be created (%s). The ordinary link was kept.', 'marklane'),
-                    $reason
-                );
-            }
-        }
-
         return array(
-            'html' => $html,
+            'html' => wp_kses_post($html),
             'warnings' => $warnings,
             'resolved_images' => $resolved_images,
-            'link_cards' => $link_cards,
         );
     }
 
