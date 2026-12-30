@@ -210,19 +210,18 @@ final class Marklane_Link_Cards
         }
 
         $xpath = new DOMXPath($document);
-        $links = $xpath->query('//p[count(*) = 1 and not(ancestor::blockquote or ancestor::li or ancestor::pre or ancestor::code or ancestor::td or ancestor::th or ancestor::template or ancestor::noscript)]/a[not(*) and @href]');
+        $links = $xpath->query('//p[count(*) = 1 and not(ancestor::blockquote or ancestor::li or ancestor::pre or ancestor::code or ancestor::td or ancestor::th or ancestor::template or ancestor::noscript)]/a[not(*) and @href and normalize-space(.) != "" and normalize-space(.) = normalize-space(..)]');
         if ($links === false) {
             return null;
         }
 
         $urls = array();
         foreach ($links as $link) {
-            if (!$link instanceof DOMElement || $link->parentNode === null) {
+            if (!$link instanceof DOMElement) {
                 continue;
             }
-            $label = trim($link->textContent);
             $url = $link->getAttribute('href');
-            if ($label === '' || trim($link->parentNode->textContent) !== $label || preg_match('~^https?://~i', $url) !== 1) {
+            if (preg_match('~^https?://~i', $url) !== 1) {
                 continue;
             }
             $urls[$url] = true;
