@@ -1626,15 +1626,7 @@ final class Marklane_Importer
      */
     private function sync_link_card_metadata(int $post_id, array $cards): void
     {
-        if ($cards === array()) {
-            if (metadata_exists('post', $post_id, Marklane_Link_Cards::META_KEY)) {
-                delete_post_meta($post_id, Marklane_Link_Cards::META_KEY);
-            }
-        } elseif (Marklane_Link_Cards::get_saved_metadata($post_id) !== $cards) {
-            update_post_meta($post_id, Marklane_Link_Cards::META_KEY, wp_slash($cards));
-        }
-
-        if (Marklane_Link_Cards::get_saved_metadata($post_id) !== $cards) {
+        if (!Marklane_Link_Cards::save_metadata($post_id, $cards)) {
             throw new RuntimeException(__('Failed to save link card metadata.', 'marklane'));
         }
     }

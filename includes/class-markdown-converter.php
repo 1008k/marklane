@@ -70,27 +70,27 @@ final class Marklane_Markdown_Converter
         $math_enabled = class_exists(Marklane_Math_Integration::class) && Marklane_Math_Integration::is_enabled();
         $normalized_markdown = $this->normalize_cjk_strong_boundaries($markdown);
         $normalized_markdown = $this->normalize_optional_markdown_blocks($normalized_markdown, $enabled_profiles, $math_enabled);
-        if (Marklane_Link_Cards::is_enabled()) {
-            ($this->link_cards ?? new Marklane_Link_Cards())->extend_converter(
-                $converter,
-                $normalized_markdown,
-                static function (string $warning) use (&$warnings): void {
-                    $warnings[] = $warning;
-                },
-                $saved_link_cards,
-                static function (string $url, array $metadata) use (&$link_cards): void {
-                    $link_cards[$url] = $metadata;
-                }
-            );
-        }
         $html = (string) $converter->convert($normalized_markdown);
         $html = str_replace(self::STRONG_BOUNDARY_COMMENT, '', $html);
         if (isset($enabled_profiles['blockquote_alerts'])) {
             $html = $this->enhance_alert_blockquotes($html);
         }
 
+        $html = wp_kses_post($html);
+        if (Marklane_Link_Cards::is_enabled()) {
+            $result = ($this->link_cards ?? new Marklane_Link_Cards())->collect_metadata($html, $saved_link_cards);
+            $link_cards = $result['cards'];
+            foreach (array_slice(array_unique($result['failures']), 0, 5) as $reason) {
+                $warnings[] = sprintf(
+                    /* translators: %s: diagnostic code. */
+                    __('Link card could not be created (%s). The ordinary link was kept.', 'marklane'),
+                    $reason
+                );
+            }
+        }
+
         return array(
-            'html' => wp_kses_post($html),
+            'html' => $html,
             'warnings' => $warnings,
             'resolved_images' => $resolved_images,
             'link_cards' => $link_cards,

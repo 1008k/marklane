@@ -360,7 +360,7 @@ class Marklane_Admin_Page
                                             <label for="marklane_enable_link_cards"><?php echo esc_html__('Link cards', 'marklane'); ?></label>
                                             <?php
                                             $link_cards_help_tip = $this->render_help_tip(
-                                                __('Display standalone URLs and Markdown links as link cards. Dry Run and import retrieve page metadata; cards are rendered on the front end. Visitors may load thumbnails directly from external image hosts. Failed metadata requests leave ordinary links. Only site administrators can change this setting.', 'marklane')
+                                                __('Display standalone links as cards. Dry Run, import, and the Fetch link card metadata bulk action in the post list retrieve page metadata. Disabling this setting immediately restores ordinary links. Visitors may load thumbnails directly from external image hosts. Failed metadata requests leave ordinary links. Only site administrators can change this setting.', 'marklane')
                                             );
                                             echo $link_cards_help_tip; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Help tip markup is escaped in render_help_tip().
                                             ?>

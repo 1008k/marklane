@@ -63,7 +63,8 @@ final class LinkCardImportTest extends ImporterTestCase
         $initial = $importer->process($file, $options);
         self::assertTrue($initial['success'], json_encode($initial['logs']));
         $post_id = $initial['post_id'];
-        self::assertStringContainsString('data-marklane-link-card="auto"', get_post($post_id)->post_content);
+        self::assertStringNotContainsString('data-marklane-', get_post($post_id)->post_content);
+        self::assertStringContainsString('href="' . $url . '"', get_post($post_id)->post_content);
         self::assertStringNotContainsString('class="marklane-link-card"', get_post($post_id)->post_content);
         self::assertStringNotContainsString('Saved card', get_post($post_id)->post_content);
         self::assertSame('Saved card', Marklane_Link_Cards::get_saved_metadata($post_id)[$url]['title']);

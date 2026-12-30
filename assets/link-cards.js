@@ -10,13 +10,13 @@
         const paragraph = link.parentElement;
         if (link.classList.contains('marklane-link-card') || !paragraph || paragraph.tagName !== 'P'
             || paragraph.children.length !== 1 || paragraph.textContent.trim() !== link.textContent.trim()
-            || link.children.length !== 0 || paragraph.closest('blockquote, li, pre, code, td, th')) {
+            || link.children.length !== 0 || paragraph.closest('blockquote, li, pre, code, td, th, template, noscript')) {
             return;
         }
 
         const metadataTitle = link.getAttribute('data-marklane-card-title');
-        const title = link.getAttribute('data-marklane-link-card') === 'label' ? link.textContent : metadataTitle;
-        if (!metadataTitle || !title.trim()) {
+        const label = link.textContent.trim();
+        if (!metadataTitle || !label) {
             return;
         }
 
@@ -28,6 +28,17 @@
         }
         if (url.protocol !== 'https:' && url.protocol !== 'http:') {
             return;
+        }
+
+        let title = label;
+        if (/^https?:\/\//i.test(label)) {
+            try {
+                if (new URL(label).href === url.href) {
+                    title = metadataTitle;
+                }
+            } catch {
+                // Keep the original label.
+            }
         }
 
         const body = document.createElement('span');
@@ -67,7 +78,7 @@
     }
 
     function renderAll() {
-        document.querySelectorAll('a[data-marklane-link-card][data-marklane-card-title]').forEach(renderCard);
+        document.querySelectorAll('a[data-marklane-card-title]').forEach(renderCard);
     }
 
     if (document.readyState === 'loading') {

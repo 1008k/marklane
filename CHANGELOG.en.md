@@ -1,7 +1,7 @@
 # Changelog
 
 ## [2.1.0]
-- **Link cards:** Add an optional setting to turn standalone URLs into cards with the linked page's title, description, and an optional thumbnail (disabled by default).
+- **Link cards:** Display standalone URLs and Markdown links as cards with a title, description, and optional thumbnail (disabled by default). Apply to existing posts using a bulk action, and disable to restore ordinary links.
 - Show the local upload file limit before selection and clarify errors when the limit is exceeded.
 - Update the Markdown parser and related dependencies to address security advisories.
 - Fix Markdown image resolution matching external image URLs or code examples.
