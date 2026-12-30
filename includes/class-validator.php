@@ -34,7 +34,7 @@ final class Marklane_Validator
             }
         }
 
-        if (array_key_exists('excerpt', $frontmatter) && !is_scalar($frontmatter['excerpt'])) {
+        if (isset($frontmatter['excerpt']) && !is_scalar($frontmatter['excerpt'])) {
             throw new Marklane_Frontmatter_Exception(__('`excerpt` must be a string.', 'marklane'), array('excerpt'));
         }
 

@@ -602,14 +602,13 @@ final class MediaResolutionTest extends ImporterTestCase
         $GLOBALS['Marklane_test_posts'][702] = new WP_Post(702, 'secret', 'attachment', 'secret', 'inherit');
         $GLOBALS['Marklane_test_attachment_paths'][702] = $outsideImagePath;
 
-        $resolution = (new Marklane_Media_Resolver())->resolve_markdown_image_references(
-            sprintf('![Secret](../%s/secret.jpg)', $outsideDirectoryName),
+        $resolution = (new Marklane_Media_Resolver())->resolve_inline_image(
+            sprintf('../%s/secret.jpg', $outsideDirectoryName),
             $this->existingAttachmentPath,
-            new Marklane_Logger(),
-            true
+            new Marklane_Logger()
         );
 
-        self::assertSame('invalid', $resolution['resolved_images'][0]['status']);
+        self::assertSame('invalid', $resolution['status']);
 
         unlink($outsideImagePath);
         rmdir($outsideDirectory);
@@ -624,15 +623,14 @@ final class MediaResolutionTest extends ImporterTestCase
         $GLOBALS['Marklane_test_posts'][702] = new WP_Post(702, 'nested', 'attachment', 'nested', 'inherit');
         $GLOBALS['Marklane_test_attachment_paths'][702] = $nestedImagePath;
 
-        $resolution = (new Marklane_Media_Resolver())->resolve_markdown_image_references(
-            '![Nested](images/nested.jpg)',
+        $resolution = (new Marklane_Media_Resolver())->resolve_inline_image(
+            'images/nested.jpg',
             $this->existingAttachmentPath,
-            new Marklane_Logger(),
-            true
+            new Marklane_Logger()
         );
 
-        self::assertSame('resolved', $resolution['resolved_images'][0]['status']);
-        self::assertSame(702, $resolution['resolved_images'][0]['attachment_id']);
+        self::assertSame('resolved', $resolution['status']);
+        self::assertSame(702, $resolution['attachment_id']);
 
         unlink($nestedImagePath);
         rmdir($imagesDirectory);
@@ -646,11 +644,9 @@ final class MediaResolutionTest extends ImporterTestCase
         $GLOBALS['Marklane_test_attachment_paths'][702] = $secondImagePath;
         $GLOBALS['Marklane_test_get_posts_call_count'] = 0;
 
-        $resolution = (new Marklane_Media_Resolver())->resolve_markdown_image_references(
+        $resolution = $this->convert_with_media_resolution(
             "![Hero](hero.jpg)\n![Second](second.jpg)",
-            $this->existingAttachmentPath,
-            new Marklane_Logger(),
-            true
+            new Marklane_Logger()
         );
 
         self::assertCount(2, $resolution['resolved_images']);
@@ -663,14 +659,13 @@ final class MediaResolutionTest extends ImporterTestCase
     #[DataProvider('invalidRelativeMediaPathProvider')]
     public function test_invalid_relative_media_path_is_rejected(string $reference): void
     {
-        $resolution = (new Marklane_Media_Resolver())->resolve_markdown_image_references(
-            sprintf('![Invalid](%s)', $reference),
+        $resolution = (new Marklane_Media_Resolver())->resolve_inline_image(
+            $reference,
             $this->existingAttachmentPath,
-            new Marklane_Logger(),
-            true
+            new Marklane_Logger()
         );
 
-        self::assertSame('invalid', $resolution['resolved_images'][0]['status']);
+        self::assertSame('invalid', $resolution['status']);
     }
 
     /**
@@ -680,6 +675,9 @@ final class MediaResolutionTest extends ImporterTestCase
     {
         return array(
             'absolute path' => array('/private/hero.jpg'),
+            'encoded traversal' => array('%2e%2e/hero.jpg'),
+            'encoded absolute path' => array('%2fprivate/hero.jpg'),
+            'encoded null byte' => array('hero%00.jpg'),
             'windows drive path' => array('C:\\private\\hero.jpg'),
             'windows root path' => array('\\private\\hero.jpg'),
             'windows UNC path' => array('\\\\server\\share\\hero.jpg'),
@@ -698,14 +696,13 @@ final class MediaResolutionTest extends ImporterTestCase
 
         $GLOBALS['Marklane_test_posts'][702] = new WP_Post(702, 'linked', 'attachment', 'linked', 'inherit');
         $GLOBALS['Marklane_test_attachment_paths'][702] = $outsideImagePath;
-        $resolution = (new Marklane_Media_Resolver())->resolve_markdown_image_references(
-            '![Linked](linked.jpg)',
+        $resolution = (new Marklane_Media_Resolver())->resolve_inline_image(
+            'linked.jpg',
             $this->existingAttachmentPath,
-            new Marklane_Logger(),
-            true
+            new Marklane_Logger()
         );
 
-        self::assertSame('invalid', $resolution['resolved_images'][0]['status']);
+        self::assertSame('invalid', $resolution['status']);
 
         unlink($symlinkPath);
         unlink($outsideImagePath);
@@ -714,22 +711,14 @@ final class MediaResolutionTest extends ImporterTestCase
     public function test_external_image_is_skipped_when_mixed_with_relative_image(): void
     {
         $logger = new Marklane_Logger();
-        $markdown = "![Hero](./hero.jpg)\n\n![External](https://example.com/external.jpg)\n";
-        $resolver = new Marklane_Media_Resolver();
-        $context = $resolver->resolve_media_context($markdown, '');
-
-        self::assertTrue($context['has_relative_images']);
-
-        $resolution = $resolver->resolve_markdown_image_references(
-            $markdown,
-            $this->existingAttachmentPath,
-            $logger,
-            $context['has_relative_images']
-        );
+        $markdown = "![Hero](./hero.jpg)\n\n![External](https://example.com/external.jpg)\n\n![External](//example.com/external.jpg)";
+        $resolution = $this->convert_with_media_resolution($markdown, $logger);
 
         self::assertCount(1, $resolution['resolved_images']);
         self::assertSame('resolved', $resolution['resolved_images'][0]['status']);
-        self::assertStringContainsString('![External](https://example.com/external.jpg)', $resolution['markdown']);
+        self::assertStringContainsString('src="https://example.com/external.jpg"', $resolution['html']);
+        self::assertStringContainsString('src="//example.com/external.jpg"', $resolution['html']);
+        self::assertSame(array(), $resolution['warnings']);
         self::assertSame(array(), $logger->all());
     }
 
@@ -748,52 +737,89 @@ final class MediaResolutionTest extends ImporterTestCase
                 '~~~markdown',
                 '![Tilde](./tilde.jpg)',
                 '~~~',
+                '',
+                '> ```markdown',
+                '> ![Quoted](./quoted.jpg)',
+                '> ```',
+                '',
+                '    ![Indented](./indented.jpg)',
+                '',
+                '\\![Escaped](./escaped.jpg)',
             )
         );
-        $resolver = new Marklane_Media_Resolver();
-        $context = $resolver->resolve_media_context($markdown, '');
+        $resolution = $this->convert_with_media_resolution($markdown, $logger);
 
-        self::assertFalse($context['has_relative_images']);
-
-        $resolution = $resolver->resolve_markdown_image_references(
-            $markdown,
-            $this->existingAttachmentPath,
-            $logger,
-            true
-        );
-
-        self::assertSame($markdown, $resolution['markdown']);
         self::assertSame(array(), $resolution['resolved_images']);
+        self::assertSame(array(), $resolution['warnings']);
         self::assertSame(array(), $logger->all());
     }
 
-    public function test_unmatched_backticks_across_paragraphs_do_not_hide_relative_image(): void
+    public function test_backticks_in_image_alt_and_title_do_not_hide_relative_image(): void
+    {
+        $logger = new Marklane_Logger();
+        $resolution = $this->convert_with_media_resolution('![`Hero`](./hero.jpg "A `title`")', $logger);
+
+        self::assertCount(1, $resolution['resolved_images']);
+        self::assertSame('resolved', $resolution['resolved_images'][0]['status']);
+        self::assertStringContainsString('alt="Hero"', $resolution['html']);
+        self::assertStringContainsString('title="A `title`"', $resolution['html']);
+        self::assertSame(array(), $resolution['warnings']);
+        self::assertSame(array(), $logger->all());
+    }
+
+    public function test_unmatched_backticks_across_blocks_do_not_hide_relative_image(): void
     {
         $logger = new Marklane_Logger();
         $markdown = implode(
             "\n",
             array(
                 'First paragraph with an unmatched ` backtick',
-                '',
-                '![Hero](./hero.jpg)',
-                '',
+                '# ![Hero](./hero.jpg)',
                 'Last paragraph with another unmatched ` backtick',
             )
         );
-        $resolver = new Marklane_Media_Resolver();
-        $context = $resolver->resolve_media_context($markdown, '');
-
-        self::assertTrue($context['has_relative_images']);
-
-        $resolution = $resolver->resolve_markdown_image_references(
-            $markdown,
-            $this->existingAttachmentPath,
-            $logger,
-            $context['has_relative_images']
-        );
+        $resolution = $this->convert_with_media_resolution($markdown, $logger);
 
         self::assertCount(1, $resolution['resolved_images']);
         self::assertSame('resolved', $resolution['resolved_images'][0]['status']);
+        self::assertSame(array(), $resolution['warnings']);
         self::assertSame(array(), $logger->all());
+    }
+
+    public function test_reference_style_image_resolves_without_changing_links(): void
+    {
+        $logger = new Marklane_Logger();
+        $markdown = "![Hero][photo]\n\n[Link][photo]\n\n[photo]: ./hero.jpg";
+        $resolution = $this->convert_with_media_resolution($markdown, $logger);
+
+        self::assertCount(1, $resolution['resolved_images']);
+        self::assertSame('resolved', $resolution['resolved_images'][0]['status']);
+        self::assertStringContainsString('src="https://example.com/wp-content/uploads/hero.jpg"', $resolution['html']);
+        self::assertStringContainsString('href="./hero.jpg"', $resolution['html']);
+        self::assertSame(array(), $resolution['warnings']);
+    }
+
+    public function test_encoded_relative_image_path_is_decoded_before_lookup(): void
+    {
+        $logger = new Marklane_Logger();
+        $resolution = $this->convert_with_media_resolution('![Hero](./%68ero.jpg)', $logger);
+
+        self::assertCount(1, $resolution['resolved_images']);
+        self::assertSame('resolved', $resolution['resolved_images'][0]['status']);
+        self::assertSame(array(), $resolution['warnings']);
+    }
+
+    /**
+     * @return array{html: string, warnings: array<int, string>, resolved_images: array<int, array<string, scalar>>}
+     */
+    private function convert_with_media_resolution(string $markdown, Marklane_Logger $logger): array
+    {
+        $resolver = new Marklane_Media_Resolver();
+
+        return (new Marklane_Markdown_Converter())->convert(
+            $markdown,
+            '',
+            fn (string $reference): array => $resolver->resolve_inline_image($reference, $this->existingAttachmentPath, $logger)
+        );
     }
 }

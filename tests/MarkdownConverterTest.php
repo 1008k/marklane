@@ -14,6 +14,17 @@ final class MarkdownConverterTest extends TestCase
         remove_all_filters('marklane_enable_math');
     }
 
+    public function test_only_real_unresolved_relative_images_produce_warnings(): void
+    {
+        $converter = new Marklane_Markdown_Converter();
+        $markdown = "`![Code](./missing.jpg)`\n\n![External](//example.com/image.jpg)";
+        $result = $converter->convert($markdown);
+        self::assertSame(array(), $result['warnings']);
+
+        $result = $converter->convert($markdown . "\n\n![Actual](./missing.jpg)\n\n![Other](./other.jpg)");
+        self::assertSame(array('Some relative image paths could not be resolved automatically.'), $result['warnings']);
+    }
+
     public function test_it_converts_japanese_strong_text_followed_by_japanese_text(): void
     {
         add_filter('marklane_enable_markdown_compatibility_preprocessing', static fn (): bool => true);

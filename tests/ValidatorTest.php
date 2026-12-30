@@ -140,6 +140,20 @@ final class ValidatorTest extends TestCase
         self::assertSame(array(), $frontmatter['category']);
     }
 
+    public function test_it_accepts_empty_excerpt_and_preserves_scalar_compatibility(): void
+    {
+        $validator = new Marklane_Validator();
+        foreach (array(null, '', 42, true) as $excerpt) {
+            $frontmatter = $validator->validate(
+                array('title' => 'Sample Post', 'slug' => 'sample-post', 'excerpt' => $excerpt),
+                array('post_types' => array('post'), 'taxonomies' => array('category', 'post_tag')),
+                new Marklane_Logger()
+            );
+
+            self::assertSame((string) $excerpt, $frontmatter['excerpt']);
+        }
+    }
+
     public function test_it_normalizes_date_for_post_storage(): void
     {
         $validator = new Marklane_Validator();

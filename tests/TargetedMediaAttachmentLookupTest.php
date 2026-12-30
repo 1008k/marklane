@@ -44,15 +44,14 @@ PHP
         $resolver = new Marklane_Media_Resolver();
         $logger = new Marklane_Logger();
 
-        $result = $resolver->resolve_markdown_image_references(
-            '![Hero](./hero.jpg)',
+        $result = $resolver->resolve_inline_image(
+            './hero.jpg',
             $this->existingAttachmentPath,
-            $logger,
-            true
+            $logger
         );
 
-        self::assertSame('resolved', $result['resolved_images'][0]['status']);
-        self::assertSame(701, $result['resolved_images'][0]['attachment_id']);
+        self::assertSame('resolved', $result['status']);
+        self::assertSame(701, $result['attachment_id']);
         self::assertContains(
             'https://example.com/wp-content/uploads/hero.jpg',
             $GLOBALS['Marklane_test_attachment_url_to_postid_calls']
@@ -81,15 +80,14 @@ PHP
         try {
             $resolver = new Marklane_Media_Resolver();
             $logger = new Marklane_Logger();
-            $result = $resolver->resolve_markdown_image_references(
-                '![Hero](./hero.jpg)',
+            $result = $resolver->resolve_inline_image(
+                './hero.jpg',
                 $source_path,
-                $logger,
-                true
+                $logger
             );
 
-            self::assertSame('resolved', $result['resolved_images'][0]['status']);
-            self::assertSame(701, $result['resolved_images'][0]['attachment_id']);
+            self::assertSame('resolved', $result['status']);
+            self::assertSame(701, $result['attachment_id']);
             self::assertNotEmpty($seen_args);
             self::assertSame('attachment', $seen_args[0]['post_type']);
             self::assertSame('image', $seen_args[0]['post_mime_type']);

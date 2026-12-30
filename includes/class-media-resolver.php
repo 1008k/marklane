@@ -74,93 +74,55 @@ final class Marklane_Media_Resolver
     }
 
     /**
-     * @return array{has_relative_images: bool, featured_is_relative: bool}
+     * Resolves an actual Markdown image node's relative URL.
+     *
+     * @return array<string, scalar>
      */
-    public function resolve_media_context(string $markdown, string $featured_image): array
+    public function resolve_inline_image(string $reference, string $source_path, Marklane_Logger $logger): array
     {
-        return array(
-            'has_relative_images' => $this->markdown_contains_relative_images($markdown),
-            'featured_is_relative' => $this->is_relative_media_reference($featured_image),
-        );
-    }
+        if (!self::is_relative_media_reference($reference)) {
+            return array();
+        }
 
-    /**
-     * @return array{markdown: string, resolved_images: array<int, array<string, scalar>>}
-     */
-    public function resolve_markdown_image_references(
-        string $markdown,
-        string $source_path,
-        Marklane_Logger $logger,
-        bool $contains_relative_images
-    ): array {
-        $resolved_images = array();
-        if (!$contains_relative_images) {
-            return array(
-                'markdown' => $markdown,
-                'resolved_images' => $resolved_images,
+        // CommonMark encodes destinations as URLs; decode once before filesystem validation.
+        $path = rawurldecode($reference);
+        if (
+            !self::is_relative_media_reference($path)
+            || preg_match('/[\x00-\x1f\x7f]/', $path) === 1
+            || !$this->is_safe_relative_media_path($path)
+        ) {
+            return array('reference' => $reference, 'status' => 'invalid');
+        }
+
+        $resolution = $this->resolve_media_reference($path, $source_path);
+        $resolution['reference'] = $reference;
+        if (($resolution['status'] ?? '') === 'source_unavailable') {
+            $logger->warning(
+                sprintf(
+                    /* translators: %s: unresolved relative image path from Markdown content. */
+                    __('Relative image `%s` could not be resolved because the Markdown source path in uploads was unavailable. Select a Markdown attachment from the Media Library, or keep the Markdown file and images in the same uploads directory.', 'marklane'),
+                    sanitize_text_field($reference)
+                )
+            );
+        } elseif (($resolution['status'] ?? '') === 'missing') {
+            $logger->warning(
+                sprintf(
+                    /* translators: %s: unresolved relative image path from Markdown content. */
+                    __('Relative image `%s` was not found in the Markdown directory, optimized variant candidates, or matching Media Library entries.', 'marklane'),
+                    sanitize_text_field($reference)
+                )
+            );
+        } elseif (($resolution['status'] ?? '') === 'unregistered') {
+            $logger->warning(
+                sprintf(
+                    /* translators: %s: relative image path from Markdown content. */
+                    __('Relative image `%s` matched a file in uploads, but no Media Library attachment was registered for the resolved file.', 'marklane'),
+                    sanitize_text_field($reference)
+                )
             );
         }
 
-        $resolved_markdown = $this->transform_non_code_markdown(
-            $markdown,
-            function (string $segment) use ($source_path, $logger, &$resolved_images): string {
-                $replaced = preg_replace_callback(
-                    '/!\[(?<alt>[^\]]*)\]\((?<destination>[^)\s]+)(?<suffix>(?:\s+"[^"]*")?)\)/',
-                    function (array $matches) use ($source_path, $logger, &$resolved_images): string {
-                        $destination = isset($matches['destination']) ? (string) $matches['destination'] : '';
-                        if (!$this->is_relative_media_reference($destination)) {
-                            return $matches[0];
-                        }
-
-                        $resolution = $this->resolve_media_reference($destination, $source_path);
-                        $resolved_images[] = $resolution;
-
-                        if (($resolution['status'] ?? '') !== 'resolved') {
-                            if (($resolution['status'] ?? '') === 'source_unavailable') {
-                                $logger->warning(
-                                    sprintf(
-                                        /* translators: %s: unresolved relative image path from Markdown content. */
-                                        __('Relative image `%s` could not be resolved because the Markdown source path in uploads was unavailable. Select a Markdown attachment from the Media Library, or keep the Markdown file and images in the same uploads directory.', 'marklane'),
-                                        sanitize_text_field($destination)
-                                    )
-                                );
-                            } elseif (($resolution['status'] ?? '') === 'missing') {
-                                $logger->warning(
-                                    sprintf(
-                                        /* translators: %s: unresolved relative image path from Markdown content. */
-                                        __('Relative image `%s` was not found in the Markdown directory, optimized variant candidates, or matching Media Library entries.', 'marklane'),
-                                        sanitize_text_field($destination)
-                                    )
-                                );
-                            } elseif (($resolution['status'] ?? '') === 'unregistered') {
-                                $logger->warning(
-                                    sprintf(
-                                        /* translators: %s: relative image path from Markdown content. */
-                                        __('Relative image `%s` matched a file in uploads, but no Media Library attachment was registered for the resolved file.', 'marklane'),
-                                        sanitize_text_field($destination)
-                                    )
-                                );
-                            }
-
-                            return $matches[0];
-                        }
-
-                        $resolved_url = isset($resolution['url']) ? (string) $resolution['url'] : '';
-                        $suffix = isset($matches['suffix']) ? (string) $matches['suffix'] : '';
-
-                        return sprintf('![%1$s](%2$s%3$s)', (string) ($matches['alt'] ?? ''), $resolved_url, $suffix);
-                    },
-                    $segment
-                );
-
-                return is_string($replaced) ? $replaced : $segment;
-            }
-        );
-
-        return array(
-            'markdown' => $resolved_markdown,
-            'resolved_images' => $resolved_images,
-        );
+        return $resolution;
     }
 
     /**
@@ -238,7 +200,7 @@ final class Marklane_Media_Resolver
             return array('status' => 'empty');
         }
 
-        if (!$this->is_relative_media_reference($reference)) {
+        if (!self::is_relative_media_reference($reference)) {
             $attachment_id = $this->find_attachment_by_url($reference);
             if ($attachment_id <= 0) {
                 if ($this->is_fifu_available() && $this->is_supported_remote_media_url($reference)) {
@@ -386,126 +348,7 @@ final class Marklane_Media_Resolver
         );
     }
 
-    private function markdown_contains_relative_images(string $markdown): bool
-    {
-        $found = false;
-        $this->transform_non_code_markdown(
-            $markdown,
-            function (string $segment) use (&$found): string {
-                if ($found) {
-                    return $segment;
-                }
-
-                if (preg_match_all('/!\[[^\]]*]\(([^)\s]+)(?:\s+"[^"]*")?\)/', $segment, $matches)) {
-                    foreach ($matches[1] as $destination) {
-                        if ($this->is_relative_media_reference((string) $destination)) {
-                            $found = true;
-                            break;
-                        }
-                    }
-                }
-
-                return $segment;
-            }
-        );
-
-        return $found;
-    }
-
-    /**
-     * Applies a transformation only to Markdown outside fenced code blocks and inline code spans.
-     *
-     * @param callable(string): string $transform
-     */
-    private function transform_non_code_markdown(string $markdown, callable $transform): string
-    {
-        $parts = preg_split('/(\r\n|\r|\n)/', $markdown, -1, PREG_SPLIT_DELIM_CAPTURE);
-        if (!is_array($parts)) {
-            return $this->transform_inline_code_segments($markdown, $transform);
-        }
-
-        $output = '';
-        $buffer = '';
-        $fence_char = '';
-        $fence_length = 0;
-        $count = count($parts);
-
-        for ($index = 0; $index < $count; $index += 2) {
-            $line = $parts[$index];
-            $ending = $parts[$index + 1] ?? '';
-
-            if ($fence_char === '') {
-                if (preg_match('/^[ ]{0,3}(`{3,}|~{3,})(.*)$/', $line, $matches) === 1) {
-                    $marker = $matches[1];
-                    $info = $matches[2];
-                    if ($marker[0] !== '`' || strpos($info, '`') === false) {
-                        if ($buffer !== '') {
-                            $output .= $this->transform_inline_code_segments($buffer, $transform);
-                            $buffer = '';
-                        }
-                        $fence_char = $marker[0];
-                        $fence_length = strlen($marker);
-                        $output .= $line . $ending;
-                        continue;
-                    }
-                }
-
-                if (trim($line) === '') {
-                    if ($buffer !== '') {
-                        $output .= $this->transform_inline_code_segments($buffer, $transform);
-                        $buffer = '';
-                    }
-                    $output .= $line . $ending;
-                    continue;
-                }
-
-                $buffer .= $line . $ending;
-                continue;
-            }
-
-            $output .= $line . $ending;
-            if (preg_match('/^[ ]{0,3}' . preg_quote($fence_char, '/') . '{' . $fence_length . ',}[ \t]*$/', $line) === 1) {
-                $fence_char = '';
-                $fence_length = 0;
-            }
-        }
-
-        if ($buffer !== '') {
-            $output .= $this->transform_inline_code_segments($buffer, $transform);
-        }
-
-        return $output;
-    }
-
-    /**
-     * @param callable(string): string $transform
-     */
-    private function transform_inline_code_segments(string $text, callable $transform): string
-    {
-        $offset = 0;
-        $output = '';
-        $length = strlen($text);
-
-        if (preg_match_all('/(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)/s', $text, $matches, PREG_OFFSET_CAPTURE)) {
-            foreach ($matches[0] as $match) {
-                $match_text = $match[0];
-                $match_pos = $match[1];
-                if ($match_pos > $offset) {
-                    $output .= $transform(substr($text, $offset, $match_pos - $offset));
-                }
-                $output .= $match_text;
-                $offset = $match_pos + strlen($match_text);
-            }
-        }
-
-        if ($offset < $length) {
-            $output .= $transform(substr($text, $offset));
-        }
-
-        return $output;
-    }
-
-    private function is_relative_media_reference(string $reference): bool
+    public static function is_relative_media_reference(string $reference): bool
     {
         $reference = trim($reference);
         if ($reference === '') {

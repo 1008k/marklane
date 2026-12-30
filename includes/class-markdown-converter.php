@@ -4,6 +4,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use League\CommonMark\Event\DocumentPreRenderEvent;
+use League\CommonMark\Extension\CommonMark\Node\Inline\Image;
 use League\CommonMark\GithubFlavoredMarkdownConverter;
 
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- This file builds exception and warning strings for server-side handling, not direct output.
@@ -16,9 +18,10 @@ final class Marklane_Markdown_Converter
     }
 
     /**
-     * @return array{html: string, warnings: array<int, string>}
+     * @param (callable(string): array<string, scalar>)|null $resolve_image
+     * @return array{html: string, warnings: array<int, string>, resolved_images: array<int, array<string, scalar>>}
      */
-    public function convert(string $markdown, string $saved_html = ''): array
+    public function convert(string $markdown, string $saved_html = '', ?callable $resolve_image = null): array
     {
         if (!class_exists(GithubFlavoredMarkdownConverter::class)) {
             throw new RuntimeException(__('Markdown converter not found. Run `composer install`.', 'marklane'));
@@ -31,7 +34,38 @@ final class Marklane_Markdown_Converter
             )
         );
 
-        $warnings = $this->detect_local_asset_references($markdown);
+        $warnings = array();
+        $resolved_images = array();
+        $converter->getEnvironment()->addEventListener(
+            DocumentPreRenderEvent::class,
+            static function (DocumentPreRenderEvent $event) use ($resolve_image, &$resolved_images, &$warnings): void {
+                $walker = $event->getDocument()->walker();
+                while ($walk_event = $walker->next()) {
+                    $node = $walk_event->getNode();
+                    if (!$walk_event->isEntering() || !$node instanceof Image) {
+                        continue;
+                    }
+
+                    $reference = $node->getUrl();
+                    if (!Marklane_Media_Resolver::is_relative_media_reference($reference)) {
+                        continue;
+                    }
+
+                    if ($resolve_image !== null) {
+                        $resolution = $resolve_image($reference);
+                        $resolved_images[] = $resolution;
+                        if (($resolution['status'] ?? '') === 'resolved' && isset($resolution['url'])) {
+                            $node->setUrl((string) $resolution['url']);
+                            continue;
+                        }
+                    }
+
+                    if (empty($warnings)) {
+                        $warnings[] = __('Some relative image paths could not be resolved automatically.', 'marklane');
+                    }
+                }
+            }
+        );
         $enabled_profiles = $this->get_enabled_extended_markdown_profiles($markdown);
         $math_enabled = class_exists(Marklane_Math_Integration::class) && Marklane_Math_Integration::is_enabled();
         $normalized_markdown = $this->normalize_cjk_strong_boundaries($markdown);
@@ -48,6 +82,7 @@ final class Marklane_Markdown_Converter
         return array(
             'html' => wp_kses_post($html),
             'warnings' => $warnings,
+            'resolved_images' => $resolved_images,
         );
     }
 
@@ -619,29 +654,6 @@ final class Marklane_Markdown_Converter
         }
 
         return implode('', $parts);
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    private function detect_local_asset_references(string $markdown): array
-    {
-        $warnings = array();
-
-        if (!preg_match_all('/!\[[^\]]*]\(([^)\s]+)(?:\s+"[^"]*")?\)/', $markdown, $matches)) {
-            return $warnings;
-        }
-
-        foreach ($matches[1] as $destination) {
-            if (preg_match('#^https?://#i', $destination) === 1 || strpos($destination, 'data:') === 0) {
-                continue;
-            }
-
-            $warnings[] = __('Some relative image paths could not be resolved automatically.', 'marklane');
-            break;
-        }
-
-        return $warnings;
     }
 }
 // phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped
