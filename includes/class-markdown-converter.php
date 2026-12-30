@@ -22,7 +22,7 @@ final class Marklane_Markdown_Converter
      * @param array<string, array{title: string, description: string, image: string}> $saved_link_cards
      * @return array{html: string, warnings: array<int, string>, resolved_images: array<int, array<string, scalar>>, link_cards: array<string, array{title: string, description: string, image: string}>}
      */
-    public function convert(string $markdown, string $saved_html = '', ?callable $resolve_image = null, array $saved_link_cards = array()): array
+    public function convert(string $markdown, ?callable $resolve_image = null, array $saved_link_cards = array()): array
     {
         if (!class_exists(GithubFlavoredMarkdownConverter::class)) {
             throw new RuntimeException(__('Markdown converter not found. Run `composer install`.', 'marklane'));
@@ -74,7 +74,6 @@ final class Marklane_Markdown_Converter
             ($this->link_cards ?? new Marklane_Link_Cards())->extend_converter(
                 $converter,
                 $normalized_markdown,
-                $saved_html,
                 static function (string $warning) use (&$warnings): void {
                     $warnings[] = $warning;
                 },

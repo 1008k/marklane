@@ -50,9 +50,6 @@ final class Marklane_Link_Cards
             if (!$post instanceof WP_Post) {
                 continue;
             }
-            if ($this->has_card($post->post_content)) {
-                $this->enqueue_style();
-            }
             if ($this->has_marker($post->post_content) && self::get_saved_metadata((int) $post->ID) !== array()) {
                 $this->enqueue_assets();
                 return;
@@ -62,52 +59,38 @@ final class Marklane_Link_Cards
 
     public function enqueue_for_content(string $content): string
     {
-        if ($this->has_card($content)) {
-            $this->enqueue_style();
-        }
-
         // The persisted link remains ordinary HTML; attach metadata only to rendered content.
         global $post;
-        if ($post instanceof WP_Post && $this->has_marker($content) && !is_feed()) {
-            $cards = self::get_saved_metadata((int) $post->ID);
-            if ($cards !== array()) {
-                $processor = new WP_HTML_Tag_Processor($content);
-                $found = false;
-                while ($processor->next_tag(array('tag_name' => 'A'))) {
-                    $mode = $processor->get_attribute('data-marklane-link-card');
-                    $url = $processor->get_attribute('href');
-                    if (!in_array($mode, array('auto', 'label'), true) || !is_string($url) || !isset($cards[$url])) {
-                        continue;
-                    }
-
-                    $metadata = $cards[$url];
-                    $processor->set_attribute('data-marklane-card-title', $metadata['title']);
-                    $processor->set_attribute('data-marklane-card-description', $metadata['description']);
-                    $processor->set_attribute('data-marklane-card-image', $metadata['image']);
-                    $found = true;
-                }
-                if ($found) {
-                    $this->enqueue_assets();
-                    $content = $processor->get_updated_html();
-                }
-            }
+        if (!$post instanceof WP_Post || !$this->has_marker($content) || is_feed()) {
+            return $content;
         }
 
-        // Legacy saved cards: older WordPress versions may strip referrerpolicy from images.
-        if (strpos($content, 'marklane-link-card__image') !== false) {
-            $processor = new WP_HTML_Tag_Processor($content);
-            while ($processor->next_tag(array('tag_name' => 'IMG', 'class_name' => 'marklane-link-card__image'))) {
-                $processor->set_attribute('referrerpolicy', 'no-referrer');
+        $cards = self::get_saved_metadata((int) $post->ID);
+        if ($cards === array()) {
+            return $content;
+        }
+
+        $processor = new WP_HTML_Tag_Processor($content);
+        $found = false;
+        while ($processor->next_tag(array('tag_name' => 'A'))) {
+            $mode = $processor->get_attribute('data-marklane-link-card');
+            $url = $processor->get_attribute('href');
+            if (!in_array($mode, array('auto', 'label'), true) || !is_string($url) || !isset($cards[$url])) {
+                continue;
             }
+
+            $metadata = $cards[$url];
+            $processor->set_attribute('data-marklane-card-title', $metadata['title']);
+            $processor->set_attribute('data-marklane-card-description', $metadata['description']);
+            $processor->set_attribute('data-marklane-card-image', $metadata['image']);
+            $found = true;
+        }
+        if ($found) {
+            $this->enqueue_assets();
             return $processor->get_updated_html();
         }
 
         return $content;
-    }
-
-    private function has_card(string $content): bool
-    {
-        return strpos($content, 'class="marklane-link-card"') !== false;
     }
 
     private function has_marker(string $content): bool
@@ -117,7 +100,13 @@ final class Marklane_Link_Cards
 
     private function enqueue_assets(): void
     {
-        $this->enqueue_style();
+        $style_path = MARKLANE_PLUGIN_PATH . 'assets/link-cards.css';
+        wp_enqueue_style(
+            'marklane-link-cards',
+            MARKLANE_PLUGIN_URL . 'assets/link-cards.css',
+            array(),
+            file_exists($style_path) ? (string) filemtime($style_path) : false
+        );
         $path = MARKLANE_PLUGIN_PATH . 'assets/link-cards.js';
         wp_enqueue_script(
             'marklane-link-cards',
@@ -155,17 +144,6 @@ final class Marklane_Link_Cards
         return $cards;
     }
 
-    private function enqueue_style(): void
-    {
-        $path = MARKLANE_PLUGIN_PATH . 'assets/link-cards.css';
-        wp_enqueue_style(
-            'marklane-link-cards',
-            MARKLANE_PLUGIN_URL . 'assets/link-cards.css',
-            array(),
-            file_exists($path) ? (string) filemtime($path) : false
-        );
-    }
-
     /**
      * @param (callable(string): void)|null $on_warning
      * @param array<string, array{title: string, description: string, image: string}> $saved_metadata
@@ -174,7 +152,6 @@ final class Marklane_Link_Cards
     public function extend_converter(
         GithubFlavoredMarkdownConverter $converter,
         string $markdown,
-        string $saved_html = '',
         ?callable $on_warning = null,
         array $saved_metadata = array(),
         ?callable $on_card = null
@@ -186,8 +163,7 @@ final class Marklane_Link_Cards
 
         $converter->getEnvironment()->addEventListener(
             DocumentPreRenderEvent::class,
-            function (DocumentPreRenderEvent $event) use ($lines, $saved_html, $on_warning, $saved_metadata, $on_card): void {
-                $saved_cards = null;
+            function (DocumentPreRenderEvent $event) use ($lines, $on_warning, $saved_metadata, $on_card): void {
                 $reported_reasons = array();
                 foreach ($event->getDocument()->children() as $paragraph) {
                     if (!$paragraph instanceof Paragraph || $paragraph->getStartLine() !== $paragraph->getEndLine()) {
@@ -222,24 +198,17 @@ final class Marklane_Link_Cards
                     }
 
                     $reason = '';
-                    $metadata = $this->get_metadata($url, $reason);
+                    $metadata = $this->get_metadata($url, $reason) ?? ($saved_metadata[$url] ?? null);
                     if ($metadata === null) {
-                        $metadata = $saved_metadata[$url] ?? null;
-                        if ($metadata === null) {
-                            $saved_cards ??= $this->read_saved_cards($saved_html);
-                            $metadata = $saved_cards[$url] ?? null;
+                        if ($on_warning !== null && !isset($reported_reasons[$reason]) && count($reported_reasons) < self::MAX_REQUESTS) {
+                            $reported_reasons[$reason] = true;
+                            $on_warning(sprintf(
+                                /* translators: %s: diagnostic code. */
+                                __('Link card could not be created (%s). The ordinary link was kept.', 'marklane'),
+                                $reason
+                            ));
                         }
-                        if ($metadata === null) {
-                            if ($on_warning !== null && !isset($reported_reasons[$reason]) && count($reported_reasons) < self::MAX_REQUESTS) {
-                                $reported_reasons[$reason] = true;
-                                $on_warning(sprintf(
-                                    /* translators: %s: diagnostic code. */
-                                    __('Link card could not be created (%s). The ordinary link was kept.', 'marklane'),
-                                    $reason
-                                ));
-                            }
-                            continue;
-                        }
+                        continue;
                     }
 
                     // Only the eligibility marker is saved with the ordinary anchor.
@@ -250,65 +219,6 @@ final class Marklane_Link_Cards
                 }
             }
         );
-    }
-
-    /**
-     * Read only the data needed to rebuild existing cards; never reuse stored HTML as markup.
-     *
-     * @return array<string, array{title: string, description: string, image: string}>
-     */
-    private function read_saved_cards(string $html): array
-    {
-        if (!$this->has_card($html) || !class_exists(DOMDocument::class)) {
-            return array();
-        }
-
-        $document = new DOMDocument('1.0', 'UTF-8');
-        $previous_errors = libxml_use_internal_errors(true);
-        try {
-            if (!$document->loadHTML('<?xml encoding="UTF-8">' . $html, LIBXML_NONET)) {
-                return array();
-            }
-        } finally {
-            libxml_clear_errors();
-            libxml_use_internal_errors($previous_errors);
-        }
-
-        $xpath = new DOMXPath($document);
-        $cards = $xpath->query('//a[@class="marklane-link-card"]');
-        if ($cards === false) {
-            return array();
-        }
-
-        $saved = array();
-        foreach ($cards as $card) {
-            if (!$card instanceof DOMElement) {
-                continue;
-            }
-
-            $url = $card->getAttribute('href');
-            $title_nodes = $xpath->query('./span/strong[@class="marklane-link-card__title"]', $card);
-            $title = $this->clean_text($card->getAttribute('data-marklane-card-title'), 300);
-            if ($title === '') {
-                $title = $title_nodes === false ? '' : $this->clean_text($title_nodes->item(0)?->textContent ?? '', 300);
-            }
-            if ($url === '' || $title === '' || isset($saved[$url])) {
-                continue;
-            }
-
-            $description_nodes = $xpath->query('./span/span[@class="marklane-link-card__description"]', $card);
-            $description = $description_nodes === false ? '' : ($description_nodes->item(0)?->textContent ?? '');
-            $image_nodes = $xpath->query('./img[@class="marklane-link-card__image"]', $card);
-            $image = $image_nodes === false ? null : $image_nodes->item(0);
-            $image_src = $image instanceof DOMElement ? $image->getAttribute('src') : '';
-            $saved[$url] = array(
-                'title' => $title,
-                'description' => $this->clean_text($description, 300),
-                'image' => str_starts_with($image_src, 'https://') ? esc_url_raw($image_src, array('https')) : '',
-            );
-        }
-
-        return $saved;
     }
 
     /**
@@ -343,7 +253,7 @@ final class Marklane_Link_Cards
                 $reason = $cached['reason'];
                 return null;
             }
-            // Retry old negative cache entries once so failures have a diagnostic code.
+            // Ignore malformed cache entries.
         }
 
         if (self::$requests >= self::MAX_REQUESTS) {

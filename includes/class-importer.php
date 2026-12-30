@@ -148,7 +148,6 @@ final class Marklane_Importer
                     $content_context,
                     $attachment_id,
                     $context['parsed']['markdown'],
-                    $existing_post instanceof WP_Post ? $existing_post->post_content : '',
                     $logger,
                     $existing_post instanceof WP_Post ? Marklane_Link_Cards::get_saved_metadata((int) $existing_post->ID) : array()
                 );
@@ -835,7 +834,6 @@ final class Marklane_Importer
         $existing_post = $context['existing_post'];
         $conversion = $this->converter->convert(
             $context['parsed']['markdown'],
-            $existing_post instanceof WP_Post ? $existing_post->post_content : '',
             fn (string $reference): array => $this->media_resolver->resolve_inline_image($reference, $source_context_path, $logger),
             $existing_post instanceof WP_Post ? Marklane_Link_Cards::get_saved_metadata((int) $existing_post->ID) : array()
         );
@@ -891,12 +889,11 @@ final class Marklane_Importer
      * @param array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, has_pending_terms: bool, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, resolved_images: array<int, array<string, scalar>>, source_context_path: string, featured_image_reference: string, featured_is_relative: bool, should_refresh_from_attachment: bool} $content_context
      * @return array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, has_pending_terms: bool, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, resolved_images: array<int, array<string, scalar>>, source_context_path: string, featured_image_reference: string, featured_is_relative: bool, should_refresh_from_attachment: bool}
      */
-    private function refresh_content_context_from_attachment(array $content_context, int $attachment_id, string $markdown, string $saved_html, Marklane_Logger $logger, array $saved_link_cards): array
+    private function refresh_content_context_from_attachment(array $content_context, int $attachment_id, string $markdown, Marklane_Logger $logger, array $saved_link_cards): array
     {
         $source_context_path = (string) get_attached_file($attachment_id);
         $conversion = $this->converter->convert(
             $markdown,
-            $saved_html,
             fn (string $reference): array => $this->media_resolver->resolve_inline_image($reference, $source_context_path, $logger),
             $saved_link_cards
         );

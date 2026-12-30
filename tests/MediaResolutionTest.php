@@ -818,7 +818,6 @@ final class MediaResolutionTest extends ImporterTestCase
 
         return (new Marklane_Markdown_Converter())->convert(
             $markdown,
-            '',
             fn (string $reference): array => $resolver->resolve_inline_image($reference, $this->existingAttachmentPath, $logger)
         );
     }
