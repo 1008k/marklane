@@ -1,6 +1,6 @@
 # Marklane
 
-![Banner](assets/banner.png)
+![Marklane バナー：WordPress向けMarkdown一括インポートプラグイン](assets/banner.png)
 
 <div align="center">
 
@@ -14,7 +14,7 @@
 
 **複数のMarkdownを、投稿設定ごとWordPressへ。**
 
-`Marklane`は、Markdownの記事を投稿設定ごとWordPressへ取り込めるプラグインです。1件ずつでも複数まとめてでも、事前確認してから記事を作成・更新できます。
+`Marklane`は、Markdownの記事を投稿設定ごとWordPressへ取り込めるプラグインです。保存前の事前確認と変更なし投稿のスキップに対応し、本文は独自ショートコードを使わない標準HTMLで保存するため、設定やプラグインを無効化しても記事が崩れません。
 
 YAML frontmatterで、タイトル・公開状態・カテゴリ・画像に加え、**カスタムフィールドや既存のカスタムタクソノミー**も指定できます。Markdownの作成方法や保管場所を問わず、WordPressへの転記や設定作業を減らせます。
 
@@ -52,7 +52,14 @@ YAML frontmatterで、タイトル・公開状態・カテゴリ・画像に加�
 
 ## プレビュー
 
-![Admin Mockup](assets/admin-mockup.png)
+![Marklaneの管理画面：ドロップゾーン、投稿設定、事前確認・取り込みボタン](assets/admin-mockup.png)
+
+---
+
+## インストール
+
+- **WordPress管理画面から**: `プラグイン > 新規プラグインを追加` で `Marklane` を検索し、インストール・有効化します。
+- **ZIPを手動アップロード**: [GitHub Releases](https://github.com/1008k/marklane/releases) から最新の配布ZIPをダウンロードし、`プラグイン > 新規プラグインを追加 > プラグインのアップロード` から有効化します。
 
 ---
 
@@ -294,6 +301,16 @@ $$
 通常文中の通貨表記と衝突しやすいため、インライン数式は展開しません。
 
 内部的には、Marklane同梱のローカルレンダラーでブラウザ標準のMathMLへ変換します。
+
+### リンクカード
+
+サイト管理者が `ツール > Marklane` で**リンクカード**を有効にすると、前後を空行で区切った単独行のHTTP(S) URLをリンクカードとして表示できます。
+
+```md
+https://example.com/article
+```
+
+通常のリンクへ戻したい場合は、設定を無効化してからMarkdownを再取り込みします。見た目は `.marklane-link-card` クラスで調整できます。
 
 ---
 

@@ -1,6 +1,6 @@
 # Marklane
 
-![Banner](assets/banner.png)
+![Marklane: Batch Markdown import for WordPress](assets/banner.png)
 
 <div align="center">
 
@@ -14,7 +14,7 @@
 
 **Import multiple Markdown articles into WordPress—with their post settings.**
 
-`Marklane` turns Markdown files into WordPress posts, complete with publishing settings. Import one file or several at once, and preview changes with Dry Run before creating or updating posts.
+`Marklane` turns Markdown files into WordPress posts, complete with publishing settings. Preview changes with Dry Run before saving, skip unchanged posts on re-import, and store standard HTML with no proprietary shortcodes so your content stays readable even if optional features or the plugin are disabled.
 
 YAML frontmatter can set titles, post status, categories, images, **supported custom fields and existing custom taxonomies**. Use Markdown from your preferred editor or workflow without re-entering the same settings in WordPress.
 
@@ -52,7 +52,14 @@ Custom fields (`meta`) and existing custom taxonomies (`taxonomies`) use WordPre
 
 ## Preview
 
-![Admin Mockup](assets/admin-mockup.png)
+![Marklane WordPress admin import screen with dropzone, post settings, Dry Run, and Import buttons](assets/admin-mockup.png)
+
+---
+
+## Installation
+
+- **WordPress admin**: Go to `Plugins > Add New`, search for `Marklane`, click **Install Now**, and activate the plugin.
+- **Manual ZIP install**: Download the latest release ZIP from [GitHub Releases](https://github.com/1008k/marklane/releases), upload it under `Plugins > Add New > Upload Plugin`, and activate it.
 
 ---
 
@@ -283,6 +290,16 @@ $$
 Inline math is not expanded, which avoids conflicts with currency notation in ordinary prose.
 
 Under the hood, Marklane uses a bundled local renderer to convert formulas to browser-native MathML.
+
+### Link Cards
+
+When a site administrator enables **Link cards** in `Tools > Marklane`, place a bare HTTP(S) URL on its own line (separated by blank lines) to render a link card:
+
+```md
+https://example.com/article
+```
+
+To revert link cards back to ordinary links, disable the option and re-import the Markdown file. You can customize the appearance with the `.marklane-link-card` CSS class.
 
 ---
 
