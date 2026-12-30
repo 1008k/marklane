@@ -97,27 +97,6 @@
                 throw new Error((payload && payload.data && payload.data.message) || i18n.requestFailed);
             }
         };
-        const enhanceCheckboxLabels = () => {
-            [
-                ['marklane_allow_update', 'marklane_allow_update'],
-                ['marklane_recover_invalid_frontmatter', 'marklane_recover_invalid_frontmatter'],
-                ['marklane_enable_mermaid', 'marklane_enable_mermaid'],
-                ['marklane_enable_extended_markdown', 'marklane_enable_extended_markdown'],
-                ['marklane_enable_math', 'marklane_enable_math']
-            ].forEach(([name, id]) => {
-                const checkbox = form.querySelector(`[name="${name}"]`);
-                const row = checkbox ? checkbox.closest('tr') : null;
-                const text = row ? row.querySelector('th .marklane-label-with-help > span:first-child') : null;
-                if (!checkbox || !text) {
-                    return;
-                }
-                checkbox.id = id;
-                const label = document.createElement('label');
-                label.htmlFor = id;
-                label.textContent = text.textContent;
-                text.replaceWith(label);
-            });
-        };
         const validateUploadCount = () => {
             const count = input.files ? input.files.length : 0;
             const exceedsLimit = maxFileUploads > 0 && count > maxFileUploads;
@@ -151,8 +130,6 @@
                 : i18n.selectPrompt;
             updateFilename();
         };
-
-        enhanceCheckboxLabels();
 
         button.addEventListener('click', (event) => {
             event.stopPropagation();

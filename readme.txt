@@ -52,7 +52,7 @@ Enable optional features to enrich your published articles:
 * **Mermaid diagrams:** Display flowcharts, sequence diagrams, and other Mermaid diagrams.
 * **Callouts:** Highlight notes, tips, and warnings using familiar Markdown extensions, including GitHub alerts and Zenn-style callouts.
 * **Collapsible sections:** Organize additional details into expandable blocks.
-* **Link cards:** Optionally turn standalone URLs into cards with page metadata and optional thumbnails.
+* **Link cards:** Turn standalone URLs into cards with page metadata and optional thumbnails (disabled by default).
 * **Math formulas:** Render display math written with `$$...$$`.
 
 Additional rendering assets are loaded only on pages that need them.
@@ -198,6 +198,8 @@ Yes. Marklane is completely free, and all features are available without payment
 * Add an optional setting to turn standalone URLs into cards with the linked page's title, description, and an optional thumbnail (disabled by default).
 * Show the local upload file limit before selection and clarify errors when the limit is exceeded.
 * Update the Markdown parser and related dependencies to address security advisories.
+* Fix Markdown image resolution matching external image URLs or code examples.
+* Improve frontmatter parsing and field validation.
 
 = 2.0.4 =
 * Fix Mermaid diagrams failing to render on servers without a MIME mapping for .mjs files.

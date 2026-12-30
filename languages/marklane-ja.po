@@ -571,6 +571,9 @@ msgstr "`date`が無効です。"
 msgid "`date` must be a string."
 msgstr "`date`には文字列を指定してください。"
 
+msgid "`excerpt` must be a string."
+msgstr "`excerpt`には文字列を指定してください。"
+
 msgid "`featuredImage` `%s` matched a file in uploads, but no Media Library attachment was registered for the resolved file."
 msgstr "`featuredImage`の`%s`に対応するファイルはuploadsにありますが、メディアライブラリには登録されていません。"
 
@@ -600,6 +603,9 @@ msgstr "`lang`には文字列を指定してください。"
 
 msgid "`postType` `%s` is not allowed."
 msgstr "投稿タイプ`%s`は許可されていません。"
+
+msgid "`postType` must be a string."
+msgstr "`postType`には文字列を指定してください。"
 
 msgid "`source_hash` and import fingerprint match the previous import. Saving was skipped."
 msgstr "前回の取り込みと入力内容・設定が同じため、保存をスキップしました。"

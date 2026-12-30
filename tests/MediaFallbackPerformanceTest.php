@@ -13,15 +13,14 @@ final class MediaFallbackPerformanceTest extends ImporterTestCase
             $resolver = new Marklane_Media_Resolver();
             $logger = new Marklane_Logger();
 
-            $result = $resolver->resolve_markdown_image_references(
-                '![Hero](./hero.jpg)',
+            $result = $resolver->resolve_inline_image(
+                './hero.jpg',
                 $sourcePath,
-                $logger,
-                true
+                $logger
             );
 
-            self::assertSame('resolved', $result['resolved_images'][0]['status']);
-            self::assertSame(701, $result['resolved_images'][0]['attachment_id']);
+            self::assertSame('resolved', $result['status']);
+            self::assertSame(701, $result['attachment_id']);
 
             $property = new ReflectionProperty(Marklane_Media_Resolver::class, 'upload_file_index');
             $property->setAccessible(true);
@@ -51,14 +50,13 @@ final class MediaFallbackPerformanceTest extends ImporterTestCase
             $resolver = new Marklane_Media_Resolver();
             $logger = new Marklane_Logger();
 
-            $result = $resolver->resolve_markdown_image_references(
-                '![Hero](./hero.jpg)',
+            $result = $resolver->resolve_inline_image(
+                './hero.jpg',
                 $sourcePath,
-                $logger,
-                true
+                $logger
             );
 
-            self::assertSame('unregistered', $result['resolved_images'][0]['status']);
+            self::assertSame('unregistered', $result['status']);
 
             $property = new ReflectionProperty(Marklane_Media_Resolver::class, 'upload_file_index');
             $property->setAccessible(true);

@@ -4,6 +4,8 @@
 - **Link cards:** Add an optional setting to turn standalone URLs into cards with the linked page's title, description, and an optional thumbnail (disabled by default).
 - Show the local upload file limit before selection and clarify errors when the limit is exceeded.
 - Update the Markdown parser and related dependencies to address security advisories.
+- Fix Markdown image resolution matching external image URLs or code examples.
+- Improve frontmatter parsing and field validation.
 
 ## [2.0.4]
 - Fix Mermaid diagrams failing to render on servers without a MIME mapping for .mjs files.

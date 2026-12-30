@@ -299,6 +299,7 @@ final class Marklane_Link_Cards
         $options = array(
             CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_PROXY => '',
+            CURLOPT_CONNECTTIMEOUT => 2,
             CURLOPT_TIMEOUT => 2,
             CURLOPT_SSL_VERIFYPEER => true,
             CURLOPT_SSL_VERIFYHOST => 2,
@@ -315,6 +316,11 @@ final class Marklane_Link_Cards
                 return $length;
             },
         );
+        if (defined('CURLOPT_PROTOCOLS_STR')) {
+            $options[CURLOPT_PROTOCOLS_STR] = 'http,https';
+        } elseif (defined('CURLOPT_PROTOCOLS') && defined('CURLPROTO_HTTP') && defined('CURLPROTO_HTTPS')) {
+            $options[CURLOPT_PROTOCOLS] = CURLPROTO_HTTP | CURLPROTO_HTTPS;
+        }
         if ($host !== $ip) {
             $options[CURLOPT_RESOLVE] = array($host . ':' . $port . ':' . $ip);
         }

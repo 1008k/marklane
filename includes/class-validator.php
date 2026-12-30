@@ -34,6 +34,14 @@ final class Marklane_Validator
             }
         }
 
+        if (isset($frontmatter['excerpt']) && !is_scalar($frontmatter['excerpt'])) {
+            throw new Marklane_Frontmatter_Exception(__('`excerpt` must be a string.', 'marklane'), array('excerpt'));
+        }
+
+        if (array_key_exists('postType', $frontmatter) && !is_string($frontmatter['postType'])) {
+            throw new Marklane_Frontmatter_Exception(__('`postType` must be a string.', 'marklane'), array('postType'));
+        }
+
         $normalized = array(
             'title' => wp_strip_all_tags(trim((string) $frontmatter['title'])),
             'slug' => sanitize_title((string) $frontmatter['slug']),
@@ -55,6 +63,10 @@ final class Marklane_Validator
         }
 
         $normalized['category'] = $this->validate_categories($frontmatter, $logger);
+        if (array_key_exists('status', $frontmatter) && !is_string($frontmatter['status'])) {
+            throw new Marklane_Frontmatter_Exception(__('`status` must be either `draft` or `publish`.', 'marklane'), array('status'));
+        }
+
         $status = array_key_exists('status', $frontmatter) ? sanitize_key((string) $frontmatter['status']) : 'draft';
         if (!in_array($status, self::ALLOWED_STATUSES, true)) {
             throw new Marklane_Frontmatter_Exception(__('`status` must be either `draft` or `publish`.', 'marklane'), array('status'));
@@ -78,6 +90,10 @@ final class Marklane_Validator
      */
     private function validate_categories(array $frontmatter, Marklane_Logger $logger): array
     {
+        if (array_key_exists('subCategory', $frontmatter)) {
+            throw new Marklane_Frontmatter_Exception(__('`subCategory` is no longer supported. Use `category` instead.', 'marklane'), array('subCategory'));
+        }
+
         if (!array_key_exists('category', $frontmatter)) {
             return array();
         }
@@ -104,10 +120,6 @@ final class Marklane_Validator
             }
 
             $categories[] = $normalized;
-        }
-
-        if (array_key_exists('subCategory', $frontmatter)) {
-            throw new Marklane_Frontmatter_Exception(__('`subCategory` is no longer supported. Use `category` instead.', 'marklane'), array('category'));
         }
 
         $categories = array_values(array_unique($categories));

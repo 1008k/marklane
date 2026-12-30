@@ -277,7 +277,7 @@ class Marklane_Admin_Page
                                 <tr>
                                     <th scope="row">
                                         <span class="marklane-label-with-help">
-                                            <span><?php echo esc_html($is_custom_processor_active ? __('Allow updating existing posts', 'marklane') : __('Allow updating existing post', 'marklane')); ?></span>
+                                            <label for="marklane_allow_update"><?php echo esc_html($is_custom_processor_active ? __('Allow updating existing posts', 'marklane') : __('Allow updating existing post', 'marklane')); ?></label>
                                             <?php
                                             $allow_update_help_tip = $this->render_help_tip(
                                                 __('Update a matching post. If disabled, importing a matching post results in an error.', 'marklane')
@@ -287,13 +287,13 @@ class Marklane_Admin_Page
                                         </span>
                                     </th>
                                     <td>
-                                        <input type="checkbox" name="marklane_allow_update" value="1" <?php checked($allow_update); ?>>
+                                        <input type="checkbox" id="marklane_allow_update" name="marklane_allow_update" value="1" <?php checked($allow_update); ?>>
                                     </td>
                                 </tr>
                                 <tr>
                                     <th scope="row">
                                         <span class="marklane-label-with-help">
-                                            <span><?php echo esc_html__('Ignore invalid frontmatter', 'marklane'); ?></span>
+                                            <label for="marklane_recover_invalid_frontmatter"><?php echo esc_html__('Ignore invalid frontmatter', 'marklane'); ?></label>
                                             <?php
                                             $recover_frontmatter_help_tip = $this->render_help_tip(
                                                 __('Ignore invalid frontmatter fields and keep valid ones. If the YAML cannot be parsed, import the body using the first H1 or filename for the title and the filename for the slug. The selected post status and date options still apply.', 'marklane')
@@ -303,13 +303,13 @@ class Marklane_Admin_Page
                                         </span>
                                     </th>
                                     <td>
-                                        <input type="checkbox" name="marklane_recover_invalid_frontmatter" value="1" <?php checked($recover_invalid_frontmatter); ?>>
+                                        <input type="checkbox" id="marklane_recover_invalid_frontmatter" name="marklane_recover_invalid_frontmatter" value="1" <?php checked($recover_invalid_frontmatter); ?>>
                                     </td>
                                 </tr>
                                 <tr>
                                     <th scope="row">
                                         <span class="marklane-label-with-help">
-                                            <span><?php echo esc_html__('Mermaid diagrams', 'marklane'); ?></span>
+                                            <label for="marklane_enable_mermaid"><?php echo esc_html__('Mermaid diagrams', 'marklane'); ?></label>
                                             <?php
                                             $mermaid_help_tip = $this->render_help_tip(
                                                 __('Display Mermaid code blocks as diagrams. Disabling this option restores the code block display without changing saved posts.', 'marklane')
@@ -319,13 +319,13 @@ class Marklane_Admin_Page
                                         </span>
                                     </th>
                                     <td>
-                                        <input type="checkbox" name="marklane_enable_mermaid" value="1" <?php checked($mermaid_enabled); ?>>
+                                        <input type="checkbox" id="marklane_enable_mermaid" name="marklane_enable_mermaid" value="1" <?php checked($mermaid_enabled); ?>>
                                     </td>
                                 </tr>
                                 <tr>
                                     <th scope="row">
                                         <span class="marklane-label-with-help">
-                                            <span><?php echo esc_html__('Extended Markdown', 'marklane'); ?></span>
+                                            <label for="marklane_enable_extended_markdown"><?php echo esc_html__('Extended Markdown', 'marklane'); ?></label>
                                             <?php
                                             $extended_markdown_help_tip = $this->render_help_tip(
                                                 __('Support callouts such as GitHub alerts and Zenn messages, and collapsible details. Colon-style callouts are converted to blockquotes on import. External embeds are not expanded.', 'marklane')
@@ -335,13 +335,13 @@ class Marklane_Admin_Page
                                         </span>
                                     </th>
                                     <td>
-                                        <input type="checkbox" name="marklane_enable_extended_markdown" value="1" <?php checked($extended_markdown_enabled); ?>>
+                                        <input type="checkbox" id="marklane_enable_extended_markdown" name="marklane_enable_extended_markdown" value="1" <?php checked($extended_markdown_enabled); ?>>
                                     </td>
                                 </tr>
                                 <tr>
                                     <th scope="row">
                                         <span class="marklane-label-with-help">
-                                            <span><?php echo esc_html__('Math rendering', 'marklane'); ?></span>
+                                            <label for="marklane_enable_math"><?php echo esc_html__('Math rendering', 'marklane'); ?></label>
                                             <?php
                                             $math_help_tip = $this->render_help_tip(
                                                 __('Render math blocks written as $$...$$. Inline math is not supported.', 'marklane')
@@ -351,7 +351,7 @@ class Marklane_Admin_Page
                                         </span>
                                     </th>
                                     <td>
-                                        <input type="checkbox" name="marklane_enable_math" value="1" <?php checked($math_enabled); ?>>
+                                        <input type="checkbox" id="marklane_enable_math" name="marklane_enable_math" value="1" <?php checked($math_enabled); ?>>
                                     </td>
                                 </tr>
                                 <tr>

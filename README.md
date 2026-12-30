@@ -35,7 +35,7 @@ Official site: <https://happas.jp/en/marklane/>
 
 - **Mermaid Rendering**: Turn ` ```mermaid ` code blocks into diagrams on pages that contain them when enabled.
 - **Extended Markdown**: Render common callout syntax such as GitHub alerts and Zenn messages when enabled.
-- **Link cards**: Optionally turn standalone URLs into cards using the linked page's title, description and optional thumbnail.
+- **Link cards**: Turn standalone URLs into cards using the linked page's title, description, and optional thumbnail when enabled (off by default).
 - **Math Rendering**: Render `$$...$$` display formulas on pages that contain them when enabled.
 - **Light Front-End Loading**: Extended Markdown, Mermaid, math, and link card assets are loaded only on pages that contain matching content.
 
@@ -112,6 +112,8 @@ translations:
 | `date` | Post Date | Not specified | ISO 8601 etc. Maps to `post_date`. |
 | `lang` | Polylang Language | Not specified | Example: `en` |
 | `translations` | Polylang Translations | Not specified | Mapping format: `Language: Slug`. |
+| `meta` | Custom fields | Not specified | Associative array of scalar values or string lists. Protected keys are rejected by default. |
+| `taxonomies` | Custom taxonomies | Not specified | Mapping format: `taxonomy: [term, ...]`. Existing public `show_ui` taxonomies only; use `category` and `tags` for built-in terms. |
 
 ---
 
@@ -162,7 +164,7 @@ To ensure the most reliable operation, we recommend the following:
 
 ## Advanced Customization
 
-The sections below are optional. Use them only when you need compatibility tuning, custom renderers, or theme-level styling.
+The sections below are optional. Use them only when you need compatibility tuning or theme-level styling.
 
 ### Markdown Compatibility Filters
 
@@ -247,6 +249,7 @@ Themes can override these styles because Marklane outputs ordinary HTML classes.
 | `marklane-details__content` | Details body |
 | `marklane-mermaid` | Mermaid diagram container |
 | `marklane-math` | Block math container |
+| `marklane-link-card` | Link card container |
 
 If your theme stylesheet loads after Marklane's stylesheet, the same selectors can override the defaults. Otherwise, use a more specific selector:
 

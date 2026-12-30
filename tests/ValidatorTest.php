@@ -140,6 +140,20 @@ final class ValidatorTest extends TestCase
         self::assertSame(array(), $frontmatter['category']);
     }
 
+    public function test_it_accepts_empty_excerpt_and_preserves_scalar_compatibility(): void
+    {
+        $validator = new Marklane_Validator();
+        foreach (array(null, '', 42, true) as $excerpt) {
+            $frontmatter = $validator->validate(
+                array('title' => 'Sample Post', 'slug' => 'sample-post', 'excerpt' => $excerpt),
+                array('post_types' => array('post'), 'taxonomies' => array('category', 'post_tag')),
+                new Marklane_Logger()
+            );
+
+            self::assertSame((string) $excerpt, $frontmatter['excerpt']);
+        }
+    }
+
     public function test_it_normalizes_date_for_post_storage(): void
     {
         $validator = new Marklane_Validator();
@@ -425,4 +439,58 @@ final class ValidatorTest extends TestCase
         );
     }
 
+    public function test_it_rejects_subcategory_without_category_and_reports_subcategory_field(): void
+    {
+        $validator = new Marklane_Validator();
+
+        try {
+            $validator->validate(
+                array(
+                    'title' => 'Sample Post',
+                    'slug' => 'sample-post',
+                    'subCategory' => 'plugin',
+                ),
+                array(
+                    'post_types' => array('post'),
+                    'taxonomies' => array('category', 'post_tag'),
+                ),
+                new Marklane_Logger()
+            );
+            self::fail('Expected Marklane_Frontmatter_Exception for subCategory.');
+        } catch (Marklane_Frontmatter_Exception $exception) {
+            self::assertSame('`subCategory` is no longer supported. Use `category` instead.', $exception->getMessage());
+            self::assertSame(array('subCategory'), $exception->get_fields());
+        }
+    }
+
+    public function test_it_rejects_non_string_values_for_excerpt_post_type_and_status(): void
+    {
+        $validator = new Marklane_Validator();
+        $whitelist = array(
+            'post_types' => array('post'),
+            'taxonomies' => array('category', 'post_tag'),
+        );
+
+        foreach (array(
+            'excerpt' => '`excerpt` must be a string.',
+            'postType' => '`postType` must be a string.',
+            'status' => '`status` must be either `draft` or `publish`.',
+        ) as $field => $expected_message) {
+            try {
+                $validator->validate(
+                    array(
+                        'title' => 'Sample Post',
+                        'slug' => 'sample-post',
+                        $field => array('not-a-string'),
+                    ),
+                    $whitelist,
+                    new Marklane_Logger()
+                );
+                self::fail('Expected Marklane_Frontmatter_Exception for ' . $field);
+            } catch (Marklane_Frontmatter_Exception $exception) {
+                self::assertSame($expected_message, $exception->getMessage());
+                self::assertSame(array($field), $exception->get_fields());
+            }
+        }
+    }
 }

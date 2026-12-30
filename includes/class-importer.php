@@ -166,7 +166,7 @@ final class Marklane_Importer
                     (string) $context['frontmatter']['lang'],
                     $existing_post
                 ),
-                $content_context['converted_markdown']['resolved_images'],
+                $content_context['resolved_images'],
                 $content_context['mapping']['featured_image'],
                 array(),
                 $content_context['mapping']['extra_data'],
@@ -755,7 +755,7 @@ final class Marklane_Importer
     /**
      * @param Marklane_Markdown_Input $input
      * @param array{parsed: array<string, mixed>, frontmatter: array<string, mixed>, mapping: array<string, mixed>, existing_post: ?WP_Post, settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, source_hash: string, polylang_available: bool, frontmatter_recovery: bool} $context
-     * @return array{context: array{settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, parsed: array<string, mixed>, frontmatter: array<string, mixed>, source_hash: string, mapping: array<string, mixed>, polylang_available: bool, existing_post: ?WP_Post, frontmatter_recovery: bool}, content_context: array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, has_pending_terms: bool, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool}}
+     * @return array{context: array{settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, parsed: array<string, mixed>, frontmatter: array<string, mixed>, source_hash: string, mapping: array<string, mixed>, polylang_available: bool, existing_post: ?WP_Post, frontmatter_recovery: bool}, content_context: array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, has_pending_terms: bool, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, resolved_images: array<int, array<string, scalar>>, source_context_path: string, featured_image_reference: string, featured_is_relative: bool, should_refresh_from_attachment: bool}}
      */
     private function prepare_content_context_with_recovery(
         Marklane_Markdown_Input $input,
@@ -814,7 +814,7 @@ final class Marklane_Importer
     /**
      * @param Marklane_Markdown_Input $input
      * @param array{parsed: array<string, mixed>, frontmatter: array<string, mixed>, mapping: array<string, mixed>, existing_post: ?WP_Post, settings: array{dry_run: bool, allow_update: bool, status_mode: string, date_mode: string, recover_invalid_frontmatter: bool}, source_hash: string, polylang_available: bool, frontmatter_recovery: bool} $context
-     * @return array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, has_pending_terms: bool, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool}
+     * @return array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, has_pending_terms: bool, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, resolved_images: array<int, array<string, scalar>>, source_context_path: string, featured_image_reference: string, featured_is_relative: bool, should_refresh_from_attachment: bool}
      */
     private function prepare_content_context(
         Marklane_Markdown_Input $input,
@@ -826,20 +826,12 @@ final class Marklane_Importer
         $this->capability_guard->assert_can_save_post($mapping['post'], $context['existing_post']);
         $source_context_path = $this->media_resolver->guess_markdown_source_path($input->to_uploaded_file(), $context['existing_post']);
         $featured_image_reference = $mapping['featured_image'];
-        $media_context = $this->media_resolver->resolve_media_context(
-            $context['parsed']['markdown'],
-            $featured_image_reference
-        );
-        $converted_markdown = $this->media_resolver->resolve_markdown_image_references(
-            $context['parsed']['markdown'],
-            $source_context_path,
-            $logger,
-            $media_context['has_relative_images']
-        );
+        $featured_is_relative = Marklane_Media_Resolver::is_relative_media_reference($featured_image_reference);
         $existing_post = $context['existing_post'];
         $conversion = $this->converter->convert(
-            $converted_markdown['markdown'],
-            $existing_post instanceof WP_Post ? $existing_post->post_content : ''
+            $context['parsed']['markdown'],
+            $existing_post instanceof WP_Post ? $existing_post->post_content : '',
+            fn (string $reference): array => $this->media_resolver->resolve_inline_image($reference, $source_context_path, $logger)
         );
         foreach ($conversion['warnings'] as $warning) {
             $logger->warning($warning);
@@ -847,12 +839,12 @@ final class Marklane_Importer
 
         $mapping['post']['post_content'] = $conversion['html'];
         $mapping['featured_image'] = array();
-        if ($source_context_path !== '' || !$media_context['featured_is_relative'] || $context['settings']['dry_run']) {
+        if ($source_context_path !== '' || !$featured_is_relative || $context['settings']['dry_run']) {
             $mapping['featured_image'] = $this->media_resolver->resolve_featured_image(
                 $featured_image_reference,
                 $source_context_path,
                 $logger,
-                $media_context['featured_is_relative']
+                $featured_is_relative
             );
         }
 
@@ -879,41 +871,39 @@ final class Marklane_Importer
                 $context['frontmatter']['translations'],
                 $context['existing_post']
             ),
-            'converted_markdown' => $converted_markdown,
+            'resolved_images' => $conversion['resolved_images'],
             'source_context_path' => $source_context_path,
             'featured_image_reference' => $featured_image_reference,
-            'media_context' => $media_context,
-            'should_refresh_from_attachment' => $source_context_path === '' && ($media_context['has_relative_images'] || $media_context['featured_is_relative']),
+            'featured_is_relative' => $featured_is_relative,
+            'should_refresh_from_attachment' => $source_context_path === '' && (!empty($conversion['resolved_images']) || $featured_is_relative),
         );
     }
 
 
     /**
-     * @param array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, has_pending_terms: bool, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool} $content_context
-     * @return array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, has_pending_terms: bool, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, converted_markdown: array<string, mixed>, source_context_path: string, featured_image_reference: string, media_context: array<string, bool>, should_refresh_from_attachment: bool}
+     * @param array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, has_pending_terms: bool, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, resolved_images: array<int, array<string, scalar>>, source_context_path: string, featured_image_reference: string, featured_is_relative: bool, should_refresh_from_attachment: bool} $content_context
+     * @return array{mapping: array<string, mixed>, resolved_terms: array<string, array<int, int>>, has_pending_terms: bool, translation_targets: array<string, array{slug: string, post_id: int, status: string}>, resolved_images: array<int, array<string, scalar>>, source_context_path: string, featured_image_reference: string, featured_is_relative: bool, should_refresh_from_attachment: bool}
      */
     private function refresh_content_context_from_attachment(array $content_context, int $attachment_id, string $markdown, string $saved_html, Marklane_Logger $logger): array
     {
         $source_context_path = (string) get_attached_file($attachment_id);
-        $converted_markdown = $this->media_resolver->resolve_markdown_image_references(
+        $conversion = $this->converter->convert(
             $markdown,
-            $source_context_path,
-            $logger,
-            $content_context['media_context']['has_relative_images']
+            $saved_html,
+            fn (string $reference): array => $this->media_resolver->resolve_inline_image($reference, $source_context_path, $logger)
         );
-        $conversion = $this->converter->convert($converted_markdown['markdown'], $saved_html);
         foreach ($conversion['warnings'] as $warning) {
             $logger->warning($warning);
         }
 
         $content_context['source_context_path'] = $source_context_path;
-        $content_context['converted_markdown'] = $converted_markdown;
+        $content_context['resolved_images'] = $conversion['resolved_images'];
         $content_context['mapping']['post']['post_content'] = $conversion['html'];
         $content_context['mapping']['featured_image'] = $this->media_resolver->resolve_featured_image(
             $content_context['featured_image_reference'],
             $source_context_path,
             $logger,
-            $content_context['media_context']['featured_is_relative']
+            $content_context['featured_is_relative']
         );
         $content_context['should_refresh_from_attachment'] = false;
 

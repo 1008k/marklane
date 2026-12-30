@@ -9,13 +9,6 @@
 - 実装や文書更新の前に、完了条件と確認方法を明確にする
 - 未採用の将来機能はGitHub Issueを正本とし、この文書には現在有効な仕様だけを置く
 
-
-### バッチ取り込み
-- 複数のMarkdownファイルを選択した場合、各ファイルを単体と同じインポート処理で順番に実行する。
-- 事前確認と本実行の両方に対応し、結果はファイルごとに表示する。原則として一部の失敗で残りを停止しない。
-- 1回のリクエスト上限は既定50件とし、`marklane_batch_max_files`フィルターで変更できる。超過時は処理前にエラーとする。
-- 単一ファイルを選んだ場合は従来と同じ処理・結果を使う。
-
 ## 1. プロジェクト概要
 - プロジェクト名: `Marklane`
 - 想定カテゴリ: `WordPress plugin`
@@ -144,6 +137,12 @@ Marklaneは、複数のMarkdown原稿を投稿設定とともにWordPressへ取�
 - 標準投稿 `post`
 - 既存のpublicなカスタム投稿タイプ
 - 既存の `category`、`post_tag`、publicかつ管理画面で扱えるカスタムタクソノミーへ割り当てられる
+
+### 5.4 バッチ取り込み
+- 複数のMarkdownファイルを選択した場合、各ファイルを単体と同じインポート処理で順番に実行する。
+- 事前確認と本実行の両方に対応し、結果はファイルごとに表示する。原則として一部の失敗で残りを停止しない。
+- 1回のリクエスト上限は既定50件とし、`marklane_batch_max_files`フィルターで変更できる。超過時は処理前にエラーとする。
+- 単一ファイルを選んだ場合は従来と同じ処理・結果を使う。
 
 ## 6. ファイルアップロード仕様
 - `.md` のアップロード許可は `upload_mimes` フィルタを利用して実装する
@@ -439,7 +438,7 @@ featuredImage: "./hero.jpg"
 
 ## 17. テスト方針
 - `Marklane_Frontmatter_Parser` では frontmatter 抽出、UTF-8 検証、YAML エラーを単体テストする
-- `Marklane_Validator` では補完後の必須値、ホワイトリスト、taxonomy 競合ルール、status 制約、`meta` の警告付き無視を単体テストする
+- `Marklane_Validator` では補完後の必須値、ホワイトリスト、taxonomy 競合ルール、status 制約を単体テストし、`Marklane_Frontmatter_Validator` では `meta` と `taxonomies` の検証を単体テストする
 - `Marklane_Post_Mapper` では frontmatter から WordPress 保存データへの変換を単体テストする
 - `Marklane_Media_Resolver` では相対画像、`featuredImage`、canonical URL、basename フォールバック、代替拡張子フォールバックを単体寄りの統合テストで検証する
 - `Marklane_Importer` では `slug + post_type` および `slug + post_type + lang` による新規作成、更新、重複検出、事前確認、Polylang 連携を統合テストする
