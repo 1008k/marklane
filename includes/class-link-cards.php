@@ -178,8 +178,7 @@ final class Marklane_Link_Cards
         ?callable $on_warning = null,
         array $saved_metadata = array(),
         ?callable $on_card = null
-    ): void
-    {
+    ): void {
         $lines = preg_split('/\r\n|\r|\n/', $markdown);
         if (!is_array($lines)) {
             return;
