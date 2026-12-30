@@ -14,7 +14,7 @@
 
 **Import multiple Markdown articles into WordPress—with their post settings.**
 
-`Marklane` turns Markdown files into WordPress posts, complete with publishing settings. Preview changes with Dry Run before saving, skip unchanged posts on re-import, and store standard HTML with no proprietary shortcodes so your content stays readable even if optional features or the plugin are disabled.
+`Marklane` turns Markdown files into WordPress posts, complete with publishing settings. Preview changes with Dry Run before saving, skip unchanged posts on re-import, and store standard HTML without proprietary shortcodes. Your content remains available if you disable optional features or the plugin, although enhanced rendering such as diagrams and formulas may change.
 
 YAML frontmatter can set titles, post status, categories, images, **supported custom fields and existing custom taxonomies**. Use Markdown from your preferred editor or workflow without re-entering the same settings in WordPress.
 
@@ -71,6 +71,8 @@ Custom fields (`meta`) and existing custom taxonomies (`taxonomies`) use WordPre
 4.  **Dry Run**: Check the planned changes, image resolution, warnings, and errors before saving.
 5.  **Import**: Create or update the posts with the selected settings.
 
+By default, each request accepts up to 50 Markdown files (5 MiB each). Local uploads are also limited by PHP's `max_file_uploads`, counting Markdown files and related images together. The file selection area shows this upload limit.
+
 Post date options:
 
 | Option | New post | Existing post |
@@ -121,6 +123,8 @@ translations:
 | `translations` | Polylang Translations | Not specified | Mapping format: `Language: Slug`. |
 | `meta` | Custom fields | Not specified | Associative array of scalar values or string lists. Protected keys are rejected by default. |
 | `taxonomies` | Custom taxonomies | Not specified | Mapping format: `taxonomy: [term, ...]`. Existing public `show_ui` taxonomies only; use `category` and `tags` for built-in terms. |
+
+Site-specific post type, taxonomy, and meta key allowances can be configured with the `marklane_whitelist` filter.
 
 ---
 

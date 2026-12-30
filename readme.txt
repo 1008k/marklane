@@ -14,7 +14,7 @@ Import and update multiple Markdown posts with frontmatter, custom fields, taxon
 
 Write in Markdown. Publish in WordPress.
 
-Marklane imports Markdown files into WordPress with post settings, supported custom fields, and existing custom taxonomies. Preview changes with Dry Run before saving, skip unchanged posts on re-import, and store standard HTML with no proprietary shortcodes so your articles remain readable even if optional features or the plugin are disabled.
+Marklane imports Markdown files into WordPress with post settings, supported custom fields, and existing custom taxonomies. Preview changes with Dry Run before saving, skip unchanged posts on re-import, and store standard HTML without proprietary shortcodes. Content remains available if optional features or the plugin are disabled, although enhanced rendering may change.
 
 = Import and manage your content =
 
@@ -46,7 +46,7 @@ Choose "Follow frontmatter" for post status to use the file's status. Plain Mark
 
 * **Mermaid diagrams:** Display Mermaid diagrams on pages that contain them.
 * **Callouts & details:** Render GitHub alerts, Zenn-style callouts, and collapsible `:::details` sections.
-* **Link cards:** Turn standalone URLs into cards with page metadata and thumbnails.
+* **Link cards:** Turn standalone URLs into cards with page metadata and optional thumbnails (disabled by default).
 * **Math formulas:** Render `$$...$$` display math as browser-native MathML.
 
 Additional assets load only on pages that need them.
@@ -58,7 +58,7 @@ Marklane works without these optional plugins:
 * **[Polylang](https://wordpress.org/plugins/polylang/):** Set languages with `lang`, link translations with `translations`, and match existing posts by language.
 * **[Featured Image from URL (FIFU)](https://wordpress.org/plugins/featured-image-from-url/):** Use external URLs for `featuredImage` when FIFU is active.
 
-Custom fields (`meta`) and custom taxonomies (`taxonomies`) use standard WordPress APIs rather than dedicated ACF or Pods integrations. See the [official guide](https://happas.jp/en/marklane/) for full reference and advanced filters.
+Custom fields (`meta`) and custom taxonomies (`taxonomies`) use standard WordPress APIs rather than dedicated ACF or Pods integrations; support depends on storage formats and permissions. See the [official site](https://happas.jp/en/marklane/) for a product overview.
 
 == Installation ==
 
@@ -75,7 +75,7 @@ For manual installation, upload the plugin folder to `/wp-content/plugins/` and 
 
 = Can I import several Markdown files at once? =
 
-Yes. By default, each request accepts up to 50 `.md` files (5 MiB each) and reports per-file results. A failed item normally does not stop the rest.
+Yes. By default, each request accepts up to 50 `.md` files (5 MiB each) and reports per-file results. A failed item normally does not stop the rest. Local uploads also follow the PHP `max_file_uploads` limit (Markdown and images combined), shown in the file selection area.
 
 = Do I need frontmatter? =
 
@@ -83,7 +83,7 @@ No. Plain Markdown imports as a draft using the first H1 or filename for the tit
 
 = What fields does frontmatter support? =
 
-`title`, `slug`, `postType`, `excerpt`, `status`, `date`, `category`, `tags`, `meta`, `taxonomies`, `featuredImage`, `lang`, and `translations`. `postType` defaults to `post` (public registered post types except attachments). `meta` supports permitted keys with scalar values or string arrays; `taxonomies` assigns terms in existing eligible taxonomies. See the [official guide](https://happas.jp/en/marklane/) for examples and whitelist filters.
+`title`, `slug`, `postType`, `excerpt`, `status`, `date`, `category`, `tags`, `meta`, `taxonomies`, `featuredImage`, `lang`, and `translations`. `postType` defaults to `post` (public registered post types except attachments). `meta` supports permitted keys with scalar values or string arrays; `taxonomies` assigns terms in existing eligible taxonomies. See the [frontmatter reference](https://github.com/1008k/marklane#frontmatter-specifications) for details and the whitelist filter.
 
 = Can it update existing posts and keep post dates? =
 
@@ -91,7 +91,7 @@ Yes. Enable "Allow updating existing posts" in Advanced settings. Matching uses 
 
 = What does Dry Run show? =
 
-It previews the planned create/update action, matched post, taxonomy assignments, image resolution, warnings, and errors without saving anything.
+It previews the planned create/update action, matched post, taxonomy assignments, image resolution, warnings, and errors without creating or updating posts.
 
 = Are uploaded Markdown files saved to the Media Library? =
 
@@ -107,11 +107,11 @@ Enable each option in `Tools > Marklane`. Mermaid and math use bundled local ren
 
 = How do link cards work? =
 
-Site administrators can enable Link cards in `Tools > Marklane` (off by default). A bare HTTP(S) URL on its own line fetches title, description, and thumbnail metadata during Dry Run and import (cached; up to five uncached URLs per request). Public HTTPS thumbnails load directly in visitors' browsers with lazy loading and `no-referrer` on the standard front end; image hosts see visitors' IP addresses, and no images are downloaded to WordPress. Disable and re-import to restore ordinary links.
+Site administrators can enable Link cards in `Tools > Marklane` (off by default). A bare HTTP(S) URL on its own line, separated by blank lines, can become a card with page metadata and an optional thumbnail. Ordinary inline links remain unchanged. Dry Run and import contact linked websites (successful metadata cached for 24 hours; up to five uncached URLs per request). New metadata requires cURL that can pin the connection to a validated public IPv4 address. If metadata is unavailable, new URLs remain ordinary links and existing cards for unchanged URLs are retained. Public HTTPS thumbnails load directly in visitors' browsers with lazy loading and `no-referrer` on the standard front end; image hosts see visitors' IP addresses and control image size and availability. No thumbnails are downloaded to or stored in WordPress. Disable and re-import to restore ordinary links.
 
 = Can I customize styles or enable CJK strong-emphasis compatibility? =
 
-Yes. Override classes such as `.marklane-callout`, `.marklane-mermaid`, `.marklane-math`, and `.marklane-link-card` in your theme CSS. Advanced filter hooks for CJK emphasis and extended Markdown profiles are documented in the [official guide](https://happas.jp/en/marklane/).
+Yes. Override classes such as `.marklane-callout`, `.marklane-mermaid`, `.marklane-math`, and `.marklane-link-card` in your theme CSS. Advanced filters for CJK emphasis and extended Markdown profiles are documented in the [README](https://github.com/1008k/marklane#advanced-customization).
 
 = Is Marklane free? =
 
@@ -124,7 +124,7 @@ Yes. All features are free. Optional support is welcome on [GitHub Sponsors](htt
 == Changelog ==
 
 = 2.1.0 =
-* Add an optional setting to turn standalone URLs into cards with the linked page's title, description, and an optional thumbnail.
+* Add an optional setting to turn standalone URLs into cards with the linked page's title, description, and an optional thumbnail (disabled by default).
 * Show the local upload file limit before selection and clarify errors when the limit is exceeded.
 * Update the Markdown parser and related dependencies to address security advisories.
 * Fix Markdown image resolution matching external image URLs or code examples.
