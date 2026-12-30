@@ -39,10 +39,8 @@ final class Marklane_Markdown_Converter
         $converter->getEnvironment()->addEventListener(
             DocumentPreRenderEvent::class,
             static function (DocumentPreRenderEvent $event) use ($resolve_image, &$resolved_images, &$warnings): void {
-                $walker = $event->getDocument()->walker();
-                while ($walk_event = $walker->next()) {
-                    $node = $walk_event->getNode();
-                    if (!$walk_event->isEntering() || !$node instanceof Image) {
+                foreach ($event->getDocument()->iterator() as $node) {
+                    if (!$node instanceof Image) {
                         continue;
                     }
 
