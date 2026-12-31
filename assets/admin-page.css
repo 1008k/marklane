@@ -185,6 +185,19 @@
     & .widefat {
         border: 0;
         box-shadow: none;
+
+        & > tbody > tr > th {
+            width: 30%;
+        }
+
+        & td {
+            overflow-wrap: anywhere;
+        }
+
+        & pre {
+            margin: 0;
+            white-space: pre-wrap;
+        }
     }
 
     & .notice.inline + .notice.inline {
