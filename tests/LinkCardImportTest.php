@@ -6,7 +6,6 @@ final class LinkCardImportTest extends ImporterTestCase
     {
         parent::setUp();
         unset($GLOBALS['Marklane_test_options'], $GLOBALS['Marklane_test_transients']);
-        (new ReflectionProperty(Marklane_Link_Cards::class, 'requests'))->setValue(null, 0);
     }
 
     protected function tearDown(): void
@@ -15,17 +14,11 @@ final class LinkCardImportTest extends ImporterTestCase
         parent::tearDown();
     }
 
-    public function test_reimport_keeps_saved_card_until_disabled(): void
+    public function test_import_is_independent_of_link_card_setting(): void
     {
-        $response = '<head><title>Saved card</title></head>';
-        $converter = new Marklane_Markdown_Converter(new Marklane_Link_Cards(
-            static function () use (&$response): ?string {
-                return $response;
-            }
-        ));
         $importer = new Marklane_Importer(
             new Marklane_Frontmatter_Parser(),
-            $converter,
+            new Marklane_Markdown_Converter(),
             new Marklane_Validator(),
             new Marklane_Post_Mapper(),
             array('post_types' => array('post'), 'taxonomies' => array(), 'meta_keys' => array())
@@ -39,18 +32,14 @@ final class LinkCardImportTest extends ImporterTestCase
         $initial = $importer->process($file, $options);
         self::assertTrue($initial['success'], json_encode($initial['logs']));
         $post_id = $initial['post_id'];
-        self::assertStringContainsString('class="marklane-link-card"', get_post($post_id)->post_content);
-
-        unset($GLOBALS['Marklane_test_transients']);
-        $response = null;
-        $dry_run = $importer->process($file, array('dry_run' => true, 'allow_update' => true));
-        self::assertSame('no_change', $dry_run['action']);
-        self::assertSame('no_change', $importer->process($file, $options)['action']);
+        $content = get_post($post_id)->post_content;
+        self::assertStringContainsString('href="' . $url . '"', $content);
+        self::assertStringNotContainsString('data-marklane-', $content);
+        self::assertFalse(metadata_exists('post', $post_id, '_marklane_link_cards'));
+        self::assertEmpty($GLOBALS['Marklane_test_transients'] ?? array());
 
         Marklane_Link_Cards::update_enabled(false);
-        $updated = $importer->process($file, $options);
-        self::assertTrue($updated['success']);
-        self::assertStringNotContainsString('marklane-link-card', get_post($post_id)->post_content);
-        self::assertStringContainsString('href="' . $url . '"', get_post($post_id)->post_content);
+        self::assertSame('no_change', $importer->process($file, $options)['action']);
+        self::assertSame($content, get_post($post_id)->post_content);
     }
 }

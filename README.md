@@ -35,7 +35,7 @@ Official site: <https://happas.jp/en/marklane/>
 
 - **Mermaid Rendering**: Turn ` ```mermaid ` code blocks into diagrams on pages that contain them when enabled.
 - **Extended Markdown**: Render common callout syntax such as GitHub alerts and Zenn messages when enabled.
-- **Link cards**: Turn standalone URLs into cards using the linked page's title, description, and optional thumbnail when enabled (off by default).
+- **Link cards**: Turn standalone URLs and Markdown links into cards with a title, description, and optional thumbnail when enabled (off by default).
 - **Math Rendering**: Render `$$...$$` display formulas on pages that contain them when enabled.
 - **Light Front-End Loading**: Extended Markdown, Mermaid, math, and link card assets are loaded only on pages that contain matching content.
 
@@ -152,10 +152,10 @@ A: Not through the drag-and-drop uploader. Supporting images uploaded together a
 A: Yes, optionally. Enable Mermaid rendering from `Tools > Marklane`, and Marklane will load the diagram renderer only on front-end pages that contain `language-mermaid` code blocks. The post content is still stored as an ordinary fenced code block, so disabling the option simply returns the front end to plain code blocks.
 
 **Q: Can it render GitHub alerts or Zenn-style callouts?**
-A: Yes, optionally. Enable Extended Markdown from `Tools > Marklane`, and Marklane will render common callout syntax such as GitHub / Obsidian / GitLab blockquote alerts on front-end pages that contain callouts. Zenn / Docusaurus / Quarto `:::` callouts are normalized to GitHub-style blockquotes during import, then enhanced on the front end. External embed syntax such as tweets or videos is not expanded; standalone URL link cards are a separate setting.
+A: Yes, optionally. Enable Extended Markdown from `Tools > Marklane`, and Marklane will render common callout syntax such as GitHub / Obsidian / GitLab blockquote alerts on front-end pages that contain callouts. Zenn / Docusaurus / Quarto `:::` callouts are normalized to GitHub-style blockquotes during import, then enhanced on the front end. External embed syntax such as tweets or videos is not expanded; link cards are a separate setting.
 
 **Q: Can it render link cards?**
-A: Enable Link cards in `Tools > Marklane` (site administrator only, off by default). Write a bare HTTP(S) URL on its own line, separated from other text by blank lines, to display a card with the page title, description, domain and optional thumbnail. Ordinary inline Markdown links remain unchanged. Dry Run and import request the linked website; metadata is cached. If metadata is unavailable, new URLs stay as ordinary links and existing cards for unchanged URLs are kept. New metadata requires a cURL connection that can be pinned to a validated public IPv4 address. Public HTTPS thumbnails from page metadata are loaded directly by visitors' browsers with lazy loading and a no-referrer policy on the standard front end. No image is downloaded to the server or stored in the Media Library. The image host can see the visitor's IP address; the image size and availability depend on that host. Existing cards remain readable when disabled; reimport to restore normal links. Requests are limited to five uncached URLs per import request, including batches.
+A: Site administrators can enable Link cards in `Tools > Marklane` (off by default). A standalone HTTP(S) URL or plain-text Markdown link becomes a card with a title, description, domain and optional thumbnail. The visible label takes precedence unless it is the destination URL itself. Inline links, links in lists or blockquotes, image links and formatted labels remain unchanged. Existing public, unprotected posts are supported automatically. Pages with eligible links make one asynchronous request to the same site's REST API. Only uncached metadata is fetched from linked sites, cached by URL for 30 days (one hour on failure), and shared across posts. Metadata is not embedded in page HTML, so expiry and disabling work with page caching; enabling may require refreshing the page cache. At most five uncached URLs are fetched per request; remaining links can be resolved on later visits. No import-time requests, scheduled jobs, bulk operations or post metadata are involved. Saved content remains ordinary links; disabling the option or JavaScript restores ordinary links. Failed requests leave ordinary links. New metadata requires cURL that pins the connection to a validated public IPv4 address. Public HTTPS thumbnails load directly in visitors' browsers with lazy loading and no-referrer; image hosts see visitors' IP addresses and control size and availability. Images are not stored in WordPress, and failed thumbnails are removed.
 
 **Q: Can it render math formulas?**
 A: Yes, optionally. Enable Math rendering from `Tools > Marklane`, and Marklane will render display formulas written as `$$...$$` only on front-end pages that contain math blocks. Inline math is not expanded. Under the hood, Marklane converts the formulas to browser-native MathML with a bundled local renderer.
@@ -297,13 +297,17 @@ Under the hood, Marklane uses a bundled local renderer to convert formulas to br
 
 ### Link Cards
 
-When a site administrator enables **Link cards** in `Tools > Marklane`, place a bare HTTP(S) URL on its own line (separated by blank lines) to render a link card:
+When a site administrator enables **Link cards** in `Tools > Marklane`, place a bare HTTP(S) URL or a Markdown link with a plain-text label on its own line (separated by blank lines) to render a link card:
 
 ```md
 https://example.com/article
+
+[Article title](https://example.com/article)
 ```
 
-To revert link cards back to ordinary links, disable the option and re-import the Markdown file. You can customize the appearance with the `.marklane-link-card` CSS class.
+Explicit labels are used as card titles unless they are the destination URL itself. Reference-style Markdown links with plain-text labels are also supported.
+
+To revert link cards back to ordinary links, disable the option. Existing public, unprotected posts are supported automatically without reimporting. Customize appearance with the `.marklane-link-card` CSS class.
 
 ---
 

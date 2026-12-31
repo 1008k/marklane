@@ -46,7 +46,7 @@ Choose "Follow frontmatter" for post status to use the file's status. Plain Mark
 
 * **Mermaid diagrams:** Display Mermaid diagrams on pages that contain them.
 * **Callouts & details:** Render GitHub alerts, Zenn-style callouts, and collapsible `:::details` sections.
-* **Link cards:** Turn standalone URLs into cards with page metadata and optional thumbnails (disabled by default).
+* **Link cards:** Turn standalone URLs and Markdown links into cards with page metadata and optional thumbnails (disabled by default).
 * **Math formulas:** Render `$$...$$` display math as browser-native MathML.
 
 Additional assets load only on pages that need them.
@@ -107,7 +107,11 @@ Enable each option in `Tools > Marklane`. Mermaid and math use bundled local ren
 
 = How do link cards work? =
 
-Site administrators can enable Link cards in `Tools > Marklane` (off by default). A bare HTTP(S) URL on its own line, separated by blank lines, can become a card with page metadata and an optional thumbnail. Ordinary inline links remain unchanged. Dry Run and import contact linked websites (successful metadata cached for 24 hours; up to five uncached URLs per request). New metadata requires cURL that can pin the connection to a validated public IPv4 address. If metadata is unavailable, new URLs remain ordinary links and existing cards for unchanged URLs are retained. Public HTTPS thumbnails load directly in visitors' browsers with lazy loading and `no-referrer` on the standard front end; image hosts see visitors' IP addresses and control image size and availability. No thumbnails are downloaded to or stored in WordPress. Disable and re-import to restore ordinary links.
+Site administrators can enable Link cards in `Tools > Marklane` (off by default). Standalone HTTP(S) URLs or plain-text Markdown links become cards with a title, description, domain and optional thumbnail. Existing public, unprotected posts are supported automatically; inline links remain unchanged.
+
+Linked sites are contacted only for uncached metadata when a post is viewed (requires cURL and public IPv4 connectivity). Metadata is cached for 30 days (one hour on failure), with up to five uncached URLs fetched per request. Saved content stays unchanged. Disabling link cards or a failed metadata request leaves ordinary links. Enabling may require refreshing the page cache.
+
+Public HTTPS thumbnails load directly from external image hosts, which see visitors' IP addresses. No referrer is sent and images are not stored in WordPress. See the [README](https://github.com/1008k/marklane#link-cards) for usage and additional details.
 
 = Can I customize styles or enable CJK strong-emphasis compatibility? =
 
@@ -124,8 +128,9 @@ Yes. All features are free. Optional support is welcome on [GitHub Sponsors](htt
 == Changelog ==
 
 = 2.1.0 =
-* Add an optional setting to turn standalone URLs into cards with the linked page's title, description, and an optional thumbnail (disabled by default).
+* Display standalone URLs and Markdown links as cards, including in existing public posts (disabled by default).
 * Show the local upload file limit before selection and clarify errors when the limit is exceeded.
+* Fix long values breaking the layout of the import results table.
 * Update the Markdown parser and related dependencies to address security advisories.
 * Fix Markdown image resolution matching external image URLs or code examples.
 * Improve frontmatter parsing and field validation.

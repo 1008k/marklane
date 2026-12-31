@@ -97,7 +97,7 @@ return array(
         'Markdown files must be UTF-8 encoded.' => 'MarkdownファイルはUTF-8で保存してください。',
         'Matched existing post' => '更新対象の投稿',
         'Link cards' => 'リンクカード',
-        'Convert standalone URLs to link cards. Dry Run and import retrieve page metadata from linked websites. Visitors may load thumbnails directly from external image hosts. Failed metadata requests leave ordinary links. Only site administrators can change this setting.' => '単独行URLをリンクカードに変換します。事前確認と取り込み時にリンク先からメタデータを取得します。記事の閲覧者は外部の画像配信元からサムネイルを読み込む場合があります。メタデータの取得に失敗した場合は通常のリンクのままになります。この設定はサイト管理者のみ変更できます。',
+        'Display standalone links in public posts as cards. Page metadata is fetched on demand and cached for 30 days. Visitors may load thumbnails directly from external image hosts. Turning off this setting restores ordinary links. Only site administrators can change this setting.' => '公開投稿の単独リンクをリンクカードとして表示します。メタデータは閲覧時に必要に応じて取得し、30日間キャッシュします。閲覧者は外部の画像配信元からサムネイルを読み込む場合があります。設定を無効にすると通常のリンクに戻ります。この設定はサイト管理者のみ変更できます。',
         'Math rendering' => '数式表示',
         'Mermaid diagrams' => 'Mermaidの図表表示',
         'Missing dependencies: %s. Run `composer install` in the plugin directory.' => '必要な依存パッケージがありません: %s。プラグインのディレクトリで`composer install`を実行してください。',

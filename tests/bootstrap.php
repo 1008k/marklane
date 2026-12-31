@@ -337,6 +337,7 @@ if (!function_exists('set_transient')) {
     function set_transient(string $key, $value, int $expiration = 0): bool
     {
         $GLOBALS['Marklane_test_transients'][$key] = $value;
+        $GLOBALS['Marklane_test_transient_expirations'][$key] = $expiration;
         return true;
     }
 }

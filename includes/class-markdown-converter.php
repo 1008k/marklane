@@ -13,15 +13,11 @@ final class Marklane_Markdown_Converter
 {
     private const STRONG_BOUNDARY_COMMENT = '<!--marklane-strong-boundary-->';
 
-    public function __construct(private readonly ?Marklane_Link_Cards $link_cards = null)
-    {
-    }
-
     /**
      * @param (callable(string): array<string, scalar>)|null $resolve_image
      * @return array{html: string, warnings: array<int, string>, resolved_images: array<int, array<string, scalar>>}
      */
-    public function convert(string $markdown, string $saved_html = '', ?callable $resolve_image = null): array
+    public function convert(string $markdown, ?callable $resolve_image = null): array
     {
         if (!class_exists(GithubFlavoredMarkdownConverter::class)) {
             throw new RuntimeException(__('Markdown converter not found. Run `composer install`.', 'marklane'));
@@ -68,9 +64,6 @@ final class Marklane_Markdown_Converter
         $math_enabled = class_exists(Marklane_Math_Integration::class) && Marklane_Math_Integration::is_enabled();
         $normalized_markdown = $this->normalize_cjk_strong_boundaries($markdown);
         $normalized_markdown = $this->normalize_optional_markdown_blocks($normalized_markdown, $enabled_profiles, $math_enabled);
-        if (Marklane_Link_Cards::is_enabled()) {
-            ($this->link_cards ?? new Marklane_Link_Cards())->extend_converter($converter, $normalized_markdown, $saved_html);
-        }
         $html = (string) $converter->convert($normalized_markdown);
         $html = str_replace(self::STRONG_BOUNDARY_COMMENT, '', $html);
         if (isset($enabled_profiles['blockquote_alerts'])) {
