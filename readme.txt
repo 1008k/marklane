@@ -107,13 +107,11 @@ Enable each option in `Tools > Marklane`. Mermaid and math use bundled local ren
 
 = How do link cards work? =
 
-Site administrators can enable Link cards in `Tools > Marklane` (off by default). A standalone HTTP(S) URL or plain-text Markdown link becomes a card with a title, description, domain and optional thumbnail. The visible label takes precedence unless it is the destination URL itself. Inline links, links in lists or blockquotes, image links and formatted labels remain unchanged. Existing public, unprotected posts are supported automatically.
+Site administrators can enable Link cards in `Tools > Marklane` (off by default). Standalone HTTP(S) URLs or plain-text Markdown links become cards with a title, description, domain and optional thumbnail. Existing public, unprotected posts are supported automatically; inline links remain unchanged.
 
-Pages with eligible links make one asynchronous request to the same site's REST API. Only uncached metadata is fetched from linked sites, cached by URL for 30 days (one hour on failure), and shared across posts. Metadata is not embedded in page HTML, so expiry and disabling work with page caching; enabling may require refreshing the page cache. At most five uncached URLs are fetched per request; remaining links can be resolved on later visits.
+Linked sites are contacted only for uncached metadata when a post is viewed (requires cURL and public IPv4 connectivity). Metadata is cached for 30 days (one hour on failure), with up to five uncached URLs fetched per request. Saved content stays unchanged. Disabling link cards or a failed metadata request leaves ordinary links. Enabling may require refreshing the page cache.
 
-No import-time requests, scheduled jobs, bulk operations or post metadata are involved. Saved content remains ordinary links; disabling the option or JavaScript restores ordinary links. Failed requests leave ordinary links.
-
-New metadata requires cURL that pins the connection to a validated public IPv4 address. Public HTTPS thumbnails load directly in visitors' browsers with lazy loading and no-referrer; image hosts see visitors' IP addresses and control size and availability. Images are not stored in WordPress, and failed thumbnails are removed.
+Public HTTPS thumbnails load directly from external image hosts, which see visitors' IP addresses. No referrer is sent and images are not stored in WordPress. See the [README](https://github.com/1008k/marklane#link-cards) for usage and additional details.
 
 = Can I customize styles or enable CJK strong-emphasis compatibility? =
 
