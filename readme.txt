@@ -128,8 +128,9 @@ Yes. All features are free. Optional support is welcome on [GitHub Sponsors](htt
 == Changelog ==
 
 = 2.1.0 =
-* Add an optional setting to turn standalone URLs into cards with the linked page's title, description, and an optional thumbnail (disabled by default).
+* Display standalone URLs and Markdown links as cards, including in existing public posts (disabled by default).
 * Show the local upload file limit before selection and clarify errors when the limit is exceeded.
+* Fix long values breaking the layout of the import results table.
 * Update the Markdown parser and related dependencies to address security advisories.
 * Fix Markdown image resolution matching external image URLs or code examples.
 * Improve frontmatter parsing and field validation.
