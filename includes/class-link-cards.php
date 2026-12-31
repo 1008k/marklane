@@ -33,6 +33,7 @@ final class Marklane_Link_Cards
 
     public function register(): void
     {
+        add_action('wp_enqueue_scripts', array($this, 'enqueue_for_main_query'));
         add_filter('the_content', array($this, 'enqueue_for_content'), 1);
         add_action('rest_api_init', array($this, 'register_rest_route'));
     }
@@ -83,6 +84,26 @@ final class Marklane_Link_Cards
         return $post->post_password === '' && is_post_publicly_viewable($post);
     }
 
+    public function enqueue_for_main_query(): void
+    {
+        global $wp_query;
+        if (!self::is_enabled() || !$wp_query instanceof WP_Query || !is_array($wp_query->posts)
+            || is_feed() || (defined('REST_REQUEST') && REST_REQUEST)
+        ) {
+            return;
+        }
+
+        // Enqueue before the head is printed, just like the other display extensions.
+        foreach ($wp_query->posts as $post) {
+            if ($post instanceof WP_Post && $this->is_eligible_post($post)
+                && $this->find_standalone_urls($post->post_content) !== array()
+            ) {
+                $this->enqueue_assets();
+                return;
+            }
+        }
+    }
+
     public function enqueue_for_content(string $content): string
     {
         global $post;
@@ -110,6 +131,7 @@ final class Marklane_Link_Cards
             $found = true;
         }
         if ($found) {
+            // Fallback for posts rendered outside the main query.
             $this->enqueue_assets();
             return $processor->get_updated_html();
         }

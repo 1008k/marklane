@@ -81,6 +81,28 @@ marklane_integration_expect(!str_contains($card_post->post_content, 'data-markla
 marklane_integration_expect(!str_contains($card_post->post_content, 'class="marklane-link-card"') && !str_contains($card_post->post_content, 'Card description'), 'Saved content must contain ordinary links only.');
 marklane_integration_expect(!metadata_exists('post', $card_id, '_marklane_link_cards'), 'Import must not save card metadata.');
 
+// Main-query detection must enqueue the stylesheet before the_content runs.
+$previous_query = $GLOBALS['wp_query'] ?? null;
+$query = new WP_Query();
+$inline_post = clone $card_post;
+$inline_post->post_content = '<p>See <a href="' . esc_attr($card_url) . '">article</a>.</p>';
+$protected_post = clone $card_post;
+$protected_post->post_password = 'secret';
+$query->posts = array($inline_post, $protected_post);
+$GLOBALS['wp_query'] = $query;
+do_action('wp_enqueue_scripts');
+marklane_integration_expect(!wp_style_is('marklane-link-cards', 'enqueued'), 'Inline and protected links must not enqueue card assets.');
+
+$query->posts = array($card_post);
+Marklane_Link_Cards::update_enabled(false);
+do_action('wp_enqueue_scripts');
+marklane_integration_expect(!wp_style_is('marklane-link-cards', 'enqueued'), 'Disabled cards must not enqueue assets.');
+Marklane_Link_Cards::update_enabled(true);
+do_action('wp_enqueue_scripts');
+marklane_integration_expect(wp_style_is('marklane-link-cards', 'enqueued'), 'Card CSS must be enqueued before rendering post content.');
+marklane_integration_expect(wp_script_is('marklane-link-cards', 'enqueued'), 'Card JS must be enqueued for the main query.');
+$GLOBALS['wp_query'] = $previous_query;
+
 $previous_post = $GLOBALS['post'] ?? null;
 $GLOBALS['post'] = $card_post;
 $rendered = (new Marklane_Link_Cards())->enqueue_for_content($card_post->post_content);
