@@ -82,31 +82,21 @@
     }
 
     async function renderAll() {
-        const missing = [];
+        const links = [];
         const postIds = new Set();
-        document.querySelectorAll('a[data-marklane-card-title], a[data-marklane-card-post]').forEach(link => {
+        document.querySelectorAll('a[data-marklane-card-post]').forEach(link => {
             if (!isStandalone(link)) {
                 return;
             }
 
-            const title = link.getAttribute('data-marklane-card-title');
-            if (title) {
-                renderCard(link, {
-                    title,
-                    description: link.getAttribute('data-marklane-card-description'),
-                    image: link.getAttribute('data-marklane-card-image')
-                });
-                return;
-            }
-
             const postId = Number(link.getAttribute('data-marklane-card-post'));
-            if (Number.isSafeInteger(postId) && postId > 0) {
+            if (Number.isSafeInteger(postId) && postId > 0 && (postIds.has(postId) || postIds.size < 20)) {
                 postIds.add(postId);
-                missing.push(link);
+                links.push(link);
             }
         });
 
-        if (!missing.length || !window.marklaneLinkCardsEndpoint) {
+        if (!links.length || !window.marklaneLinkCardsEndpoint) {
             return;
         }
 
@@ -118,15 +108,16 @@
             const response = await fetch(endpoint.href, {
                 method: 'POST',
                 credentials: 'same-origin',
+                cache: 'no-store',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ post_ids: Array.from(postIds).slice(0, 20) })
+                body: JSON.stringify({ post_ids: Array.from(postIds) })
             });
             if (!response.ok) {
                 return;
             }
 
             const { cards } = await response.json();
-            for (const link of missing) {
+            for (const link of links) {
                 if (link.isConnected && cards && Object.hasOwn(cards, link.getAttribute('href'))) {
                     renderCard(link, cards[link.getAttribute('href')]);
                 }

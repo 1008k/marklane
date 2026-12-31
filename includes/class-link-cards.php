@@ -57,15 +57,13 @@ final class Marklane_Link_Cards
     /**
      * Clients supply post IDs, never arbitrary URLs. Only publicly viewable,
      * unprotected saved content is eligible for external requests.
-     *
-     * @return array{cards: array<string, array{title: string, description: string, image: string}>}
      */
-    public function fetch_for_posts(WP_REST_Request $request): array
+    public function fetch_for_posts(WP_REST_Request $request): WP_REST_Response
     {
         $cards = array();
         $post_ids = $request->get_param('post_ids');
         if (!self::is_enabled() || !is_array($post_ids) || count($post_ids) > self::MAX_POSTS) {
-            return array('cards' => $cards);
+            return new WP_REST_Response(array('cards' => $cards), 200, array('Cache-Control' => 'no-store'));
         }
 
         foreach (array_unique(array_map('absint', $post_ids)) as $post_id) {
@@ -74,11 +72,10 @@ final class Marklane_Link_Cards
                 continue;
             }
 
-            $result = $this->collect_metadata($post->post_content, true);
-            $cards += $result['cards'];
+            $cards += $this->collect_metadata($post->post_content);
         }
 
-        return array('cards' => $cards);
+        return new WP_REST_Response(array('cards' => $cards), 200, array('Cache-Control' => 'no-store'));
     }
 
     private function is_eligible_post(WP_Post $post): bool
@@ -95,9 +92,9 @@ final class Marklane_Link_Cards
             return $content;
         }
 
-        // Only read the cache during page rendering. Uncached links are resolved asynchronously.
-        $result = $this->collect_metadata($content, false);
-        if ($result['cards'] === array() && $result['missing'] === array()) {
+        // Keep page-cache HTML independent of metadata and its expiration.
+        $urls = array_fill_keys($this->find_standalone_urls($content), true);
+        if ($urls === array()) {
             return $content;
         }
 
@@ -105,20 +102,11 @@ final class Marklane_Link_Cards
         $found = false;
         while ($processor->next_tag(array('tag_name' => 'A'))) {
             $url = $processor->get_attribute('href');
-            if (!is_string($url)) {
+            if (!is_string($url) || !isset($urls[$url])) {
                 continue;
             }
 
-            if (isset($result['cards'][$url])) {
-                $metadata = $result['cards'][$url];
-                $processor->set_attribute('data-marklane-card-title', $metadata['title']);
-                $processor->set_attribute('data-marklane-card-description', $metadata['description']);
-                $processor->set_attribute('data-marklane-card-image', $metadata['image']);
-            } elseif (isset($result['missing'][$url])) {
-                $processor->set_attribute('data-marklane-card-post', (string) $post->ID);
-            } else {
-                continue;
-            }
+            $processor->set_attribute('data-marklane-card-post', (string) $post->ID);
             $found = true;
         }
         if ($found) {
@@ -158,39 +146,35 @@ final class Marklane_Link_Cards
     }
 
     /**
-     * Collect URL-keyed metadata without changing content or post meta.
+     * Resolve URL-keyed metadata on demand, without changing post content.
      *
-     * @return array{cards: array<string, array{title: string, description: string, image: string}>, missing: array<string, true>}
+     * @return array<string, array{title: string, description: string, image: string}>
      */
-    public function collect_metadata(string $html, bool $allow_request): array
+    public function collect_metadata(string $html): array
     {
         $cards = array();
-        $missing = array();
         if (!self::is_enabled()) {
-            return array('cards' => $cards, 'missing' => $missing);
+            return $cards;
         }
 
-        foreach ($this->find_standalone_urls($html) ?? array() as $url) {
-            $reason = '';
-            $metadata = $this->get_metadata($url, $reason, $allow_request);
+        foreach ($this->find_standalone_urls($html) as $url) {
+            $metadata = $this->get_metadata($url);
             if ($metadata !== null) {
                 $cards[$url] = $metadata;
-            } elseif ($reason === 'cache-miss') {
-                $missing[$url] = true;
             }
         }
 
-        return array('cards' => $cards, 'missing' => $missing);
+        return $cards;
     }
 
-    /** @return list<string>|null */
-    private function find_standalone_urls(string $html): ?array
+    /** @return list<string> */
+    private function find_standalone_urls(string $html): array
     {
         if (stripos($html, '<a') === false) {
             return array();
         }
         if (!class_exists(DOMDocument::class)) {
-            return null;
+            return array();
         }
 
         $document = new DOMDocument('1.0', 'UTF-8');
@@ -202,13 +186,13 @@ final class Marklane_Link_Cards
             libxml_use_internal_errors($previous_errors);
         }
         if (!$loaded) {
-            return null;
+            return array();
         }
 
         $xpath = new DOMXPath($document);
         $links = $xpath->query('//p[count(*) = 1 and not(ancestor::blockquote or ancestor::li or ancestor::pre or ancestor::code or ancestor::td or ancestor::th or ancestor::template or ancestor::noscript)]/a[not(*) and @href and normalize-space(.) != "" and normalize-space(.) = normalize-space(..)]');
         if ($links === false) {
-            return null;
+            return array();
         }
 
         $urls = array();
@@ -229,7 +213,7 @@ final class Marklane_Link_Cards
     /**
      * @return array{title: string, description: string, image: string}|null
      */
-    private function get_metadata(string $url, string &$reason, bool $allow_request): ?array
+    private function get_metadata(string $url): ?array
     {
         // The original link remains unchanged. Fragments are not sent to servers.
         $request_url = explode('#', $url, 2)[0];
@@ -242,7 +226,6 @@ final class Marklane_Link_Cards
             || preg_match('/[\x00-\x20\x7f]/', $request_url) === 1
             || strpos($request_url, '\\') !== false
         ) {
-            $reason = 'invalid-url';
             return null;
         }
 
@@ -255,19 +238,12 @@ final class Marklane_Link_Cards
                 return array('title' => $cached['title'], 'description' => $cached['description'], 'image' => $cached['image']);
             }
             if (isset($cached['reason']) && is_string($cached['reason']) && preg_match('/^[a-z0-9-]+$/D', $cached['reason']) === 1) {
-                $reason = $cached['reason'];
                 return null;
             }
             // Ignore malformed cache entries.
         }
 
-        if (!$allow_request) {
-            $reason = 'cache-miss';
-            return null;
-        }
-
         if (self::$requests >= self::MAX_REQUESTS) {
-            $reason = 'request-limit';
             return null;
         }
 
@@ -275,6 +251,7 @@ final class Marklane_Link_Cards
         // Short-lived marker reduces duplicate outbound requests during concurrent cache misses.
         set_transient($key, array('title' => '', 'description' => '', 'image' => '', 'reason' => 'request-pending'), self::CACHE_PENDING_SECONDS);
         $metadata = null;
+        $reason = 'request-failed';
         $host = strtolower($parts['host']);
         $scheme = strtolower($parts['scheme']);
         $port = $parts['port'] ?? ($scheme === 'https' ? 443 : 80);
@@ -286,7 +263,6 @@ final class Marklane_Link_Cards
             if ($ip === null || filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false) {
                 $reason = 'no-public-ipv4';
             } else {
-                $reason = 'request-failed';
                 $html = $this->fetch_metadata_html !== null
                     ? ($this->fetch_metadata_html)($canonical_url, $host, $port, $ip)
                     : $this->request_pinned_html($canonical_url, $host, $port, $ip, $reason);

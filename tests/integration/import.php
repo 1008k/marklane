@@ -88,13 +88,14 @@ $GLOBALS['post'] = $previous_post;
 $processor = new WP_HTML_Tag_Processor($rendered);
 $rendered_count = 0;
 while ($processor->next_tag(array('tag_name' => 'A'))) {
-    if ($processor->get_attribute('data-marklane-card-title') === 'Fetched & title') {
+    if ($processor->get_attribute('data-marklane-card-post') === (string) $card_id) {
         ++$rendered_count;
     }
 }
-marklane_integration_expect($rendered_count === 2, 'Both rendered links must receive metadata for frontend JS.');
+marklane_integration_expect($rendered_count === 2, 'Both rendered links must receive a post ID for frontend JS.');
+marklane_integration_expect(!str_contains($rendered, 'data-marklane-card-title') && !str_contains($rendered, 'Card description'), 'Rendered HTML must not embed cached metadata.');
 marklane_integration_expect(wp_script_is('marklane-link-cards', 'enqueued'), 'Card rendering JS must be enqueued.');
-marklane_integration_expect(!str_contains(get_post($card_id)->post_content, 'data-marklane-card-title'), 'Frontend metadata must not be saved in content.');
+marklane_integration_expect(!str_contains(get_post($card_id)->post_content, 'data-marklane-'), 'Frontend metadata must not be saved in content.');
 
 // Existing posts resolve cache misses on demand without changing post_content.
 $cold_url = 'https://93.184.216.34/cold';
@@ -120,7 +121,7 @@ $existing = get_post($existing_id);
 $GLOBALS['post'] = $existing;
 $service = new Marklane_Link_Cards();
 $pending = $service->enqueue_for_content($existing->post_content);
-marklane_integration_expect(str_contains($pending, 'data-marklane-card-post'), 'Existing post must identify cache misses.');
+marklane_integration_expect(str_contains($pending, 'data-marklane-card-post'), 'Existing post must identify card candidates regardless of cache state.');
 marklane_integration_expect(get_transient($cold_key) === false, 'Page rendering must not fetch remote metadata.');
 marklane_integration_expect(get_post($existing_id)->post_content === $existing->post_content, 'Rendering must not change saved content.');
 
@@ -133,14 +134,23 @@ $request->set_param('urls', array($inline_url, $private_url));
 wp_set_current_user(0);
 $response = rest_do_request($request);
 marklane_integration_expect($response->get_status() === 200 && $response->get_data()['cards'] === array($cold_url => $card_metadata), 'Public REST endpoint must resolve only eligible links from public unprotected posts.');
+marklane_integration_expect((array_change_key_case($response->get_headers())['cache-control'] ?? '') === 'no-store', 'REST responses must not be cached by browsers or proxies.');
 wp_set_current_user($admin);
 marklane_integration_expect(!metadata_exists('post', $existing_id, '_marklane_link_cards'), 'REST endpoint must not save post metadata.');
-marklane_integration_expect(str_contains($service->enqueue_for_content($existing->post_content), 'data-marklane-card-title'), 'Cached metadata must render on later visits.');
+marklane_integration_expect($service->enqueue_for_content($existing->post_content) === $pending, 'Page HTML must not vary with successful metadata cache entries.');
+set_transient($cold_key, array('title' => '', 'description' => '', 'image' => '', 'reason' => 'request-failed'), 3600);
+marklane_integration_expect($service->enqueue_for_content($existing->post_content) === $pending, 'Failed metadata must not suppress card candidates in cached HTML.');
+marklane_integration_expect(rest_do_request($request)->get_data()['cards'] === array(), 'A cached failure must leave the ordinary link.');
+$updated_metadata = array_merge($card_metadata, array('title' => 'Updated title'));
+set_transient($cold_key, $updated_metadata, 3600);
+marklane_integration_expect(rest_do_request($request)->get_data()['cards'] === array($cold_url => $updated_metadata), 'The same request must return refreshed metadata.');
+marklane_integration_expect($service->enqueue_for_content($existing->post_content) === $pending, 'Page HTML must not vary after metadata refresh.');
 Marklane_Link_Cards::update_enabled(false);
 marklane_integration_expect($service->enqueue_for_content($existing->post_content) === $existing->post_content, 'Disabling must immediately leave ordinary links.');
 marklane_integration_expect(rest_do_request($request)->get_status() >= 400, 'Disabled endpoint must reject requests.');
 Marklane_Link_Cards::update_enabled(true);
-marklane_integration_expect(str_contains($service->enqueue_for_content($existing->post_content), 'data-marklane-card-title'), 'Re-enabling must reuse cached metadata.');
+marklane_integration_expect($service->enqueue_for_content($existing->post_content) === $pending, 'Re-enabling must mark the same candidates.');
+marklane_integration_expect(rest_do_request($request)->get_data()['cards'] === array($cold_url => $updated_metadata), 'Re-enabling must reuse URL cache.');
 $GLOBALS['post'] = $previous_post;
 Marklane_Link_Cards::update_enabled(false);
 $card_update = marklane_integration_import('marklane-card-integration', $card_markdown, $options);
