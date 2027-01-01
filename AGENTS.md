@@ -9,4 +9,4 @@
 1. `shared-reference-router` または `SHARED_REFERENCE_ROOT`
 2. 認証済みrepository readerによる `1008k/shared-reference@main` のread-only参照
 
-参照できない場合は、その旨を明示してプロジェクト内の文書で続行する。共有基準の推測・複製や、参照のための追加設定は行わない。
+`1008k/shared-reference` はメンテナー向けの非公開リポジトリです。アクセスできない場合や外部コントリビューターの場合は、その旨を明示してプロジェクト内の文書で続行する。共有基準の推測・複製や、参照のための追加設定は行わない。
