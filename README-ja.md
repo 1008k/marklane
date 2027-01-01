@@ -18,7 +18,7 @@
 
 YAML frontmatterで、タイトル・公開状態・カテゴリ・画像に加え、**カスタムフィールドや既存のカスタムタクソノミー**も指定できます。Markdownの作成方法や保管場所を問わず、WordPressへの転記や設定作業を減らせます。
 
-公式サイト: <https://happas.jp/marklane/>
+[公式サイト](https://happas.jp/marklane/) | [WordPress.org](https://wordpress.org/plugins/marklane/)
 
 ---
 
