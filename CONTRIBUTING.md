@@ -73,7 +73,7 @@ GitHub標準ランナーの一時MySQL 8.4、WP-CLI、最低対応PHP、最新�
 | --- | --- | --- |
 | `TEST_SSH_PRIVATE_KEY` | Repository secret | XServerに登録した公開鍵に対応するSSH秘密鍵 |
 | `TEST_SSH_KNOWN_HOSTS` | Repository secret | 独立した方法で検証したポート10022のSSHホスト鍵（例: `[hostname]:10022 ...`） |
-| `TEST_SSH_TARGET` | Repository variable | `user@host:/absolute/path/wp-content/plugins/marklane` |
+| `TEST_SSH_TARGET` | Repository secret | `user@host:/absolute/path/wp-content/plugins/marklane` |
 
 XServer側でSSHを有効化し、公開鍵を登録する。`TEST_SSH_KNOWN_HOSTS` の登録前に信頼できる方法でホスト鍵のfingerprintを確認し、未検証の `ssh-keyscan` 結果をそのまま信用しない。`TEST_SSH_TARGET` には、SSHで確認したWordPress設置先の**絶対パス**を指定する。テストサイトのURLだけではSSH接続先や設置パスは確定しない。
 
