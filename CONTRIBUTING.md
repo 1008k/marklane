@@ -65,7 +65,7 @@ GitHub標準ランナーの一時MySQL 8.4、WP-CLI、最低対応PHP、最新�
 
 ### テストサイトへの手動デプロイ
 
-**Deploy Test Site** workflowは、指定した同一リポジトリ内のブランチ（既定は `main`）からMarklaneをビルドし、WordPressテストサイト（https://xs956904.xsrv.jp/wp-admin/）へ手動でデプロイする。push、PR、マージ、リリースでは自動実行しない。
+**Deploy Test Site** workflowは、指定した同一リポジトリ内のブランチ（既定は `main`）からMarklaneをビルドし、メンテナー用のWordPressテストサイトへ手動でデプロイする。push、PR、マージ、リリースでは自動実行しない。
 
 このリポジトリの **Settings → Secrets and variables → Actions** に以下を登録する。
 
