@@ -1,6 +1,6 @@
 # Marklane
 
-![Marklane バナー：WordPress向けMarkdown一括インポートプラグイン](assets/banner.png)
+![Marklane バナー：WordPress向けMarkdown一括インポートプラグイン](assets/eyecatch.webp)
 
 <div align="center">
 
@@ -52,7 +52,7 @@ YAML frontmatterで、タイトル・公開状態・カテゴリ・画像に加�
 
 ## プレビュー
 
-![Marklaneの管理画面：ドロップゾーン、投稿設定、事前確認・取り込みボタン](assets/admin-mockup.png)
+![Marklaneの管理画面：ドロップゾーン、投稿設定、事前確認・取り込みボタン](.wordpress-org/screenshot-1.png)
 
 ---
 

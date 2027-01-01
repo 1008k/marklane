@@ -1,6 +1,6 @@
 # Marklane
 
-![Marklane: Batch Markdown import for WordPress](assets/banner.png)
+![Marklane: Batch Markdown import for WordPress](assets/eyecatch.webp)
 
 <div align="center">
 
@@ -52,7 +52,7 @@ Custom fields (`meta`) and existing custom taxonomies (`taxonomies`) use WordPre
 
 ## Preview
 
-![Marklane WordPress admin import screen with dropzone, post settings, Dry Run, and Import buttons](assets/admin-mockup.png)
+![Marklane WordPress admin import screen with dropzone, post settings, Dry Run, and Import buttons](.wordpress-org/screenshot-1.png)
 
 ---
 
