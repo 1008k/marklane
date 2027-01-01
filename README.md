@@ -18,7 +18,7 @@
 
 YAML frontmatter can set titles, post status, categories, images, **supported custom fields and existing custom taxonomies**. Use Markdown from your preferred editor or workflow without re-entering the same settings in WordPress.
 
-Official site: <https://happas.jp/en/marklane/>
+[Official site](https://happas.jp/en/marklane/) | [WordPress.org](https://wordpress.org/plugins/marklane/)
 
 ---
 

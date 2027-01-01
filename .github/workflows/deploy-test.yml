@@ -89,6 +89,9 @@ jobs:
           SSH_USER="${BASH_REMATCH[1]}"
           SSH_HOST="${BASH_REMATCH[2]}"
           PLUGIN_DIR="${BASH_REMATCH[3]}"
+          echo "::add-mask::$SSH_USER"
+          echo "::add-mask::$SSH_HOST"
+          echo "::add-mask::$PLUGIN_DIR"
           if [[ "/$PLUGIN_DIR/" == *"/../"* ]] || [[ "/$PLUGIN_DIR/" == *"/./"* ]]; then
             echo "TEST_SSH_TARGET path must not contain traversal segments" >&2
             exit 1
