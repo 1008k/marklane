@@ -70,7 +70,7 @@ jobs:
         env:
           TEST_SSH_PRIVATE_KEY: ${{ secrets.TEST_SSH_PRIVATE_KEY }}
           TEST_SSH_KNOWN_HOSTS: ${{ secrets.TEST_SSH_KNOWN_HOSTS }}
-          TEST_SSH_TARGET: ${{ vars.TEST_SSH_TARGET }}
+          TEST_SSH_TARGET: ${{ secrets.TEST_SSH_TARGET }}
         shell: bash
         run: |
           set -euo pipefail
