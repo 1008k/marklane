@@ -1,7 +1,7 @@
 # Changelog
 
 ## [2.1.0]
-- **Link cards:** Display standalone URLs and Markdown links as cards with a title, description, and optional thumbnail (disabled by default). Cover existing public posts automatically, cache metadata on demand by URL for 30 days, and disable to restore ordinary links.
+- Add an option to display standalone URLs and Markdown links as cards.
 - Show the local upload file limit before selection and clarify errors when the limit is exceeded.
 - Fix long values breaking the layout of the import results table.
 - Update the Markdown parser and related dependencies to address security advisories.
